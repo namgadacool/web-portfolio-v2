@@ -21,11 +21,7 @@ import {
   GraduationCap,
   Award,
   Printer,
-  Plus,
-  Pencil,
-  Trash2,
   Tag,
-  SlidersHorizontal,
   RotateCcw,
   Search,
   Zap,
@@ -78,8 +74,8 @@ const PROFILE = {
   credentials: [{ label: 'English Proficiency', value: 'IELTS 8.0' }],
 };
 
-// Default customizable competency tags linked to experience IDs
-const INITIAL_TAGS = [
+// Competency tags linked to experience IDs (read-only on UI — manage here or via backend)
+const COMPETENCY_TAGS = [
   {
     id: 'employer-branding',
     label: 'Employer branding & communications',
@@ -106,8 +102,6 @@ const INITIAL_TAGS = [
     roleIds: ['viettel-group', 'ftu-admissions', 'ftu-community-forum'],
   },
 ];
-
-const TAGS_STORAGE_KEY = 'lhn_portfolio_custom_tags_v2';
 
 // Core Work Experiences strictly from CV (no unrequested job-interest grouping)
 const EXPERIENCES = [
@@ -2649,36 +2643,10 @@ export default function App() {
   const [copiedKey, setCopiedKey] = useState('');
   const [toast, setToast] = useState('');
 
-  // Search & Customizable Competency Tags State
+  // Search & Read-Only Competency Filter State
   const [searchQuery, setSearchQuery] = useState('');
-  const [tags, setTags] = useState(() => {
-    try {
-      const saved = window.localStorage.getItem(TAGS_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      // Fall back safely to initial tags
-    }
-    return INITIAL_TAGS;
-  });
-
   const [selectedTagIds, setSelectedTagIds] = useState([]);
   const [matchMode, setMatchMode] = useState('any'); // 'any' | 'all'
-  const [isCustomizingTags, setIsCustomizingTags] = useState(false);
-  const [newTagLabel, setNewTagLabel] = useState('');
-  const [editingTagId, setEditingTagId] = useState(null);
-  const [editingTagValue, setEditingTagValue] = useState('');
-  const [linkingTagId, setLinkingTagId] = useState(null);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(TAGS_STORAGE_KEY, JSON.stringify(tags));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [tags]);
 
   // Smooth scroll helper
   const scrollToSection = useCallback((id) => {
@@ -2704,7 +2672,7 @@ export default function App() {
     }
   }, []);
 
-  // Tag management actions
+  // Toggle competency tag filter
   const toggleSelectTag = (tagId) => {
     setSelectedTagIds((prev) =>
       prev.includes(tagId)
@@ -2713,67 +2681,12 @@ export default function App() {
     );
   };
 
-  const handleAddTag = (e) => {
-    e.preventDefault();
-    const cleaned = newTagLabel.trim();
-    if (!cleaned) return;
-    const id = `custom-${Date.now()}`;
-    setTags((prev) => [...prev, { id, label: cleaned, roleIds: [] }]);
-    setNewTagLabel('');
-    setLinkingTagId(id);
-  };
-
-  const handleStartEditTag = (tag) => {
-    setEditingTagId(tag.id);
-    setEditingTagValue(tag.label);
-  };
-
-  const handleSaveEditTag = (tagId) => {
-    const cleaned = editingTagValue.trim();
-    if (!cleaned) {
-      setEditingTagId(null);
-      return;
-    }
-    setTags((prev) =>
-      prev.map((t) => (t.id === tagId ? { ...t, label: cleaned } : t))
-    );
-    setEditingTagId(null);
-  };
-
-  const handleDeleteTag = (tagId) => {
-    setTags((prev) => prev.filter((t) => t.id !== tagId));
-    setSelectedTagIds((prev) => prev.filter((id) => id !== tagId));
-    if (linkingTagId === tagId) setLinkingTagId(null);
-  };
-
-  const handleToggleRoleLink = (tagId, roleId) => {
-    setTags((prev) =>
-      prev.map((t) => {
-        if (t.id !== tagId) return t;
-        const exists = t.roleIds.includes(roleId);
-        return {
-          ...t,
-          roleIds: exists
-            ? t.roleIds.filter((r) => r !== roleId)
-            : [...t.roleIds, roleId],
-        };
-      })
-    );
-  };
-
-  const handleResetTags = () => {
-    setTags(INITIAL_TAGS);
-    setSelectedTagIds([]);
-    setEditingTagId(null);
-    setLinkingTagId(null);
-    setToast('Competency tags reset to default');
-    setTimeout(() => setToast(''), 2000);
-  };
-
   // Filter experiences by keyword search AND selected competency tags
   const filteredExperiences = useMemo(() => {
     const normalizedQuery = normalizeText(searchQuery);
-    const activeTags = tags.filter((t) => selectedTagIds.includes(t.id));
+    const activeTags = COMPETENCY_TAGS.filter((t) =>
+      selectedTagIds.includes(t.id)
+    );
 
     return EXPERIENCES.filter((exp) => {
       // 1. Tag matching
@@ -2785,12 +2698,12 @@ export default function App() {
         if (!tagPass) return false;
       }
 
-      // 2. Keyword search across all experience fields + linked custom tags
+      // 2. Keyword search across all experience fields + linked competency tags
       if (!normalizedQuery) return true;
 
-      const linkedTagLabels = tags
-        .filter((t) => t.roleIds.includes(exp.id))
-        .map((t) => t.label);
+      const linkedTagLabels = COMPETENCY_TAGS.filter((t) =>
+        t.roleIds.includes(exp.id)
+      ).map((t) => t.label);
 
       const searchableCorpus = normalizeText(
         [
@@ -2816,7 +2729,7 @@ export default function App() {
 
       return searchableCorpus.includes(normalizedQuery);
     });
-  }, [searchQuery, tags, selectedTagIds, matchMode]);
+  }, [searchQuery, selectedTagIds, matchMode]);
 
   // Keep modal navigation synchronized with the currently visible (filtered) cards
   const activeModalList =
@@ -3054,7 +2967,7 @@ export default function App() {
                 </p>
               </div>
 
-              {/* CORE COMPETENCIES, KEYWORD SEARCH & CUSTOMIZABLE TAGS BAR */}
+              {/* CORE COMPETENCIES, KEYWORD SEARCH & READ-ONLY FILTER TAGS */}
               <div className="rounded-[26px] apple-glass-card p-5 sm:p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
@@ -3066,49 +2979,32 @@ export default function App() {
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    {selectedTagIds.length > 1 && (
-                      <div className="inline-flex items-center rounded-full bg-black/[0.05] p-0.5 text-[11px] font-medium">
-                        <button
-                          type="button"
-                          onClick={() => setMatchMode('any')}
-                          className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
-                            matchMode === 'any'
-                              ? 'bg-white text-[#1D1D1F] shadow-sm'
-                              : 'text-[#6E6E73]'
-                          }`}
-                        >
-                          Match Any
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setMatchMode('all')}
-                          className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
-                            matchMode === 'all'
-                              ? 'bg-white text-[#1D1D1F] shadow-sm'
-                              : 'text-[#6E6E73]'
-                          }`}
-                        >
-                          Match All
-                        </button>
-                      </div>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => setIsCustomizingTags((v) => !v)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
-                        isCustomizingTags
-                          ? 'bg-[#1D1D1F] text-white'
-                          : 'bg-black/[0.05] hover:bg-black/[0.09] text-[#1D1D1F]'
-                      }`}
-                    >
-                      <SlidersHorizontal className="w-3.5 h-3.5" />
-                      <span>
-                        {isCustomizingTags ? 'Done' : 'Customize Tags'}
-                      </span>
-                    </button>
-                  </div>
+                  {selectedTagIds.length > 1 && (
+                    <div className="inline-flex items-center rounded-full bg-black/[0.05] p-0.5 text-[11px] font-medium">
+                      <button
+                        type="button"
+                        onClick={() => setMatchMode('any')}
+                        className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                          matchMode === 'any'
+                            ? 'bg-white text-[#1D1D1F] shadow-sm'
+                            : 'text-[#6E6E73]'
+                        }`}
+                      >
+                        Match Any
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMatchMode('all')}
+                        className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                          matchMode === 'all'
+                            ? 'bg-white text-[#1D1D1F] shadow-sm'
+                            : 'text-[#6E6E73]'
+                        }`}
+                      >
+                        Match All
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Keyword Search Input */}
@@ -3135,7 +3031,7 @@ export default function App() {
 
                 {/* Suggested / Selectable Competency Tag Pills */}
                 <div className="flex flex-wrap items-center gap-2">
-                  {tags.map((tag) => {
+                  {COMPETENCY_TAGS.map((tag) => {
                     const isSelected = selectedTagIds.includes(tag.id);
                     return (
                       <button
@@ -3176,166 +3072,13 @@ export default function App() {
                     </button>
                   )}
                 </div>
-
-                {/* Tag Customization Drawer */}
-                {isCustomizingTags && (
-                  <div className="pt-4 border-t border-black/[0.07] space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-medium text-[#515154]">
-                        Add, rename, delete tags, or map them to specific roles:
-                      </p>
-                      <button
-                        type="button"
-                        onClick={handleResetTags}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#6E6E73] hover:text-[#1D1D1F] cursor-pointer"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        <span>Reset defaults</span>
-                      </button>
-                    </div>
-
-                    <form
-                      onSubmit={handleAddTag}
-                      className="flex items-center gap-2"
-                    >
-                      <input
-                        type="text"
-                        value={newTagLabel}
-                        onChange={(e) => setNewTagLabel(e.target.value)}
-                        placeholder="Create a new competency tag (e.g., Copywriting, Brand Strategy)..."
-                        className="flex-1 px-3.5 py-2 rounded-xl bg-white border border-black/[0.1] focus:border-[#4F46E5] outline-none text-xs sm:text-sm"
-                      />
-                      <button
-                        type="submit"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1D1D1F] hover:bg-[#333336] text-white text-xs font-medium transition-colors cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Add Tag</span>
-                      </button>
-                    </form>
-
-                    <div className="space-y-2">
-                      {tags.map((tag) => {
-                        const isEditing = editingTagId === tag.id;
-                        const isLinking = linkingTagId === tag.id;
-
-                        return (
-                          <div
-                            key={tag.id}
-                            className="rounded-xl bg-white/90 border border-black/[0.07] p-3 space-y-2.5"
-                          >
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              {isEditing ? (
-                                <div className="flex items-center gap-2 flex-1 min-w-[200px]">
-                                  <input
-                                    type="text"
-                                    value={editingTagValue}
-                                    onChange={(e) =>
-                                      setEditingTagValue(e.target.value)
-                                    }
-                                    onKeyDown={(e) => {
-                                      if (e.key === 'Enter') {
-                                        handleSaveEditTag(tag.id);
-                                      }
-                                      if (e.key === 'Escape') {
-                                        setEditingTagId(null);
-                                      }
-                                    }}
-                                    className="flex-1 px-2.5 py-1 rounded-lg border border-[#4F46E5] text-xs outline-none"
-                                    autoFocus
-                                  />
-                                  <button
-                                    type="button"
-                                    onClick={() => handleSaveEditTag(tag.id)}
-                                    className="px-2.5 py-1 rounded-lg bg-[#4F46E5] text-white text-xs font-medium cursor-pointer"
-                                  >
-                                    Save
-                                  </button>
-                                </div>
-                              ) : (
-                                <span className="text-xs sm:text-sm font-medium text-[#1D1D1F]">
-                                  {tag.label}
-                                </span>
-                              )}
-
-                              <div className="flex items-center gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setLinkingTagId(isLinking ? null : tag.id)
-                                  }
-                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
-                                    isLinking
-                                      ? 'bg-indigo-100 text-indigo-700'
-                                      : 'bg-black/[0.05] text-[#424245] hover:bg-black/[0.09]'
-                                  }`}
-                                >
-                                  {tag.roleIds.length} roles
-                                </button>
-
-                                {!isEditing && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleStartEditTag(tag)}
-                                    aria-label={`Rename ${tag.label}`}
-                                    className="p-1.5 rounded-lg hover:bg-black/[0.06] text-[#515154] cursor-pointer"
-                                  >
-                                    <Pencil className="w-3.5 h-3.5" />
-                                  </button>
-                                )}
-
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteTag(tag.id)}
-                                  aria-label={`Delete ${tag.label}`}
-                                  className="p-1.5 rounded-lg hover:bg-red-50 text-[#515154] hover:text-red-600 cursor-pointer"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            </div>
-
-                            {isLinking && (
-                              <div className="flex flex-wrap gap-2 pt-2 border-t border-black/[0.06]">
-                                {EXPERIENCES.map((exp) => {
-                                  const linked = tag.roleIds.includes(exp.id);
-                                  return (
-                                    <button
-                                      key={exp.id}
-                                      type="button"
-                                      onClick={() =>
-                                        handleToggleRoleLink(tag.id, exp.id)
-                                      }
-                                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
-                                        linked
-                                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                          : 'bg-[#F5F5F7] text-[#6E6E73] border border-black/[0.06]'
-                                      }`}
-                                    >
-                                      {linked && (
-                                        <Check className="w-3 h-3" />
-                                      )}
-                                      <span>
-                                        {exp.company} — {exp.role}
-                                      </span>
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
               </div>
 
               {/* DYNAMIC HOVER-EXPANDING EXPERIENCE CARDS (AUTO RE-NUMBERED 01, 02...) */}
               {filteredExperiences.length > 0 ? (
                 <div className="flex flex-col lg:flex-row gap-4 sm:gap-5 items-stretch">
                   {filteredExperiences.map((exp, idx) => {
-                    const matchedTags = tags.filter(
+                    const matchedTags = COMPETENCY_TAGS.filter(
                       (t) =>
                         selectedTagIds.includes(t.id) &&
                         t.roleIds.includes(exp.id)
@@ -3528,7 +3271,7 @@ export default function App() {
       <ResumePreviewModal
         isOpen={cvOpen}
         onClose={() => setCvOpen(false)}
-        tags={tags}
+        tags={COMPETENCY_TAGS}
         onNotify={(msg) => {
           setToast(msg);
           setTimeout(() => setToast(''), 2400);
