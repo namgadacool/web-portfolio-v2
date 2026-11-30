@@ -4063,6 +4063,951 @@ const DesignLightbox = ({
 };
 
 // ============================================================================
+// 5D-2. VIEW-ONLY PDF.JS CANVAS ENGINE, LIVE COVER PREVIEW & READER MODAL
+// (Renders decks & handbooks strictly to canvas — zero browser download/print UI)
+// ============================================================================
+
+const PDFJS_CDN_SCRIPT =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+const PDFJS_CDN_WORKER =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+let pdfJsLoadPromise = null;
+const pdfDocPromiseCache = new Map();
+
+const loadPdfJs = () => {
+  if (typeof window === 'undefined') {
+    return Promise.reject(new Error('Window unavailable'));
+  }
+  if (window.pdfjsLib) {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_CDN_WORKER;
+    return Promise.resolve(window.pdfjsLib);
+  }
+  if (pdfJsLoadPromise) return pdfJsLoadPromise;
+
+  pdfJsLoadPromise = new Promise((resolve, reject) => {
+    const existing = document.querySelector('script[data-pdfjs="true"]');
+    if (existing) {
+      existing.addEventListener('load', () => {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_CDN_WORKER;
+          resolve(window.pdfjsLib);
+        } else {
+          reject(new Error('PDF.js failed to initialize'));
+        }
+      });
+      existing.addEventListener('error', () =>
+        reject(new Error('Failed to load PDF.js'))
+      );
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = PDFJS_CDN_SCRIPT;
+    script.async = true;
+    script.dataset.pdfjs = 'true';
+    script.onload = () => {
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_CDN_WORKER;
+        resolve(window.pdfjsLib);
+      } else {
+        pdfJsLoadPromise = null;
+        reject(new Error('PDF.js global missing'));
+      }
+    };
+    script.onerror = () => {
+      pdfJsLoadPromise = null;
+      reject(new Error('PDF.js CDN load error'));
+    };
+    document.head.appendChild(script);
+  });
+
+  return pdfJsLoadPromise;
+};
+
+const getCachedPdfDocument = (src) => {
+  if (!src) return Promise.reject(new Error('Missing PDF source'));
+  if (pdfDocPromiseCache.has(src)) return pdfDocPromiseCache.get(src);
+
+  const promise = loadPdfJs()
+    .then((pdfjsLib) =>
+      pdfjsLib.getDocument({
+        url: src,
+        disableAutoFetch: false,
+        disableStream: false,
+      }).promise
+    )
+    .catch((err) => {
+      pdfDocPromiseCache.delete(src);
+      throw err;
+    });
+
+  pdfDocPromiseCache.set(src, promise);
+  return promise;
+};
+
+const PdfCoverPreview = ({
+  src,
+  title,
+  docKind = 'Document',
+  pageCount,
+  accent = '#EE0033',
+  accentSecondary = '#FDA4AF',
+}) => {
+  const canvasRef = useRef(null);
+  const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'fallback'
+
+  useEffect(() => {
+    let cancelled = false;
+    let renderTask = null;
+    setStatus('loading');
+
+    getCachedPdfDocument(src)
+      .then((pdfDoc) => {
+        if (cancelled) return null;
+        return pdfDoc.getPage(1);
+      })
+      .then((page) => {
+        if (cancelled || !page || !canvasRef.current) return null;
+        const canvas = canvasRef.current;
+        const ctx = canvas.getContext('2d', { alpha: false });
+        if (!ctx) return null;
+
+        const baseViewport = page.getViewport({ scale: 1 });
+        const targetWidth = 640;
+        const scale = Math.min(2, targetWidth / Math.max(baseViewport.width, 1));
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const viewport = page.getViewport({ scale: scale * dpr });
+
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+
+        renderTask = page.render({
+          canvasContext: ctx,
+          viewport,
+        });
+        return renderTask.promise;
+      })
+      .then(() => {
+        if (!cancelled) setStatus('ready');
+      })
+      .catch(() => {
+        if (!cancelled) setStatus('fallback');
+      });
+
+    return () => {
+      cancelled = true;
+      if (renderTask && typeof renderTask.cancel === 'function') {
+        try {
+          renderTask.cancel();
+        } catch {
+          // Ignore cancellation error
+        }
+      }
+    };
+  }, [src]);
+
+  return (
+    <div
+      className="relative w-full h-full overflow-hidden flex items-center justify-center bg-[#09090D]"
+      onContextMenu={(e) => e.preventDefault()}
+      style={{
+        backgroundImage:
+          status !== 'ready'
+            ? `radial-gradient(circle at 75% 25%, ${accent}38 0%, ${accentSecondary}14 44%, #09090D 100%)`
+            : undefined,
+      }}
+    >
+      <canvas
+        ref={canvasRef}
+        className={`w-full h-full object-contain transition-opacity duration-300 ${
+          status === 'ready' ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+
+      {status === 'loading' && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/65">
+          <Loader2 className="w-5 h-5 animate-spin text-[#F4EF81]" />
+          <span className="font-mono-tech text-[10px] tracking-wide">
+            Rendering cover preview...
+          </span>
+        </div>
+      )}
+
+      {status === 'fallback' && (
+        <div className="absolute inset-0 p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
+              style={{ backgroundColor: accentSecondary }}
+            >
+              {docKind}
+            </span>
+            {pageCount && (
+              <span className="font-mono-tech text-[10px] text-white/65">
+                {pageCount} pages
+              </span>
+            )}
+          </div>
+          <div className="mt-auto">
+            <FileText className="w-7 h-7 text-white/75 mb-2" />
+            <p className="font-syne text-sm sm:text-base font-bold text-white leading-snug">
+              {title}
+            </p>
+            <p className="mt-1 font-mono-tech text-[10px] text-white/50 truncate">
+              {src}
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
+  const isBooklet = (asset.pageCount || 0) >= 10;
+
+  return (
+    <div
+      className={`${
+        asset.span || 'sm:col-span-2'
+      } perf-card rounded-2xl overflow-hidden bg-[#101016] border border-white/12 hover:border-white/30 transition-all duration-300`}
+    >
+      <div className="grid grid-cols-1 lg:grid-cols-12">
+        {/* Live Page-1 Cover Preview */}
+        <button
+          type="button"
+          onClick={() => onOpenReader(asset, 1)}
+          className="lg:col-span-5 relative aspect-[16/10] lg:aspect-auto lg:min-h-[260px] w-full overflow-hidden group cursor-pointer text-left focus:outline-none border-b lg:border-b-0 lg:border-r border-white/10"
+        >
+          <PdfCoverPreview
+            src={asset.src}
+            title={asset.title}
+            docKind={asset.docKind}
+            pageCount={asset.pageCount}
+            accent={project?.accent}
+            accentSecondary={project?.accentSecondary}
+          />
+
+          <div className="absolute top-3 left-3 flex items-center gap-1.5">
+            <span
+              className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
+              style={{ backgroundColor: project?.accentSecondary || '#F4EF81' }}
+            >
+              {asset.pageCount} {isBooklet ? 'pages' : 'slides'}
+            </span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/15 font-mono-tech text-[10px] text-white/85">
+              <Lock className="w-2.5 h-2.5" />
+              <span>View only</span>
+            </span>
+          </div>
+
+          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#09090E]/85 border border-white/20 font-mono-tech text-[10px] font-semibold text-white group-hover:bg-white group-hover:text-[#08080A] transition-colors">
+            {isBooklet ? (
+              <BookOpen className="w-3 h-3" />
+            ) : (
+              <FileText className="w-3 h-3" />
+            )}
+            <span>Open reader</span>
+          </span>
+        </button>
+
+        {/* Specs + Quick-Jump Section Bookmarks */}
+        <div className="lg:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span
+                className="font-mono-tech text-[11px] font-semibold tracking-wide"
+                style={{ color: project?.accentSecondary || '#F4EF81' }}
+              >
+                {asset.docKind || 'Slide Deck'}
+              </span>
+              <span className="inline-flex items-center gap-1 font-mono-tech text-[10px] text-white/45">
+                <Lock className="w-3 h-3" />
+                <span>Protected preview</span>
+              </span>
+            </div>
+
+            <h4 className="font-syne text-lg sm:text-xl font-bold text-white text-balance">
+              {asset.title}
+            </h4>
+            <p className="mt-2 text-xs sm:text-sm text-white/70 leading-relaxed text-pretty">
+              {asset.caption}
+            </p>
+          </div>
+
+          {/* Quick Jump Section Pills */}
+          {asset.bookmarks && asset.bookmarks.length > 0 && (
+            <div className="space-y-2.5">
+              <p className="font-mono-tech text-[10px] tracking-wide text-white/45">
+                Quick jump to page
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {asset.bookmarks.map((bm) => (
+                  <button
+                    key={`${bm.page}-${bm.label}`}
+                    type="button"
+                    onClick={() => onOpenReader(asset, bm.page)}
+                    title={bm.note}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/15 border border-white/10 text-[11px] font-mono-tech text-white/85 transition-colors cursor-pointer"
+                  >
+                    <span className="text-white/45">
+                      P.{String(bm.page).padStart(2, '0')}
+                    </span>
+                    <span>{bm.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => onOpenReader(asset, 1)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-mono-tech text-xs font-bold text-[#08080A] transition-all hover:brightness-110 active:scale-[0.98] cursor-pointer"
+              style={{ backgroundColor: project?.accentSecondary || '#F4EF81' }}
+            >
+              {isBooklet ? (
+                <BookOpen className="w-3.5 h-3.5" />
+              ) : (
+                <FileText className="w-3.5 h-3.5" />
+              )}
+              <span>{isBooklet ? 'Open booklet reader' : 'Open slide deck'}</span>
+            </button>
+
+            <span className="font-mono-tech text-[10px] text-white/45">
+              Use ← → keys or swipe to flip pages
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const PdfDocumentModal = ({ docState, project, onClose }) => {
+  const asset = docState?.asset || null;
+  const isOpen = Boolean(asset);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [zoom, setZoom] = useState(1);
+  const [renderStatus, setRenderStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const canvasRef = useRef(null);
+  const stageRef = useRef(null);
+  const pdfDocRef = useRef(null);
+  const touchStartXRef = useRef(null);
+
+  const bookmarks = useMemo(() => asset?.bookmarks || [], [asset]);
+
+  const activeBookmark = useMemo(() => {
+    if (!bookmarks.length) return null;
+    let found = bookmarks[0];
+    for (let i = 0; i < bookmarks.length; i += 1) {
+      if (bookmarks[i].page <= currentPage) {
+        found = bookmarks[i];
+      }
+    }
+    return found;
+  }, [bookmarks, currentPage]);
+
+  // Load PDF document when modal opens
+  useEffect(() => {
+    if (!isOpen || !asset?.src) return;
+    let cancelled = false;
+    setCurrentPage(docState?.initialPage || 1);
+    setTotalPages(asset.pageCount || 1);
+    setZoom(1);
+    setRenderStatus('loading');
+    setErrorMessage('');
+    pdfDocRef.current = null;
+
+    getCachedPdfDocument(asset.src)
+      .then((pdfDoc) => {
+        if (cancelled) return;
+        pdfDocRef.current = pdfDoc;
+        setTotalPages(pdfDoc.numPages || asset.pageCount || 1);
+        setCurrentPage((prev) =>
+          Math.min(Math.max(1, prev), pdfDoc.numPages || 1)
+        );
+        setRenderStatus('ready');
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setRenderStatus('error');
+        setErrorMessage(
+          'Unable to render this PDF in the current preview environment. Deploy with public/viettel/ files to inspect every page.'
+        );
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, asset?.src, docState?.initialPage]);
+
+  // Render active page onto protected view-only <canvas>
+  useEffect(() => {
+    if (!isOpen || renderStatus !== 'ready' || !pdfDocRef.current) return;
+    let cancelled = false;
+    let renderTask = null;
+
+    const renderPage = async () => {
+      try {
+        const page = await pdfDocRef.current.getPage(currentPage);
+        if (cancelled || !canvasRef.current || !stageRef.current) return;
+
+        const canvas = canvasRef.current;
+        const ctx = canvas.getContext('2d', { alpha: false });
+        if (!ctx) return;
+
+        const baseVp = page.getViewport({ scale: 1 });
+        const containerW = Math.max(300, stageRef.current.clientWidth - 36);
+        const containerH = Math.max(260, stageRef.current.clientHeight - 36);
+        const fitScale = Math.min(
+          containerW / baseVp.width,
+          containerH / baseVp.height,
+          2.2
+        );
+        const displayScale = Math.max(0.35, fitScale * zoom);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const cssW = Math.floor(baseVp.width * displayScale);
+        const cssH = Math.floor(baseVp.height * displayScale);
+        const renderVp = page.getViewport({ scale: displayScale * dpr });
+
+        canvas.width = Math.floor(renderVp.width);
+        canvas.height = Math.floor(renderVp.height);
+        canvas.style.width = `${cssW}px`;
+        canvas.style.height = `${cssH}px`;
+
+        renderTask = page.render({
+          canvasContext: ctx,
+          viewport: renderVp,
+        });
+        await renderTask.promise;
+      } catch (err) {
+        if (!cancelled && err?.name !== 'RenderingCancelledException') {
+          setErrorMessage('Could not render this page.');
+        }
+      }
+    };
+
+    renderPage();
+
+    return () => {
+      cancelled = true;
+      if (renderTask && typeof renderTask.cancel === 'function') {
+        try {
+          renderTask.cancel();
+        } catch {
+          // Ignore cancellation error
+        }
+      }
+    };
+  }, [isOpen, renderStatus, currentPage, zoom]);
+
+  const goPage = useCallback(
+    (delta) => {
+      setCurrentPage((prev) =>
+        Math.min(Math.max(1, prev + delta), Math.max(1, totalPages))
+      );
+    },
+    [totalPages]
+  );
+
+  // Keyboard navigation + block save/print shortcuts while viewing protected decks
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && (e.key.toLowerCase() === 's' || e.key.toLowerCase() === 'p')) {
+        e.preventDefault();
+        return;
+      }
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') goPage(1);
+      if (e.key === 'ArrowLeft') goPage(-1);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose, goPage]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[85] flex flex-col bg-[#07070B]/98 text-white animate-modal-in select-none"
+      role="dialog"
+      aria-modal="true"
+      aria-label={asset.title}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      {/* Top Toolbar (View-Only: No Download / No Print / No Raw File Link) */}
+      <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-white/10 bg-[#0D0D12] shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <span
+            className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A] shrink-0"
+            style={{ backgroundColor: project?.accentSecondary || '#F4EF81' }}
+          >
+            <Lock className="w-3 h-3" />
+            <span>View only</span>
+          </span>
+          <div className="min-w-0">
+            <p className="font-syne text-sm sm:text-base font-bold text-white truncate">
+              {asset.title}
+            </p>
+            <p className="font-mono-tech text-[10px] text-white/50 truncate">
+              {project?.title} · Page {currentPage} of {totalPages}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.25).toFixed(2)))}
+            aria-label="Zoom out"
+            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <ZoomOut className="w-4 h-4" />
+          </button>
+          <span className="font-mono-tech text-[11px] text-white/75 w-11 text-center hidden sm:inline">
+            {Math.round(zoom * 100)}%
+          </span>
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.min(2, +(z + 0.25).toFixed(2)))}
+            aria-label="Zoom in"
+            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <ZoomIn className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close document reader"
+            className="ml-1 w-9 h-9 rounded-full bg-white/12 hover:bg-white/25 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Main Reader Body: Optional Bookmarks Sidebar + Canvas Stage */}
+      <div className="flex-1 flex min-h-0 overflow-hidden">
+        {bookmarks.length > 0 && (
+          <aside className="hidden lg:flex w-64 shrink-0 flex-col border-r border-white/10 bg-[#0B0B10] overflow-y-auto p-4 space-y-2">
+            <p className="font-mono-tech text-[10px] tracking-wide text-white/45 px-2 pb-1">
+              Sections
+            </p>
+            {bookmarks.map((bm) => {
+              const isActive = activeBookmark?.page === bm.page;
+              return (
+                <button
+                  key={`${bm.page}-${bm.label}`}
+                  type="button"
+                  onClick={() => setCurrentPage(bm.page)}
+                  className={`w-full text-left rounded-xl p-2.5 transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-white/12 border border-white/20 text-white'
+                      : 'hover:bg-white/[0.06] border border-transparent text-white/65'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 font-mono-tech text-[10px]">
+                    <span
+                      style={
+                        isActive
+                          ? { color: project?.accentSecondary || '#F4EF81' }
+                          : undefined
+                      }
+                    >
+                      P.{String(bm.page).padStart(2, '0')}
+                    </span>
+                  </div>
+                  <p className="text-xs font-semibold mt-0.5">{bm.label}</p>
+                  {bm.note && (
+                    <p className="text-[11px] text-white/50 mt-0.5 line-clamp-2 leading-snug">
+                      {bm.note}
+                    </p>
+                  )}
+                </button>
+              );
+            })}
+          </aside>
+        )}
+
+        {/* Canvas Viewport with Touch Swipe Support */}
+        <div
+          ref={stageRef}
+          onTouchStart={(e) => {
+            touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartXRef.current === null) return;
+            const endX = e.changedTouches?.[0]?.clientX ?? touchStartXRef.current;
+            const dx = endX - touchStartXRef.current;
+            touchStartXRef.current = null;
+            if (Math.abs(dx) > 48) {
+              goPage(dx < 0 ? 1 : -1);
+            }
+          }}
+          className="relative flex-1 overflow-auto flex items-center justify-center p-4 sm:p-6 bg-[#060609]"
+        >
+          {renderStatus === 'loading' && (
+            <div className="flex flex-col items-center gap-3 text-white/70">
+              <Loader2 className="w-7 h-7 animate-spin text-[#F4EF81]" />
+              <p className="font-mono-tech text-xs">Loading pages...</p>
+            </div>
+          )}
+
+          {renderStatus === 'error' && (
+            <div className="max-w-md rounded-2xl bg-[#111118] border border-white/15 p-6 text-center space-y-3">
+              <FileText className="w-8 h-8 mx-auto text-[#F4EF81]" />
+              <p className="font-syne text-base font-bold text-white">
+                {asset.title}
+              </p>
+              <p className="text-xs text-white/65 leading-relaxed">
+                {errorMessage}
+              </p>
+            </div>
+          )}
+
+          <canvas
+            ref={canvasRef}
+            className={`rounded-lg shadow-[0_24px_70px_rgba(0,0,0,0.85)] bg-white ${
+              renderStatus === 'ready' ? 'block' : 'hidden'
+            }`}
+          />
+        </div>
+      </div>
+
+      {/* Bottom Page Navigation Bar */}
+      <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-t border-white/10 bg-[#0D0D12] shrink-0">
+        <button
+          type="button"
+          disabled={currentPage <= 1}
+          onClick={() => goPage(-1)}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-35 text-xs font-mono-tech text-white transition-colors cursor-pointer"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          <span>Prev</span>
+        </button>
+
+        <div className="text-center min-w-0">
+          <p className="font-mono-tech text-xs font-semibold text-white">
+            {currentPage} / {totalPages}
+          </p>
+          {activeBookmark?.note && (
+            <p className="text-[11px] text-white/55 truncate max-w-md hidden sm:block">
+              {activeBookmark.label}: {activeBookmark.note}
+            </p>
+          )}
+        </div>
+
+        <button
+          type="button"
+          disabled={currentPage >= totalPages}
+          onClick={() => goPage(1)}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full disabled:opacity-35 text-xs font-mono-tech font-bold text-[#08080A] transition-all hover:brightness-110 cursor-pointer"
+          style={{ backgroundColor: project?.accentSecondary || '#F4EF81' }}
+        >
+          <span>Next</span>
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// 5D-3. ZERO-LAG YOUTUBE VIDEO CARDS & CINEMA MODAL (16:9 & 9:16 READY)
+// ============================================================================
+
+const DesignVideoCard = ({
+  video,
+  indexLabel,
+  compact = false,
+  onHover,
+  onPlay,
+}) => {
+  const ytId = useMemo(() => extractYouTubeId(video?.url), [video?.url]);
+  const thumbCandidates = useMemo(() => {
+    if (!ytId) return [];
+    return [
+      `https://i.ytimg.com/vi/${ytId}/maxresdefault.jpg`,
+      `https://i.ytimg.com/vi/${ytId}/sddefault.jpg`,
+      `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+    ];
+  }, [ytId]);
+
+  const [thumbIdx, setThumbIdx] = useState(0);
+  const activeThumb = thumbCandidates[thumbIdx];
+  const isVertical = video?.orientation === 'vertical';
+
+  useEffect(() => {
+    setThumbIdx(0);
+  }, [ytId]);
+
+  if (!video) return null;
+
+  return (
+    <article
+      role="button"
+      tabIndex={0}
+      onMouseEnter={() => onHover && onHover(video.accent)}
+      onClick={onPlay}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onPlay();
+        }
+      }}
+      className="perf-card group relative rounded-[24px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_64px_rgba(0,0,0,0.72)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81]"
+    >
+      {/* Thumbnail Stage (Loads lightweight YouTube thumbnail; iframe only mounts in modal) */}
+      <div
+        className={`relative w-full overflow-hidden bg-black ${
+          isVertical ? 'aspect-[9/16]' : 'aspect-video'
+        }`}
+      >
+        {activeThumb ? (
+          <img
+            src={activeThumb}
+            alt={video.title}
+            loading="lazy"
+            decoding="async"
+            onError={() => setThumbIdx((prev) => prev + 1)}
+            className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+          />
+        ) : (
+          <div
+            className="w-full h-full flex items-center justify-center"
+            style={{
+              background: `radial-gradient(circle at 50% 45%, ${
+                video.accent || '#EE0033'
+              }45 0%, #09090D 75%)`,
+            }}
+          >
+            <Film className="w-10 h-10 text-white/40" />
+          </div>
+        )}
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-black/35"
+        />
+
+        {/* Top Badges */}
+        <div className="absolute top-3.5 left-3.5 right-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {indexLabel && (
+              <span
+                className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
+                style={{ backgroundColor: video.accentSecondary || '#F4EF81' }}
+              >
+                {indexLabel}
+              </span>
+            )}
+            {video.orgBadge && (
+              <span className="px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
+                {video.orgBadge}
+              </span>
+            )}
+          </div>
+
+          {video.ownershipBadge && (
+            <span className="px-2.5 py-1 rounded-full bg-[#09090E]/85 border border-white/20 font-mono-tech text-[10px] font-semibold text-[#F4EF81]">
+              {video.ownershipBadge}
+            </span>
+          )}
+        </div>
+
+        {/* Center Play Trigger */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/95 group-hover:bg-[#F4EF81] text-[#08080A] flex items-center justify-center shadow-[0_14px_36px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:scale-110">
+            <Play className="w-6 h-6 fill-current ml-0.5" />
+          </span>
+        </div>
+      </div>
+
+      {/* Video Metadata */}
+      <div className={`${compact ? 'p-4 sm:p-5' : 'p-5 sm:p-6'} flex flex-col gap-3 flex-1`}>
+        <div>
+          <div className="flex items-center justify-between gap-2 font-mono-tech text-[11px] text-white/50 mb-1.5">
+            <span className="truncate">{video.role || video.program}</span>
+            <span className="shrink-0">{video.year}</span>
+          </div>
+          <h3 className="font-syne text-lg sm:text-xl font-extrabold text-white group-hover:text-[#F4EF81] transition-colors text-balance">
+            {video.title}
+          </h3>
+          {video.program && (
+            <p className="text-xs text-white/55 mt-0.5">{video.program}</p>
+          )}
+          <p className="mt-2.5 text-xs sm:text-sm text-white/70 leading-relaxed line-clamp-2 text-pretty">
+            {video.caption}
+          </p>
+        </div>
+
+        {video.deliverables && video.deliverables.length > 0 && (
+          <div className="pt-3 mt-auto border-t border-white/10 flex flex-wrap gap-1.5">
+            {video.deliverables.map((tag) => (
+              <span
+                key={tag}
+                className="px-2.5 py-1 rounded-full bg-white/[0.06] text-[10px] font-mono-tech text-white/75"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </article>
+  );
+};
+
+const VideoCinemaModal = ({
+  videos,
+  currentIndex,
+  contextLabel = 'Video Production',
+  onClose,
+  onNavigate,
+}) => {
+  const isOpen =
+    currentIndex !== null && Boolean(videos && videos[currentIndex]);
+  const video = isOpen ? videos[currentIndex] : null;
+  const ytId = useMemo(() => extractYouTubeId(video?.url), [video?.url]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight' && videos.length > 1) onNavigate(1);
+      if (e.key === 'ArrowLeft' && videos.length > 1) onNavigate(-1);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, videos?.length, onClose, onNavigate]);
+
+  if (!isOpen || !video) return null;
+
+  const isVertical = video.orientation === 'vertical';
+  const embedSrc = ytId
+    ? `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1`
+    : '';
+
+  return (
+    <div
+      className="fixed inset-0 z-[85] flex flex-col bg-black/96 text-white animate-modal-in"
+      role="dialog"
+      aria-modal="true"
+      aria-label={video.title}
+    >
+      {/* Top Cinema Bar */}
+      <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-4 border-b border-white/10 shrink-0">
+        <div className="min-w-0">
+          <p className="font-mono-tech text-[11px] tracking-wide text-white/55 truncate">
+            {contextLabel} · {video.program || video.year}
+          </p>
+          <p className="font-syne text-sm sm:text-base font-bold text-white truncate">
+            {video.title}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5 shrink-0">
+          {video.url && (
+            <a
+              href={video.url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 font-mono-tech text-[11px] text-white transition-colors"
+            >
+              <span className="hidden sm:inline">YouTube</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close video player"
+            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Responsive Player Stage */}
+      <div className="relative flex-1 flex items-center justify-center p-4 sm:p-8 min-h-0">
+        {videos.length > 1 && (
+          <button
+            type="button"
+            onClick={() => onNavigate(-1)}
+            aria-label="Previous video"
+            className="absolute left-3 sm:left-6 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-all cursor-pointer"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+        )}
+
+        <div
+          className={`w-full rounded-2xl overflow-hidden border border-white/15 bg-black shadow-[0_24px_80px_rgba(0,0,0,0.85)] ${
+            isVertical
+              ? 'max-w-[380px] aspect-[9/16] max-h-[76vh]'
+              : 'max-w-5xl aspect-video max-h-[76vh]'
+          }`}
+        >
+          {embedSrc ? (
+            <iframe
+              key={ytId}
+              src={embedSrc}
+              title={video.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              className="w-full h-full border-0"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-sm text-white/60">
+              Video link unavailable
+            </div>
+          )}
+        </div>
+
+        {videos.length > 1 && (
+          <button
+            type="button"
+            onClick={() => onNavigate(1)}
+            aria-label="Next video"
+            className="absolute right-3 sm:right-6 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-all cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        )}
+      </div>
+
+      {/* Bottom Film Credits Bar */}
+      <div className="px-5 sm:px-8 py-4 border-t border-white/10 bg-black/85 text-center shrink-0">
+        <div className="flex flex-wrap items-center justify-center gap-2 mb-1">
+          {video.ownershipBadge && (
+            <span className="px-2.5 py-0.5 rounded-full bg-[#F4EF81] text-[#08080A] font-mono-tech text-[10px] font-bold">
+              {video.ownershipBadge}
+            </span>
+          )}
+          <span className="font-mono-tech text-[11px] text-white/50">
+            {currentIndex + 1} / {videos.length}
+          </span>
+        </div>
+        <p className="text-xs sm:text-sm text-white/75 max-w-2xl mx-auto text-pretty">
+          {video.caption}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
 // 5D-4. INTERACTIVE NARRATIVE KEY VISUAL STAGES (NO-FREEZE + ADJACENT TOOLTIP)
 // ============================================================================
 
