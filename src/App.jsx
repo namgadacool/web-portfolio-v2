@@ -32,6 +32,8 @@ import {
   Layers,
   Maximize2,
   ExternalLink,
+  FileText,
+  BookOpen,
 } from 'lucide-react';
 
 // ============================================================================
@@ -324,14 +326,322 @@ const DESIGN_PROFILE = {
 const DESIGN_FILTER_CATEGORIES = [
   { id: 'all', label: 'ALL WORKS' },
   { id: 'branding-kv', label: 'BRANDING & KV' },
-  { id: 'posm-print', label: 'POSM & EDITORIAL' },
   { id: 'social', label: 'SOCIAL SYSTEMS' },
+  { id: 'posm-print', label: 'POSM & EDITORIAL' },
+  { id: 'decks-editorial', label: 'SLIDES & HANDBOOKS' },
 ];
 
 const CREATIVE_PROJECTS = [
   {
-    id: 'bullseye-in-s19ht',
+    id: 'viettel-ai-race-2026',
     number: '01',
+    orgBadge: 'VIETTEL GROUP',
+    title: 'VIETTEL AI RACE 2026',
+    subtitle: 'National AI Competition — Social Campaign & Press Deck',
+    client: 'Viettel Group · Employer Branding & Talent Acquisition',
+    role: 'Campaign Visuals · Social Media Design · Press Deck Layout',
+    year: '2026',
+    categories: ['branding-kv', 'social', 'decks-editorial'],
+    accent: '#EE0033',
+    accentSecondary: '#FF8A80',
+    coverSrc: '/viettel/viettelairace2026-post3.jpg',
+    coverFit: 'cover',
+    coverBg: '#120306',
+    coverLabel: 'Viettel AI Race 2026 — High-Velocity Campaign Key Visual',
+    summary:
+      'High-octane visual suite and 6-slide press conference deck for Viettel AI Race 2026 ("Together we can change")—mobilizing 2,893 contestants and 1,628 teams across 14 countries around a 780M VND prize pool.',
+    conceptNote:
+      'Built around kinetic race-track perspective, crimson telemetry lighting, and a human-meets-AI gesture motif. Every social format—from performance ads and NVIDIA H200 benefit breakdowns to technical notices and post-preliminary impact recaps—stays instantly legible under dense technical information.',
+    deliverables: [
+      'Performance Ads',
+      'Social Info-Graphics',
+      'Impact Recap Card',
+      '6-Slide Press Deck (PDF)',
+      'Competition Notices',
+    ],
+    palette: ['#EE0033', '#99001F', '#FF4D6D', '#FFFFFF', '#0D0406'],
+    chapters: [
+      {
+        index: '01',
+        title: 'Campaign Social & Performance Visual Suite',
+        description:
+          'Six high-contrast digital touchpoints guiding AI engineers from initial acquisition ads through finalist perks, Q&A channels, and preliminary impact recaps.',
+        layout: 'featured-grid',
+        assets: [
+          {
+            src: '/viettel/viettelairace2026-ads_post.jpg',
+            title: 'Acquisition Hero Ad — 780M VND Prize Pool',
+            caption:
+              'Conversion-focused square ad highlighting NLP, CV, and LLM tracks alongside QR registration and 30/07/2026 deadline.',
+            fit: 'cover',
+            bg: '#120306',
+            aspect: 'aspect-square',
+          },
+          {
+            src: '/viettel/viettelairace2026-post1.jpg',
+            title: 'Team Benefits — Semi-Finals & Da Nang Finals',
+            caption:
+              'Dual-column benefit infographic spotlighting dedicated NVIDIA H200 GPU allocation, real Viettel datasets, and fully sponsored Da Nang hackathon travel.',
+            fit: 'cover',
+            bg: '#120306',
+            aspect: 'aspect-square',
+          },
+          {
+            src: '/viettel/viettelairace2026-post5.jpg',
+            title: 'Journey Recap — From The Start',
+            caption:
+              'Data-driven milestone visual celebrating 2,893 contestants, 1,628 teams, 138 national/international awardees, and 14 participating countries.',
+            fit: 'cover',
+            bg: '#120306',
+            aspect: 'aspect-square',
+          },
+          {
+            src: '/viettel/viettelairace2026-post4.jpg',
+            title: 'Weekly Top-1 Milestone Reward Card',
+            caption:
+              'Bold 3D extruded Vietnamese display typography energizing mid-round leaderboard momentum during Week 02 & Week 03.',
+            fit: 'cover',
+            bg: '#120306',
+            aspect: 'aspect-square',
+          },
+          {
+            src: '/viettel/viettelairace2026-post3.jpg',
+            title: 'Official Q&A & Community Channels',
+            caption:
+              'Widescreen directional card routing contestants cleanly across the Competition Forum, Facebook Group, and Viettel Careers Fanpage.',
+            fit: 'cover',
+            bg: '#120306',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/9]',
+          },
+          {
+            src: '/viettel/viettelairace2026-post2.jpg',
+            title: 'Official Competition Integrity Notice',
+            caption:
+              'High-contrast clean white modal card framed by the signature human-robot visual motif for rapid formal announcements.',
+            fit: 'cover',
+            bg: '#120306',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/9]',
+          },
+        ],
+      },
+      {
+        index: '02',
+        title: 'Press Conference Presentation Deck (6 Slides)',
+        description:
+          'Interactive multi-slide deck crafted for media briefings and launch announcements—open the built-in Slide Studio or jump straight to any section below.',
+        layout: 'single',
+        assets: [
+          {
+            type: 'pdf',
+            docKind: 'PRESS SLIDE DECK',
+            pageCount: 6,
+            src: '/viettel/viettelairace2026-slides_show_hopbao.pdf',
+            title: 'Viettel AI Race 2026 — Official Press Conference Deck',
+            caption:
+              '6-slide widescreen presentation covering global eligibility, 3 flagship AI problem tracks (3D BTS Digital Twin, Medical AI Reasoning, LLM GPU Optimization), timeline, and 780M VND prize tiers.',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/9]',
+            bookmarks: [
+              {
+                page: 1,
+                label: 'Cover KV',
+                note: 'Viettel AI Race 2026 — Together we can change opening title slide.',
+              },
+              {
+                page: 2,
+                label: 'Eligibility',
+                note: 'Open globally to Individuals, Research Groups, and Organizations.',
+              },
+              {
+                page: 3,
+                label: '3 AI Tracks',
+                note: '01 3D BTS Digital Twin · 02 Medical Knowledge AI · 03 LLM Infrastructure Optimization.',
+              },
+              {
+                page: 4,
+                label: 'Timeline',
+                note: 'Full milestone roadmap from Registration (26/06) to Award Gala (11/09).',
+              },
+              {
+                page: 5,
+                label: '780M Prizes',
+                note: '3 First Prizes (200M VND each) & 9 Consolation Prizes (20M VND each).',
+              },
+              {
+                page: 6,
+                label: 'Register & QR',
+                note: '2-step team registration guide with scannable QR to competition.viettel.vn.',
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'viettel-talent-ecosystem',
+    number: '02',
+    orgBadge: 'VIETTEL GROUP',
+    title: 'VIETTEL TALENT ECOSYSTEM',
+    subtitle: '30-Page Program Handbook, Scholarship & VFC Closing Deck',
+    client: 'Viettel Group · Viettel Talent 2026 & VES',
+    role: 'Editorial Publication · Presentation Design · Key Visual Banner',
+    year: '2026',
+    categories: ['branding-kv', 'posm-print', 'decks-editorial'],
+    accent: '#E11D48',
+    accentSecondary: '#FDA4AF',
+    coverSrc: '/viettel/ves_scholarship-banner.jpg',
+    coverFit: 'cover',
+    coverBg: '#190509',
+    coverLabel: 'Viettel Excellence Scholarship & Talent 2026 Ecosystem',
+    summary:
+      'Long-form editorial design and executive presentation materials uniting Viettel’s flagship talent pathways—a 30-page Viettel Talent 2026 Handbook, the VFC Closing Ceremony LED deck, and the Viettel Excellence Scholarship banner.',
+    conceptNote:
+      'Balancing enterprise authority with youthful ambition: clean white-and-crimson corporate grids elevate dense curricula, speaker rosters (Google, Amazon, Microsoft, Adobe), and multi-year impact data (~21,000 VDT applications) into scannable, executive-ready reading experiences.',
+    deliverables: [
+      '30-Page Editorial Handbook',
+      'Closing Ceremony LED Slides',
+      'Scholarship Hero Banner',
+      'Infographic & Data Tables',
+    ],
+    palette: ['#EE0033', '#E11D48', '#1F2937', '#F3F4F6', '#FFFFFF'],
+    chapters: [
+      {
+        index: '01',
+        title: 'Flagship Publication — Viettel Talent 2026 Handbook (30 Pages)',
+        description:
+          'Complete multi-section editorial guidebook uniting Viettel Digital Talent (VDT) and Viettel Future Changemakers (VFC). Use the quick-jump bookmarks to inspect key spreads instantly.',
+        layout: 'single',
+        assets: [
+          {
+            type: 'pdf',
+            docKind: 'OFFICIAL HANDBOOK',
+            pageCount: 30,
+            src: '/viettel/vietteltalent-handbook.pdf',
+            title: 'Viettel Talent 2026 — Official Program Handbook',
+            caption:
+              '30-page comprehensive publication covering executive vision, 8 deep-tech tracks (VDT), 3 management tracks (VFC), global speaker rosters, 5 years of awarded tech initiatives, and alumni stories.',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/10]',
+            bookmarks: [
+              {
+                page: 1,
+                label: 'Cover & Intro',
+                note: 'Dual-pathway ecosystem map introducing VDT & VFC.',
+              },
+              {
+                page: 4,
+                label: "Chairman's Note",
+                note: 'Leadership vision statement from Chairman & CEO Lt. Gen. Tào Đức Thắng.',
+              },
+              {
+                page: 6,
+                label: 'Digital Talent',
+                note: 'Section 1 opener & overview of 8 core deep-tech training domains.',
+              },
+              {
+                page: 9,
+                label: 'Tech Syllabus',
+                note: '1,000+ training hours curriculum matrix across AI, Cloud, 5G, Semiconductor & Aerospace.',
+              },
+              {
+                page: 11,
+                label: 'Global Speakers',
+                note: 'International professors & senior engineers from Texas, Warwick, Google & TikTok.',
+              },
+              {
+                page: 14,
+                label: 'VDT Initiatives',
+                note: '5-year archive (2021–2025) of breakthrough student technology initiatives.',
+              },
+              {
+                page: 20,
+                label: 'VDT Impact',
+                note: '~21,000 applications, 19+ countries, ~2,000 trained talents & alumni stories.',
+              },
+              {
+                page: 21,
+                label: 'Changemakers',
+                note: 'Section 2: Viettel Future Changemakers (VFC) management trainee journey.',
+              },
+              {
+                page: 26,
+                label: 'VFC Mentors',
+                note: 'Product & strategy leaders from Viettel, Amazon, Adobe & Microsoft.',
+              },
+              {
+                page: 29,
+                label: 'Results & Outro',
+                note: '~6,000 VFC applications, 70+ trainees & closing brand manifesto.',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        index: '02',
+        title: 'Event Presentation — VFC Closing Ceremony Deck (3 Slides)',
+        description:
+          'Widescreen stage & LED presentation visuals designed for the Viettel Future Changemakers Closing Ceremony ("Shape the Future — Dẫn lối tương lai").',
+        layout: 'single',
+        assets: [
+          {
+            type: 'pdf',
+            docKind: 'STAGE SLIDE DECK',
+            pageCount: 3,
+            src: '/viettel/begiangvfc2024-slides_show.pdf',
+            title: 'Viettel Future Changemakers — Closing Ceremony LED Slides',
+            caption:
+              '3-slide high-impact visual deck pairing sliced portrait framing, typographic vision clouds, and flagship business KPI callouts (TV360, Virtual Assistant, Viettel Money).',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/9]',
+            bookmarks: [
+              {
+                page: 1,
+                label: 'Closing Hero',
+                note: 'Shape the Future title lockup with 6-panel sliced trainee portrait strip.',
+              },
+              {
+                page: 2,
+                label: 'Vision Collage',
+                note: 'Kinetic typographic word-cloud celebrating national digital transformation projects.',
+              },
+              {
+                page: 3,
+                label: 'Impact Metrics',
+                note: 'TV360 (400K users/mo), AI Virtual Assistant (4M interactions), Viettel Money (>100B VND).',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        index: '03',
+        title: 'Viettel Excellence Scholarship Key Visual',
+        description:
+          'Clean corporate hero banner built for web portals and talent outreach announcements.',
+        layout: 'single',
+        assets: [
+          {
+            src: '/viettel/ves_scholarship-banner.jpg',
+            title: 'Viettel Excellence Scholarship — Panoramic Hero Banner',
+            caption:
+              'Crisp white-and-crimson architectural banner spotlighting 15 international and 60 domestic scholarship grants.',
+            fit: 'cover',
+            bg: '#F8FAFC',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[21/8]',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'bullseye-in-s19ht',
+    number: '03',
+    orgBadge: 'FTU FORUM',
     title: 'BULLSEYE IN S19HT',
     subtitle: 'FTU Forum Gen 19 Recruitment Campaign',
     client: 'Foreign Trade University Student Forum',
@@ -490,7 +800,8 @@ const CREATIVE_PROJECTS = [
   },
   {
     id: 'nhts-ftu-2025',
-    number: '02',
+    number: '04',
+    orgBadge: 'FTU',
     title: 'NGÀY HỘI TUYỂN SINH FTU 2025',
     subtitle: 'Con Đường Ra Biển Lớn — Voyage to the Open Sea',
     client: 'Foreign Trade University · Admissions Counseling Day',
@@ -687,7 +998,8 @@ const CREATIVE_PROJECTS = [
   },
   {
     id: 'ftu-admissions-social',
-    number: '03',
+    number: '05',
+    orgBadge: 'FTU',
     title: 'FTU 2025 ADMISSIONS SYSTEM',
     subtitle: 'Official Brand Visuals & Social Media Suite',
     client: 'Foreign Trade University · Admissions Communications',
@@ -807,7 +1119,8 @@ const CREATIVE_PROJECTS = [
   },
   {
     id: 'ctv-nhts-station-63',
-    number: '04',
+    number: '06',
+    orgBadge: 'FTU',
     title: 'STATION 63 // TUYỂN CTV NHTS',
     subtitle: 'F1 Pit Stop Recruitment Key Visual',
     client: 'FTU Admissions Counseling Day 2024',
@@ -2625,6 +2938,460 @@ const DesignLightbox = ({
 };
 
 // ============================================================================
+// 5D-2. INTERACTIVE PDF SLIDE DECK & HANDBOOK READER (ZERO-LAG + BOOKMARKS)
+// ============================================================================
+
+const DesignPdfDeckCard = ({
+  asset,
+  project,
+  onOpenReader,
+}) => {
+  const [pdfAvailable, setPdfAvailable] = useState(null); // null | true | false
+
+  useEffect(() => {
+    let active = true;
+    if (!asset?.src) {
+      setPdfAvailable(false);
+      return;
+    }
+
+    fetch(asset.src, { method: 'HEAD' })
+      .then((res) => {
+        if (!active) return;
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        setPdfAvailable(res.ok && ct.includes('pdf'));
+      })
+      .catch(() => {
+        if (active) setPdfAvailable(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [asset?.src]);
+
+  const fileName = asset.src ? asset.src.split('/').pop() : '';
+  const isHandbook = (asset.pageCount || 0) >= 10;
+
+  return (
+    <div
+      className={`${
+        asset.span || ''
+      } group rounded-2xl overflow-hidden bg-[#0A0A0F] border border-white/12 hover:border-white/30 transition-all duration-300 flex flex-col`}
+    >
+      {/* Interactive Preview Stage */}
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => onOpenReader(asset, 1)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onOpenReader(asset, 1);
+          }
+        }}
+        className={`relative w-full ${
+          asset.aspect || 'aspect-[16/9]'
+        } overflow-hidden bg-[#07070A] cursor-pointer focus:outline-none`}
+      >
+        {pdfAvailable === true ? (
+          <>
+            <iframe
+              src={`${asset.src}#page=1&toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
+              title={asset.title}
+              tabIndex={-1}
+              className="w-full h-full border-0 pointer-events-none bg-white"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/45 transition-opacity duration-300 group-hover:from-black/80"
+            />
+          </>
+        ) : (
+          <div
+            className="relative w-full h-full flex flex-col justify-between p-6 sm:p-8 select-none"
+            style={{
+              backgroundColor: '#0B0A0F',
+              backgroundImage: `radial-gradient(circle at 82% 22%, ${project.accent}35 0%, ${project.accentSecondary}14 45%, transparent 72%)`,
+            }}
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-30"
+              style={{
+                backgroundImage:
+                  'linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)',
+                backgroundSize: '32px 32px',
+              }}
+            />
+            <div className="relative z-10 flex items-center justify-between gap-3">
+              <span className="font-mono-tech text-[10px] text-white/50 truncate">
+                /public/viettel/{fileName}
+              </span>
+            </div>
+
+            <div className="relative z-10 my-auto py-4 max-w-2xl">
+              <p
+                className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.18em] mb-2"
+                style={{ color: project.accentSecondary }}
+              >
+                {asset.docKind} · {asset.pageCount}{' '}
+                {isHandbook ? 'PAGES' : 'SLIDES'}
+              </p>
+              <h4 className="font-syne text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                {asset.title}
+              </h4>
+              <p className="mt-2.5 text-xs sm:text-sm text-white/65 leading-relaxed line-clamp-2">
+                {asset.caption}
+              </p>
+            </div>
+
+            <div className="relative z-10 flex items-center gap-2 font-mono-tech text-[11px] text-white/55">
+              <span>Interactive Reader Ready · Click to browse sections</span>
+            </div>
+          </div>
+        )}
+
+        {/* Top Badges */}
+        <div className="absolute top-4 left-4 z-10 flex flex-wrap items-center gap-2">
+          <span
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[#08080A]"
+            style={{ backgroundColor: project.accentSecondary }}
+          >
+            {isHandbook ? (
+              <BookOpen className="w-3 h-3" />
+            ) : (
+              <FileText className="w-3 h-3" />
+            )}
+            <span>{asset.docKind}</span>
+          </span>
+          <span className="px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
+            {asset.pageCount} {isHandbook ? 'PAGES' : 'SLIDES'}
+          </span>
+        </div>
+
+        {/* Center / Bottom-Right Launch Button */}
+        <div className="absolute bottom-4 right-4 z-10 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-[#08080A] group-hover:bg-[#F4EF81] font-mono-tech text-[11px] font-bold tracking-wider uppercase shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-200 group-hover:scale-[1.03]">
+          <Maximize2 className="w-3.5 h-3.5" />
+          <span>
+            {isHandbook ? 'OPEN BOOKLET READER' : 'OPEN SLIDE DECK'}
+          </span>
+        </div>
+      </div>
+
+      {/* Caption + 1-Click Quick-Jump Chapter Strip */}
+      <div className="p-4 sm:p-5 bg-[#101015] border-t border-white/[0.08] space-y-3.5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm sm:text-base font-semibold text-white">
+              {asset.title}
+            </p>
+            <p className="mt-1 text-xs text-white/60 leading-relaxed">
+              {asset.caption}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href={asset.src}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/12 font-mono-tech text-[10px] font-semibold text-white/85 transition-colors"
+            >
+              <ExternalLink className="w-3 h-3" />
+              <span>NEW TAB</span>
+            </a>
+            <a
+              href={asset.src}
+              download
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/12 font-mono-tech text-[10px] font-semibold text-white/85 transition-colors"
+            >
+              <Download className="w-3 h-3" />
+              <span>PDF</span>
+            </a>
+          </div>
+        </div>
+
+        {/* Quick-Jump Section Pills (Lets recruiters jump straight to key pages) */}
+        {asset.bookmarks?.length > 0 && (
+          <div className="pt-3 border-t border-white/[0.07]">
+            <p className="font-mono-tech text-[10px] uppercase tracking-wider text-white/40 mb-2">
+              QUICK JUMP TO SECTION:
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {asset.bookmarks.map((bm) => (
+                <button
+                  key={`${asset.src}-bm-${bm.page}`}
+                  type="button"
+                  onClick={() => onOpenReader(asset, bm.page)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-white/15 border border-white/10 hover:border-white/30 text-[11px] font-mono-tech text-white/80 hover:text-white transition-all cursor-pointer"
+                >
+                  <span
+                    className="font-bold"
+                    style={{ color: project.accentSecondary }}
+                  >
+                    P.{String(bm.page).padStart(2, '0')}
+                  </span>
+                  <span>{bm.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const PdfDocumentModal = ({ docState, project, onClose }) => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pdfAvailable, setPdfAvailable] = useState(null);
+
+  const doc = docState?.asset || null;
+  const totalPages = doc?.pageCount || 1;
+  const bookmarks = doc?.bookmarks || [];
+
+  useEffect(() => {
+    if (!docState?.asset) return;
+    setCurrentPage(docState.initialPage || 1);
+    setPdfAvailable(null);
+
+    let active = true;
+    fetch(docState.asset.src, { method: 'HEAD' })
+      .then((res) => {
+        if (!active) return;
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        setPdfAvailable(res.ok && ct.includes('pdf'));
+      })
+      .catch(() => {
+        if (active) setPdfAvailable(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [docState]);
+
+  useEffect(() => {
+    if (!doc) return;
+    const handleKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') {
+        setCurrentPage((p) => Math.min(totalPages, p + 1));
+      }
+      if (e.key === 'ArrowLeft') {
+        setCurrentPage((p) => Math.max(1, p - 1));
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [doc, totalPages, onClose]);
+
+  if (!doc) return null;
+
+  // Find the active chapter bookmark closest to (<=) currentPage
+  const activeBookmark =
+    [...bookmarks].reverse().find((bm) => bm.page <= currentPage) ||
+    bookmarks[0] ||
+    null;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[85] flex flex-col bg-[#060609]/98 backdrop-blur-xl text-white animate-modal-in"
+      role="dialog"
+      aria-modal="true"
+      aria-label={doc.title}
+    >
+      {/* Top Studio Control Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-7 py-3.5 border-b border-white/10 bg-[#0D0D12] shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <span
+            className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold uppercase text-[#08080A] shrink-0"
+            style={{ backgroundColor: project?.accentSecondary || '#F4EF81' }}
+          >
+            {doc.docKind}
+          </span>
+          <div className="truncate">
+            <p className="text-xs sm:text-sm font-semibold text-white truncate">
+              {doc.title}
+            </p>
+            <p className="font-mono-tech text-[10px] text-white/50 truncate">
+              {project?.title} · USE ← / → KEYS OR CHAPTERS TO NAVIGATE
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {/* Page Stepper */}
+          <div className="inline-flex items-center gap-1 rounded-full bg-white/[0.07] border border-white/12 p-1">
+            <button
+              type="button"
+              disabled={currentPage <= 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              aria-label="Previous page"
+              className="w-7 h-7 rounded-full hover:bg-white/15 disabled:opacity-30 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <span className="px-2.5 font-mono-tech text-[11px] font-semibold text-white/90 min-w-[68px] text-center">
+              {String(currentPage).padStart(2, '0')} /{' '}
+              {String(totalPages).padStart(2, '0')}
+            </span>
+            <button
+              type="button"
+              disabled={currentPage >= totalPages}
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              aria-label="Next page"
+              className="w-7 h-7 rounded-full hover:bg-white/15 disabled:opacity-30 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <a
+            href={doc.src}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 font-mono-tech text-[11px] font-semibold text-white transition-colors"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">FULLSCREEN TAB</span>
+          </a>
+
+          <a
+            href={doc.src}
+            download
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-[#08080A] font-mono-tech text-[11px] font-bold transition-all hover:brightness-110"
+            style={{ backgroundColor: project?.accentSecondary || '#F4EF81' }}
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">DOWNLOAD</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close PDF reader"
+            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Main Reader Split Layout: Chapter Outline Sidebar + Live PDF Stage */}
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+        {/* Chapter / Slide Navigator */}
+        {bookmarks.length > 0 && (
+          <aside className="lg:w-72 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0B0B10] p-3 sm:p-4 overflow-x-auto lg:overflow-y-auto shrink-0">
+            <p className="hidden lg:block font-mono-tech text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45 mb-3 px-2">
+              TABLE OF CONTENTS ({bookmarks.length})
+            </p>
+            <div className="flex lg:flex-col gap-1.5 min-w-max lg:min-w-0">
+              {bookmarks.map((bm) => {
+                const isActive = activeBookmark?.page === bm.page;
+                return (
+                  <button
+                    key={`toc-${bm.page}`}
+                    type="button"
+                    onClick={() => setCurrentPage(bm.page)}
+                    className={`text-left px-3 py-2.5 rounded-xl border transition-all cursor-pointer shrink-0 lg:shrink ${
+                      isActive
+                        ? 'bg-white/12 border-white/30 text-white'
+                        : 'bg-white/[0.02] hover:bg-white/[0.06] border-transparent text-white/65 hover:text-white'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="font-mono-tech text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/50"
+                        style={{
+                          color: isActive
+                            ? project?.accentSecondary || '#F4EF81'
+                            : 'rgba(255,255,255,0.6)',
+                        }}
+                      >
+                        P.{String(bm.page).padStart(2, '0')}
+                      </span>
+                      <span className="text-xs font-semibold whitespace-nowrap lg:whitespace-normal">
+                        {bm.label}
+                      </span>
+                    </div>
+                    <p className="hidden lg:block mt-1 text-[11px] text-white/50 leading-snug line-clamp-2">
+                      {bm.note}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+        )}
+
+        {/* PDF Viewing Stage */}
+        <div className="flex-1 flex flex-col bg-[#14141A] p-3 sm:p-5 min-h-0">
+          <div className="relative flex-1 rounded-2xl overflow-hidden border border-white/12 bg-[#09090D] shadow-2xl">
+            {pdfAvailable === true ? (
+              <iframe
+                key={`${doc.src}-page-${currentPage}`}
+                src={`${doc.src}#page=${currentPage}&view=FitH&toolbar=1`}
+                title={`${doc.title} — Page ${currentPage}`}
+                className="w-full h-full border-0 bg-white"
+              />
+            ) : pdfAvailable === null ? (
+              <div className="w-full h-full flex items-center justify-center font-mono-tech text-xs text-white/55">
+                LOADING DOCUMENT VIEWER...
+              </div>
+            ) : (
+              /* Clean Interactive Chapter Summary Fallback when previewed outside local/Vercel host */
+              <div
+                className="w-full h-full flex flex-col items-center justify-center text-center p-6 sm:p-10"
+                style={{
+                  backgroundImage: `radial-gradient(circle at 50% 35%, ${
+                    project?.accent || '#EE0033'
+                  }28 0%, transparent 65%)`,
+                }}
+              >
+                <span
+                  className="px-3 py-1 rounded-full font-mono-tech text-[11px] font-bold text-[#08080A] mb-4"
+                  style={{
+                    backgroundColor: project?.accentSecondary || '#F4EF81',
+                  }}
+                >
+                  PAGE {String(currentPage).padStart(2, '0')} /{' '}
+                  {String(totalPages).padStart(2, '0')}
+                </span>
+                <h3 className="font-syne text-2xl sm:text-3xl font-extrabold text-white max-w-xl">
+                  {activeBookmark ? activeBookmark.label : doc.title}
+                </h3>
+                <p className="mt-3 text-sm text-white/75 max-w-lg leading-relaxed">
+                  {activeBookmark ? activeBookmark.note : doc.caption}
+                </p>
+                <p className="mt-6 px-4 py-2 rounded-full bg-white/[0.06] border border-white/10 font-mono-tech text-[11px] text-white/60">
+                  Live multi-page PDF renders automatically once{' '}
+                  <span className="text-white">{doc.src.split('/').pop()}</span>{' '}
+                  is inside <span className="text-white">public/viettel/</span>
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tech text-white/50 px-1">
+            <span>
+              {activeBookmark
+                ? `SECTION: ${activeBookmark.label.toUpperCase()} — ${activeBookmark.note}`
+                : doc.caption}
+            </span>
+            <span className="shrink-0">
+              TIP: ON MOBILE, TAP &quot;FULLSCREEN TAB&quot; FOR NATIVE PINCH-ZOOM
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+};
+
+// ============================================================================
 // 5E. AGENCY-GRADE DESIGN CASE STUDY MODAL (PORTAL CENTERED — NEVER SINKS)
 // ============================================================================
 
@@ -2639,29 +3406,38 @@ const CreativeProjectModal = ({
   const scrollRef = useRef(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState(null);
+  const [activePdfState, setActivePdfState] = useState(null);
 
-  const allAssets = useMemo(() => {
+  const allImageAssets = useMemo(() => {
     if (!project) return [];
     const list = [];
     project.chapters.forEach((chapter) => {
       chapter.assets.forEach((asset) => {
-        list.push({
-          ...asset,
-          chapterTitle: `${chapter.index} // ${chapter.title}`,
-        });
+        if (asset.type !== 'pdf') {
+          list.push({
+            ...asset,
+            chapterTitle: `${chapter.index} // ${chapter.title}`,
+          });
+        }
       });
     });
     return list;
+  }, [project]);
+
+  const totalAssetsCount = useMemo(() => {
+    if (!project) return 0;
+    return project.chapters.reduce((sum, ch) => sum + ch.assets.length, 0);
   }, [project]);
 
   useEffect(() => {
     if (!project) return;
     setScrollProgress(0);
     setLightboxIndex(null);
+    setActivePdfState(null);
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
 
     const handleKey = (e) => {
-      if (lightboxIndex !== null) return;
+      if (lightboxIndex !== null || activePdfState !== null) return;
       if (e.key === 'Escape') onClose();
     };
 
@@ -2671,7 +3447,7 @@ const CreativeProjectModal = ({
       window.removeEventListener('keydown', handleKey);
       document.body.style.overflow = '';
     };
-  }, [project, lightboxIndex, onClose]);
+  }, [project, lightboxIndex, activePdfState, onClose]);
 
   if (!project) return null;
 
@@ -2683,14 +3459,14 @@ const CreativeProjectModal = ({
   };
 
   const openAssetInLightbox = (src) => {
-    const idx = allAssets.findIndex((a) => a.src === src);
+    const idx = allImageAssets.findIndex((a) => a.src === src);
     if (idx >= 0) setLightboxIndex(idx);
   };
 
   const navigateLightbox = (delta) => {
     setLightboxIndex((prev) => {
-      if (prev === null || allAssets.length <= 1) return prev;
-      return (prev + delta + allAssets.length) % allAssets.length;
+      if (prev === null || allImageAssets.length <= 1) return prev;
+      return (prev + delta + allImageAssets.length) % allImageAssets.length;
     });
   };
 
@@ -2733,7 +3509,7 @@ const CreativeProjectModal = ({
                   {project.title}
                 </p>
                 <p className="font-mono-tech text-[10px] sm:text-[11px] text-white/55 truncate">
-                  {project.client} · {allAssets.length} CURATED ASSETS
+                  {project.client} · {totalAssetsCount} CURATED ASSETS
                 </p>
               </div>
             </div>
@@ -2867,48 +3643,62 @@ const CreativeProjectModal = ({
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {chapter.assets.map((asset) => (
-                      <figure
-                        key={asset.src}
-                        className={`${
-                          asset.span || ''
-                        } group rounded-2xl overflow-hidden bg-[#060609] border border-white/10 hover:border-white/30 transition-all duration-300 flex flex-col`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => openAssetInLightbox(asset.src)}
-                          className={`relative w-full ${
-                            asset.aspect || 'aspect-[16/10]'
-                          } overflow-hidden cursor-zoom-in text-left focus:outline-none`}
+                    {chapter.assets.map((asset) =>
+                      asset.type === 'pdf' ? (
+                        <DesignPdfDeckCard
+                          key={asset.src}
+                          asset={asset}
+                          project={project}
+                          onOpenReader={(pdfAsset, page) =>
+                            setActivePdfState({
+                              asset: pdfAsset,
+                              initialPage: page || 1,
+                            })
+                          }
+                        />
+                      ) : (
+                        <figure
+                          key={asset.src}
+                          className={`${
+                            asset.span || ''
+                          } group rounded-2xl overflow-hidden bg-[#060609] border border-white/10 hover:border-white/30 transition-all duration-300 flex flex-col`}
                         >
-                          <div className="w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]">
-                            <DesignAssetImage
-                              src={asset.src}
-                              alt={asset.title}
-                              projectId={project.id}
-                              accent={project.accent}
-                              accentSecondary={project.accentSecondary}
-                              fit={asset.fit || 'cover'}
-                              bg={asset.bg || '#000000'}
-                            />
-                          </div>
+                          <button
+                            type="button"
+                            onClick={() => openAssetInLightbox(asset.src)}
+                            className={`relative w-full ${
+                              asset.aspect || 'aspect-[16/10]'
+                            } overflow-hidden cursor-zoom-in text-left focus:outline-none`}
+                          >
+                            <div className="w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]">
+                              <DesignAssetImage
+                                src={asset.src}
+                                alt={asset.title}
+                                projectId={project.id}
+                                accent={project.accent}
+                                accentSecondary={project.accentSecondary}
+                                fit={asset.fit || 'cover'}
+                                bg={asset.bg || '#000000'}
+                              />
+                            </div>
 
-                          <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/20 font-mono-tech text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                            <Maximize2 className="w-3 h-3" />
-                            <span>INSPECT</span>
-                          </span>
-                        </button>
+                            <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/20 font-mono-tech text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                              <Maximize2 className="w-3 h-3" />
+                              <span>INSPECT</span>
+                            </span>
+                          </button>
 
-                        <figcaption className="px-4 py-3.5 bg-[#101015] border-t border-white/[0.07]">
-                          <p className="text-xs sm:text-sm font-semibold text-white">
-                            {asset.title}
-                          </p>
-                          <p className="mt-1 text-xs text-white/60 leading-relaxed">
-                            {asset.caption}
-                          </p>
-                        </figcaption>
-                      </figure>
-                    ))}
+                          <figcaption className="px-4 py-3.5 bg-[#101015] border-t border-white/[0.07]">
+                            <p className="text-xs sm:text-sm font-semibold text-white">
+                              {asset.title}
+                            </p>
+                            <p className="mt-1 text-xs text-white/60 leading-relaxed">
+                              {asset.caption}
+                            </p>
+                          </figcaption>
+                        </figure>
+                      )
+                    )}
                   </div>
                 </section>
               ))}
@@ -2945,11 +3735,17 @@ const CreativeProjectModal = ({
       </div>
 
       <DesignLightbox
-        assets={allAssets}
+        assets={allImageAssets}
         currentIndex={lightboxIndex}
         project={project}
         onClose={() => setLightboxIndex(null)}
         onNavigate={navigateLightbox}
+      />
+
+      <PdfDocumentModal
+        docState={activePdfState}
+        project={project}
+        onClose={() => setActivePdfState(null)}
       />
     </>,
     document.body
@@ -3235,10 +4031,19 @@ const CreativePortfolioView = ({
           {/* Uniform 2-Column Grid with Identical 16:9 Full-Bleed Preview Cards */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
             {visibleProjects.map((project, idx) => {
-              const assetCount = project.chapters.reduce(
-                (sum, ch) => sum + ch.assets.length,
-                0
+              const allProjectAssets = project.chapters.flatMap(
+                (ch) => ch.assets
               );
+              const pdfCount = allProjectAssets.filter(
+                (a) => a.type === 'pdf'
+              ).length;
+              const imgCount = allProjectAssets.length - pdfCount;
+              const assetBadgeText =
+                pdfCount > 0
+                  ? `${imgCount} VISUALS · ${pdfCount} ${
+                      pdfCount > 1 ? 'DECKS' : 'DECK'
+                    }`
+                  : `${allProjectAssets.length} ASSETS`;
               const gridSpan =
                 visibleProjects.length === 1
                   ? 'md:col-span-12'
@@ -3274,20 +4079,20 @@ const CreativePortfolioView = ({
                       />
                     </div>
 
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/65 to-transparent"
-                    />
-
-                    <div className="absolute top-4 left-4 flex items-center gap-2">
+                    <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
                       <span
                         className="px-2.5 py-1 rounded-full font-mono-tech text-[11px] font-bold text-[#08080A]"
                         style={{ backgroundColor: project.accentSecondary }}
                       >
                         {formatIndex(idx)}
                       </span>
-                      <span className="px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 font-mono-tech text-[10px] text-white/90">
-                        {assetCount} ASSETS
+                      {project.orgBadge && (
+                        <span className="px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
+                          {project.orgBadge}
+                        </span>
+                      )}
+                      <span className="px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 font-mono-tech text-[10px] text-white/85">
+                        {assetBadgeText}
                       </span>
                     </div>
 
