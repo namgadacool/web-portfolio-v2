@@ -5,6 +5,7 @@ import React, {
   useMemo,
   useCallback,
 } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Download,
   Mail,
@@ -34,7 +35,7 @@ import {
 } from 'lucide-react';
 
 // ============================================================================
-// 1. DATA LAYER (SINGLE SOURCE OF TRUTH — EDIT HERE WITHOUT TOUCHING UI CODE)
+// 1. DATA LAYER (ORIGINAL BUSINESS MINIMAL DATA — 100% PRESERVED)
 // ============================================================================
 
 const PROFILE = {
@@ -43,7 +44,7 @@ const PROFILE = {
   initials: 'LN',
   title: 'Digital Marketing & Recruitment Marketing',
   location: 'Ngõ Trạm, Hoàn Kiếm, Hà Nội',
-  // Đã liên kết trực tiếp với file public/Resume_HoangNamLe.pdf trên máy bạn.
+  // Liên kết trực tiếp với file public/Resume_HoangNamLe.pdf trên máy bạn.
   // Khi chạy trên máy/Vercel sẽ tải thẳng bản CV gốc; ở chế độ sandbox tự fallback sang PDF A4.
   resumePdfUrl: '/Resume_HoangNamLe.pdf',
   resumeFileName: 'Resume_HoangNamLe.pdf',
@@ -106,7 +107,7 @@ const COMPETENCY_TAGS = [
   },
 ];
 
-// Core Work Experiences strictly from CV (no unrequested job-interest grouping)
+// Core Work Experiences strictly from CV
 const EXPERIENCES = [
   {
     id: 'viettel-group',
@@ -280,8 +281,9 @@ const EXPERIENCES = [
 
 // ============================================================================
 // 1B. REAL DESIGN PORTFOLIO DATA — NAM HOANG (2024–2025 CURATED ARCHIVE)
-// Đã khớp trực tiếp với thư mục: my-portfolio/public/forum/*.png
-// Tự động fallback sang .jpg / .webp nếu có file khác đuôi bên dưới.
+// Includes the 4 new final KV files:
+//   bullseye-kv-back.jpg, bullseye-kv-avt.jpg, nhts2025-kv-back.jpg, nhts2025-kv-avt.jpg
+// All 4 project preview covers are consistently full-bleed 16:9!
 // ============================================================================
 
 const DESIGN_PROFILE = {
@@ -338,10 +340,10 @@ const CREATIVE_PROJECTS = [
     categories: ['branding-kv', 'posm-print', 'social'],
     accent: '#E71024',
     accentSecondary: '#F4EF81',
-    coverSrc: '/forum/bullseye-flyer.png',
-    coverFit: 'contain',
+    coverSrc: '/forum/bullseye-kv-back.jpg',
+    coverFit: 'cover',
     coverBg: '#09090D',
-    coverLabel: 'Tri-Fold Recruitment Brochure & Full Mecha Identity',
+    coverLabel: 'Bullseye in S19HT — Final Recruitment Key Visual Cover',
     summary:
       'High-energy mecha-meets-darts visual identity for the 19th generation recruitment of FTU Forum—translating "Bullseye" and "Triple 19" into custom hero illustration, typography, merch, and social rollout.',
     conceptNote:
@@ -354,15 +356,33 @@ const CREATIVE_PROJECTS = [
       'Social Campaign & Booth',
     ],
     palette: ['#E71024', '#EEBA4C', '#F4EF81', '#1D3557', '#0A0B0E'],
-    spanClass: 'md:col-span-7',
     chapters: [
       {
         index: '01',
-        title: 'Anatomy of the Key Visual',
+        title: 'Final Key Visuals & Craft Anatomy',
         description:
-          'Every element in the hero composition was crafted in vector from scratch—balancing Super Sentai typographic punch with dynamic mecha storytelling.',
+          'Complete campaign key visuals paired with every vector-illustrated component crafted from scratch—balancing Super Sentai typographic punch with dynamic mecha storytelling.',
         layout: 'featured-grid',
         assets: [
+          {
+            src: '/forum/bullseye-kv-back.jpg',
+            title: 'Widescreen Recruitment Key Visual Cover',
+            caption:
+              'Final campaign banner uniting the RX-78 mecha hero, shattered dartboard, and 4-stage recruitment timeline.',
+            fit: 'cover',
+            bg: '#08080C',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/9]',
+          },
+          {
+            src: '/forum/bullseye-kv-avt.jpg',
+            title: 'Square Key Visual & Event Avatar',
+            caption:
+              'High-impact square hero lockup engineered for Facebook/Instagram announcements and mobile event feeds.',
+            fit: 'cover',
+            bg: '#08080C',
+            aspect: 'aspect-square',
+          },
           {
             src: '/forum/bullseye-kv-text.png',
             title: 'Custom Event Wordmark',
@@ -370,8 +390,7 @@ const CREATIVE_PROJECTS = [
               'Inspired by Super Sentai Gaoranger lettering with a stylized dart replacing the apostrophe in a red-orange-yellow palette.',
             fit: 'contain',
             bg: '#08080C',
-            span: 'sm:col-span-2',
-            aspect: 'aspect-[16/7]',
+            aspect: 'aspect-square',
           },
           {
             src: '/forum/bullseye-kv-nhanvat.png',
@@ -480,10 +499,10 @@ const CREATIVE_PROJECTS = [
     categories: ['branding-kv', 'posm-print'],
     accent: '#38BDF8',
     accentSecondary: '#F97316',
-    coverSrc: '/forum/nhts2025-backdrop.png',
-    coverFit: 'contain',
+    coverSrc: '/forum/nhts2025-kv-back.jpg',
+    coverFit: 'cover',
     coverBg: '#080B12',
-    coverLabel: 'L-Shaped Event Backdrop & Full 2025 Admissions Identity',
+    coverLabel: 'Ngày Hội Tuyển Sinh FTU 2025 — Final Key Visual Cover',
     summary:
       "Full event visual identity for FTU's largest annual admissions day—centered on a container ship sailing toward global horizons, spanning stage backdrops, a multi-page admissions handbook, signage, and merch.",
     conceptNote:
@@ -496,24 +515,32 @@ const CREATIVE_PROJECTS = [
       'Stationery & Avatar Frame',
     ],
     palette: ['#EF4444', '#F97316', '#3B82F6', '#38BDF8', '#F8FAFC'],
-    spanClass: 'md:col-span-5',
     chapters: [
       {
         index: '01',
-        title: 'Key Visual Architecture',
+        title: 'Final Key Visuals & Architecture',
         description:
           'Bold Gotham Black typography wrapped in shimmering crystal rings paired with a custom-illustrated ocean vessel cutting across open waters.',
         layout: 'featured-grid',
         assets: [
           {
-            src: '/forum/nhts2025-backdrop.png',
-            title: 'L-Shaped Main Check-In Backdrop',
+            src: '/forum/nhts2025-kv-back.jpg',
+            title: 'Widescreen Event Key Visual Cover',
             caption:
-              'Spatial wrap separating the hero vessel illustration from schedule logistics for crisp campus wayfinding and photo moments.',
-            fit: 'contain',
+              'Final panoramic key visual uniting the crimson container ship, cable-stayed bridge horizon, and 30/03/2025 event lockup.',
+            fit: 'cover',
             bg: '#080B12',
             span: 'sm:col-span-2',
-            aspect: 'aspect-[16/10]',
+            aspect: 'aspect-[16/9]',
+          },
+          {
+            src: '/forum/nhts2025-kv-avt.jpg',
+            title: 'Square Key Visual & Event Avatar',
+            caption:
+              'Centered square key visual framed with official FTU crests for social announcements and event profile launches.',
+            fit: 'cover',
+            bg: '#080B12',
+            aspect: 'aspect-square',
           },
           {
             src: '/forum/nhts2025-kv-text.png',
@@ -522,13 +549,22 @@ const CREATIVE_PROJECTS = [
               'Gotham Black title lockup energized with coral-to-orange gradients and iridescent semi-circular rings.',
             fit: 'contain',
             bg: '#080B12',
-            aspect: 'aspect-[16/10]',
+            aspect: 'aspect-square',
           },
           {
             src: '/forum/nhts2025-kv-ship.png',
             title: 'Hero Container Ship Illustration',
             caption:
               'Vector-illustrated crimson hull carrying multi-colored containers symbolizing FTU’s diverse academic faculties.',
+            fit: 'contain',
+            bg: '#080B12',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/nhts2025-backdrop.png',
+            title: 'L-Shaped Main Check-In Backdrop',
+            caption:
+              'Spatial wrap separating the hero vessel illustration from schedule logistics for crisp campus wayfinding and photo moments.',
             fit: 'contain',
             bg: '#080B12',
             aspect: 'aspect-[16/10]',
@@ -676,7 +712,6 @@ const CREATIVE_PROJECTS = [
       'K64 Community Launch',
     ],
     palette: ['#DC2626', '#EF4444', '#FCA5A5', '#FFFFFF', '#18181B'],
-    spanClass: 'md:col-span-5',
     chapters: [
       {
         index: '01',
@@ -782,7 +817,9 @@ const CREATIVE_PROJECTS = [
     accent: '#FACC15',
     accentSecondary: '#EF4444',
     coverSrc: '/forum/kv-ctv_back.png',
-    coverFit: 'contain',
+    coverFit: 'cover',
+    // Subtle zoom crops out the black margin baked inside kv-ctv_back.png so all 4 cards bleed edge-to-edge identically
+    coverImgClass: 'scale-[1.24]',
     coverBg: '#09090D',
     coverLabel: 'Top-Down Formula 1 Pit Stop Recruitment Key Visual',
     summary:
@@ -796,7 +833,6 @@ const CREATIVE_PROJECTS = [
       'Custom Racing Wordmark',
     ],
     palette: ['#E11D48', '#FACC15', '#3B82F6', '#1E1B2E', '#FFFFFF'],
-    spanClass: 'md:col-span-7',
     chapters: [
       {
         index: '01',
@@ -871,6 +907,12 @@ const AppleStyleSystem = () => (
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
     }
 
     .apple-glass {
@@ -1027,7 +1069,7 @@ const AppleStyleSystem = () => (
       }
       100% {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: none;
       }
     }
 
@@ -1062,8 +1104,9 @@ const AppleStyleSystem = () => (
       animation: portalProgressBar 460ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
     }
 
+    /* Using backwards fill so no lingering transform creates a containing block for fixed elements */
     .animate-mode-in {
-      animation: modeEntrance 540ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: modeEntrance 540ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
     }
 
     .switch-sheen::after {
@@ -1088,14 +1131,9 @@ const AppleStyleSystem = () => (
 );
 
 // ============================================================================
-// 3. REAL A4 PDF GENERATOR & CLEAN IFRAME PRINT ENGINE (NO CLIPPED/BLANK PAGES)
+// 3. REAL A4 PDF GENERATOR & CLEAN IFRAME PRINT ENGINE (ORIGINAL PRESERVED)
 // ============================================================================
 
-/**
- * Wraps a JPEG byte stream into a spec-compliant single-page A4 PDF 1.4 file.
- * Byte offsets are calculated on exact Uint8Array lengths so the file opens
- * cleanly in macOS Preview, Chrome, Edge, iOS, Android, and Adobe Acrobat.
- */
 function buildSinglePageA4Pdf(jpegBytes, imgWidth, imgHeight) {
   const encoder = new TextEncoder();
   const pageWidth = 595.28; // A4 width in pt
@@ -1115,27 +1153,22 @@ function buildSinglePageA4Pdf(jpegBytes, imgWidth, imgHeight) {
     byteOffset += bytes.length;
   };
 
-  const offsets = [0]; // Object 0 is always free
+  const offsets = [0];
 
-  // PDF 1.4 Header + binary marker
   pushStr('%PDF-1.4\n');
   pushBytes(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
 
-  // 1: Catalog
   offsets.push(byteOffset);
   pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
 
-  // 2: Pages
   offsets.push(byteOffset);
   pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
 
-  // 3: Single A4 Page
   offsets.push(byteOffset);
   pushStr(
     `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
   );
 
-  // 4: High-resolution JPEG Image XObject
   offsets.push(byteOffset);
   pushStr(
     `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgWidth} /Height ${imgHeight} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
@@ -1143,7 +1176,6 @@ function buildSinglePageA4Pdf(jpegBytes, imgWidth, imgHeight) {
   pushBytes(jpegBytes);
   pushStr('\nendstream\nendobj\n');
 
-  // 5: Page Content Stream (renders image edge-to-edge on A4 canvas)
   const contentStr = `q\n${pageWidth} 0 0 ${pageHeight} 0 0 cm\n/Im0 Do\nQ\n`;
   const contentBytes = encoder.encode(contentStr);
   offsets.push(byteOffset);
@@ -1151,7 +1183,6 @@ function buildSinglePageA4Pdf(jpegBytes, imgWidth, imgHeight) {
   pushBytes(contentBytes);
   pushStr('endstream\nendobj\n');
 
-  // Cross-reference table
   const xrefOffset = byteOffset;
   pushStr(`xref\n0 ${offsets.length}\n`);
   pushStr('0000000000 65535 f \n');
@@ -1159,7 +1190,6 @@ function buildSinglePageA4Pdf(jpegBytes, imgWidth, imgHeight) {
     pushStr(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
   }
 
-  // Trailer
   pushStr(
     `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`
   );
@@ -1173,10 +1203,6 @@ function buildSinglePageA4Pdf(jpegBytes, imgWidth, imgHeight) {
   return output;
 }
 
-/**
- * Renders the resume onto a crisp 200-DPI A4 offscreen canvas (preserving full
- * Vietnamese Unicode diacritics) and packages it into a downloadable PDF Blob.
- */
 function generateResumePdfBlob(tags) {
   const W = 1654; // 200 DPI A4 width
   const H = 2339; // 200 DPI A4 height
@@ -1191,7 +1217,6 @@ function generateResumePdfBlob(tags) {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D context unavailable');
 
-  // Crisp white paper background
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'top';
@@ -1228,7 +1253,6 @@ function generateResumePdfBlob(tags) {
 
   let y = 100;
 
-  // Header Block
   ctx.fillStyle = '#111827';
   ctx.font = `700 48px ${fontFamily}`;
   ctx.fillText(PROFILE.upperName, marginX, y);
@@ -1252,14 +1276,12 @@ function generateResumePdfBlob(tags) {
   ctx.fillRect(marginX, y, contentW, 3);
   y += 32;
 
-  // Professional Summary
   y = drawSectionHeader('PROFESSIONAL SUMMARY', y);
   ctx.fillStyle = '#1F2937';
   ctx.font = `400 21px ${fontFamily}`;
   y = drawWrapped(PROFILE.summary, marginX, y, contentW, 32);
   y += 28;
 
-  // Work Experience
   y = drawSectionHeader('WORK EXPERIENCE', y);
 
   EXPERIENCES.forEach((exp) => {
@@ -1272,7 +1294,6 @@ function generateResumePdfBlob(tags) {
     ctx.font = `500 22px ${fontFamily}`;
     ctx.fillText(`  —  ${exp.company}`, marginX + roleWidth, y + 1);
 
-    // Right-aligned period
     ctx.fillStyle = '#6B7280';
     ctx.font = `600 19px ${fontFamily}`;
     const periodWidth = ctx.measureText(exp.period).width;
@@ -1303,13 +1324,11 @@ function generateResumePdfBlob(tags) {
     y += 18;
   });
 
-  // Two-column bottom section: Education & Core Competencies
   y += 6;
   const colGap = 56;
   const colW = (contentW - colGap) / 2;
   const rightColX = marginX + colW + colGap;
 
-  // Left Column: Education
   ctx.fillStyle = '#4F46E5';
   ctx.font = `700 19px ${fontFamily}`;
   ctx.fillText('EDUCATION', marginX, y);
@@ -1338,7 +1357,6 @@ function generateResumePdfBlob(tags) {
     leftY += 18;
   });
 
-  // Right Column: Core Competencies & Credentials
   ctx.fillStyle = '#4F46E5';
   ctx.font = `700 19px ${fontFamily}`;
   ctx.fillText('CORE COMPETENCIES & CREDENTIALS', rightColX, y);
@@ -1370,9 +1388,6 @@ function generateResumePdfBlob(tags) {
   return new Blob([pdfBytes], { type: 'application/pdf' });
 }
 
-/**
- * Clean isolated iframe printer (eliminates blank trailing pages & clipped modals).
- */
 function printCleanResumeDocument(tags) {
   const esc = (s) =>
     String(s || '')
@@ -1503,7 +1518,7 @@ function printCleanResumeDocument(tags) {
 }
 
 // ============================================================================
-// 4. DYNAMIC HOVER-EXPANDING EXPERIENCE CARD
+// 4. DYNAMIC HOVER-EXPANDING EXPERIENCE CARD (ORIGINAL PRESERVED)
 // ============================================================================
 
 const ExperienceCard = ({
@@ -1580,7 +1595,7 @@ const ExperienceCard = ({
           : 'apple-glass-card hover:border-white'
       }`}
     >
-      {/* Cross-Fading Dark Liquid Glass Layer (Prevents abrupt color jump) */}
+      {/* Cross-Fading Dark Liquid Glass Layer */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 rounded-[28px] bg-[#161619] transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -1651,7 +1666,7 @@ const ExperienceCard = ({
           {exp.subUnit}
         </p>
 
-        {/* Condensed Hover Preview Drawer (Reveals smoothly when expanded or on single card) */}
+        {/* Condensed Hover Preview Drawer */}
         <div
           className={`overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             isExpanded || isSingleResult
@@ -1695,7 +1710,7 @@ const ExperienceCard = ({
           </div>
         </div>
 
-        {/* Matched Custom Tags Pill Indicator (if user filtered by tag) */}
+        {/* Matched Custom Tags Pill Indicator */}
         {matchedTags.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
             {matchedTags.map((tag) => (
@@ -1743,7 +1758,7 @@ const ExperienceCard = ({
 };
 
 // ============================================================================
-// 5. CASE STUDY MODAL (3 MANDATORY BLOCKS: WHO / WHAT / IMPACT)
+// 5. CASE STUDY MODAL (3 MANDATORY BLOCKS: WHO / WHAT / IMPACT — PORTAL)
 // ============================================================================
 
 const CaseStudyModal = ({
@@ -1785,7 +1800,7 @@ const CaseStudyModal = ({
     setProgress(max > 0 ? Math.min(100, (el.scrollTop / max) * 100) : 100);
   };
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
       role="dialog"
@@ -1973,16 +1988,17 @@ const CaseStudyModal = ({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
 // ============================================================================
-// 5A. PRINTABLE RESUME PREVIEW MODAL
+// 5A. PRINTABLE RESUME PREVIEW MODAL (PORTAL CENTERED)
 // ============================================================================
 
 const ResumePreviewModal = ({ isOpen, onClose, tags, onNotify }) => {
-  const [downloadState, setDownloadState] = useState('idle'); // 'idle' | 'generating' | 'done'
+  const [downloadState, setDownloadState] = useState('idle');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -2008,7 +2024,6 @@ const ResumePreviewModal = ({ isOpen, onClose, tags, onNotify }) => {
       const fileName = PROFILE.resumeFileName || 'Resume_HoangNamLe.pdf';
       let usedStaticPdf = false;
 
-      // Download original static PDF from public/Resume_HoangNamLe.pdf when deployed
       if (PROFILE.resumePdfUrl) {
         try {
           const res = await fetch(PROFILE.resumePdfUrl, { method: 'HEAD' });
@@ -2044,12 +2059,11 @@ const ResumePreviewModal = ({ isOpen, onClose, tags, onNotify }) => {
       setTimeout(() => setDownloadState('idle'), 2000);
     } catch {
       setDownloadState('idle');
-      // Safe fallback to clean isolated print dialog
       printCleanResumeDocument(tags);
     }
   };
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
       role="dialog"
@@ -2200,7 +2214,8 @@ const ResumePreviewModal = ({ isOpen, onClose, tags, onNotify }) => {
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
@@ -2214,7 +2229,7 @@ const SwitchPortalOverlay = ({ transition }) => {
   const isToCreative = transition.targetMode === 'creative';
   const isOut = transition.phase === 'out';
 
-  return (
+  return createPortal(
     <div
       aria-hidden="true"
       className="fixed inset-0 z-[100] pointer-events-none overflow-hidden"
@@ -2223,7 +2238,6 @@ const SwitchPortalOverlay = ({ transition }) => {
         '--oy': `${transition.originY}px`,
       }}
     >
-      {/* Expanding Shockwave Ring originating from the clicked SWITCH button */}
       <div
         className="portal-shockwave fixed w-28 h-28 rounded-full border-2"
         style={{
@@ -2236,7 +2250,6 @@ const SwitchPortalOverlay = ({ transition }) => {
         }}
       />
 
-      {/* Fullscreen Clip-Path Wipe Curtain */}
       <div
         className={`fixed inset-0 flex items-center justify-center ${
           isOut ? 'portal-curtain-out' : 'portal-curtain-in'
@@ -2314,7 +2327,8 @@ const SwitchPortalOverlay = ({ transition }) => {
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
@@ -2331,21 +2345,15 @@ const DesignAssetImage = ({
   fit = 'cover',
   bg = '#07070A',
   className = '',
+  imgClassName = '',
 }) => {
   const [candidateIdx, setCandidateIdx] = useState(0);
 
-  // Automatically try .png -> .jpg -> .webp so mixed file extensions never break
+  // Automatically try original extension -> .jpg -> .png -> .webp
   const candidates = useMemo(() => {
     if (!src) return [];
-    const list = [src];
-    if (/\.png$/i.test(src)) {
-      list.push(src.replace(/\.png$/i, '.jpg'));
-      list.push(src.replace(/\.png$/i, '.webp'));
-    } else if (/\.jpe?g$/i.test(src)) {
-      list.push(src.replace(/\.jpe?g$/i, '.png'));
-      list.push(src.replace(/\.jpe?g$/i, '.webp'));
-    }
-    return list;
+    const base = src.replace(/\.(png|jpe?g|webp)$/i, '');
+    return Array.from(new Set([src, `${base}.jpg`, `${base}.png`, `${base}.webp`]));
   }, [src]);
 
   useEffect(() => {
@@ -2367,13 +2375,12 @@ const DesignAssetImage = ({
           onError={() => setCandidateIdx((prev) => prev + 1)}
           className={`w-full h-full ${
             fit === 'contain' ? 'object-contain p-3 sm:p-5' : 'object-cover'
-          }`}
+          } ${imgClassName}`}
         />
       </div>
     );
   }
 
-  // Bespoke art-directed fallback shown ONLY when /public/forum/* hasn't been mounted yet
   const fileName = src ? src.split('/').pop() : '';
 
   return (
@@ -2384,7 +2391,6 @@ const DesignAssetImage = ({
         backgroundImage: `radial-gradient(circle at 82% 22%, ${accent}38 0%, ${accentSecondary}16 42%, transparent 72%)`,
       }}
     >
-      {/* Subtle Blueprint Grid */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-30"
@@ -2395,7 +2401,6 @@ const DesignAssetImage = ({
         }}
       />
 
-      {/* Bespoke Thematic Watermark per Real Project */}
       <svg
         viewBox="0 0 400 260"
         aria-hidden="true"
@@ -2514,7 +2519,7 @@ const DesignAssetImage = ({
 };
 
 // ============================================================================
-// 5D. FULLSCREEN IMAGE LIGHTBOX INSPECTOR
+// 5D. FULLSCREEN IMAGE LIGHTBOX INSPECTOR (PORTAL CENTERED)
 // ============================================================================
 
 const DesignLightbox = ({
@@ -2541,14 +2546,13 @@ const DesignLightbox = ({
 
   const asset = assets[currentIndex];
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-[80] flex flex-col bg-black/95 backdrop-blur-xl text-white animate-modal-in"
       role="dialog"
       aria-modal="true"
       aria-label={asset.title}
     >
-      {/* Top Bar */}
       <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-4 border-b border-white/10 shrink-0">
         <div className="min-w-0">
           <p className="font-mono-tech text-[11px] uppercase tracking-wider text-white/55 truncate">
@@ -2574,7 +2578,6 @@ const DesignLightbox = ({
         </div>
       </div>
 
-      {/* Center Stage */}
       <div className="relative flex-1 flex items-center justify-center p-4 sm:p-10 min-h-0">
         {assets.length > 1 && (
           <button
@@ -2611,18 +2614,18 @@ const DesignLightbox = ({
         )}
       </div>
 
-      {/* Bottom Caption Bar */}
       <div className="px-5 sm:px-8 py-4 border-t border-white/10 bg-black/80 text-center shrink-0">
         <p className="text-xs sm:text-sm text-white/75 max-w-2xl mx-auto">
           {asset.caption}
         </p>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
 // ============================================================================
-// 5E. AGENCY-GRADE DESIGN CASE STUDY MODAL (CHAPTERED GALLERY + LIGHTBOX)
+// 5E. AGENCY-GRADE DESIGN CASE STUDY MODAL (PORTAL CENTERED — NEVER SINKS)
 // ============================================================================
 
 const CreativeProjectModal = ({
@@ -2637,7 +2640,6 @@ const CreativeProjectModal = ({
   const [scrollProgress, setScrollProgress] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState(null);
 
-  // Flattened asset list for seamless Lightbox browsing across chapters
   const allAssets = useMemo(() => {
     if (!project) return [];
     const list = [];
@@ -2659,7 +2661,7 @@ const CreativeProjectModal = ({
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
 
     const handleKey = (e) => {
-      if (lightboxIndex !== null) return; // Let Lightbox own Escape/Arrows when open
+      if (lightboxIndex !== null) return;
       if (e.key === 'Escape') onClose();
     };
 
@@ -2692,10 +2694,10 @@ const CreativeProjectModal = ({
     });
   };
 
-  return (
+  return createPortal(
     <>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5"
+        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
         role="dialog"
         aria-modal="true"
         aria-label={project.title}
@@ -2705,7 +2707,7 @@ const CreativeProjectModal = ({
           className="fixed inset-0 bg-black/85 backdrop-blur-md"
         />
 
-        <div className="relative z-10 w-full max-w-5xl max-h-[92vh] flex flex-col rounded-[28px] bg-[#0B0B0F] border border-white/15 text-white shadow-[0_32px_100px_rgba(0,0,0,0.8)] overflow-hidden animate-modal-in">
+        <div className="relative z-10 w-full max-w-5xl max-h-[88vh] flex flex-col rounded-[28px] bg-[#0B0B0F] border border-white/15 text-white shadow-[0_32px_100px_rgba(0,0,0,0.8)] overflow-hidden animate-modal-in">
           {/* Dynamic Accent Reading Progress Bar */}
           <div className="h-[3px] w-full bg-white/10 shrink-0">
             <div
@@ -2942,7 +2944,6 @@ const CreativeProjectModal = ({
         </div>
       </div>
 
-      {/* Fullscreen Lightbox Overlay */}
       <DesignLightbox
         assets={allAssets}
         currentIndex={lightboxIndex}
@@ -2950,12 +2951,13 @@ const CreativeProjectModal = ({
         onClose={() => setLightboxIndex(null)}
         onNavigate={navigateLightbox}
       />
-    </>
+    </>,
+    document.body
   );
 };
 
 // ============================================================================
-// 5F. ENERGETIC DESIGN PORTFOLIO VIEW (MODE 2 — REAL NAM HOANG 24–25 WORK)
+// 5F. ENERGETIC DESIGN PORTFOLIO VIEW (MODE 2 — CONSISTENT 16:9 FULL-BLEED)
 // ============================================================================
 
 const CreativePortfolioView = ({
@@ -3014,7 +3016,7 @@ const CreativePortfolioView = ({
   return (
     <div
       id="creative-top"
-      className="relative min-h-screen creative-grid-bg text-white selection:bg-[#F4EF81] selection:text-[#08080A] overflow-x-clip animate-mode-in"
+      className="relative min-h-screen bg-[#08080A] creative-grid-bg text-white selection:bg-[#F4EF81] selection:text-[#08080A] overflow-x-clip animate-mode-in flex flex-col justify-between"
     >
       {/* Dynamic Ambient Glow Shifting With Hovered Project DNA */}
       <div
@@ -3092,7 +3094,7 @@ const CreativePortfolioView = ({
         </div>
       </header>
 
-      <main className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8">
+      <main className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 w-full">
         {/* ====================================================================
             1. EDITORIAL CREATIVE HERO (PHILOSOPHY + STUDIO BIO CARD)
         ==================================================================== */}
@@ -3106,7 +3108,8 @@ const CreativePortfolioView = ({
             <div className="inline-flex items-center gap-2 font-mono-tech text-[11px] text-white/55">
               <Layers className="w-3.5 h-3.5 text-[#F4EF81]" />
               <span>
-                {CREATIVE_PROJECTS.length} PROJECTS · {totalCuratedAssets} CURATED ASSETS
+                {CREATIVE_PROJECTS.length} PROJECTS · {totalCuratedAssets}{' '}
+                CURATED ASSETS
               </span>
             </div>
           </div>
@@ -3144,7 +3147,6 @@ const CreativePortfolioView = ({
               </div>
             </div>
 
-            {/* Compact Art Director Manifesto Card */}
             <aside className="lg:col-span-4 rounded-[26px] bg-[#111117]/90 border border-white/12 p-5 sm:p-6 space-y-4 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
               <div className="flex items-center justify-between">
                 <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F4EF81]">
@@ -3191,9 +3193,9 @@ const CreativePortfolioView = ({
         </div>
       </div>
 
-      <main className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8">
+      <main className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 w-full">
         {/* ====================================================================
-            2. CURATED DESIGN CASE STUDIES (4 REAL FLAGSHIP PROJECTS)
+            2. CURATED DESIGN CASE STUDIES (CONSISTENT 2-COL 16:9 FULL-BLEED)
         ==================================================================== */}
         <section
           id="creative-works"
@@ -3209,7 +3211,6 @@ const CreativePortfolioView = ({
               </h2>
             </div>
 
-            {/* Clean Category Filter Pills */}
             <div className="flex flex-wrap items-center gap-2">
               {DESIGN_FILTER_CATEGORIES.map((cat) => {
                 const isActive = selectedCategory === cat.id;
@@ -3231,8 +3232,8 @@ const CreativePortfolioView = ({
             </div>
           </div>
 
-          {/* Asymmetric Editorial Showcase Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6">
+          {/* Uniform 2-Column Grid with Identical 16:9 Full-Bleed Preview Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
             {visibleProjects.map((project, idx) => {
               const assetCount = project.chapters.reduce(
                 (sum, ch) => sum + ch.assets.length,
@@ -3241,9 +3242,7 @@ const CreativePortfolioView = ({
               const gridSpan =
                 visibleProjects.length === 1
                   ? 'md:col-span-12'
-                  : visibleProjects.length === 2
-                  ? 'md:col-span-6'
-                  : project.spanClass;
+                  : 'md:col-span-6';
 
               return (
                 <article
@@ -3260,8 +3259,8 @@ const CreativePortfolioView = ({
                   }}
                   className={`${gridSpan} group relative rounded-[28px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_70px_rgba(0,0,0,0.75)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81]`}
                 >
-                  {/* Visual Cover Pedestal */}
-                  <div className="relative h-64 sm:h-80 overflow-hidden bg-black">
+                  {/* Uniform 16:9 Full-Bleed Cover Pedestal */}
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-black">
                     <div className="w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105">
                       <DesignAssetImage
                         src={project.coverSrc}
@@ -3269,18 +3268,17 @@ const CreativePortfolioView = ({
                         projectId={project.id}
                         accent={project.accent}
                         accentSecondary={project.accentSecondary}
-                        fit={project.coverFit}
+                        fit="cover"
                         bg={project.coverBg}
+                        imgClassName={project.coverImgClass || ''}
                       />
                     </div>
 
-                    {/* Subtle Gradient Scrim for Crisp Badges */}
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/65 to-transparent"
                     />
 
-                    {/* Top Left Index + Asset Count */}
                     <div className="absolute top-4 left-4 flex items-center gap-2">
                       <span
                         className="px-2.5 py-1 rounded-full font-mono-tech text-[11px] font-bold text-[#08080A]"
@@ -3293,7 +3291,6 @@ const CreativePortfolioView = ({
                       </span>
                     </div>
 
-                    {/* Top Right CTA Pill */}
                     <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/20 font-mono-tech text-[11px] font-semibold text-white transition-all duration-300 group-hover:bg-white group-hover:text-[#08080A]">
                       <span>OPEN CASE</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
@@ -3321,7 +3318,6 @@ const CreativePortfolioView = ({
                       </p>
                     </div>
 
-                    {/* Deliverables + Mini Palette Dots */}
                     <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
                       <div className="flex flex-wrap gap-1.5">
                         {project.deliverables.slice(0, 3).map((tag) => (
@@ -3412,7 +3408,7 @@ const CreativePortfolioView = ({
         {/* ====================================================================
             4. STUDIO CONTACT FOOTER
         ==================================================================== */}
-        <footer id="creative-contact" className="pt-6 pb-20 scroll-mt-24">
+        <footer id="creative-contact" className="pt-6 pb-16 scroll-mt-24">
           <div className="rounded-[32px] bg-gradient-to-br from-[#14141B] via-[#0E0E14] to-[#09090D] border border-white/15 p-7 sm:p-12 overflow-hidden relative">
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
               <div>
@@ -3480,7 +3476,7 @@ const CreativePortfolioView = ({
 };
 
 // ============================================================================
-// 6. MAIN APPLICATION
+// 6. MAIN APPLICATION (ORIGINAL BUSINESS MINIMAL + MODE 2 DESIGN)
 // ============================================================================
 
 export default function App() {
@@ -3499,7 +3495,13 @@ export default function App() {
   const [selectedTagIds, setSelectedTagIds] = useState([]);
   const [matchMode, setMatchMode] = useState('any'); // 'any' | 'all'
 
-  // Smooth scroll helper
+  // Keep <html> and <body> background matched to active mode to eliminate bottom white strip
+  useEffect(() => {
+    const bg = portfolioMode === 'creative' ? '#08080A' : '#F5F5F7';
+    document.documentElement.style.backgroundColor = bg;
+    document.body.style.backgroundColor = bg;
+  }, [portfolioMode]);
+
   const scrollToSection = useCallback((id) => {
     const el = document.getElementById(id);
     if (el) {
@@ -3507,7 +3509,6 @@ export default function App() {
     }
   }, []);
 
-  // Copy with toast feedback
   const handleCopy = useCallback((value, label, key) => {
     const triggerToast = () => {
       setCopiedKey(key);
@@ -3523,7 +3524,6 @@ export default function App() {
     }
   }, []);
 
-  // Toggle competency tag filter
   const toggleSelectTag = (tagId) => {
     setSelectedTagIds((prev) =>
       prev.includes(tagId)
@@ -3540,7 +3540,6 @@ export default function App() {
     );
 
     return EXPERIENCES.filter((exp) => {
-      // 1. Tag matching
       if (activeTags.length > 0) {
         const tagPass =
           matchMode === 'all'
@@ -3549,7 +3548,6 @@ export default function App() {
         if (!tagPass) return false;
       }
 
-      // 2. Keyword search across all experience fields + linked competency tags
       if (!normalizedQuery) return true;
 
       const linkedTagLabels = COMPETENCY_TAGS.filter((t) =>
@@ -3582,7 +3580,6 @@ export default function App() {
     });
   }, [searchQuery, selectedTagIds, matchMode]);
 
-  // Keep modal navigation synchronized with the currently visible (filtered) cards
   const activeModalList =
     filteredExperiences.length > 0 ? filteredExperiences : EXPERIENCES;
 
@@ -3604,7 +3601,6 @@ export default function App() {
     [activeModalList]
   );
 
-  // Cinematic Radial Portal Mode Switch (expands directly from clicked SWITCH button)
   const handleSwitchMode = useCallback(
     (e) => {
       if (switchTransition) return;
@@ -3625,7 +3621,6 @@ export default function App() {
       transitionTimersRef.current.forEach((id) => clearTimeout(id));
       transitionTimersRef.current = [];
 
-      // Phase 1: Expand radial portal curtain & shockwave ring from button
       setSwitchTransition({
         targetMode,
         originX,
@@ -3633,20 +3628,17 @@ export default function App() {
         phase: 'in',
       });
 
-      // Phase 2: Swap entire portfolio theme while viewport is 100% covered
       const swapTimer = setTimeout(() => {
         setPortfolioMode(targetMode);
         window.scrollTo({ top: 0, behavior: 'auto' });
       }, 500);
 
-      // Phase 3: Smoothly dissolve portal to unveil new portfolio aesthetic
       const revealTimer = setTimeout(() => {
         setSwitchTransition((prev) =>
           prev ? { ...prev, phase: 'out' } : null
         );
       }, 590);
 
-      // Phase 4: Clean up transition overlay
       const cleanupTimer = setTimeout(() => {
         setSwitchTransition(null);
       }, 1080);
@@ -3680,7 +3672,7 @@ export default function App() {
       ) : (
         <div
           id="top"
-          className="relative min-h-screen bg-[#F5F5F7] text-[#1D1D1F] selection:bg-[#4F46E5] selection:text-white overflow-x-clip animate-mode-in"
+          className="relative min-h-screen bg-[#F5F5F7] text-[#1D1D1F] selection:bg-[#4F46E5] selection:text-white overflow-x-clip animate-mode-in flex flex-col justify-between"
         >
           {/* Subtle Pastel Blue / Indigo Ambient Radial Glow Behind Frosted Surfaces */}
           <div
@@ -3759,7 +3751,7 @@ export default function App() {
             </div>
           </header>
 
-          <main className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8">
+          <main className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 w-full">
             {/* ====================================================================
                 2. MINIMAL APPLE HERO SECTION
             ==================================================================== */}
@@ -4044,7 +4036,7 @@ export default function App() {
             </section>
 
             {/* ====================================================================
-                5. CLEAN CONTACT FOOTER (FLAT APPLE BUTTONS — NO AWKWARD WOBBLE)
+                5. CLEAN CONTACT FOOTER
             ==================================================================== */}
             <footer id="contact" className="pt-8 pb-20 scroll-mt-24">
               <div className="rounded-[30px] apple-glass-card p-7 sm:p-10">
