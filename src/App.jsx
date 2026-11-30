@@ -125,6 +125,8 @@ const EXPERIENCES = [
     subUnit: 'Employer Branding & Talent Acquisition',
     role: 'Employer Branding Intern',
     period: 'Mar 2026 – Oct 2026',
+    workplaceImage: '/image_workplace/viettel.jpg',
+    workplaceCaption: 'Viettel Group — Talent Program Auditorium',
     accentGlow:
       'radial-gradient(circle at 82% 18%, rgba(56, 189, 248, 0.34) 0%, rgba(79, 70, 229, 0.24) 42%, transparent 72%)',
     spotlightColor: 'rgba(99, 102, 241, 0.24)',
@@ -181,6 +183,8 @@ const EXPERIENCES = [
     subUnit: 'Office of Training Management',
     role: 'Campus Communications & Event Collaborator',
     period: 'Nov 2024 – Oct 2025',
+    workplaceImage: '/image_workplace/qldt.jpg',
+    workplaceCaption: 'FTU Office of Training Management — Admissions Outreach Booth',
     accentGlow:
       'radial-gradient(circle at 82% 18%, rgba(99, 102, 241, 0.36) 0%, rgba(168, 85, 247, 0.22) 45%, transparent 72%)',
     spotlightColor: 'rgba(129, 140, 248, 0.24)',
@@ -237,6 +241,8 @@ const EXPERIENCES = [
     subUnit: 'Media Department',
     role: 'Deputy of Media Department',
     period: 'Nov 2024 – Oct 2025',
+    workplaceImage: '/image_workplace/nhts2025.jpeg',
+    workplaceCaption: 'FTU Community Forum — Organizing Crew at NHTS 2025',
     accentGlow:
       'radial-gradient(circle at 82% 18%, rgba(14, 165, 233, 0.34) 0%, rgba(16, 185, 129, 0.2) 45%, transparent 72%)',
     spotlightColor: 'rgba(14, 165, 233, 0.24)',
@@ -706,6 +712,7 @@ const CREATIVE_PROJECTS = [
           'Hover over any layer in the live scene to inspect my craft and role, replay the throw impact, or click any element to zoom in.',
         layout: 'narrative',
         sceneType: 'bullseye-throw',
+        bgSrc: '/forum/bullseye-background.jpg',
         assets: [
           {
             slot: 'mecha',
@@ -875,9 +882,10 @@ const CREATIVE_PROJECTS = [
         index: '01',
         title: 'Live KV Narrative - Voyage\u00A0to\u00A0the\u00A0Open\u00A0Sea',
         description:
-          'Interactive ocean stage where the container ship cuts forward through moving waves beneath the rising 3D title. Hover each layer for notes or click to inspect.',
+          'Interactive sunlit scene built on the official sky-and-horizon background as the container ship sails forward beneath the 3D crystal title. Hover each layer for notes or click to inspect.',
         layout: 'narrative',
         sceneType: 'nhts-voyage',
+        bgSrc: '/forum/nhts2025-background.jpg',
         assets: [
           {
             slot: 'ship',
@@ -1240,26 +1248,78 @@ const CREATIVE_PROJECTS = [
         index: '01',
         title: 'Live Pit-Lane Stage - Lights Out at Station\u00A063',
         description:
-          'Interactive pit-stop sequence with F1 start lights and speed telemetry framing both format adaptations. Hover either visual to inspect or click to zoom.',
+          'Layered top-down F1 pit-stop choreography built from the actual track, speeding lane car, Station\u00A063 crew, and racing wordmark. Hover any layer to inspect or click to zoom.',
         layout: 'narrative',
         sceneType: 'station63-pitstop',
+        bgSrc: '/forum/kv-ctv_background.png',
         assets: [
           {
-            slot: 'cover',
-            src: '/forum/kv-ctv_back.png',
-            title: 'Widescreen Event Cover',
+            slot: 'maincar',
+            src: '/forum/kv-ctv_xeduachinh.png',
+            title: 'Station\u00A063 Pit Box & Red F1 Car',
             caption:
-              'Track-inspired banner pairing the Station\u00A063 pit scene with application and interview dates.',
-            creditBadge: 'Solo KV · 16:9',
+              'Top-down vector illustration of the main crimson race car, Station\u00A063 fuel rig, and six synchronized pit crew members.',
+            creditBadge: 'Solo KV · Centerpiece',
             creditHighlight: true,
           },
           {
-            slot: 'avatar',
-            src: '/forum/kv-ctv_avt.png',
-            title: 'Square Pit-Box Avatar',
+            slot: 'fastcar',
+            src: '/forum/kv-ctv_xeduaphu.png',
+            title: 'Fast-Lane Yellow Race Car',
             caption:
-              'Centered overhead pit-box crop accented with checkered flags so the illustration holds up in square feeds.',
+              'Secondary F1 car blasting up the main track lane to contrast pit-stop teamwork against full race velocity.',
+            creditBadge: 'Solo KV · Track',
+          },
+          {
+            slot: 'title',
+            src: '/forum/kv-ctv_text.png',
+            title: 'Custom Racing Event Wordmark',
+            caption:
+              'Bold italic racing typography flanked by fading checkered flags for immediate motorsport energy.',
+            creditBadge: 'Solo KV · Type',
+            creditHighlight: true,
+          },
+          {
+            slot: 'track',
+            src: '/forum/kv-ctv_background.png',
+            title: 'Top-Down Pit Lane & Track Backdrop',
+            caption:
+              'Asymmetric race-circuit backdrop pairing the light-blue speed lane and crimson pit wall with textured pit-box asphalt.',
+            creditBadge: 'Solo KV · Backdrop',
+          },
+        ],
+      },
+      {
+        index: '02',
+        title: 'Final Key Visual Composites',
+        description:
+          'Finished widescreen cover and square avatar adaptations ready for event rollout. Hover either format for notes or click to zoom.',
+        layout: 'hover-bleed',
+        assets: [
+          {
+            src: '/forum/kv-ctv_back.png',
+            title: 'Widescreen Event Cover (16:9)',
+            caption:
+              'Track-inspired banner pairing the Station\u00A063 pit scene with application and interview milestones.',
+            creditBadge: 'Solo KV · 16:9',
+            creditHighlight: true,
+            fit: 'cover',
+            imgClassName: 'scale-[1.22]',
+            bg: '#09090D',
+            span: 'sm:col-span-2 lg:col-span-8',
+            aspect: 'aspect-[16/9]',
+          },
+          {
+            src: '/forum/kv-ctv_avt.png',
+            title: 'Square Pit-Box Avatar (1:1)',
+            caption:
+              'Centered overhead pit-box crop accented with checkered flags so the illustration holds up in square social feeds.',
             creditBadge: 'Solo KV · 1:1',
+            fit: 'cover',
+            imgClassName: 'scale-[1.28]',
+            bg: '#09090D',
+            span: 'sm:col-span-2 lg:col-span-4',
+            aspect: 'aspect-square lg:aspect-auto lg:h-full',
           },
         ],
       },
@@ -1679,107 +1739,122 @@ const AppleStyleSystem = () => (
       0%, 100% {
         transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
       }
-      18% {
-        transform: translate3d(12px, -8px, 0) rotate(5deg) scale(1.03);
+      16% {
+        transform: translate3d(10px, -6px, 0) rotate(3.2deg) scale(1.015);
       }
-      32% {
-        transform: translate3d(-14px, 4px, 0) rotate(-4deg) scale(1.05);
+      30% {
+        transform: translate3d(-11px, 3px, 0) rotate(-3deg) scale(1.03);
       }
-      60% {
-        transform: translate3d(-4px, -4px, 0) rotate(-1deg) scale(1.01);
+      46% {
+        transform: translate3d(-3px, -2px, 0) rotate(-0.8deg) scale(1.01);
+      }
+      75% {
+        transform: translate3d(0, -4px, 0) rotate(0.4deg) scale(1.005);
       }
     }
 
     @keyframes dartLaunchArc {
-      0%, 12% {
+      0% {
         opacity: 0;
-        transform: translate3d(150px, -95px, 0) rotate(12deg) scale(0.55);
+        transform: translate3d(42%, -34%, 0) rotate(9deg) scale(0.52);
       }
-      22% {
-        opacity: 1;
-        transform: translate3d(95px, -58px, 0) rotate(4deg) scale(0.85);
-      }
-      40% {
-        opacity: 1;
-        transform: translate3d(-55px, 34px, 0) rotate(-6deg) scale(1.1);
-      }
-      46% {
-        opacity: 1;
-        transform: translate3d(-68px, 42px, 0) rotate(-8deg) scale(1.04);
-      }
-      82% {
-        opacity: 1;
-        transform: translate3d(-66px, 40px, 0) rotate(-7deg) scale(1.04);
-      }
-      100% {
+      14% {
         opacity: 0;
-        transform: translate3d(-66px, 40px, 0) rotate(-7deg) scale(0.95);
+        transform: translate3d(38%, -30%, 0) rotate(8deg) scale(0.56);
+      }
+      21% {
+        opacity: 1;
+        transform: translate3d(24%, -19%, 0) rotate(4deg) scale(0.76);
+      }
+      35% {
+        opacity: 1;
+        transform: translate3d(-2%, 2%, 0) rotate(-3deg) scale(1.06);
+      }
+      41% {
+        opacity: 1;
+        transform: translate3d(-4%, 3%, 0) rotate(-4deg) scale(0.99);
+      }
+      48% {
+        opacity: 1;
+        transform: translate3d(-2%, 1.5%, 0) rotate(-3deg) scale(1.02);
+      }
+      84% {
+        opacity: 1;
+        transform: translate3d(-2%, 1.5%, 0) rotate(-3deg) scale(1.02);
+      }
+      95%, 100% {
+        opacity: 0;
+        transform: translate3d(-2%, 1.5%, 0) rotate(-3deg) scale(0.97);
       }
     }
 
     @keyframes dartboardImpactRecoil {
-      0%, 38% {
-        transform: translate3d(0, 0, 0) scale(1);
+      0%, 34% {
+        transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
       }
-      43% {
-        transform: translate3d(-8px, 6px, 0) scale(1.045) rotate(-1.5deg);
+      38% {
+        transform: translate3d(-6px, 4px, 0) scale(1.032) rotate(-1.1deg);
       }
-      50% {
-        transform: translate3d(4px, -2px, 0) scale(0.99) rotate(0.6deg);
+      44% {
+        transform: translate3d(2.5px, -1.5px, 0) scale(0.994) rotate(0.35deg);
       }
-      62%, 100% {
-        transform: translate3d(0, 0, 0) scale(1);
+      52%, 100% {
+        transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
       }
     }
 
     @keyframes impactShockRing {
-      0%, 38% {
+      0%, 34% {
         opacity: 0;
         transform: translate(-50%, -50%) scale(0.2);
       }
-      43% {
-        opacity: 0.95;
+      38% {
+        opacity: 0.9;
         transform: translate(-50%, -50%) scale(0.65);
       }
-      65% {
+      60%, 100% {
         opacity: 0;
-        transform: translate(-50%, -50%) scale(2.4);
+        transform: translate(-50%, -50%) scale(2.35);
       }
-      100% {
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(2.4);
+    }
+
+    @keyframes nhtsSkyBreathe {
+      0%, 100% {
+        transform: scale(1.015) translate3d(0, 0, 0);
+      }
+      50% {
+        transform: scale(1.055) translate3d(0, -6px, 0);
+      }
+    }
+
+    @keyframes nhtsPrismShimmer {
+      0%, 100% {
+        opacity: 0.25;
+        transform: translate3d(-6%, 0, 0) skewX(-18deg);
+      }
+      50% {
+        opacity: 0.55;
+        transform: translate3d(8%, 0, 0) skewX(-18deg);
       }
     }
 
     @keyframes shipSailVoyage {
       0%, 100% {
-        transform: translate3d(-12px, 4px, 0) rotate(-1.4deg) scale(1);
-      }
-      30% {
-        transform: translate3d(6px, -7px, 0) rotate(1.1deg) scale(1.025);
-      }
-      65% {
-        transform: translate3d(16px, 2px, 0) rotate(-0.8deg) scale(1.04);
-      }
-    }
-
-    @keyframes oceanWaveScroll {
-      0% {
-        transform: translate3d(0, 0, 0);
-      }
-      100% {
-        transform: translate3d(-50%, 0, 0);
-      }
-    }
-
-    @keyframes sunRayDrift {
-      0%, 100% {
-        opacity: 0.35;
-        transform: translate3d(0, 0, 0) scale(1);
+        transform: translate3d(-6px, 4px, 0) rotate(-0.9deg) scale(0.985);
       }
       50% {
-        opacity: 0.65;
-        transform: translate3d(10px, -6px, 0) scale(1.06);
+        transform: translate3d(8px, -5px, 0) rotate(0.9deg) scale(1.03);
+      }
+    }
+
+    @keyframes waterWakeGlow {
+      0%, 100% {
+        opacity: 0.45;
+        transform: scaleX(0.94);
+      }
+      50% {
+        opacity: 0.85;
+        transform: scaleX(1.08);
       }
     }
 
@@ -1803,58 +1878,76 @@ const AppleStyleSystem = () => (
       }
     }
 
-    @keyframes trackSpeedStreak {
+    @keyframes f1FastLaneZoom {
       0% {
-        transform: translate3d(120%, 0, 0);
+        transform: translate3d(0, 145%, 0);
         opacity: 0;
       }
-      20% {
-        opacity: 0.65;
+      12% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
       }
       100% {
-        transform: translate3d(-120%, 0, 0);
+        transform: translate3d(0, -155%, 0);
         opacity: 0;
+      }
+    }
+
+    @keyframes pitEngineIdle {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      25% {
+        transform: translate3d(0.8px, -1px, 0) scale(1.005);
+      }
+      50% {
+        transform: translate3d(-0.8px, 0.8px, 0) scale(1);
+      }
+      75% {
+        transform: translate3d(0.6px, 0.6px, 0) scale(1.006);
       }
     }
 
     .anim-mecha-throw {
       will-change: transform;
-      animation: mechaThrowStance 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      animation: mechaThrowStance 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
 
     .anim-dart-launch {
       will-change: transform, opacity;
-      animation: dartLaunchArc 4.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      animation: dartLaunchArc 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
 
     .anim-board-recoil {
       will-change: transform;
-      animation: dartboardImpactRecoil 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      animation: dartboardImpactRecoil 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
 
     .anim-impact-ring {
       will-change: transform, opacity;
-      animation: impactShockRing 4.6s ease-out infinite;
+      animation: impactShockRing 5.2s ease-out infinite;
+    }
+
+    .anim-nhts-sky {
+      will-change: transform;
+      animation: nhtsSkyBreathe 14s ease-in-out infinite;
+    }
+
+    .anim-nhts-prism {
+      will-change: transform, opacity;
+      animation: nhtsPrismShimmer 9s ease-in-out infinite;
     }
 
     .anim-ship-sail {
       will-change: transform;
-      animation: shipSailVoyage 7.2s ease-in-out infinite;
+      animation: shipSailVoyage 7.6s ease-in-out infinite;
     }
 
-    .anim-wave-slow {
-      will-change: transform;
-      animation: oceanWaveScroll 15s linear infinite;
-    }
-
-    .anim-wave-fast {
-      will-change: transform;
-      animation: oceanWaveScroll 9.5s linear infinite;
-    }
-
-    .anim-sun-rays {
+    .anim-water-wake {
       will-change: transform, opacity;
-      animation: sunRayDrift 8s ease-in-out infinite;
+      animation: waterWakeGlow 4.2s ease-in-out infinite;
     }
 
     .anim-pop-burst {
@@ -1866,17 +1959,27 @@ const AppleStyleSystem = () => (
       animation: f1LightPulse 3.6s ease-in-out infinite;
     }
 
-    .anim-track-streak {
+    .anim-f1-fastlane {
       will-change: transform, opacity;
-      animation: trackSpeedStreak 2.8s linear infinite;
+      animation: f1FastLaneZoom 3.4s cubic-bezier(0.32, 0.05, 0.24, 1) infinite;
+    }
+
+    .anim-pit-engine {
+      will-change: transform;
+      animation: pitEngineIdle 2.2s ease-in-out infinite;
     }
 
     .narrative-paused .anim-mecha-throw,
     .narrative-paused .anim-dart-launch,
     .narrative-paused .anim-board-recoil,
     .narrative-paused .anim-impact-ring,
+    .narrative-paused .anim-nhts-sky,
+    .narrative-paused .anim-nhts-prism,
     .narrative-paused .anim-ship-sail,
-    .narrative-paused .anim-pop-burst {
+    .narrative-paused .anim-water-wake,
+    .narrative-paused .anim-pop-burst,
+    .narrative-paused .anim-f1-fastlane,
+    .narrative-paused .anim-pit-engine {
       animation-play-state: paused;
     }
 
@@ -1910,13 +2013,14 @@ const AppleStyleSystem = () => (
       .anim-dart-launch,
       .anim-board-recoil,
       .anim-impact-ring,
+      .anim-nhts-sky,
+      .anim-nhts-prism,
       .anim-ship-sail,
-      .anim-wave-slow,
-      .anim-wave-fast,
-      .anim-sun-rays,
+      .anim-water-wake,
       .anim-pop-burst,
       .anim-f1-light,
-      .anim-track-streak {
+      .anim-f1-fastlane,
+      .anim-pit-engine {
         animation: none !important;
       }
     }
@@ -2028,395 +2132,62 @@ const AppleStyleSystem = () => (
 );
 
 // ============================================================================
-// 3. REAL A4 PDF GENERATOR & CLEAN IFRAME PRINT ENGINE (ORIGINAL PRESERVED)
+// 4. DYNAMIC HOVER-EXPANDING EXPERIENCE CARD (TOP-ALIGNED + WORKPLACE PHOTO)
 // ============================================================================
 
-function buildSinglePageA4Pdf(jpegBytes, imgWidth, imgHeight) {
-  const encoder = new TextEncoder();
-  const pageWidth = 595.28; // A4 width in pt
-  const pageHeight = 841.89; // A4 height in pt
+const WorkplacePhoto = ({ src, alt, className = '', fallbackGradient = '' }) => {
+  const [candidateIdx, setCandidateIdx] = useState(0);
 
-  const chunks = [];
-  let byteOffset = 0;
-
-  const pushStr = (str) => {
-    const bytes = encoder.encode(str);
-    chunks.push(bytes);
-    byteOffset += bytes.length;
-  };
-
-  const pushBytes = (bytes) => {
-    chunks.push(bytes);
-    byteOffset += bytes.length;
-  };
-
-  const offsets = [0];
-
-  pushStr('%PDF-1.4\n');
-  pushBytes(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
-
-  offsets.push(byteOffset);
-  pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-
-  offsets.push(byteOffset);
-  pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
-
-  offsets.push(byteOffset);
-  pushStr(
-    `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
-  );
-
-  offsets.push(byteOffset);
-  pushStr(
-    `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgWidth} /Height ${imgHeight} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
-  );
-  pushBytes(jpegBytes);
-  pushStr('\nendstream\nendobj\n');
-
-  const contentStr = `q\n${pageWidth} 0 0 ${pageHeight} 0 0 cm\n/Im0 Do\nQ\n`;
-  const contentBytes = encoder.encode(contentStr);
-  offsets.push(byteOffset);
-  pushStr(`5 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`);
-  pushBytes(contentBytes);
-  pushStr('endstream\nendobj\n');
-
-  const xrefOffset = byteOffset;
-  pushStr(`xref\n0 ${offsets.length}\n`);
-  pushStr('0000000000 65535 f \n');
-  for (let i = 1; i < offsets.length; i += 1) {
-    pushStr(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
-  }
-
-  pushStr(
-    `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`
-  );
-
-  const output = new Uint8Array(byteOffset);
-  let cursor = 0;
-  for (const chunk of chunks) {
-    output.set(chunk, cursor);
-    cursor += chunk.length;
-  }
-  return output;
-}
-
-function generateResumePdfBlob(tags) {
-  const W = 1654; // 200 DPI A4 width
-  const H = 2339; // 200 DPI A4 height
-  const marginX = 112;
-  const contentW = W - marginX * 2;
-  const fontFamily =
-    '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
-
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Canvas 2D context unavailable');
-
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(0, 0, W, H);
-  ctx.textBaseline = 'top';
-
-  const drawWrapped = (text, x, startY, maxWidth, lineHeight) => {
-    const words = String(text || '').split(/\s+/);
-    let line = '';
-    let y = startY;
-    for (let i = 0; i < words.length; i += 1) {
-      const testLine = line ? `${line} ${words[i]}` : words[i];
-      if (ctx.measureText(testLine).width > maxWidth && line) {
-        ctx.fillText(line, x, y);
-        line = words[i];
-        y += lineHeight;
-      } else {
-        line = testLine;
-      }
+  const candidates = useMemo(() => {
+    if (!src) return [];
+    const list = [src];
+    if (/\.jpeg$/i.test(src)) {
+      list.push(src.replace(/\.jpeg$/i, '.jpg'));
+      list.push(src.replace(/\.jpeg$/i, '.png'));
+    } else if (/\.jpg$/i.test(src)) {
+      list.push(src.replace(/\.jpg$/i, '.jpeg'));
+      list.push(src.replace(/\.jpg$/i, '.png'));
+    } else if (/\.png$/i.test(src)) {
+      list.push(src.replace(/\.png$/i, '.jpg'));
+      list.push(src.replace(/\.png$/i, '.jpeg'));
     }
-    if (line) {
-      ctx.fillText(line, x, y);
-      y += lineHeight;
-    }
-    return y;
-  };
+    return list;
+  }, [src]);
 
-  const drawSectionHeader = (label, startY) => {
-    ctx.fillStyle = '#4F46E5';
-    ctx.font = `700 19px ${fontFamily}`;
-    ctx.fillText(label, marginX, startY);
-    ctx.fillStyle = '#E5E7EB';
-    ctx.fillRect(marginX, startY + 28, contentW, 2);
-    return startY + 44;
-  };
+  useEffect(() => {
+    setCandidateIdx(0);
+  }, [src]);
 
-  let y = 100;
+  const activeSrc = candidates[candidateIdx];
 
-  ctx.fillStyle = '#111827';
-  ctx.font = `700 48px ${fontFamily}`;
-  ctx.fillText(PROFILE.upperName, marginX, y);
-  y += 60;
-
-  ctx.fillStyle = '#4F46E5';
-  ctx.font = `600 24px ${fontFamily}`;
-  ctx.fillText(PROFILE.title, marginX, y);
-  y += 38;
-
-  ctx.fillStyle = '#4B5563';
-  ctx.font = `400 20px ${fontFamily}`;
-  ctx.fillText(
-    `${PROFILE.contact.email}   |   ${PROFILE.contact.phone}   |   ${PROFILE.contact.address}`,
-    marginX,
-    y
-  );
-  y += 38;
-
-  ctx.fillStyle = '#1D1D1F';
-  ctx.fillRect(marginX, y, contentW, 3);
-  y += 32;
-
-  y = drawSectionHeader('PROFESSIONAL SUMMARY', y);
-  ctx.fillStyle = '#1F2937';
-  ctx.font = `400 21px ${fontFamily}`;
-  y = drawWrapped(PROFILE.summary, marginX, y, contentW, 32);
-  y += 28;
-
-  y = drawSectionHeader('WORK EXPERIENCE', y);
-
-  EXPERIENCES.forEach((exp) => {
-    ctx.fillStyle = '#111827';
-    ctx.font = `700 23px ${fontFamily}`;
-    ctx.fillText(exp.role, marginX, y);
-
-    const roleWidth = ctx.measureText(exp.role).width;
-    ctx.fillStyle = '#4B5563';
-    ctx.font = `500 22px ${fontFamily}`;
-    ctx.fillText(`  —  ${exp.company}`, marginX + roleWidth, y + 1);
-
-    ctx.fillStyle = '#6B7280';
-    ctx.font = `600 19px ${fontFamily}`;
-    const periodWidth = ctx.measureText(exp.period).width;
-    ctx.fillText(exp.period, marginX + contentW - periodWidth, y + 3);
-    y += 36;
-
-    exp.whatIDid.responsibilities.forEach((resp) => {
-      const bulletX = marginX + 10;
-      const textX = marginX + 32;
-      const maxBulletW = contentW - 32;
-
-      ctx.fillStyle = '#4F46E5';
-      ctx.font = `700 20px ${fontFamily}`;
-      ctx.fillText('•', bulletX, y);
-
-      ctx.fillStyle = '#1F2937';
-      ctx.font = `400 20px ${fontFamily}`;
-      y = drawWrapped(
-        `${resp.title}: ${resp.detail}`,
-        textX,
-        y,
-        maxBulletW,
-        30
-      );
-      y += 8;
-    });
-
-    y += 18;
-  });
-
-  y += 6;
-  const colGap = 56;
-  const colW = (contentW - colGap) / 2;
-  const rightColX = marginX + colW + colGap;
-
-  ctx.fillStyle = '#4F46E5';
-  ctx.font = `700 19px ${fontFamily}`;
-  ctx.fillText('EDUCATION', marginX, y);
-  ctx.fillStyle = '#E5E7EB';
-  ctx.fillRect(marginX, y + 28, colW, 2);
-
-  let leftY = y + 44;
-  PROFILE.education.forEach((edu) => {
-    ctx.fillStyle = '#111827';
-    ctx.font = `700 21px ${fontFamily}`;
-    leftY = drawWrapped(edu.school, marginX, leftY, colW, 28);
-
-    ctx.fillStyle = '#374151';
-    ctx.font = `500 19px ${fontFamily}`;
-    leftY = drawWrapped(edu.degree, marginX, leftY + 2, colW, 26);
-
-    ctx.fillStyle = '#6B7280';
-    ctx.font = `400 18px ${fontFamily}`;
-    leftY = drawWrapped(
-      `${edu.period}  ·  ${edu.scoreLabel}: ${edu.scoreValue}`,
-      marginX,
-      leftY + 2,
-      colW,
-      26
+  if (!activeSrc) {
+    return (
+      <div
+        className={`w-full h-full flex items-end p-3 ${className}`}
+        style={{
+          background:
+            fallbackGradient ||
+            'linear-gradient(135deg, rgba(79,70,229,0.16) 0%, rgba(14,165,233,0.12) 100%)',
+        }}
+      >
+        <span className="font-mono-tech text-[10px] text-black/45 truncate">
+          {src}
+        </span>
+      </div>
     );
-    leftY += 18;
-  });
-
-  ctx.fillStyle = '#4F46E5';
-  ctx.font = `700 19px ${fontFamily}`;
-  ctx.fillText('CORE COMPETENCIES & CREDENTIALS', rightColX, y);
-  ctx.fillStyle = '#E5E7EB';
-  ctx.fillRect(rightColX, y + 28, colW, 2);
-
-  let rightY = y + 44;
-  const competencyItems = [...tags.map((t) => t.label), 'IELTS: 8.0'];
-  competencyItems.forEach((item) => {
-    ctx.fillStyle = '#4F46E5';
-    ctx.font = `700 20px ${fontFamily}`;
-    ctx.fillText('•', rightColX + 6, rightY);
-
-    ctx.fillStyle = '#1F2937';
-    ctx.font = `400 20px ${fontFamily}`;
-    rightY = drawWrapped(item, rightColX + 28, rightY, colW - 28, 30);
-    rightY += 6;
-  });
-
-  const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
-  const base64 = dataUrl.split(',')[1];
-  const binaryStr = window.atob(base64);
-  const jpegBytes = new Uint8Array(binaryStr.length);
-  for (let i = 0; i < binaryStr.length; i += 1) {
-    jpegBytes[i] = binaryStr.charCodeAt(i);
   }
 
-  const pdfBytes = buildSinglePageA4Pdf(jpegBytes, W, H);
-  return new Blob([pdfBytes], { type: 'application/pdf' });
-}
-
-function printCleanResumeDocument(tags) {
-  const esc = (s) =>
-    String(s || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-
-  const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<title>${esc(PROFILE.name)} — Resume</title>
-<style>
-  @page { size: A4; margin: 14mm; }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    color: #1D1D1F;
-    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-    font-size: 10.5pt;
-    line-height: 1.45;
-  }
-  .header { border-bottom: 1.5px solid #1D1D1F; padding-bottom: 10px; margin-bottom: 14px; }
-  h1 { margin: 0; font-size: 20pt; letter-spacing: -0.02em; }
-  .subtitle { margin: 2px 0 6px; color: #4F46E5; font-weight: 600; font-size: 11pt; }
-  .meta { font-size: 9.5pt; color: #555; }
-  h2 {
-    margin: 14px 0 6px;
-    font-size: 9pt;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: #4F46E5;
-    border-bottom: 1px solid #E5E7EB;
-    padding-bottom: 3px;
-  }
-  .role-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 10px; }
-  .role-title { font-weight: 700; font-size: 10.5pt; }
-  .role-company { font-weight: 400; color: #555; }
-  .role-period { font-size: 9.5pt; color: #666; white-space: nowrap; }
-  ul { margin: 4px 0 0; padding-left: 16px; }
-  li { margin-bottom: 3px; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 8px; }
-  .edu-item { margin-bottom: 8px; }
-  .edu-school { font-weight: 700; }
-  .edu-meta { color: #666; font-size: 9.5pt; }
-</style>
-</head>
-<body>
-  <div class="header">
-    <h1>${esc(PROFILE.upperName)}</h1>
-    <div class="subtitle">${esc(PROFILE.title)}</div>
-    <div class="meta">${esc(PROFILE.contact.email)} | ${esc(PROFILE.contact.phone)} | ${esc(PROFILE.contact.address)}</div>
-  </div>
-  <h2>Professional Summary</h2>
-  <p style="margin:0;">${esc(PROFILE.summary)}</p>
-  <h2>Work Experience</h2>
-  ${EXPERIENCES.map(
-    (exp) => `
-    <div class="role-head">
-      <div class="role-title">${esc(exp.role)} <span class="role-company">— ${esc(exp.company)}</span></div>
-      <div class="role-period">${esc(exp.period)}</div>
-    </div>
-    <ul>
-      ${exp.whatIDid.responsibilities
-        .map(
-          (r) =>
-            `<li><strong>${esc(r.title)}:</strong> ${esc(r.detail)}</li>`
-        )
-        .join('')}
-    </ul>`
-  ).join('')}
-  <div class="grid">
-    <div>
-      <h2>Education</h2>
-      ${PROFILE.education
-        .map(
-          (edu) => `
-        <div class="edu-item">
-          <div class="edu-school">${esc(edu.school)}</div>
-          <div>${esc(edu.degree)}</div>
-          <div class="edu-meta">${esc(edu.period)} · ${esc(edu.scoreLabel)}: ${esc(edu.scoreValue)}</div>
-        </div>`
-        )
-        .join('')}
-    </div>
-    <div>
-      <h2>Core Competencies &amp; Credentials</h2>
-      <ul>
-        ${tags.map((t) => `<li>${esc(t.label)}</li>`).join('')}
-        <li>IELTS: 8.0</li>
-      </ul>
-    </div>
-  </div>
-</body>
-</html>`;
-
-  const iframe = document.createElement('iframe');
-  iframe.style.position = 'fixed';
-  iframe.style.right = '0';
-  iframe.style.bottom = '0';
-  iframe.style.width = '0';
-  iframe.style.height = '0';
-  iframe.style.border = '0';
-  iframe.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(iframe);
-
-  const doc = iframe.contentWindow?.document;
-  if (!doc) {
-    document.body.removeChild(iframe);
-    window.print();
-    return;
-  }
-
-  doc.open();
-  doc.write(html);
-  doc.close();
-
-  setTimeout(() => {
-    try {
-      iframe.contentWindow.focus();
-      iframe.contentWindow.print();
-    } finally {
-      setTimeout(() => {
-        if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
-      }, 1000);
-    }
-  }, 150);
-}
-
-// ============================================================================
-// 4. DYNAMIC HOVER-EXPANDING EXPERIENCE CARD (ORIGINAL PRESERVED)
-// ============================================================================
+  return (
+    <img
+      src={activeSrc}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      onError={() => setCandidateIdx((prev) => prev + 1)}
+      className={`w-full h-full object-cover ${className}`}
+    />
+  );
+};
 
 const ExperienceCard = ({
   exp,
@@ -2486,7 +2257,7 @@ const ExperienceCard = ({
         ...flexStyle,
         '--spot-color': exp.spotlightColor,
       }}
-      className={`exp-card-shell group min-w-0 rounded-[28px] overflow-hidden cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-[#4F46E5] min-h-[340px] lg:h-[400px] flex flex-col justify-between p-6 sm:p-7 ${
+      className={`exp-card-shell group min-w-0 rounded-[28px] overflow-hidden cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-[#4F46E5] min-h-[430px] lg:h-[495px] flex flex-col p-6 sm:p-7 ${
         isExpanded
           ? 'border border-white/15 shadow-[0_28px_64px_rgba(15,23,42,0.28)]'
           : 'apple-glass-card hover:border-white'
@@ -2517,7 +2288,7 @@ const ExperienceCard = ({
       />
 
       {/* Top Row: Auto-Numbering & Period */}
-      <div className="relative z-10 flex items-center justify-between gap-3">
+      <div className="relative z-10 flex items-center justify-between gap-3 shrink-0">
         <span
           className={`inline-flex items-center justify-center px-2.5 py-1 rounded-full text-[11px] font-mono-tech font-semibold tracking-wider transition-colors duration-300 ${
             isExpanded
@@ -2537,8 +2308,8 @@ const ExperienceCard = ({
         </span>
       </div>
 
-      {/* Middle & Bottom Content */}
-      <div className="relative z-10 mt-6 flex flex-col justify-end flex-1">
+      {/* Top-Aligned Title Block (Strictly Aligned Top-to-Top Across All Panels) */}
+      <div className="relative z-10 mt-5 flex flex-col justify-start shrink-0 lg:min-h-[108px]">
         <p
           className={`text-xs font-semibold uppercase tracking-[0.12em] mb-1.5 transition-colors duration-300 ${
             isExpanded ? 'text-indigo-300' : 'text-[#4F46E5]'
@@ -2548,7 +2319,7 @@ const ExperienceCard = ({
         </p>
 
         <h3
-          className={`text-xl sm:text-2xl font-semibold tracking-tight leading-snug transition-colors duration-300 ${
+          className={`text-xl sm:text-[22px] font-semibold tracking-tight leading-snug transition-colors duration-300 ${
             isExpanded ? 'text-white' : 'text-[#1D1D1F]'
           }`}
         >
@@ -2562,28 +2333,54 @@ const ExperienceCard = ({
         >
           {exp.subUnit}
         </p>
+      </div>
 
-        {/* Condensed Hover Preview Drawer */}
+      {/* Workplace Photo Frame (Aligned Below Header Across All Cards) */}
+      {exp.workplaceImage && (
+        <div
+          className={`relative z-10 mt-4 w-full rounded-[18px] overflow-hidden border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0 ${
+            isExpanded
+              ? 'h-32 sm:h-36 border-white/15 shadow-[0_12px_30px_rgba(0,0,0,0.45)]'
+              : 'h-36 sm:h-40 border-black/[0.06] shadow-[0_4px_14px_rgba(15,23,42,0.06)]'
+          }`}
+        >
+          <WorkplacePhoto
+            src={exp.workplaceImage}
+            alt={exp.workplaceCaption || `${exp.company} workplace`}
+            fallbackGradient={exp.accentGlow}
+            className={`transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isExpanded ? 'scale-[1.04]' : 'group-hover:scale-[1.03]'
+            }`}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent"
+          />
+        </div>
+      )}
+
+      {/* Middle Expandable Preview Drawer + Bottom Action Bar */}
+      <div className="relative z-10 flex flex-col justify-end flex-1 mt-3">
         <div
           className={`overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             isExpanded || isSingleResult
-              ? 'max-h-[220px] opacity-100 mt-4'
-              : 'max-h-0 opacity-0 mt-0 lg:max-h-0 max-lg:max-h-[160px] max-lg:opacity-100 max-lg:mt-4'
+              ? 'max-h-[170px] opacity-100 mt-1'
+              : 'max-h-0 opacity-0 mt-0 lg:max-h-0 max-lg:max-h-[150px] max-lg:opacity-100 max-lg:mt-1'
           }`}
         >
           <p
-            className={`text-xs sm:text-[13.5px] leading-relaxed line-clamp-3 transition-colors duration-300 ${
+            className={`text-xs sm:text-[13px] leading-relaxed line-clamp-2 transition-colors duration-300 ${
               isExpanded ? 'text-white/80' : 'text-[#424245]'
             }`}
           >
             {exp.previewSummary}
           </p>
 
-          <div className="mt-3.5 flex flex-wrap gap-1.5">
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
             {exp.highlights.map((item) => (
               <span
                 key={item}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors ${
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium transition-colors ${
                   isExpanded
                     ? 'bg-white/10 text-white/90 border border-white/15'
                     : 'bg-black/[0.04] text-[#424245]'
@@ -2595,7 +2392,7 @@ const ExperienceCard = ({
             {exp.channels.map((ch) => (
               <span
                 key={ch}
-                className={`px-2.5 py-1 rounded-full text-[11px] transition-colors ${
+                className={`px-2.5 py-0.5 rounded-full text-[11px] transition-colors ${
                   isExpanded
                     ? 'bg-indigo-500/20 text-indigo-200 border border-indigo-400/20'
                     : 'bg-indigo-50 text-indigo-700'
@@ -2609,7 +2406,7 @@ const ExperienceCard = ({
 
         {/* Matched Custom Tags Pill Indicator */}
         {matchedTags.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
             {matchedTags.map((tag) => (
               <span
                 key={tag.id}
@@ -2628,7 +2425,7 @@ const ExperienceCard = ({
 
         {/* Footer Action Prompt */}
         <div
-          className={`mt-5 pt-4 border-t flex items-center justify-between transition-colors duration-300 ${
+          className={`mt-auto pt-4 border-t flex items-center justify-between transition-colors duration-300 ${
             isExpanded ? 'border-white/12' : 'border-black/[0.07]'
           }`}
         >
@@ -2825,6 +2622,22 @@ const CaseStudyModal = ({
               ))}
             </div>
           </div>
+
+          {/* Workplace Hero Photo inside Case Study Sheet */}
+          {experience.workplaceImage && (
+            <figure className="relative rounded-2xl overflow-hidden border border-black/[0.08] bg-[#161619] aspect-[16/8.5] shadow-[0_12px_32px_rgba(15,23,42,0.08)]">
+              <WorkplacePhoto
+                src={experience.workplaceImage}
+                alt={experience.workplaceCaption || experience.company}
+                fallbackGradient={experience.accentGlow}
+              />
+              {experience.workplaceCaption && (
+                <figcaption className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-black/70 text-white text-[11px] font-medium">
+                  {experience.workplaceCaption}
+                </figcaption>
+              )}
+            </figure>
+          )}
 
           {/* 01 / WHO I WORK FOR */}
           <section className="rounded-2xl bg-[#F5F5F7] border border-black/[0.05] p-5 sm:p-6">
@@ -4516,67 +4329,44 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
   );
 
   // --------------------------------------------------------------------------
-  // SCENE 1: BULLSEYE IN S19HT - MECHA LAUNCHING DART INTO SHATTERING DARTBOARD
+  // SCENE 1: BULLSEYE IN S19HT - AUTHENTIC METALLIC KV & FORESHORTENED DART THROW
   // --------------------------------------------------------------------------
   if (sceneType === 'bullseye-throw') {
     return (
       <div
-        className={`relative rounded-[24px] overflow-hidden border border-white/15 bg-[#090B12] flex flex-col shadow-[0_24px_70px_rgba(0,0,0,0.65)] ${
+        className={`relative rounded-[24px] overflow-hidden border border-white/15 bg-[#090C12] flex flex-col shadow-[0_24px_70px_rgba(0,0,0,0.65)] ${
           hoveredSlot ? 'narrative-paused' : ''
         }`}
       >
         <div
           key={replayTick}
-          className="relative w-full aspect-[16/10] sm:aspect-[16/9] min-h-[340px] sm:min-h-[460px] overflow-hidden select-none"
-          style={{
-            background:
-              'radial-gradient(circle at 72% 38%, rgba(231,16,36,0.34) 0%, rgba(29,53,87,0.52) 45%, #070910 88%)',
-          }}
+          className="relative w-full aspect-[16/10] sm:aspect-[16/9] min-h-[360px] sm:min-h-[480px] overflow-hidden select-none bg-[#0E1826]"
         >
-          {/* Cyber Grid + Diagonal Launch Trajectory Guide */}
+          {/* Authentic Brushed Steel Grunge KV Background */}
+          {chapter.bgSrc && (
+            <img
+              src={chapter.bgSrc}
+              alt="Bullseye metallic steel backdrop"
+              className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-95"
+            />
+          )}
+
+          {/* Subtle Atmospheric Vignette & Steel Glint matching KV lighting */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-25"
+            className="pointer-events-none absolute inset-0"
             style={{
-              backgroundImage:
-                'linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)',
-              backgroundSize: '36px 36px',
+              background:
+                'radial-gradient(circle at 65% 42%, rgba(255,255,255,0.08) 0%, rgba(10,16,28,0.18) 55%, rgba(5,8,15,0.58) 100%)',
             }}
           />
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 960 540"
-            className="pointer-events-none absolute inset-0 w-full h-full opacity-50"
-            preserveAspectRatio="none"
-          >
-            <line
-              x1="675"
-              y1="220"
-              x2="255"
-              y2="415"
-              stroke="#F4EF81"
-              strokeWidth="2"
-              strokeDasharray="10 10"
-              opacity="0.55"
-            />
-            <circle
-              cx="255"
-              cy="415"
-              r="72"
-              fill="none"
-              stroke="#E71024"
-              strokeWidth="1.5"
-              strokeDasharray="6 6"
-              opacity="0.55"
-            />
-          </svg>
 
           {/* 1. TOP-LEFT: GAORANGER EVENT WORDMARK */}
           {bySlot.title && (
             <button
               type="button"
               {...interactiveWrapProps('title')}
-              className={`absolute top-[6%] left-[4%] z-20 w-[44%] sm:w-[40%] max-w-[390px] cursor-zoom-in transition-all duration-300 focus:outline-none ${
+              className={`absolute top-[5%] left-[4%] z-20 w-[44%] sm:w-[40%] max-w-[400px] cursor-zoom-in transition-all duration-300 focus:outline-none ${
                 hoveredSlot && hoveredSlot !== 'title'
                   ? 'opacity-45 scale-95'
                   : 'opacity-100 hover:scale-105'
@@ -4586,18 +4376,18 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
                 <img
                   src={bySlot.title.src}
                   alt={bySlot.title.title}
-                  className="w-full h-auto object-contain drop-shadow-[0_14px_30px_rgba(0,0,0,0.75)]"
+                  className="w-full h-auto object-contain drop-shadow-[0_14px_28px_rgba(0,0,0,0.75)]"
                 />
               </div>
             </button>
           )}
 
-          {/* 2. TOP-RIGHT: MECHA HEAD HOLOGRAPHIC EMBLEM */}
+          {/* 2. TOP-RIGHT: MECHA HEAD CREST EMBLEM */}
           {bySlot.emblem && (
             <button
               type="button"
               {...interactiveWrapProps('emblem')}
-              className={`absolute top-[6%] right-[4%] z-20 w-[13%] sm:w-[11%] min-w-[64px] max-w-[105px] rounded-2xl p-2 bg-black/45 border border-white/15 cursor-zoom-in transition-all duration-300 focus:outline-none ${
+              className={`absolute top-[5%] right-[3.5%] z-20 w-[11%] min-w-[58px] max-w-[96px] rounded-2xl p-2 bg-[#080C14]/65 border border-white/15 cursor-zoom-in transition-all duration-300 focus:outline-none ${
                 hoveredSlot && hoveredSlot !== 'emblem'
                   ? 'opacity-45 scale-95'
                   : 'opacity-100 hover:scale-110 hover:border-[#F4EF81]'
@@ -4611,12 +4401,12 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
             </button>
           )}
 
-          {/* 3. BOTTOM-LEFT: SHATTERED DARTBOARD (RECOILS ON DART IMPACT) */}
+          {/* 3. BOTTOM-CENTER-LEFT: SHATTERED DARTBOARD (MATCHES REAL KV SCALE) */}
           {bySlot.dartboard && (
             <button
               type="button"
               {...interactiveWrapProps('dartboard')}
-              className={`absolute bottom-[-6%] left-[-3%] z-10 w-[58%] sm:w-[54%] cursor-zoom-in transition-opacity duration-300 focus:outline-none ${
+              className={`absolute bottom-[-8%] left-[10%] sm:left-[12%] z-10 w-[64%] sm:w-[58%] cursor-zoom-in transition-opacity duration-300 focus:outline-none ${
                 hoveredSlot && hoveredSlot !== 'dartboard'
                   ? 'opacity-45'
                   : 'opacity-100'
@@ -4626,12 +4416,12 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
                 <img
                   src={bySlot.dartboard.src}
                   alt={bySlot.dartboard.title}
-                  className="w-full h-auto object-contain drop-shadow-[0_18px_40px_rgba(0,0,0,0.8)]"
+                  className="w-full h-auto object-contain drop-shadow-[0_20px_42px_rgba(0,0,0,0.82)]"
                 />
-                {/* Synchronized Impact Shockwave Ring */}
+                {/* Synchronized Radial Impact Flash on Bullseye Center */}
                 <span
                   aria-hidden="true"
-                  className="anim-impact-ring pointer-events-none absolute left-[46%] top-[52%] w-24 h-24 rounded-full border-[3px] border-[#F4EF81] shadow-[0_0_32px_rgba(231,16,36,0.9)]"
+                  className="anim-impact-ring pointer-events-none absolute left-[41%] top-[53%] w-28 h-28 rounded-full border-[3px] border-[#F4EF81] shadow-[0_0_36px_rgba(231,16,36,0.95)]"
                 />
               </div>
             </button>
@@ -4642,7 +4432,7 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
             <button
               type="button"
               {...interactiveWrapProps('mecha')}
-              className={`absolute right-[6%] sm:right-[10%] bottom-[-2%] z-20 h-[84%] sm:h-[88%] cursor-zoom-in transition-all duration-300 focus:outline-none ${
+              className={`absolute right-[5%] sm:right-[9%] bottom-[-3%] z-20 h-[86%] sm:h-[92%] cursor-zoom-in transition-all duration-300 focus:outline-none ${
                 hoveredSlot && hoveredSlot !== 'mecha'
                   ? 'opacity-45'
                   : 'opacity-100 hover:brightness-110'
@@ -4658,12 +4448,12 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
             </button>
           )}
 
-          {/* 5. CENTER PROJECTILE: MISSILE DART FLYING FROM MECHA TO BULLSEYE (MY CRAFT) */}
+          {/* 5. FOREGROUND HERO PROJECTILE: LARGE FORESHORTENED MISSILE DART (MY CRAFT) */}
           {bySlot.dart && (
             <button
               type="button"
               {...interactiveWrapProps('dart')}
-              className={`absolute left-[34%] top-[44%] z-30 w-[26%] sm:w-[24%] max-w-[230px] cursor-zoom-in transition-opacity duration-300 focus:outline-none ${
+              className={`absolute left-[31%] sm:left-[32%] top-[44%] sm:top-[43%] z-30 w-[40%] sm:w-[36%] max-w-[430px] cursor-zoom-in transition-opacity duration-300 focus:outline-none ${
                 hoveredSlot && hoveredSlot !== 'dart'
                   ? 'opacity-45'
                   : 'opacity-100'
@@ -4673,13 +4463,12 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
                 <img
                   src={bySlot.dart.src}
                   alt={bySlot.dart.title}
-                  className="w-full h-auto object-contain drop-shadow-[0_14px_28px_rgba(231,16,36,0.85)]"
+                  className="w-full h-auto object-contain drop-shadow-[0_18px_36px_rgba(231,16,36,0.75)]"
                 />
               </div>
             </button>
           )}
 
-          {/* Top-Left Live Choreography Pill */}
           <div className="pointer-events-none absolute bottom-3.5 left-4 z-30 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/70 border border-white/15 font-mono-tech text-[10px] text-white/85">
             <span className="w-1.5 h-1.5 rounded-full bg-[#F4EF81] animate-pulse" />
             <span>Interactive KV choreography</span>
@@ -4694,162 +4483,94 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
   }
 
   // --------------------------------------------------------------------------
-  // SCENE 2: NHTS 2025 - CONTAINER SHIP SAILING ACROSS LIVE OCEAN WAVES
+  // SCENE 2: NHTS 2025 - LUMINOUS SUNLIT SKY, BRIDGE & SAILING CONTAINER SHIP
   // --------------------------------------------------------------------------
   if (sceneType === 'nhts-voyage') {
     return (
       <div
-        className={`relative rounded-[24px] overflow-hidden border border-white/15 bg-[#071122] flex flex-col shadow-[0_24px_70px_rgba(0,0,0,0.65)] ${
+        className={`relative rounded-[24px] overflow-hidden border border-white/15 bg-[#CBE7FF] flex flex-col shadow-[0_24px_70px_rgba(0,0,0,0.55)] ${
           hoveredSlot ? 'narrative-paused' : ''
         }`}
       >
-        <div
-          className="relative w-full aspect-[16/10] sm:aspect-[16/9] min-h-[340px] sm:min-h-[460px] overflow-hidden select-none"
-          style={{
-            background:
-              'linear-gradient(180deg, #0D234A 0%, #194A8D 42%, #2B7BD6 68%, #0E2B57 100%)',
-          }}
-        >
-          {/* Radiant Sunrise Horizon & Light Rays */}
+        <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] min-h-[360px] sm:min-h-[480px] overflow-hidden select-none bg-[#9DD2FF]">
+          {/* Official Luminous Sunlit Sky, Bridge & Horizon KV Background */}
+          {chapter.bgSrc && (
+            <img
+              src={chapter.bgSrc}
+              alt="FTU Admissions Day 2025 sunlit ocean and skyline backdrop"
+              className="anim-nhts-sky pointer-events-none absolute inset-0 w-full h-full object-cover"
+            />
+          )}
+
+          {/* Subtle Iridescent Prism Sunbeam Shimmer Matching Original KV Flares */}
           <div
             aria-hidden="true"
-            className="anim-sun-rays pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[90%] h-[75%] rounded-full"
+            className="anim-nhts-prism pointer-events-none absolute inset-y-0 left-[15%] w-[55%] mix-blend-screen"
             style={{
               background:
-                'radial-gradient(circle, rgba(254,240,138,0.42) 0%, rgba(56,189,248,0.34) 42%, transparent 72%)',
+                'linear-gradient(115deg, transparent 0%, rgba(255,255,255,0.45) 38%, rgba(186,230,253,0.4) 52%, rgba(244,114,182,0.22) 66%, transparent 100%)',
             }}
           />
 
-          {/* Distant Horizon Bridge & Skyline Silhouette */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 1200 400"
-            className="pointer-events-none absolute inset-x-0 bottom-[26%] w-full h-auto opacity-30"
-            preserveAspectRatio="none"
-          >
-            <path
-              d="M0 320 Q300 260 600 285 T1200 270 L1200 400 L0 400 Z"
-              fill="#93C5FD"
-              opacity="0.25"
-            />
-            <path
-              d="M0 295 L1200 295"
-              stroke="#E0F2FE"
-              strokeWidth="3"
-              opacity="0.6"
-            />
-            <path
-              d="M280 295 L280 125 L110 295 M280 125 L450 295 M280 155 L170 295 M280 155 L390 295"
-              stroke="#E0F2FE"
-              strokeWidth="2"
-              fill="none"
-              opacity="0.7"
-            />
-          </svg>
+          {/* 1. LEFT-CENTER: CONTAINER SHIP SAILING ALONG THE TWIN WATER BEAMS */}
+          {bySlot.ship && (
+            <button
+              type="button"
+              {...interactiveWrapProps('ship')}
+              className={`absolute left-[5%] sm:left-[7%] bottom-[11%] sm:bottom-[12%] z-20 w-[50%] sm:w-[46%] max-w-[540px] cursor-zoom-in transition-all duration-300 focus:outline-none ${
+                hoveredSlot && hoveredSlot !== 'ship'
+                  ? 'opacity-65'
+                  : 'opacity-100 hover:brightness-105'
+              }`}
+            >
+              <div className="relative anim-ship-sail">
+                {/* Soft Luminous Waterline Wake Glow */}
+                <div
+                  aria-hidden="true"
+                  className="anim-water-wake pointer-events-none absolute -bottom-2 left-[8%] right-[8%] h-7 rounded-full blur-md"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(255,255,255,0.85) 0%, rgba(125,211,252,0.5) 55%, transparent 80%)',
+                  }}
+                />
+                <img
+                  src={bySlot.ship.src}
+                  alt={bySlot.ship.title}
+                  className="relative z-10 w-full h-auto object-contain drop-shadow-[0_18px_28px_rgba(30,64,175,0.28)]"
+                />
+              </div>
+            </button>
+          )}
 
-          {/* Back Ocean Wave Layer */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-[14%] h-[28%] overflow-hidden opacity-55"
-          >
-            <div className="anim-wave-slow flex w-[200%] h-full">
-              {[0, 1].map((dup) => (
-                <svg
-                  key={dup}
-                  viewBox="0 0 1200 180"
-                  className="w-1/2 h-full"
-                  preserveAspectRatio="none"
-                >
-                  <path
-                    d="M0 70 Q150 25 300 68 T600 66 T900 72 T1200 66 L1200 180 L0 180 Z"
-                    fill="#38BDF8"
-                    opacity="0.45"
-                  />
-                </svg>
-              ))}
-            </div>
-          </div>
-
-          {/* 1. RIGHT / TOP RISING 3D CRYSTAL RING TITLE */}
+          {/* 2. RIGHT HERO: 3D CRYSTAL RING TYPOGRAPHY (MATCHES KV POSITION) */}
           {bySlot.title && (
             <button
               type="button"
               {...interactiveWrapProps('title')}
-              className={`absolute top-[7%] right-[4%] sm:right-[6%] z-20 w-[48%] sm:w-[44%] max-w-[440px] cursor-zoom-in transition-all duration-300 focus:outline-none ${
+              className={`absolute right-[4%] sm:right-[6%] top-[14%] sm:top-[16%] z-20 w-[46%] sm:w-[42%] max-w-[490px] cursor-zoom-in transition-all duration-300 focus:outline-none ${
                 hoveredSlot && hoveredSlot !== 'title'
-                  ? 'opacity-45 scale-95'
-                  : 'opacity-100 hover:scale-105'
+                  ? 'opacity-60 scale-95'
+                  : 'opacity-100 hover:scale-[1.03]'
               }`}
             >
               <div className="relative animate-typo-float">
                 <img
                   src={bySlot.title.src}
                   alt={bySlot.title.title}
-                  className="w-full h-auto object-contain drop-shadow-[0_18px_36px_rgba(7,17,34,0.65)]"
+                  className="w-full h-auto object-contain drop-shadow-[0_14px_26px_rgba(59,130,246,0.3)]"
                 />
               </div>
             </button>
           )}
 
-          {/* 2. LEFT-CENTER SAILING CONTAINER SHIP CUTTING THROUGH WAVES */}
-          {bySlot.ship && (
-            <button
-              type="button"
-              {...interactiveWrapProps('ship')}
-              className={`absolute left-[3%] sm:left-[6%] bottom-[10%] z-20 w-[56%] sm:w-[50%] max-w-[500px] cursor-zoom-in transition-all duration-300 focus:outline-none ${
-                hoveredSlot && hoveredSlot !== 'ship'
-                  ? 'opacity-50'
-                  : 'opacity-100 hover:brightness-105'
-              }`}
-            >
-              <div className="relative anim-ship-sail">
-                <img
-                  src={bySlot.ship.src}
-                  alt={bySlot.ship.title}
-                  className="w-full h-auto object-contain drop-shadow-[0_24px_40px_rgba(7,17,34,0.75)]"
-                />
-              </div>
-            </button>
-          )}
-
-          {/* Foreground Cresting Ocean Waves (Creates Real 3D Depth In Front of Ship Hull) */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[22%] z-20 overflow-hidden"
-          >
-            <div className="anim-wave-fast flex w-[200%] h-full">
-              {[0, 1].map((dup) => (
-                <svg
-                  key={dup}
-                  viewBox="0 0 1200 150"
-                  className="w-1/2 h-full"
-                  preserveAspectRatio="none"
-                >
-                  <path
-                    d="M0 58 Q120 18 240 56 T480 54 T720 60 T960 52 T1200 58 L1200 150 L0 150 Z"
-                    fill="#0B2247"
-                    opacity="0.82"
-                  />
-                  <path
-                    d="M0 58 Q120 18 240 56 T480 54 T720 60 T960 52 T1200 58"
-                    fill="none"
-                    stroke="#E0F2FE"
-                    strokeWidth="3"
-                    opacity="0.65"
-                  />
-                </svg>
-              ))}
-            </div>
-          </div>
-
-          <div className="pointer-events-none absolute bottom-3.5 left-4 z-30 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#071122]/80 border border-white/15 font-mono-tech text-[10px] text-white/90">
+          <div className="pointer-events-none absolute bottom-3.5 left-4 z-30 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0F172A]/72 border border-white/25 font-mono-tech text-[10px] text-white">
             <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] animate-pulse" />
             <span>Live voyage scene · Solo KV</span>
           </div>
         </div>
 
         {renderHoverInfoHud(
-          'Hover the container ship or 3D crystal title to pause the voyage & read design notes - click to zoom.'
+          'Hover the container ship or 3D crystal title to pause the voyage & inspect craft notes - click to zoom.'
         )}
       </div>
     );
@@ -4866,7 +4587,6 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
         }`}
       >
         <div className="relative w-full aspect-[16/9] min-h-[320px] sm:min-h-[440px] overflow-hidden select-none">
-          {/* Full-Bleed Architectural Billboard Stage */}
           {bySlot.billboard && (
             <button
               type="button"
@@ -4885,7 +4605,6 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
             </button>
           )}
 
-          {/* Bursting Foreground 3D Pop Wordmark */}
           {bySlot.popwordmark && (
             <button
               type="button"
@@ -4920,11 +4639,15 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
   }
 
   // --------------------------------------------------------------------------
-  // SCENE 4: STATION 63 - F1 PIT-STOP TELEMETRY & RACE LIGHTS
+  // SCENE 4: STATION 63 - AUTHENTIC LAYERED TOP-DOWN F1 PIT-STOP STAGE
   // --------------------------------------------------------------------------
   if (sceneType === 'station63-pitstop') {
     return (
-      <div className="relative rounded-[24px] overflow-hidden border border-white/15 bg-[#0C0A14] flex flex-col shadow-[0_24px_70px_rgba(0,0,0,0.65)]">
+      <div
+        className={`relative rounded-[24px] overflow-hidden border border-white/15 bg-[#1B1325] flex flex-col shadow-[0_24px_70px_rgba(0,0,0,0.65)] ${
+          hoveredSlot ? 'narrative-paused' : ''
+        }`}
+      >
         {/* Top F1 Pit-Lane Telemetry Bar */}
         <div className="px-4 sm:px-6 py-2.5 bg-[#12101C] border-b border-white/10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -4940,48 +4663,111 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
             </span>
           </div>
           <span className="font-mono-tech text-[10px] text-white/50 hidden sm:inline">
-            SECTOR 01 · CREW RECRUITMENT
+            TOP-DOWN LAYERED CHOREOGRAPHY
           </span>
         </div>
 
-        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 sm:p-4 bg-[#09080F] overflow-hidden">
-          {/* Speed Streak Accent */}
+        <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] min-h-[360px] sm:min-h-[480px] overflow-hidden select-none bg-[#22162A]">
+          {/* 1. OFFICIAL TOP-DOWN TRACK & PIT-LANE BACKDROP */}
+          {bySlot.track && (
+            <button
+              type="button"
+              {...interactiveWrapProps('track')}
+              className="absolute inset-0 w-full h-full cursor-zoom-in focus:outline-none"
+            >
+              <img
+                src={bySlot.track.src}
+                alt={bySlot.track.title}
+                className="w-full h-full object-cover"
+              />
+            </button>
+          )}
+
+          {/* Crisp Yellow Pit-Box Floor Marking Around Station 63 */}
           <div
             aria-hidden="true"
-            className="anim-track-streak pointer-events-none absolute top-1/3 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#FACC15] to-transparent z-20"
-          />
+            className="pointer-events-none absolute right-[5%] top-[16%] bottom-[12%] w-[28%] border-2 border-[#FACC15]/80 rounded-sm"
+          >
+            <span className="absolute -right-5 top-1/2 -translate-y-1/2 rotate-90 font-syne text-xs sm:text-sm font-extrabold tracking-widest text-white/85">
+              2024
+            </span>
+          </div>
 
-          {bySlot.cover && (
+          {/* 2. LEFT FAST LANE: YELLOW F1 CAR ZOOMING UP THE CIRCUIT */}
+          {bySlot.fastcar && (
             <button
               type="button"
-              {...interactiveWrapProps('cover')}
-              className="group relative lg:col-span-8 aspect-[16/9] rounded-xl overflow-hidden bg-black cursor-zoom-in focus:outline-none border border-white/10 hover:border-[#FACC15]/70 transition-all"
+              {...interactiveWrapProps('fastcar')}
+              className={`absolute left-[1.8%] sm:left-[2.2%] top-0 bottom-0 z-20 w-[9.5%] sm:w-[8.5%] max-w-[92px] flex items-center justify-center cursor-zoom-in transition-opacity duration-300 focus:outline-none ${
+                hoveredSlot && hoveredSlot !== 'fastcar'
+                  ? 'opacity-45'
+                  : 'opacity-100'
+              }`}
             >
-              <img
-                src={bySlot.cover.src}
-                alt={bySlot.cover.title}
-                className="w-full h-full object-cover scale-[1.22] transition-transform duration-500 group-hover:scale-[1.27]"
-              />
+              <div className="relative w-full anim-f1-fastlane">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-[85%] w-[65%] h-24 bg-gradient-to-b from-white/55 via-[#FACC15]/30 to-transparent blur-sm"
+                />
+                <img
+                  src={bySlot.fastcar.src}
+                  alt={bySlot.fastcar.title}
+                  className="relative z-10 w-full h-auto object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.45)]"
+                />
+              </div>
             </button>
           )}
 
-          {bySlot.avatar && (
+          {/* 3. TOP-CENTER-LEFT: CUSTOM RACING WORDMARK WITH CHECKERED FLAGS */}
+          {bySlot.title && (
             <button
               type="button"
-              {...interactiveWrapProps('avatar')}
-              className="group relative lg:col-span-4 aspect-square lg:aspect-auto rounded-xl overflow-hidden bg-black cursor-zoom-in focus:outline-none border border-white/10 hover:border-[#FACC15]/70 transition-all"
+              {...interactiveWrapProps('title')}
+              className={`absolute left-[17%] sm:left-[19%] top-[10%] sm:top-[12%] z-20 w-[48%] sm:w-[44%] max-w-[480px] cursor-zoom-in transition-all duration-300 focus:outline-none ${
+                hoveredSlot && hoveredSlot !== 'title'
+                  ? 'opacity-45 scale-95'
+                  : 'opacity-100 hover:scale-105'
+              }`}
             >
-              <img
-                src={bySlot.avatar.src}
-                alt={bySlot.avatar.title}
-                className="w-full h-full object-cover scale-[1.28] transition-transform duration-500 group-hover:scale-[1.34]"
-              />
+              <div className="relative animate-typo-float">
+                <img
+                  src={bySlot.title.src}
+                  alt={bySlot.title.title}
+                  className="w-full h-auto object-contain drop-shadow-[0_14px_28px_rgba(0,0,0,0.6)]"
+                />
+              </div>
             </button>
           )}
+
+          {/* 4. RIGHT PIT BOX: STATION 63 FUEL RIG + RED F1 CAR + 6 CREW */}
+          {bySlot.maincar && (
+            <button
+              type="button"
+              {...interactiveWrapProps('maincar')}
+              className={`absolute right-[3%] sm:right-[4.5%] bottom-[3%] z-20 h-[82%] sm:h-[88%] cursor-zoom-in transition-all duration-300 focus:outline-none ${
+                hoveredSlot && hoveredSlot !== 'maincar'
+                  ? 'opacity-45'
+                  : 'opacity-100 hover:brightness-105'
+              }`}
+            >
+              <div className="relative h-full anim-pit-engine">
+                <img
+                  src={bySlot.maincar.src}
+                  alt={bySlot.maincar.title}
+                  className="h-full w-auto object-contain drop-shadow-[0_20px_34px_rgba(0,0,0,0.65)]"
+                />
+              </div>
+            </button>
+          )}
+
+          <div className="pointer-events-none absolute bottom-3.5 left-[21%] z-30 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/72 border border-white/15 font-mono-tech text-[10px] text-white/90">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#FACC15] animate-pulse" />
+            <span>Hover any layer to pause &amp; inspect</span>
+          </div>
         </div>
 
         {renderHoverInfoHud(
-          'Hover either track format (16:9 cover or 1:1 pit-box avatar) for notes - click to inspect full-size.'
+          'Hover the Station 63 pit crew, fast-lane yellow car, racing title, or track backdrop to inspect - click to zoom.'
         )}
       </div>
     );
