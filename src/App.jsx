@@ -28,7 +28,9 @@ import {
   Sparkles,
   Flame,
   Palette,
-  Play,
+  Layers,
+  Maximize2,
+  ExternalLink,
 } from 'lucide-react';
 
 // ============================================================================
@@ -41,9 +43,8 @@ const PROFILE = {
   initials: 'LN',
   title: 'Digital Marketing & Recruitment Marketing',
   location: 'Ngõ Trạm, Hoàn Kiếm, Hà Nội',
-  // Khi deploy bằng Vite/Vercel, bạn chỉ cần bỏ file CV gốc vào thư mục public/
-  // rồi điền '/Resume_HoangNamLe.pdf' vào đây để tải thẳng file gốc.
-  // Để trống ('') = tự động tạo và tải file PDF A4 chuẩn từ dữ liệu trên web.
+  // Đã liên kết trực tiếp với file public/Resume_HoangNamLe.pdf trên máy bạn.
+  // Khi chạy trên máy/Vercel sẽ tải thẳng bản CV gốc; ở chế độ sandbox tự fallback sang PDF A4.
   resumePdfUrl: '/Resume_HoangNamLe.pdf',
   resumeFileName: 'Resume_HoangNamLe.pdf',
   summary:
@@ -52,6 +53,8 @@ const PROFILE = {
     email: 'namlehoang.work@gmail.com',
     phone: '(+84) 963 276 885',
     address: 'Ngõ Trạm, Hoàn Kiếm, Hà Nội',
+    linkedin: 'https://www.linkedin.com/in/namhoang-in',
+    linkedinLabel: 'linkedin.com/in/namhoang-in',
   },
   education: [
     {
@@ -276,108 +279,567 @@ const EXPERIENCES = [
 ];
 
 // ============================================================================
-// 1B. PLACEHOLDER DESIGN PORTFOLIO DATA (CREATIVE / ENERGETIC MODE)
+// 1B. REAL DESIGN PORTFOLIO DATA — NAM HOANG (2024–2025 CURATED ARCHIVE)
+// Đã khớp trực tiếp với thư mục: my-portfolio/public/forum/*.png
+// Tự động fallback sang .jpg / .webp nếu có file khác đuôi bên dưới.
 // ============================================================================
+
+const DESIGN_PROFILE = {
+  studioTag: 'NAM HOANG // 24–25',
+  philosophyLine1: 'CREATIVE BUT INTENTIONAL.',
+  philosophyLine2: 'PLAYFUL BUT PROFESSIONAL.',
+  about:
+    "I'm Nam, a third-year Digital Marketing student at FTU. Curious by nature, creative by habit, and always up for ideas that are anything but boring.",
+  attitudes: ['COMMITMENT', 'OPEN-MINDEDNESS', 'ADAPTABILITY'],
+  tools: [
+    {
+      code: 'Ai',
+      name: 'Illustrator',
+      role: 'Vector Key Visuals, Custom Typography & Print POSM',
+      accent: '#FF9A00',
+    },
+    {
+      code: 'Ps',
+      name: 'Photoshop',
+      role: 'Compositing, Lighting Polish & Physical Mockups',
+      accent: '#31A8FF',
+    },
+    {
+      code: 'Ae',
+      name: 'After Effects',
+      role: 'Motion Graphics, Social Reels & Campaign Teasers',
+      accent: '#9999FF',
+    },
+    {
+      code: '3D',
+      name: 'Blender',
+      role: 'Experimental 3D Key Visuals & Spatial Assets',
+      accent: '#F5792A',
+    },
+  ],
+};
+
+const DESIGN_FILTER_CATEGORIES = [
+  { id: 'all', label: 'ALL WORKS' },
+  { id: 'branding-kv', label: 'BRANDING & KV' },
+  { id: 'posm-print', label: 'POSM & EDITORIAL' },
+  { id: 'social', label: 'SOCIAL SYSTEMS' },
+];
 
 const CREATIVE_PROJECTS = [
   {
-    id: 'pulse-fest-2026',
+    id: 'bullseye-in-s19ht',
     number: '01',
-    title: 'PULSE FEST 2026',
-    category: 'Brand Identity · Stage Motion',
-    year: '2026',
-    accent: '#D4FF00',
-    artworkType: 'acid-grid',
+    title: 'BULLSEYE IN S19HT',
+    subtitle: 'FTU Forum Gen 19 Recruitment Campaign',
+    client: 'Foreign Trade University Student Forum',
+    role: 'Key Visual · Brand Identity · Illustration · POSM',
+    year: '2024',
+    categories: ['branding-kv', 'posm-print', 'social'],
+    accent: '#E71024',
+    accentSecondary: '#F4EF81',
+    coverSrc: '/forum/bullseye-flyer.png',
+    coverFit: 'contain',
+    coverBg: '#09090D',
+    coverLabel: 'Tri-Fold Recruitment Brochure & Full Mecha Identity',
     summary:
-      'High-voltage visual identity, kinetic poster system, and LED stage motion graphics crafted for an underground electronic & youth culture festival.',
-    brief:
-      'Concept showcase: Building a reactive typographic system that scales seamlessly from wristbands and social reels to 18-meter mainstage visuals.',
+      'High-energy mecha-meets-darts visual identity for the 19th generation recruitment of FTU Forum—translating "Bullseye" and "Triple 19" into custom hero illustration, typography, merch, and social rollout.',
+    conceptNote:
+      'Rooted in childhood nostalgia turned into bold club identity: an RX-78 Gundam-inspired mascot launches a missile-stylized dart that shatters the dartboard—symbolizing breakthrough determination and the relentless energy of a new generation.',
     deliverables: [
-      'Visual Identity',
-      'Kinetic Posters',
-      'Social Reels',
-      'Stage LED Pack',
+      'Mecha Key Visual',
+      'Custom Gaoranger Type',
+      'Tri-Fold Flyer',
+      'Sticker Pack & Keychains',
+      'Social Campaign & Booth',
     ],
-    palette: ['#08080A', '#D4FF00', '#3B82F6', '#FFFFFF'],
+    palette: ['#E71024', '#EEBA4C', '#F4EF81', '#1D3557', '#0A0B0E'],
     spanClass: 'md:col-span-7',
+    chapters: [
+      {
+        index: '01',
+        title: 'Anatomy of the Key Visual',
+        description:
+          'Every element in the hero composition was crafted in vector from scratch—balancing Super Sentai typographic punch with dynamic mecha storytelling.',
+        layout: 'featured-grid',
+        assets: [
+          {
+            src: '/forum/bullseye-kv-text.png',
+            title: 'Custom Event Wordmark',
+            caption:
+              'Inspired by Super Sentai Gaoranger lettering with a stylized dart replacing the apostrophe in a red-orange-yellow palette.',
+            fit: 'contain',
+            bg: '#08080C',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/7]',
+          },
+          {
+            src: '/forum/bullseye-kv-nhanvat.png',
+            title: 'Mecha Mascot Character',
+            caption:
+              'Inspired by the classic 1979 Gundam RX-78, customized with subtle FTU Forum emblem cues.',
+            fit: 'contain',
+            bg: '#0A0A0F',
+            aspect: 'aspect-[4/5]',
+          },
+          {
+            src: '/forum/bullseye-kv-robothead.png',
+            title: 'Vector Mecha Head Emblem',
+            caption:
+              'Clean geometric badge version engineered to scale down crisply on stickers, avatars, and merch.',
+            fit: 'contain',
+            bg: '#101218',
+            aspect: 'aspect-[4/5]',
+          },
+          {
+            src: '/forum/bullseye-kv-phitieu.png',
+            title: 'Missile-Inspired Dart',
+            caption:
+              'Motion-blurred projectile blending dart geometry with mecha weaponry to drive visual velocity.',
+            fit: 'contain',
+            bg: '#0A0A0F',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/bullseye-kv-dartboard.png',
+            title: 'Shattered Dartboard',
+            caption:
+              'Fractured target board symbolizing breakthrough ambition and shattering personal limits.',
+            fit: 'cover',
+            bg: '#08080C',
+            aspect: 'aspect-[16/10]',
+          },
+        ],
+      },
+      {
+        index: '02',
+        title: 'Print POSM & Tactile Merch',
+        description:
+          'Extending the digital visual system into physical touchpoints that prospective students could hold, collect, and take home from campus booths.',
+        layout: 'bento',
+        assets: [
+          {
+            src: '/forum/bullseye-flyer.png',
+            title: 'Tri-Fold Recruitment Flyer',
+            caption:
+              'Structured editorial timeline of club activities, 4 department profiles, and recruitment milestones.',
+            fit: 'contain',
+            bg: '#09090D',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/bullseye-sticker.png',
+            title: 'Streetwear Sticker Pack',
+            caption:
+              'Die-cut mecha head and wordmark decals packaged in matte zip-lock sleeves.',
+            fit: 'contain',
+            bg: '#09090D',
+            aspect: 'aspect-[4/5]',
+          },
+          {
+            src: '/forum/bullseye-keychain.png',
+            title: 'Custom Acrylic Keychains',
+            caption:
+              'Dual-colorway missile-dart charms (Solar Orange & Crimson) for booth giveaway rewards.',
+            fit: 'contain',
+            bg: '#121318',
+            aspect: 'aspect-[4/5]',
+          },
+        ],
+      },
+      {
+        index: '03',
+        title: 'Social Rollout & On-Ground Activation',
+        description:
+          'Cohesive visual translation across Instagram announcements, application reminders, and live campus recruitment booth experiences.',
+        layout: 'single',
+        assets: [
+          {
+            src: '/forum/bullseye-socialpost.png',
+            title: 'Social Media & Campus Booth Showcase',
+            caption:
+              'Integrated feed posts, interview logistics cards, deadline reminders, and real-world booth photobooth & flyer activations.',
+            fit: 'contain',
+            bg: '#060609',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/9]',
+          },
+        ],
+      },
+    ],
   },
   {
-    id: 'kinetic-type-lab',
+    id: 'nhts-ftu-2025',
     number: '02',
-    title: 'KINETIC TYPE LAB',
-    category: 'Experimental Typography · Posters',
-    year: '2026',
-    accent: '#FF4D00',
-    artworkType: 'hyper-type',
-    summary:
-      'A 12-part poster playground exploring Swiss grids colliding with distorted neo-grotesque typography, halftone grain, and hyper-orange ink.',
-    brief:
-      'Concept showcase: Pushing editorial legibility to the edge through rhythmic repetition, stark negative space, and bold print-first textures.',
-    deliverables: ['12 Poster Series', 'Variable Type Motion', 'Zine Layout'],
-    palette: ['#111114', '#FF4D00', '#F5F5F0', '#27272A'],
-    spanClass: 'md:col-span-5',
-  },
-  {
-    id: 'nova-roasters',
-    number: '03',
-    title: 'NOVA COLD BREW',
-    category: 'Packaging · Campaign Art Direction',
+    title: 'NGÀY HỘI TUYỂN SINH FTU 2025',
+    subtitle: 'Con Đường Ra Biển Lớn — Voyage to the Open Sea',
+    client: 'Foreign Trade University · Admissions Counseling Day',
+    role: 'Solo Key Visual · Event Branding · Editorial Layout · POSM',
     year: '2025',
+    categories: ['branding-kv', 'posm-print'],
     accent: '#38BDF8',
-    artworkType: 'cobalt-chrome',
+    accentSecondary: '#F97316',
+    coverSrc: '/forum/nhts2025-backdrop.png',
+    coverFit: 'contain',
+    coverBg: '#080B12',
+    coverLabel: 'L-Shaped Event Backdrop & Full 2025 Admissions Identity',
     summary:
-      'Tactile chrome-foil packaging and bold OOH launch visuals positioning specialty cold brew as an everyday creative fuel for Gen-Z builders.',
-    brief:
-      'Concept showcase: Ditching muted cafe clichés in favor of electric cobalt gradients, crisp technical typography, and punchy campaign copy.',
+      "Full event visual identity for FTU's largest annual admissions day—centered on a container ship sailing toward global horizons, spanning stage backdrops, a multi-page admissions handbook, signage, and merch.",
+    conceptNote:
+      'A personal milestone: my first large-scale solo key visual system. The container ship embodies FTU’s spirit of global integration, with each colorful cargo block representing the diversity of majors and FTU’s core values—Inclusion, Diversity, Integrity, Innovation, Excellence, and Resilience.',
     deliverables: [
-      'Can Packaging',
-      'OOH Key Visuals',
-      'Launch Lookbook',
-      'Merch Drop',
+      'Key Visual Illustration',
+      'Admissions Handbook Layout',
+      'Backdrop & Hanging Banner',
+      'Street Flags & Gift Bags',
+      'Stationery & Avatar Frame',
     ],
-    palette: ['#060B19', '#2563EB', '#38BDF8', '#E0F2FE'],
+    palette: ['#EF4444', '#F97316', '#3B82F6', '#38BDF8', '#F8FAFC'],
     spanClass: 'md:col-span-5',
+    chapters: [
+      {
+        index: '01',
+        title: 'Key Visual Architecture',
+        description:
+          'Bold Gotham Black typography wrapped in shimmering crystal rings paired with a custom-illustrated ocean vessel cutting across open waters.',
+        layout: 'featured-grid',
+        assets: [
+          {
+            src: '/forum/nhts2025-backdrop.png',
+            title: 'L-Shaped Main Check-In Backdrop',
+            caption:
+              'Spatial wrap separating the hero vessel illustration from schedule logistics for crisp campus wayfinding and photo moments.',
+            fit: 'contain',
+            bg: '#080B12',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/nhts2025-kv-text.png',
+            title: '3D Crystal Ring Typography',
+            caption:
+              'Gotham Black title lockup energized with coral-to-orange gradients and iridescent semi-circular rings.',
+            fit: 'contain',
+            bg: '#080B12',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/nhts2025-kv-ship.png',
+            title: 'Hero Container Ship Illustration',
+            caption:
+              'Vector-illustrated crimson hull carrying multi-colored containers symbolizing FTU’s diverse academic faculties.',
+            fit: 'contain',
+            bg: '#080B12',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/nhts2025-laptop.png',
+            title: 'Digital Key Visual Showcase',
+            caption:
+              'High-contrast widescreen adaptation for online admissions portals, livestream backdrops, and web banners.',
+            fit: 'contain',
+            bg: '#080B12',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/10]',
+          },
+        ],
+      },
+      {
+        index: '02',
+        title: 'Editorial Publication — Cẩm Nang Tuyển Sinh 2025',
+        description:
+          'Complete print cover design and multi-column interior layout for FTU’s official undergraduate admissions guidebook.',
+        layout: 'trio',
+        assets: [
+          {
+            src: '/forum/nhts2025-brochure_front.png',
+            title: 'Handbook Front Cover',
+            caption:
+              'Clean institutional header framing the hero ship illustration with crisp typographic hierarchy.',
+            fit: 'contain',
+            bg: '#090B11',
+            aspect: 'aspect-[4/5]',
+          },
+          {
+            src: '/forum/nhts2025-brochure_back.png',
+            title: 'Handbook Back Cover',
+            caption:
+              'Continuous sky-and-bridge horizon artwork with editorial credits and playful FTU signature mark.',
+            fit: 'contain',
+            bg: '#090B11',
+            aspect: 'aspect-[4/5]',
+          },
+          {
+            src: '/forum/nhts2025-brochure_open.png',
+            title: 'Interior Editorial Spread',
+            caption:
+              'Balanced 2-column typography, aerial campus photography, and clean blue section bars for effortless reading.',
+            fit: 'contain',
+            bg: '#090B11',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/10]',
+          },
+        ],
+      },
+      {
+        index: '03',
+        title: 'Event Space, Signage & Merch Ecosystem',
+        description:
+          'End-to-end brand rollout across physical campus structures, take-home bags, custom event stationery, and social avatar activations.',
+        layout: 'bento',
+        assets: [
+          {
+            src: '/forum/nhts2025-stationeryset.png',
+            title: 'Complete POSM & Stationery Flatlay',
+            caption:
+              'Isometric campus map, stamp cards, admissions handbook, event flyer, custom NHTS packing tape, and mascot keychain.',
+            fit: 'cover',
+            bg: '#E5E7EB',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/nhts2025-banner.png',
+            title: 'Suspended Overhead Venue Banner',
+            caption:
+              'Wide panoramic layout balancing vessel motion, event schedule, and sponsor recognition.',
+            fit: 'contain',
+            bg: '#090B11',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/nhts2025-flagbanner.png',
+            title: 'Double-Sided Street Pole Flags',
+            caption:
+              'Student ambassador vertical banners highlighting FTU values: Integrity, Resilience, Innovation, Excellence.',
+            fit: 'contain',
+            bg: '#090B11',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/nhts2025-bag_front.png',
+            title: 'Event Paper Gift Bag — Front',
+            caption:
+              'Full-bleed key visual adaptation tailored around rope handles.',
+            fit: 'contain',
+            bg: '#090B11',
+            aspect: 'aspect-[4/5]',
+          },
+          {
+            src: '/forum/nhts2025-bag_back.png',
+            title: 'Event Paper Gift Bag — Back',
+            caption:
+              'Clean horizon continuation anchored by official Foreign Trade University institutional branding.',
+            fit: 'contain',
+            bg: '#090B11',
+            aspect: 'aspect-[4/5]',
+          },
+          {
+            src: '/forum/nhts2025-avatarframe.png',
+            title: 'Community Avatar Frame Activation',
+            caption:
+              'Iridescent geometric frame system driving pre-event social buzz among organizing crew and volunteers.',
+            fit: 'cover',
+            bg: '#0A0A0D',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/10]',
+          },
+        ],
+      },
+    ],
   },
   {
-    id: 'synth-social-drop',
-    number: '04',
-    title: 'NOISE // DIGITAL DROP',
-    category: 'Social Campaign · Art Direction',
-    year: '2025',
-    accent: '#FF2E93',
-    artworkType: 'magenta-wave',
+    id: 'ftu-admissions-social',
+    number: '03',
+    title: 'FTU 2025 ADMISSIONS SYSTEM',
+    subtitle: 'Official Brand Visuals & Social Media Suite',
+    client: 'Foreign Trade University · Admissions Communications',
+    role: 'Visual System · Social Media Design · Brand Typography',
+    year: '2024–2025',
+    categories: ['social', 'branding-kv'],
+    accent: '#EF4444',
+    accentSecondary: '#FCA5A5',
+    coverSrc: '/forum/ftu-branding1.png',
+    coverFit: 'cover',
+    coverBg: '#160707',
+    coverLabel: 'FTU Crimson Billboard Expression & Social Suite',
     summary:
-      'Multi-format social launch toolkit blending brutalist stickers, kinetic transitions, and fast-paced editorial storytelling for a streetwear capsule.',
-    brief:
-      'Concept showcase: Designing modular Figma & motion templates so campaign assets drop at cultural speed without losing visual cohesion.',
+      "A cohesive suite of social announcements, countdowns, webinar cards, and expressive brand visuals crafted for FTU's 2024–2025 enrollment cycle—balancing institutional clarity with unmistakable FTU red energy.",
+    conceptNote:
+      'Admissions communications must be scannable in under 2 seconds on mobile feeds while staying unmistakably Foreign Trade University. By anchoring every template in signature FTU Crimson, high-contrast glass cards, and punchy typographic hierarchy, serious announcements and student community posts share one unified voice.',
     deliverables: [
-      'Art Direction',
-      'IG / TikTok System',
-      'Sticker Pack',
-      'Teaser Reel',
+      'OOH Brand Expression',
+      '3D Pop Wordmark',
+      'Official Announcement Templates',
+      'Countdown & Webinar Cards',
+      'K64 Community Launch',
     ],
-    palette: ['#0E0812', '#FF2E93', '#A855F7', '#FDE047'],
+    palette: ['#DC2626', '#EF4444', '#FCA5A5', '#FFFFFF', '#18181B'],
+    spanClass: 'md:col-span-5',
+    chapters: [
+      {
+        index: '01',
+        title: 'Brand Expression & Typographic Craft',
+        description:
+          'Bold red typographic explorations translating FTU’s spirited identity across environmental OOH and playful pop-art stickers.',
+        layout: 'bento',
+        assets: [
+          {
+            src: '/forum/ftu-branding1.png',
+            title: 'Environmental OOH Billboard Mockup',
+            caption:
+              'Layered outlined and italic display type across signature FTU crimson gradients.',
+            fit: 'cover',
+            bg: '#0B0606',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/ftu-branding2.png',
+            title: 'Pop-Burst 3D Typographic Badge',
+            caption:
+              'High-impact comic-extruded FTU wordmark created for energetic student outreach touchpoints.',
+            fit: 'contain',
+            bg: '#141418',
+            aspect: 'aspect-[16/10]',
+          },
+        ],
+      },
+      {
+        index: '02',
+        title: '2025 Enrollment Social Media Suite',
+        description:
+          'Six real campaign posts spanning high-stakes official announcements, registration countdowns, live webinars, and the K64 incoming student group launch.',
+        layout: 'social-grid',
+        assets: [
+          {
+            src: '/forum/ftu-social1.png',
+            title: 'K64 Incoming Group Launch — Brave The Storm',
+            caption:
+              'Playful textured crimson card welcoming the 2007 cohort into FTU’s official freshman community.',
+            fit: 'contain',
+            bg: '#09090C',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/ftu-social6.png',
+            title: '2025 Undergraduate Admission Methods',
+            caption:
+              '3D geometric crystal accents framing key admission method disclosures with bold readability.',
+            fit: 'contain',
+            bg: '#09090C',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/ftu-social2.png',
+            title: 'Portal Closing 1-Week Countdown',
+            caption:
+              'High-urgency frosted crimson layout spotlighting the PT 1, 3, 4 registration deadline.',
+            fit: 'contain',
+            bg: '#09090C',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/ftu-social3.png',
+            title: 'Trial Registration System Launch',
+            caption:
+              'High-contrast inverted pill tags drawing immediate eye focus to critical system open status.',
+            fit: 'contain',
+            bg: '#09090C',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/ftu-social4.png',
+            title: 'Official 2025 Admissions Disclosure',
+            caption:
+              'Clean white-centered editorial card with metallic institution pill for formal announcements.',
+            fit: 'contain',
+            bg: '#09090C',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/ftu-social5.png',
+            title: 'Admissions Consultation Webinar',
+            caption:
+              'Date-forward card hierarchy optimizing webinar registration clarity across Facebook and Zalo.',
+            fit: 'contain',
+            bg: '#09090C',
+            aspect: 'aspect-[16/10]',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ctv-nhts-station-63',
+    number: '04',
+    title: 'STATION 63 // TUYỂN CTV NHTS',
+    subtitle: 'F1 Pit Stop Recruitment Key Visual',
+    client: 'FTU Admissions Counseling Day 2024',
+    role: 'Concept Direction · Vector Illustration · Key Visual',
+    year: '2024',
+    categories: ['branding-kv'],
+    accent: '#FACC15',
+    accentSecondary: '#EF4444',
+    coverSrc: '/forum/kv-ctv_back.png',
+    coverFit: 'contain',
+    coverBg: '#09090D',
+    coverLabel: 'Top-Down Formula 1 Pit Stop Recruitment Key Visual',
+    summary:
+      'An F1 pit-stop concept ("Station 63") designed to recruit collaborators for NHTS 2024—capturing the synchronized speed, split-second coordination, and high-octane teamwork behind running a flagship campus event.',
+    conceptNote:
+      'Instead of generic recruitment posters, the entire event crew is framed from a birds-eye Formula 1 pit lane perspective: every collaborator plays a mission-critical role at "Station 63" (a nod to cohort K63) to refuel and launch the main race car at peak velocity.',
+    deliverables: [
+      'Top-Down Vector Illustration',
+      'Widescreen Event Cover',
+      'Square Avatar Adaptation',
+      'Custom Racing Wordmark',
+    ],
+    palette: ['#E11D48', '#FACC15', '#3B82F6', '#1E1B2E', '#FFFFFF'],
     spanClass: 'md:col-span-7',
+    chapters: [
+      {
+        index: '01',
+        title: 'Key Visual & Multi-Format System',
+        description:
+          'Vector-illustrated in Adobe Illustrator and textured in Photoshop, cleanly adapted across widescreen event covers and square social avatars.',
+        layout: 'bento',
+        assets: [
+          {
+            src: '/forum/kv-ctv_back.png',
+            title: 'Widescreen Event Cover Key Visual',
+            caption:
+              'Asymmetric racing-track composition pairing the Pit Stop Station 63 scene with clear application and interview dates.',
+            fit: 'contain',
+            bg: '#08080D',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/9]',
+          },
+          {
+            src: '/forum/kv-ctv_avt.png',
+            title: 'Square Event Avatar & Social Feed Visual',
+            caption:
+              'Centered pit-box crop accented with checkered race flags to maximize punch inside square social thumbnails.',
+            fit: 'contain',
+            bg: '#08080D',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/11]',
+          },
+        ],
+      },
+    ],
   },
 ];
 
 const CREATIVE_DISCIPLINES = [
+  'BRAND IDENTITY',
+  'KEY VISUALS',
+  'VECTOR ILLUSTRATION',
+  'EDITORIAL LAYOUT',
+  'EVENT POSM',
+  'SOCIAL SYSTEMS',
+  'TYPOGRAPHY',
   'ART DIRECTION',
-  'BRAND WORLDS',
-  'KINETIC TYPE',
-  'CAMPAIGN VISUALS',
-  'MOTION & REELS',
-  'PACKAGING',
-  'SOCIAL CULTURE',
-  'VISUAL SYSTEMS',
-];
-
-const CREATIVE_SWATCHES = [
-  { name: 'ACID VOLT', hex: '#D4FF00', textDark: true },
-  { name: 'HYPER ORANGE', hex: '#FF4D00', textDark: false },
-  { name: 'ELECTRIC COBALT', hex: '#2563EB', textDark: false },
-  { name: 'MAGENTA POP', hex: '#FF2E93', textDark: false },
-  { name: 'OBSIDIAN', hex: '#08080A', textDark: false },
 ];
 
 // ============================================================================
@@ -1538,23 +2000,34 @@ const ResumePreviewModal = ({ isOpen, onClose, tags, onNotify }) => {
 
   if (!isOpen) return null;
 
-  const handleDownloadPdf = () => {
+  const handleDownloadPdf = async () => {
     if (downloadState === 'generating') return;
     setDownloadState('generating');
 
     try {
       const fileName = PROFILE.resumeFileName || 'Resume_HoangNamLe.pdf';
+      let usedStaticPdf = false;
 
-      // If user configured a real static PDF file in /public, download it directly
+      // Download original static PDF from public/Resume_HoangNamLe.pdf when deployed
       if (PROFILE.resumePdfUrl) {
-        const link = document.createElement('a');
-        link.href = PROFILE.resumePdfUrl;
-        link.download = fileName;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      } else {
-        // Otherwise build a clean, spec-compliant single-page A4 PDF on the fly
+        try {
+          const res = await fetch(PROFILE.resumePdfUrl, { method: 'HEAD' });
+          const contentType = res.headers.get('content-type') || '';
+          if (res.ok && contentType.toLowerCase().includes('pdf')) {
+            const link = document.createElement('a');
+            link.href = PROFILE.resumePdfUrl;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            usedStaticPdf = true;
+          }
+        } catch {
+          // Fall back cleanly to generated A4 PDF when previewed outside local/Vercel host
+        }
+      }
+
+      if (!usedStaticPdf) {
         const pdfBlob = generateResumePdfBlob(tags);
         const blobUrl = URL.createObjectURL(pdfBlob);
         const link = document.createElement('a');
@@ -1756,9 +2229,9 @@ const SwitchPortalOverlay = ({ transition }) => {
         style={{
           left: `${transition.originX}px`,
           top: `${transition.originY}px`,
-          borderColor: isToCreative ? '#D4FF00' : '#4F46E5',
+          borderColor: isToCreative ? '#FF3B30' : '#4F46E5',
           boxShadow: isToCreative
-            ? '0 0 42px rgba(212, 255, 0, 0.85), inset 0 0 24px rgba(212, 255, 0, 0.55)'
+            ? '0 0 46px rgba(255, 59, 48, 0.85), inset 0 0 24px rgba(244, 239, 129, 0.55)'
             : '0 0 42px rgba(79, 70, 229, 0.7), inset 0 0 24px rgba(99, 102, 241, 0.45)',
         }}
       />
@@ -1769,7 +2242,7 @@ const SwitchPortalOverlay = ({ transition }) => {
           isOut ? 'portal-curtain-out' : 'portal-curtain-in'
         } ${
           isToCreative
-            ? 'bg-[#08080A] text-white'
+            ? 'bg-[#060608] text-white'
             : 'bg-[#F5F5F7] text-[#1D1D1F]'
         }`}
       >
@@ -1777,7 +2250,7 @@ const SwitchPortalOverlay = ({ transition }) => {
           className="absolute inset-0 opacity-60"
           style={{
             backgroundImage: isToCreative
-              ? 'linear-gradient(to right, rgba(212,255,0,0.065) 1px, transparent 1px), linear-gradient(to bottom, rgba(212,255,0,0.065) 1px, transparent 1px)'
+              ? 'linear-gradient(to right, rgba(255,59,48,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,59,48,0.08) 1px, transparent 1px)'
               : 'linear-gradient(to right, rgba(79,70,229,0.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(79,70,229,0.055) 1px, transparent 1px)',
             backgroundSize: '44px 44px',
           }}
@@ -1787,7 +2260,7 @@ const SwitchPortalOverlay = ({ transition }) => {
           className="absolute inset-0"
           style={{
             background: isToCreative
-              ? 'radial-gradient(circle at 50% 50%, rgba(212, 255, 0, 0.16) 0%, rgba(59, 130, 246, 0.09) 38%, transparent 70%)'
+              ? 'radial-gradient(circle at 50% 50%, rgba(231, 16, 36, 0.22) 0%, rgba(56, 189, 248, 0.1) 42%, transparent 72%)'
               : 'radial-gradient(circle at 50% 50%, rgba(79, 70, 229, 0.14) 0%, rgba(56, 189, 248, 0.09) 38%, transparent 70%)',
           }}
         />
@@ -1796,7 +2269,7 @@ const SwitchPortalOverlay = ({ transition }) => {
           <div
             className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-mono-tech font-semibold uppercase tracking-[0.18em] mb-4 ${
               isToCreative
-                ? 'bg-[#D4FF00] text-[#08080A] shadow-[0_0_32px_rgba(212,255,0,0.5)]'
+                ? 'bg-[#F4EF81] text-[#08080A] shadow-[0_0_32px_rgba(244,239,129,0.45)]'
                 : 'bg-[#1D1D1F] text-white shadow-[0_10px_30px_rgba(0,0,0,0.16)]'
             }`}
           >
@@ -1813,7 +2286,7 @@ const SwitchPortalOverlay = ({ transition }) => {
               isToCreative ? 'font-syne text-white' : 'text-[#1D1D1F]'
             }`}
           >
-            {isToCreative ? 'CREATIVE PLAYGROUND' : 'BUSINESS MINIMAL'}
+            {isToCreative ? 'NAM HOANG // DESIGN' : 'BUSINESS MINIMAL'}
           </p>
 
           <p
@@ -1822,7 +2295,7 @@ const SwitchPortalOverlay = ({ transition }) => {
             }`}
           >
             {isToCreative
-              ? 'LOADING ENERGETIC DESIGN SYSTEM...'
+              ? 'CREATIVE BUT INTENTIONAL · 24–25 ARCHIVE'
               : 'RESTORING EXECUTIVE EDITORIAL VIEW...'}
           </p>
 
@@ -1833,7 +2306,9 @@ const SwitchPortalOverlay = ({ transition }) => {
           >
             <div
               className={`h-full w-full portal-bar-fill ${
-                isToCreative ? 'bg-[#D4FF00]' : 'bg-[#4F46E5]'
+                isToCreative
+                  ? 'bg-gradient-to-r from-[#E71024] via-[#F97316] to-[#F4EF81]'
+                  : 'bg-[#4F46E5]'
               }`}
             />
           </div>
@@ -1844,408 +2319,643 @@ const SwitchPortalOverlay = ({ transition }) => {
 };
 
 // ============================================================================
-// 5C. GENERATIVE ARTWORK FOR DESIGN PORTFOLIO SHOWCASE CARDS
+// 5C. SMART DESIGN ASSET DISPLAY (REAL IMAGE + BESPOKE PROJECT FALLBACK)
 // ============================================================================
 
-const CreativeArtwork = ({ type, title, number }) => {
-  if (type === 'acid-grid') {
+const DesignAssetImage = ({
+  src,
+  alt,
+  projectId,
+  accent = '#E71024',
+  accentSecondary = '#F4EF81',
+  fit = 'cover',
+  bg = '#07070A',
+  className = '',
+}) => {
+  const [candidateIdx, setCandidateIdx] = useState(0);
+
+  // Automatically try .png -> .jpg -> .webp so mixed file extensions never break
+  const candidates = useMemo(() => {
+    if (!src) return [];
+    const list = [src];
+    if (/\.png$/i.test(src)) {
+      list.push(src.replace(/\.png$/i, '.jpg'));
+      list.push(src.replace(/\.png$/i, '.webp'));
+    } else if (/\.jpe?g$/i.test(src)) {
+      list.push(src.replace(/\.jpe?g$/i, '.png'));
+      list.push(src.replace(/\.jpe?g$/i, '.webp'));
+    }
+    return list;
+  }, [src]);
+
+  useEffect(() => {
+    setCandidateIdx(0);
+  }, [src]);
+
+  const activeSrc = candidates[candidateIdx];
+
+  if (activeSrc) {
     return (
-      <div className="relative w-full h-full bg-[#0C0F0A] overflow-hidden select-none">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(circle at 78% 25%, rgba(212,255,0,0.55) 0%, rgba(59,130,246,0.28) 42%, transparent 72%)',
-          }}
+      <div
+        className={`relative w-full h-full overflow-hidden ${className}`}
+        style={{ backgroundColor: bg }}
+      >
+        <img
+          src={activeSrc}
+          alt={alt}
+          loading="lazy"
+          onError={() => setCandidateIdx((prev) => prev + 1)}
+          className={`w-full h-full ${
+            fit === 'contain' ? 'object-contain p-3 sm:p-5' : 'object-cover'
+          }`}
         />
-        <svg
-          viewBox="0 0 600 360"
-          className="w-full h-full object-cover opacity-95"
-          preserveAspectRatio="xMidYMid slice"
-        >
-          <defs>
-            <pattern
-              id="acidGrid"
-              width="36"
-              height="36"
-              patternUnits="userSpaceOnUse"
-            >
-              <path
-                d="M 36 0 L 0 0 0 36"
-                fill="none"
-                stroke="rgba(212,255,0,0.18)"
-                strokeWidth="1"
-              />
-            </pattern>
-          </defs>
-          <rect width="600" height="360" fill="url(#acidGrid)" />
-          <circle
-            cx="430"
-            cy="155"
-            r="105"
-            fill="none"
-            stroke="#D4FF00"
-            strokeWidth="2.5"
-            strokeDasharray="10 8"
-          />
-          <circle cx="430" cy="155" r="64" fill="#D4FF00" />
-          <path
-            d="M405 155 L455 155 M430 130 L430 180"
-            stroke="#08080A"
-            strokeWidth="5"
-          />
-          <text
-            x="38"
-            y="148"
-            fill="#FFFFFF"
-            fontFamily="Syne, sans-serif"
-            fontWeight="800"
-            fontSize="66"
-            letterSpacing="-2"
-          >
-            PULSE
-          </text>
-          <text
-            x="38"
-            y="214"
-            fill="none"
-            stroke="#D4FF00"
-            strokeWidth="2"
-            fontFamily="Syne, sans-serif"
-            fontWeight="800"
-            fontSize="66"
-            letterSpacing="-2"
-          >
-            FEST 26
-          </text>
-          <rect x="38" y="252" width="168" height="30" rx="15" fill="#D4FF00" />
-          <text
-            x="56"
-            y="272"
-            fill="#08080A"
-            fontFamily="JetBrains Mono, monospace"
-            fontWeight="700"
-            fontSize="12"
-          >
-            STAGE // LIVE VOL.04
-          </text>
-        </svg>
       </div>
     );
   }
 
-  if (type === 'hyper-type') {
-    return (
-      <div className="relative w-full h-full bg-[#FF4D00] overflow-hidden select-none">
-        <svg
-          viewBox="0 0 480 360"
-          className="w-full h-full object-cover"
-          preserveAspectRatio="xMidYMid slice"
-        >
-          <rect width="480" height="360" fill="#FF4D00" />
-          <g fill="#0A0A0C" fontFamily="Syne, sans-serif" fontWeight="800">
-            <text x="-10" y="96" fontSize="92" letterSpacing="-4">
-              TYPE/02
-            </text>
-            <text
-              x="16"
-              y="186"
-              fontSize="92"
-              letterSpacing="-4"
-              fill="none"
-              stroke="#0A0A0C"
-              strokeWidth="3"
-            >
-              KINETIC
-            </text>
-            <text x="-6" y="276" fontSize="92" letterSpacing="-4">
-              SYSTEM
-            </text>
-          </g>
-          <rect x="28" y="298" width="424" height="2" fill="#0A0A0C" />
-          <text
-            x="28"
-            y="328"
-            fill="#0A0A0C"
-            fontFamily="JetBrains Mono, monospace"
-            fontWeight="700"
-            fontSize="13"
-          >
-            SWISS BRUTALISM · 12 POSTER ARCHIVE
-          </text>
-          <circle cx="426" cy="322" r="10" fill="#0A0A0C" />
-        </svg>
-      </div>
-    );
-  }
-
-  if (type === 'cobalt-chrome') {
-    return (
-      <div className="relative w-full h-full bg-[#060C1F] overflow-hidden select-none">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(135deg, #060C1F 0%, #1D4ED8 52%, #38BDF8 100%)',
-          }}
-        />
-        <div
-          className="absolute inset-0 opacity-35"
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(90deg, rgba(255,255,255,0.22) 0px, rgba(255,255,255,0.22) 2px, transparent 2px, transparent 18px)',
-          }}
-        />
-        <svg
-          viewBox="0 0 480 360"
-          className="relative z-10 w-full h-full object-cover"
-          preserveAspectRatio="xMidYMid slice"
-        >
-          <rect
-            x="155"
-            y="48"
-            width="170"
-            height="264"
-            rx="28"
-            fill="rgba(8,12,24,0.82)"
-            stroke="rgba(255,255,255,0.45)"
-            strokeWidth="2"
-          />
-          <rect x="180" y="76" width="120" height="8" rx="4" fill="#38BDF8" />
-          <text
-            x="240"
-            y="168"
-            textAnchor="middle"
-            fill="#FFFFFF"
-            fontFamily="Syne, sans-serif"
-            fontWeight="800"
-            fontSize="40"
-            letterSpacing="-1"
-          >
-            NOVA
-          </text>
-          <text
-            x="240"
-            y="196"
-            textAnchor="middle"
-            fill="#7DD3FC"
-            fontFamily="JetBrains Mono, monospace"
-            fontWeight="600"
-            fontSize="12"
-            letterSpacing="3"
-          >
-            COLD BREW
-          </text>
-          <line
-            x1="184"
-            y1="232"
-            x2="296"
-            y2="232"
-            stroke="rgba(255,255,255,0.25)"
-            strokeWidth="1"
-          />
-          <text
-            x="240"
-            y="264"
-            textAnchor="middle"
-            fill="rgba(255,255,255,0.85)"
-            fontFamily="JetBrains Mono, monospace"
-            fontSize="11"
-          >
-            250ML · 180MG CAFFEINE
-          </text>
-        </svg>
-      </div>
-    );
-  }
+  // Bespoke art-directed fallback shown ONLY when /public/forum/* hasn't been mounted yet
+  const fileName = src ? src.split('/').pop() : '';
 
   return (
-    <div className="relative w-full h-full bg-[#110818] overflow-hidden select-none">
+    <div
+      className={`relative w-full h-full overflow-hidden select-none flex flex-col justify-between p-5 sm:p-6 ${className}`}
+      style={{
+        backgroundColor: '#0A0A0E',
+        backgroundImage: `radial-gradient(circle at 82% 22%, ${accent}38 0%, ${accentSecondary}16 42%, transparent 72%)`,
+      }}
+    >
+      {/* Subtle Blueprint Grid */}
       <div
-        className="absolute inset-0"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-30"
         style={{
-          background:
-            'radial-gradient(ellipse 75% 70% at 25% 30%, rgba(255,46,147,0.55) 0%, rgba(168,85,247,0.3) 45%, transparent 78%)',
+          backgroundImage:
+            'linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
         }}
       />
+
+      {/* Bespoke Thematic Watermark per Real Project */}
       <svg
-        viewBox="0 0 600 360"
-        className="relative z-10 w-full h-full object-cover"
+        viewBox="0 0 400 260"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 w-full h-full opacity-35"
         preserveAspectRatio="xMidYMid slice"
       >
-        <path
-          d="M0 240 Q150 130 300 220 T600 180 L600 360 L0 360 Z"
-          fill="rgba(255,46,147,0.28)"
-        />
-        <path
-          d="M0 275 Q170 185 340 265 T600 225"
-          fill="none"
-          stroke="#FDE047"
-          strokeWidth="3"
-        />
-        <rect x="36" y="40" width="148" height="28" rx="14" fill="#FF2E93" />
-        <text
-          x="52"
-          y="58"
-          fill="#FFFFFF"
-          fontFamily="JetBrains Mono, monospace"
-          fontWeight="700"
-          fontSize="11"
-        >
-          DROP #{number} // LIVE
-        </text>
-        <text
-          x="36"
-          y="165"
-          fill="#FFFFFF"
-          fontFamily="Syne, sans-serif"
-          fontWeight="800"
-          fontSize="60"
-          letterSpacing="-2"
-        >
-          {title.split(' ')[0]}
-        </text>
-        <text
-          x="36"
-          y="222"
-          fill="#FDE047"
-          fontFamily="Syne, sans-serif"
-          fontWeight="800"
-          fontSize="44"
-          letterSpacing="-1"
-        >
-          DIGITAL CAPSULE
-        </text>
+        {projectId === 'bullseye-in-s19ht' && (
+          <g fill="none" stroke={accentSecondary} strokeWidth="1.5">
+            <circle cx="300" cy="130" r="88" strokeDasharray="8 6" />
+            <circle cx="300" cy="130" r="54" stroke={accent} strokeWidth="2.5" />
+            <circle cx="300" cy="130" r="18" fill={accent} />
+            <line x1="185" y1="130" x2="400" y2="130" opacity="0.5" />
+            <line x1="300" y1="20" x2="300" y2="240" opacity="0.5" />
+          </g>
+        )}
+        {projectId === 'nhts-ftu-2025' && (
+          <g fill="none" stroke={accent} strokeWidth="1.6">
+            <path d="M0 190 Q90 155 180 190 T360 185 T420 175" />
+            <path
+              d="M0 218 Q105 180 210 215 T420 205"
+              stroke={accentSecondary}
+              opacity="0.7"
+            />
+            <polygon
+              points="210,165 345,165 365,120 225,120"
+              stroke="#FFFFFF"
+              opacity="0.5"
+            />
+            <rect
+              x="245"
+              y="96"
+              width="36"
+              height="24"
+              fill={accentSecondary}
+              opacity="0.45"
+            />
+            <rect
+              x="286"
+              y="96"
+              width="36"
+              height="24"
+              fill={accent}
+              opacity="0.45"
+            />
+          </g>
+        )}
+        {projectId === 'ftu-admissions-social' && (
+          <g>
+            <rect
+              x="220"
+              y="32"
+              width="148"
+              height="196"
+              rx="18"
+              fill="none"
+              stroke={accent}
+              strokeWidth="2"
+            />
+            <text
+              x="294"
+              y="142"
+              textAnchor="middle"
+              fill={accent}
+              fontFamily="Syne, sans-serif"
+              fontWeight="800"
+              fontSize="52"
+              opacity="0.55"
+            >
+              FTU
+            </text>
+          </g>
+        )}
+        {projectId === 'ctv-nhts-station-63' && (
+          <g fill="none" stroke={accent} strokeWidth="2">
+            <rect x="235" y="42" width="110" height="176" strokeDasharray="10 6" />
+            <line x1="195" y1="0" x2="195" y2="260" stroke="#EF4444" strokeWidth="4" />
+            <text
+              x="290"
+              y="144"
+              textAnchor="middle"
+              fill={accent}
+              fontFamily="Syne, sans-serif"
+              fontWeight="800"
+              fontSize="48"
+              opacity="0.65"
+            >
+              63
+            </text>
+          </g>
+        )}
       </svg>
+
+      <div className="relative z-10 flex items-center justify-between gap-2">
+        <span
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono-tech font-semibold uppercase tracking-wider text-[#08080A]"
+          style={{ backgroundColor: accentSecondary }}
+        >
+          READY FOR LOCAL ASSET
+        </span>
+        <span className="font-mono-tech text-[10px] text-white/55 truncate max-w-[180px]">
+          /public/forum/{fileName}
+        </span>
+      </div>
+
+      <div className="relative z-10 mt-auto pt-6">
+        <p className="font-syne text-base sm:text-lg font-bold text-white leading-snug max-w-md">
+          {alt}
+        </p>
+        <p className="mt-1 font-mono-tech text-[11px] text-white/50">
+          Drop <span className="text-white/80">{fileName}</span> into{' '}
+          <span className="text-white/80">public/forum/</span> to render HD artwork
+        </p>
+      </div>
     </div>
   );
 };
 
 // ============================================================================
-// 5D. CREATIVE PROJECT LIGHTBOX MODAL
+// 5D. FULLSCREEN IMAGE LIGHTBOX INSPECTOR
 // ============================================================================
 
-const CreativeProjectModal = ({ project, onClose, onCopyColor }) => {
+const DesignLightbox = ({
+  assets,
+  currentIndex,
+  project,
+  onClose,
+  onNavigate,
+}) => {
   useEffect(() => {
-    if (!project) return;
-    const onEsc = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onEsc);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', onEsc);
-      document.body.style.overflow = '';
-    };
-  }, [project, onClose]);
+    if (currentIndex === null || !assets?.length) return;
 
-  if (!project) return null;
+    const handleKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight' && assets.length > 1) onNavigate(1);
+      if (e.key === 'ArrowLeft' && assets.length > 1) onNavigate(-1);
+    };
+
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [currentIndex, assets, onClose, onNavigate]);
+
+  if (currentIndex === null || !assets || !assets[currentIndex]) return null;
+
+  const asset = assets[currentIndex];
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-[80] flex flex-col bg-black/95 backdrop-blur-xl text-white animate-modal-in"
       role="dialog"
       aria-modal="true"
-      aria-label={project.title}
+      aria-label={asset.title}
     >
-      <div
-        onClick={onClose}
-        className="fixed inset-0 bg-black/80 backdrop-blur-md"
-      />
-      <div className="relative z-10 w-full max-w-3xl max-h-[90vh] flex flex-col rounded-[28px] bg-[#111115] border border-white/15 text-white shadow-[0_30px_90px_rgba(0,0,0,0.7)] overflow-hidden animate-modal-in">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#141419]">
-          <div className="flex items-center gap-3">
-            <span
-              className="px-2.5 py-1 rounded-full text-[11px] font-mono-tech font-bold text-[#08080A]"
-              style={{ backgroundColor: project.accent }}
-            >
-              DROP {project.number}
-            </span>
-            <span className="text-xs font-mono-tech text-white/60 uppercase">
-              {project.category} · {project.year}
-            </span>
-          </div>
+      {/* Top Bar */}
+      <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-4 border-b border-white/10 shrink-0">
+        <div className="min-w-0">
+          <p className="font-mono-tech text-[11px] uppercase tracking-wider text-white/55 truncate">
+            {project?.title} · {asset.chapterTitle}
+          </p>
+          <p className="text-sm sm:text-base font-semibold text-white truncate">
+            {asset.title}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3 shrink-0">
+          <span className="px-3 py-1 rounded-full bg-white/10 font-mono-tech text-xs text-white/85">
+            {currentIndex + 1} / {assets.length}
+          </span>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close creative project"
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="Close fullscreen image"
+            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
+      </div>
 
-        <div className="overflow-y-auto p-6 sm:p-8 space-y-6">
-          <div className="w-full h-56 sm:h-72 rounded-2xl overflow-hidden border border-white/10">
-            <CreativeArtwork
-              type={project.artworkType}
-              title={project.title}
-              number={project.number}
-            />
-          </div>
+      {/* Center Stage */}
+      <div className="relative flex-1 flex items-center justify-center p-4 sm:p-10 min-h-0">
+        {assets.length > 1 && (
+          <button
+            type="button"
+            onClick={() => onNavigate(-1)}
+            aria-label="Previous image"
+            className="absolute left-3 sm:left-6 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-all cursor-pointer"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+        )}
 
-          <div className="space-y-3">
-            <h3 className="font-syne text-2xl sm:text-3xl font-extrabold tracking-tight">
-              {project.title}
-            </h3>
-            <p className="text-sm sm:text-base text-white/80 leading-relaxed">
-              {project.summary}
-            </p>
-            <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4 text-xs sm:text-sm text-white/70 leading-relaxed">
-              <span className="font-mono-tech text-[11px] uppercase tracking-wider text-[#D4FF00] block mb-1">
-                Creative Direction Note (Placeholder)
-              </span>
-              {project.brief}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-            <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4">
-              <p className="font-mono-tech text-[11px] uppercase tracking-wider text-white/50 mb-3">
-                Deliverables
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {project.deliverables.map((item) => (
-                  <span
-                    key={item}
-                    className="px-3 py-1 rounded-full bg-white/10 text-xs font-medium text-white/90"
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4">
-              <p className="font-mono-tech text-[11px] uppercase tracking-wider text-white/50 mb-3">
-                Color System (Click to Copy)
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {project.palette.map((hex) => (
-                  <button
-                    key={hex}
-                    type="button"
-                    onClick={() => onCopyColor(hex)}
-                    className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-black/50 hover:bg-white/10 border border-white/15 text-[11px] font-mono-tech text-white/90 transition-colors cursor-pointer"
-                  >
-                    <span
-                      className="w-3.5 h-3.5 rounded-full border border-white/30"
-                      style={{ backgroundColor: hex }}
-                    />
-                    <span>{hex}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
+        <div className="w-full max-w-5xl h-full max-h-[74vh] rounded-2xl overflow-hidden border border-white/10 bg-black flex items-center justify-center">
+          <DesignAssetImage
+            src={asset.src}
+            alt={asset.title}
+            projectId={project?.id}
+            accent={project?.accent}
+            accentSecondary={project?.accentSecondary}
+            fit="contain"
+            bg="#000000"
+          />
         </div>
+
+        {assets.length > 1 && (
+          <button
+            type="button"
+            onClick={() => onNavigate(1)}
+            aria-label="Next image"
+            className="absolute right-3 sm:right-6 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-all cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        )}
+      </div>
+
+      {/* Bottom Caption Bar */}
+      <div className="px-5 sm:px-8 py-4 border-t border-white/10 bg-black/80 text-center shrink-0">
+        <p className="text-xs sm:text-sm text-white/75 max-w-2xl mx-auto">
+          {asset.caption}
+        </p>
       </div>
     </div>
   );
 };
 
 // ============================================================================
-// 5E. ENERGETIC DESIGN PORTFOLIO VIEW (MODE 2)
+// 5E. AGENCY-GRADE DESIGN CASE STUDY MODAL (CHAPTERED GALLERY + LIGHTBOX)
+// ============================================================================
+
+const CreativeProjectModal = ({
+  project,
+  projectIndex,
+  totalProjects,
+  onClose,
+  onNavigateProject,
+  onCopyColor,
+}) => {
+  const scrollRef = useRef(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [lightboxIndex, setLightboxIndex] = useState(null);
+
+  // Flattened asset list for seamless Lightbox browsing across chapters
+  const allAssets = useMemo(() => {
+    if (!project) return [];
+    const list = [];
+    project.chapters.forEach((chapter) => {
+      chapter.assets.forEach((asset) => {
+        list.push({
+          ...asset,
+          chapterTitle: `${chapter.index} // ${chapter.title}`,
+        });
+      });
+    });
+    return list;
+  }, [project]);
+
+  useEffect(() => {
+    if (!project) return;
+    setScrollProgress(0);
+    setLightboxIndex(null);
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+
+    const handleKey = (e) => {
+      if (lightboxIndex !== null) return; // Let Lightbox own Escape/Arrows when open
+      if (e.key === 'Escape') onClose();
+    };
+
+    window.addEventListener('keydown', handleKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = '';
+    };
+  }, [project, lightboxIndex, onClose]);
+
+  if (!project) return null;
+
+  const handleScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const max = el.scrollHeight - el.clientHeight;
+    setScrollProgress(max > 0 ? Math.min(100, (el.scrollTop / max) * 100) : 100);
+  };
+
+  const openAssetInLightbox = (src) => {
+    const idx = allAssets.findIndex((a) => a.src === src);
+    if (idx >= 0) setLightboxIndex(idx);
+  };
+
+  const navigateLightbox = (delta) => {
+    setLightboxIndex((prev) => {
+      if (prev === null || allAssets.length <= 1) return prev;
+      return (prev + delta + allAssets.length) % allAssets.length;
+    });
+  };
+
+  return (
+    <>
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5"
+        role="dialog"
+        aria-modal="true"
+        aria-label={project.title}
+      >
+        <div
+          onClick={onClose}
+          className="fixed inset-0 bg-black/85 backdrop-blur-md"
+        />
+
+        <div className="relative z-10 w-full max-w-5xl max-h-[92vh] flex flex-col rounded-[28px] bg-[#0B0B0F] border border-white/15 text-white shadow-[0_32px_100px_rgba(0,0,0,0.8)] overflow-hidden animate-modal-in">
+          {/* Dynamic Accent Reading Progress Bar */}
+          <div className="h-[3px] w-full bg-white/10 shrink-0">
+            <div
+              className="h-full transition-[width] duration-150"
+              style={{
+                width: `${scrollProgress}%`,
+                background: `linear-gradient(90deg, ${project.accent}, ${project.accentSecondary})`,
+              }}
+            />
+          </div>
+
+          {/* Sticky Top Bar */}
+          <div className="flex items-center justify-between gap-3 px-5 sm:px-7 py-4 border-b border-white/10 bg-[#0F0F14]/95 backdrop-blur-xl shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <span
+                className="px-2.5 py-1 rounded-full font-mono-tech text-[11px] font-bold text-[#08080A] shrink-0"
+                style={{ backgroundColor: project.accentSecondary }}
+              >
+                CASE {project.number}
+              </span>
+              <div className="truncate">
+                <p className="font-syne text-sm sm:text-base font-bold text-white truncate">
+                  {project.title}
+                </p>
+                <p className="font-mono-tech text-[10px] sm:text-[11px] text-white/55 truncate">
+                  {project.client} · {allAssets.length} CURATED ASSETS
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close design case study"
+              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Scrollable Editorial Case Study Body */}
+          <div
+            ref={scrollRef}
+            onScroll={handleScroll}
+            className="overflow-y-auto px-5 sm:px-8 py-7 sm:py-9 space-y-10"
+          >
+            {/* Hero Intro + Specs */}
+            <div className="space-y-6">
+              <div>
+                <p
+                  className="font-mono-tech text-[11px] uppercase tracking-[0.18em] mb-2"
+                  style={{ color: project.accentSecondary }}
+                >
+                  {project.subtitle}
+                </p>
+                <h2 className="font-syne text-3xl sm:text-5xl font-extrabold tracking-tight uppercase leading-[1.02]">
+                  {project.title}
+                </h2>
+                <p className="mt-4 text-sm sm:text-base text-white/80 leading-relaxed max-w-3xl">
+                  {project.summary}
+                </p>
+              </div>
+
+              {/* Project Metadata Strip */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4">
+                  <p className="font-mono-tech text-[10px] uppercase tracking-wider text-white/45">
+                    Client / Context
+                  </p>
+                  <p className="mt-1 text-xs sm:text-sm font-medium text-white">
+                    {project.client}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4">
+                  <p className="font-mono-tech text-[10px] uppercase tracking-wider text-white/45">
+                    Creative Role
+                  </p>
+                  <p className="mt-1 text-xs sm:text-sm font-medium text-white">
+                    {project.role}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4">
+                  <p className="font-mono-tech text-[10px] uppercase tracking-wider text-white/45 mb-2">
+                    Color System (Click to Copy)
+                  </p>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {project.palette.map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        onClick={() => onCopyColor(hex)}
+                        title={`Copy ${hex}`}
+                        className="group inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-black/60 hover:bg-white/15 border border-white/15 text-[10px] font-mono-tech text-white/85 transition-colors cursor-pointer"
+                      >
+                        <span
+                          className="w-3 h-3 rounded-full border border-white/30"
+                          style={{ backgroundColor: hex }}
+                        />
+                        <span>{hex}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Art Direction Concept Note */}
+              <div
+                className="rounded-2xl p-5 sm:p-6 border"
+                style={{
+                  background: `linear-gradient(135deg, ${project.accent}18 0%, rgba(255,255,255,0.03) 100%)`,
+                  borderColor: `${project.accent}45`,
+                }}
+              >
+                <p
+                  className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.16em] mb-2"
+                  style={{ color: project.accentSecondary }}
+                >
+                  CONCEPT &amp; ART DIRECTION INSIGHT
+                </p>
+                <p className="text-sm text-white/85 leading-relaxed">
+                  {project.conceptNote}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {project.deliverables.map((item) => (
+                    <span
+                      key={item}
+                      className="px-2.5 py-1 rounded-full bg-black/50 border border-white/12 text-[11px] font-mono-tech text-white/80"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Curated Visual Chapters */}
+            <div className="space-y-12">
+              {project.chapters.map((chapter) => (
+                <section key={chapter.index} className="space-y-4">
+                  <div className="flex flex-wrap items-end justify-between gap-2 pb-3 border-b border-white/10">
+                    <div>
+                      <p
+                        className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.18em]"
+                        style={{ color: project.accentSecondary }}
+                      >
+                        CHAPTER {chapter.index}
+                      </p>
+                      <h3 className="font-syne text-xl sm:text-2xl font-bold text-white mt-0.5">
+                        {chapter.title}
+                      </h3>
+                    </div>
+                    <p className="text-xs text-white/60 max-w-md">
+                      {chapter.description}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {chapter.assets.map((asset) => (
+                      <figure
+                        key={asset.src}
+                        className={`${
+                          asset.span || ''
+                        } group rounded-2xl overflow-hidden bg-[#060609] border border-white/10 hover:border-white/30 transition-all duration-300 flex flex-col`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => openAssetInLightbox(asset.src)}
+                          className={`relative w-full ${
+                            asset.aspect || 'aspect-[16/10]'
+                          } overflow-hidden cursor-zoom-in text-left focus:outline-none`}
+                        >
+                          <div className="w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]">
+                            <DesignAssetImage
+                              src={asset.src}
+                              alt={asset.title}
+                              projectId={project.id}
+                              accent={project.accent}
+                              accentSecondary={project.accentSecondary}
+                              fit={asset.fit || 'cover'}
+                              bg={asset.bg || '#000000'}
+                            />
+                          </div>
+
+                          <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/20 font-mono-tech text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                            <Maximize2 className="w-3 h-3" />
+                            <span>INSPECT</span>
+                          </span>
+                        </button>
+
+                        <figcaption className="px-4 py-3.5 bg-[#101015] border-t border-white/[0.07]">
+                          <p className="text-xs sm:text-sm font-semibold text-white">
+                            {asset.title}
+                          </p>
+                          <p className="mt-1 text-xs text-white/60 leading-relaxed">
+                            {asset.caption}
+                          </p>
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          </div>
+
+          {/* Sticky Footer Project Switcher */}
+          <div className="flex items-center justify-between gap-3 px-5 sm:px-7 py-3.5 border-t border-white/10 bg-[#0F0F14] shrink-0">
+            <button
+              type="button"
+              onClick={() => onNavigateProject(-1)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/12 text-xs font-mono-tech text-white transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>PREV PROJECT</span>
+            </button>
+
+            <span className="font-mono-tech text-[11px] text-white/45 hidden sm:inline">
+              {formatIndex(projectIndex)} / {formatIndex(totalProjects - 1)} ·
+              CLICK ANY ARTWORK TO ZOOM
+            </span>
+
+            <button
+              type="button"
+              onClick={() => onNavigateProject(1)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-mono-tech font-bold text-[#08080A] transition-all hover:brightness-110 cursor-pointer"
+              style={{ backgroundColor: project.accentSecondary }}
+            >
+              <span>NEXT PROJECT</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Fullscreen Lightbox Overlay */}
+      <DesignLightbox
+        assets={allAssets}
+        currentIndex={lightboxIndex}
+        project={project}
+        onClose={() => setLightboxIndex(null)}
+        onNavigate={navigateLightbox}
+      />
+    </>
+  );
+};
+
+// ============================================================================
+// 5F. ENERGETIC DESIGN PORTFOLIO VIEW (MODE 2 — REAL NAM HOANG 24–25 WORK)
 // ============================================================================
 
 const CreativePortfolioView = ({
@@ -2255,15 +2965,46 @@ const CreativePortfolioView = ({
   onCopy,
   copiedKey,
 }) => {
-  const [activeProject, setActiveProject] = useState(null);
-  const [vibeIndex, setVibeIndex] = useState(0);
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [activeProjectId, setActiveProjectId] = useState(null);
+  const [hoveredAccent, setHoveredAccent] = useState('#E71024');
 
-  const vibeHeadlines = [
-    { top: 'MAKE IT', bottom: 'UNIGNORABLE.', accent: '#D4FF00' },
-    { top: 'DESIGN WITH', bottom: 'HIGH VOLTAGE.', accent: '#FF4D00' },
-    { top: 'STORIES THAT', bottom: 'HIT DIFFERENT.', accent: '#38BDF8' },
-  ];
-  const currentVibe = vibeHeadlines[vibeIndex];
+  const visibleProjects = useMemo(() => {
+    if (selectedCategory === 'all') return CREATIVE_PROJECTS;
+    return CREATIVE_PROJECTS.filter((p) =>
+      p.categories.includes(selectedCategory)
+    );
+  }, [selectedCategory]);
+
+  const activeProjectIndex = visibleProjects.findIndex(
+    (p) => p.id === activeProjectId
+  );
+  const activeProject =
+    activeProjectIndex >= 0 ? visibleProjects[activeProjectIndex] : null;
+
+  const handleNavigateProject = useCallback(
+    (delta) => {
+      if (visibleProjects.length <= 1) return;
+      setActiveProjectId((prevId) => {
+        const idx = visibleProjects.findIndex((p) => p.id === prevId);
+        if (idx === -1) return visibleProjects[0]?.id ?? null;
+        return visibleProjects[
+          (idx + delta + visibleProjects.length) % visibleProjects.length
+        ].id;
+      });
+    },
+    [visibleProjects]
+  );
+
+  const totalCuratedAssets = useMemo(
+    () =>
+      CREATIVE_PROJECTS.reduce(
+        (sum, p) =>
+          sum + p.chapters.reduce((cSum, ch) => cSum + ch.assets.length, 0),
+        0
+      ),
+    []
+  );
 
   const scrollCreative = (id) => {
     const el = document.getElementById(id);
@@ -2273,67 +3014,67 @@ const CreativePortfolioView = ({
   return (
     <div
       id="creative-top"
-      className="relative min-h-screen creative-grid-bg text-white selection:bg-[#D4FF00] selection:text-[#08080A] overflow-x-clip animate-mode-in"
+      className="relative min-h-screen creative-grid-bg text-white selection:bg-[#F4EF81] selection:text-[#08080A] overflow-x-clip animate-mode-in"
     >
-      {/* Energetic Ambient Glow Orbs */}
+      {/* Dynamic Ambient Glow Shifting With Hovered Project DNA */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -top-32 right-[-10%] w-[520px] h-[520px] rounded-full blur-[130px] opacity-25 transition-colors duration-500"
-        style={{ background: currentVibe.accent }}
+        className="pointer-events-none fixed -top-36 right-[-10%] w-[560px] h-[560px] rounded-full blur-[145px] opacity-25 transition-colors duration-700"
+        style={{ background: hoveredAccent }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed bottom-[-180px] left-[-8%] w-[460px] h-[460px] rounded-full blur-[140px] opacity-20"
-        style={{ background: '#3B82F6' }}
+        className="pointer-events-none fixed bottom-[-180px] left-[-10%] w-[480px] h-[480px] rounded-full blur-[150px] opacity-15"
+        style={{ background: '#38BDF8' }}
       />
 
-      {/* CREATIVE FLOATING NAVBAR */}
+      {/* FLOATING CREATIVE STUDIO NAVBAR */}
       <header className="sticky top-4 z-40 px-4 flex justify-center pointer-events-none">
-        <div className="pointer-events-auto inline-flex items-center justify-between gap-3 sm:gap-6 px-3 sm:px-4 py-2 rounded-full bg-[#111116]/85 backdrop-blur-2xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.6)] max-w-full">
+        <div className="pointer-events-auto inline-flex items-center justify-between gap-2.5 sm:gap-6 px-3 sm:px-4 py-2 rounded-full bg-[#101015]/88 backdrop-blur-2xl border border-white/15 shadow-[0_14px_44px_rgba(0,0,0,0.65)] max-w-full">
           <button
             type="button"
             onClick={() => scrollCreative('creative-top')}
             className="flex items-center gap-2 pl-1 shrink-0 cursor-pointer"
           >
-            <span className="w-7 h-7 rounded-full bg-[#D4FF00] text-[#08080A] font-syne text-[11px] font-extrabold flex items-center justify-center">
+            <span className="w-7 h-7 rounded-full bg-[#E71024] text-white font-syne text-[11px] font-extrabold flex items-center justify-center">
               {PROFILE.initials}
             </span>
             <span className="font-mono-tech text-[11px] font-semibold tracking-wider text-white hidden sm:inline">
-              NAM // STUDIO
+              {DESIGN_PROFILE.studioTag}
             </span>
           </button>
 
           <nav className="flex items-center gap-3 sm:gap-5 font-mono-tech text-[11px] sm:text-xs text-white/65">
             <button
               type="button"
-              onClick={() => scrollCreative('creative-drops')}
-              className="hover:text-[#D4FF00] transition-colors cursor-pointer"
+              onClick={() => scrollCreative('creative-works')}
+              className="hover:text-[#F4EF81] transition-colors cursor-pointer"
             >
-              DROPS
+              WORKS
             </button>
             <button
               type="button"
-              onClick={() => scrollCreative('creative-lab')}
-              className="hover:text-[#D4FF00] transition-colors cursor-pointer"
+              onClick={() => scrollCreative('creative-craft')}
+              className="hover:text-[#F4EF81] transition-colors cursor-pointer"
             >
-              PLAYGROUND
+              CRAFT
             </button>
             <button
               type="button"
               onClick={() => scrollCreative('creative-contact')}
-              className="hover:text-[#D4FF00] transition-colors cursor-pointer"
+              className="hover:text-[#F4EF81] transition-colors cursor-pointer"
             >
-              PING
+              CONTACT
             </button>
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               disabled={isSwitching}
               onClick={onSwitchMode}
               title="Switch back to Business Minimal Portfolio"
-              className="switch-sheen group relative overflow-hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#D4FF00] hover:bg-[#E2FF4D] active:scale-[0.96] text-[#08080A] font-mono-tech text-[11px] sm:text-xs font-bold tracking-wider shadow-[0_0_24px_rgba(212,255,0,0.45)] transition-all cursor-pointer"
+              className="switch-sheen group relative overflow-hidden inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#F4EF81] hover:bg-[#FAF6A2] active:scale-[0.96] text-[#08080A] font-mono-tech text-[11px] sm:text-xs font-bold tracking-wider shadow-[0_0_24px_rgba(244,239,129,0.35)] transition-all cursor-pointer"
             >
               <Zap className="w-3.5 h-3.5 fill-current transition-transform duration-300 group-hover:rotate-12" />
               <span>SWITCH</span>
@@ -2342,7 +3083,7 @@ const CreativePortfolioView = ({
             <button
               type="button"
               onClick={onOpenResume}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-medium transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-[0.97] border border-white/15 text-white text-xs font-medium transition-all cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Resume</span>
@@ -2352,84 +3093,97 @@ const CreativePortfolioView = ({
       </header>
 
       <main className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8">
-        {/* KINETIC HERO */}
+        {/* ====================================================================
+            1. EDITORIAL CREATIVE HERO (PHILOSOPHY + STUDIO BIO CARD)
+        ==================================================================== */}
         <section className="pt-14 sm:pt-20 pb-12 sm:pb-16">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/15 font-mono-tech text-[11px] tracking-wider text-white/80">
-              <span className="w-2 h-2 rounded-full bg-[#D4FF00] animate-pulse" />
-              <span>DESIGN MODE // CONCEPT PLAYGROUND</span>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/15 font-mono-tech text-[11px] tracking-wider text-white/85">
+              <span className="w-2 h-2 rounded-full bg-[#E71024] animate-pulse" />
+              <span>VISUAL &amp; BRANDING ARCHIVE // 2024–2025</span>
             </div>
 
-            <button
-              type="button"
-              onClick={() =>
-                setVibeIndex((prev) => (prev + 1) % vibeHeadlines.length)
-              }
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/10 border border-white/15 font-mono-tech text-[11px] text-white/75 hover:text-white transition-colors cursor-pointer"
-            >
-              <Flame className="w-3.5 h-3.5 text-[#FF4D00]" />
-              <span>REMIX VIBE</span>
-            </button>
+            <div className="inline-flex items-center gap-2 font-mono-tech text-[11px] text-white/55">
+              <Layers className="w-3.5 h-3.5 text-[#F4EF81]" />
+              <span>
+                {CREATIVE_PROJECTS.length} PROJECTS · {totalCuratedAssets} CURATED ASSETS
+              </span>
+            </div>
           </div>
 
-          <h1 className="font-syne text-5xl sm:text-7xl md:text-[84px] font-extrabold tracking-tight leading-[0.94] uppercase">
-            <span className="block text-white">{currentVibe.top}</span>
-            <span
-              className="block transition-colors duration-300"
-              style={{ color: currentVibe.accent }}
-            >
-              {currentVibe.bottom}
-            </span>
-          </h1>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
+            <div className="lg:col-span-8">
+              <h1 className="font-syne text-4xl sm:text-6xl md:text-[72px] font-extrabold tracking-tight leading-[0.96] uppercase">
+                <span className="block text-white">
+                  {DESIGN_PROFILE.philosophyLine1}
+                </span>
+                <span className="block bg-gradient-to-r from-[#F4EF81] via-[#F97316] to-[#E71024] bg-clip-text text-transparent mt-1">
+                  {DESIGN_PROFILE.philosophyLine2}
+                </span>
+              </h1>
 
-          <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
-            <p className="lg:col-span-7 text-sm sm:text-base text-white/70 leading-relaxed max-w-xl">
-              Welcome to the loud side of{' '}
-              <span className="text-white font-semibold">{PROFILE.name}</span> —
-              a visual sandbox for bold campaign art direction, kinetic
-              typography, brand worlds, and experimental digital craft.
-              <span className="text-white/45">
-                {' '}
-                (Placeholder showcase ready for your real design drops.)
-              </span>
-            </p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => scrollCreative('creative-works')}
+                  className="group inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white hover:bg-[#F4EF81] text-[#08080A] font-mono-tech text-xs font-bold tracking-wider uppercase transition-all active:scale-[0.97] cursor-pointer"
+                >
+                  <span>EXPLORE SELECTED WORKS</span>
+                  <ArrowDown className="w-4 h-4 transition-transform group-hover:translate-y-0.5" />
+                </button>
 
-            <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => scrollCreative('creative-drops')}
-                className="group inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white hover:bg-[#D4FF00] text-[#08080A] font-mono-tech text-xs font-bold tracking-wider uppercase transition-all active:scale-[0.97] cursor-pointer"
-              >
-                <span>EXPLORE DROPS</span>
-                <ArrowDown className="w-4 h-4 transition-transform group-hover:translate-y-0.5" />
-              </button>
-
-              <button
-                type="button"
-                disabled={isSwitching}
-                onClick={onSwitchMode}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/20 text-white font-mono-tech text-xs font-semibold tracking-wider uppercase transition-all cursor-pointer"
-              >
-                <span>BUSINESS VIEW</span>
-                <ArrowUpRight className="w-4 h-4 text-[#D4FF00]" />
-              </button>
+                <a
+                  href={PROFILE.contact.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/18 text-white font-mono-tech text-xs font-semibold tracking-wider uppercase transition-all"
+                >
+                  <span>LINKEDIN</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#F4EF81]" />
+                </a>
+              </div>
             </div>
+
+            {/* Compact Art Director Manifesto Card */}
+            <aside className="lg:col-span-4 rounded-[26px] bg-[#111117]/90 border border-white/12 p-5 sm:p-6 space-y-4 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+              <div className="flex items-center justify-between">
+                <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F4EF81]">
+                  THEY CALL ME NAM HOANG
+                </span>
+                <Flame className="w-4 h-4 text-[#E71024]" />
+              </div>
+
+              <p className="text-xs sm:text-[13.5px] text-white/75 leading-relaxed">
+                {DESIGN_PROFILE.about}
+              </p>
+
+              <div className="pt-3 border-t border-white/10 flex flex-wrap gap-1.5">
+                {DESIGN_PROFILE.attitudes.map((trait) => (
+                  <span
+                    key={trait}
+                    className="px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 font-mono-tech text-[10px] font-semibold tracking-wider text-white/80"
+                  >
+                    {trait}
+                  </span>
+                ))}
+              </div>
+            </aside>
           </div>
         </section>
       </main>
 
-      {/* KINETIC MARQUEE RIBBON */}
-      <div className="relative z-10 my-4 -rotate-1 border-y-2 border-[#08080A] bg-[#D4FF00] text-[#08080A] py-3.5 overflow-hidden shadow-[0_12px_40px_rgba(212,255,0,0.18)]">
+      {/* KINETIC DISCIPLINES MARQUEE */}
+      <div className="relative z-10 my-3 border-y border-white/12 bg-[#111116] text-white py-3.5 overflow-hidden">
         <div className="animate-marquee">
           {[0, 1].map((dup) => (
             <div key={dup} className="flex items-center gap-8 pr-8">
               {CREATIVE_DISCIPLINES.map((item) => (
                 <span
                   key={`${dup}-${item}`}
-                  className="inline-flex items-center gap-8 font-syne text-base sm:text-xl font-extrabold tracking-tight uppercase whitespace-nowrap"
+                  className="inline-flex items-center gap-8 font-syne text-sm sm:text-base font-bold tracking-wider uppercase whitespace-nowrap text-white/85"
                 >
                   <span>{item}</span>
-                  <span className="text-sm">✦</span>
+                  <span className="text-[#E71024]">✦</span>
                 </span>
               ))}
             </div>
@@ -2438,143 +3192,237 @@ const CreativePortfolioView = ({
       </div>
 
       <main className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8">
-        {/* SELECTED DESIGN DROPS */}
+        {/* ====================================================================
+            2. CURATED DESIGN CASE STUDIES (4 REAL FLAGSHIP PROJECTS)
+        ==================================================================== */}
         <section
-          id="creative-drops"
-          className="pt-16 sm:pt-24 pb-16 scroll-mt-24"
+          id="creative-works"
+          className="pt-14 sm:pt-20 pb-16 scroll-mt-24 space-y-8"
         >
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div>
-              <p className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#D4FF00] mb-2">
-                01 // SELECTED VISUAL DROPS (DEMO CONTENT)
+              <p className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#F4EF81] mb-2">
+                01 // SELECTED VISUAL CASE STUDIES
               </p>
               <h2 className="font-syne text-3xl sm:text-5xl font-extrabold tracking-tight uppercase">
-                FEATURED WORK
+                FEATURED WORKS
               </h2>
             </div>
-            <p className="font-mono-tech text-xs text-white/55">
-              CLICK ANY CARD TO INSPECT THE DROP ↗
-            </p>
+
+            {/* Clean Category Filter Pills */}
+            <div className="flex flex-wrap items-center gap-2">
+              {DESIGN_FILTER_CATEGORIES.map((cat) => {
+                const isActive = selectedCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat.id)}
+                    className={`px-3.5 py-2 rounded-full font-mono-tech text-[11px] font-semibold tracking-wider uppercase transition-all active:scale-[0.97] cursor-pointer ${
+                      isActive
+                        ? 'bg-[#F4EF81] text-[#08080A] shadow-[0_6px_20px_rgba(244,239,129,0.28)]'
+                        : 'bg-white/[0.06] hover:bg-white/12 text-white/70 border border-white/10'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-            {CREATIVE_PROJECTS.map((project) => (
-              <article
-                key={project.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => setActiveProject(project)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setActiveProject(project);
-                  }
-                }}
-                className={`${project.spanClass} group relative rounded-[28px] bg-[#121217] border border-white/12 hover:border-white/35 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_60px_rgba(0,0,0,0.65)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#D4FF00]`}
-              >
-                <div className="relative h-60 sm:h-72 overflow-hidden">
-                  <div className="w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105">
-                    <CreativeArtwork
-                      type={project.artworkType}
-                      title={project.title}
-                      number={project.number}
+          {/* Asymmetric Editorial Showcase Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6">
+            {visibleProjects.map((project, idx) => {
+              const assetCount = project.chapters.reduce(
+                (sum, ch) => sum + ch.assets.length,
+                0
+              );
+              const gridSpan =
+                visibleProjects.length === 1
+                  ? 'md:col-span-12'
+                  : visibleProjects.length === 2
+                  ? 'md:col-span-6'
+                  : project.spanClass;
+
+              return (
+                <article
+                  key={project.id}
+                  role="button"
+                  tabIndex={0}
+                  onMouseEnter={() => setHoveredAccent(project.accent)}
+                  onClick={() => setActiveProjectId(project.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setActiveProjectId(project.id);
+                    }
+                  }}
+                  className={`${gridSpan} group relative rounded-[28px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_70px_rgba(0,0,0,0.75)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81]`}
+                >
+                  {/* Visual Cover Pedestal */}
+                  <div className="relative h-64 sm:h-80 overflow-hidden bg-black">
+                    <div className="w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105">
+                      <DesignAssetImage
+                        src={project.coverSrc}
+                        alt={project.coverLabel}
+                        projectId={project.id}
+                        accent={project.accent}
+                        accentSecondary={project.accentSecondary}
+                        fit={project.coverFit}
+                        bg={project.coverBg}
+                      />
+                    </div>
+
+                    {/* Subtle Gradient Scrim for Crisp Badges */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/65 to-transparent"
                     />
+
+                    {/* Top Left Index + Asset Count */}
+                    <div className="absolute top-4 left-4 flex items-center gap-2">
+                      <span
+                        className="px-2.5 py-1 rounded-full font-mono-tech text-[11px] font-bold text-[#08080A]"
+                        style={{ backgroundColor: project.accentSecondary }}
+                      >
+                        {formatIndex(idx)}
+                      </span>
+                      <span className="px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 font-mono-tech text-[10px] text-white/90">
+                        {assetCount} ASSETS
+                      </span>
+                    </div>
+
+                    {/* Top Right CTA Pill */}
+                    <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/20 font-mono-tech text-[11px] font-semibold text-white transition-all duration-300 group-hover:bg-white group-hover:text-[#08080A]">
+                      <span>OPEN CASE</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </div>
                   </div>
 
-                  <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/70 backdrop-blur-md border border-white/20 font-mono-tech text-[11px] font-semibold text-white transition-all duration-300 group-hover:bg-[#D4FF00] group-hover:text-[#08080A] group-hover:border-[#D4FF00]">
-                    <span>VIEW DROP</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  {/* Card Details */}
+                  <div className="p-6 flex flex-col justify-between gap-4 flex-1">
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] text-white/50 mb-2">
+                        <span className="truncate">{project.role}</span>
+                        <span className="shrink-0">{project.year}</span>
+                      </div>
+
+                      <h3 className="font-syne text-xl sm:text-2xl font-extrabold tracking-tight text-white group-hover:text-[#F4EF81] transition-colors">
+                        {project.title}
+                      </h3>
+
+                      <p className="text-xs font-medium text-white/55 mt-0.5">
+                        {project.subtitle}
+                      </p>
+
+                      <p className="mt-3 text-xs sm:text-sm text-white/70 leading-relaxed line-clamp-2">
+                        {project.summary}
+                      </p>
+                    </div>
+
+                    {/* Deliverables + Mini Palette Dots */}
+                    <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap gap-1.5">
+                        {project.deliverables.slice(0, 3).map((tag) => (
+                          <span
+                            key={tag}
+                            className="px-2.5 py-1 rounded-full bg-white/[0.06] text-[10px] font-mono-tech text-white/75"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="flex items-center -space-x-1">
+                        {project.palette.slice(0, 4).map((hex) => (
+                          <span
+                            key={hex}
+                            title={hex}
+                            className="w-4 h-4 rounded-full border border-black/80"
+                            style={{ backgroundColor: hex }}
+                          />
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                </div>
-
-                <div className="p-6 flex flex-col gap-3">
-                  <div className="flex items-center justify-between gap-2 font-mono-tech text-[11px] text-white/55">
-                    <span>
-                      {project.number} // {project.category.toUpperCase()}
-                    </span>
-                    <span>{project.year}</span>
-                  </div>
-
-                  <h3 className="font-syne text-xl sm:text-2xl font-extrabold tracking-tight text-white group-hover:text-[#D4FF00] transition-colors">
-                    {project.title}
-                  </h3>
-
-                  <p className="text-xs sm:text-sm text-white/65 leading-relaxed line-clamp-2">
-                    {project.summary}
-                  </p>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         </section>
 
-        {/* INTERACTIVE VISUAL PLAYGROUND */}
-        <section id="creative-lab" className="py-12 sm:py-16 scroll-mt-24">
-          <div className="rounded-[30px] bg-[#111116] border border-white/12 p-6 sm:p-9 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
+        {/* ====================================================================
+            3. CREATIVE TOOLKIT & CRAFT STACK
+        ==================================================================== */}
+        <section id="creative-craft" className="py-12 sm:py-16 scroll-mt-24">
+          <div className="rounded-[30px] bg-[#101016] border border-white/12 p-6 sm:p-9 space-y-7">
+            <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="w-10 h-10 rounded-2xl bg-[#D4FF00]/15 text-[#D4FF00] flex items-center justify-center">
+                <span className="w-10 h-10 rounded-2xl bg-[#E71024]/15 text-[#F4EF81] flex items-center justify-center border border-white/10">
                   <Palette className="w-5 h-5" />
                 </span>
                 <div>
-                  <p className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#D4FF00]">
-                    02 // VISUAL SYSTEM PLAYGROUND
+                  <p className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#F4EF81]">
+                    02 // TOOLS &amp; PRODUCTION STACK
                   </p>
                   <h3 className="font-syne text-xl sm:text-2xl font-bold tracking-tight">
-                    ENERGY PALETTE &amp; SHOWREEL SLOT
+                    HOW THESE WORLDS GET BUILT
                   </h3>
                 </div>
               </div>
 
-              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 font-mono-tech text-[11px] text-white/70">
-                <Play className="w-3 h-3 text-[#D4FF00] fill-current" />
-                <span>SHOWREEL 2026 · READY FOR VIDEO</span>
-              </span>
+              <p className="font-mono-tech text-[11px] text-white/50">
+                FROM VECTOR KEY VISUALS TO PRINT POSM &amp; MOTION
+              </p>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              {CREATIVE_SWATCHES.map((swatch) => (
-                <button
-                  key={swatch.hex}
-                  type="button"
-                  onClick={() => onCopy(swatch.hex, swatch.name, swatch.hex)}
-                  className="group rounded-2xl p-4 h-28 flex flex-col justify-between text-left border border-white/15 transition-transform duration-200 hover:-translate-y-1 active:scale-[0.98] cursor-pointer"
-                  style={{
-                    backgroundColor: swatch.hex,
-                    color: swatch.textDark ? '#08080A' : '#FFFFFF',
-                  }}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {DESIGN_PROFILE.tools.map((tool) => (
+                <div
+                  key={tool.code}
+                  className="rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 p-5 flex flex-col justify-between gap-4 transition-colors"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono-tech text-[10px] font-bold tracking-wider uppercase opacity-80">
-                      {swatch.name}
+                    <span
+                      className="w-11 h-11 rounded-xl flex items-center justify-center font-syne text-lg font-extrabold text-[#08080A]"
+                      style={{ backgroundColor: tool.accent }}
+                    >
+                      {tool.code}
                     </span>
-                    {copiedKey === swatch.hex ? (
-                      <Check className="w-3.5 h-3.5" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100" />
-                    )}
+                    <span className="font-mono-tech text-[10px] uppercase tracking-wider text-white/40">
+                      PRIMARY
+                    </span>
                   </div>
-                  <span className="font-mono-tech text-sm font-bold">
-                    {swatch.hex}
-                  </span>
-                </button>
+
+                  <div>
+                    <h4 className="font-syne text-base font-bold text-white">
+                      {tool.name}
+                    </h4>
+                    <p className="mt-1 text-xs text-white/60 leading-relaxed">
+                      {tool.role}
+                    </p>
+                  </div>
+                </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ENERGETIC FOOTER CTA */}
-        <footer id="creative-contact" className="pt-8 pb-20 scroll-mt-24">
-          <div className="rounded-[32px] bg-gradient-to-br from-[#15151C] via-[#101016] to-[#0B0B0F] border border-white/15 p-7 sm:p-12 overflow-hidden relative">
+        {/* ====================================================================
+            4. STUDIO CONTACT FOOTER
+        ==================================================================== */}
+        <footer id="creative-contact" className="pt-6 pb-20 scroll-mt-24">
+          <div className="rounded-[32px] bg-gradient-to-br from-[#14141B] via-[#0E0E14] to-[#09090D] border border-white/15 p-7 sm:p-12 overflow-hidden relative">
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
               <div>
-                <p className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[#D4FF00] mb-3">
-                  03 // COLLABORATION &amp; CREATIVE BRIEFS
+                <p className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[#F4EF81] mb-3">
+                  03 // LET&apos;S COLLABORATE
                 </p>
                 <h2 className="font-syne text-3xl sm:text-5xl font-extrabold tracking-tight uppercase leading-[1.02]">
-                  LET&apos;S MAKE
+                  IDEAS THAT ARE
                   <span className="block text-stroke-white">
-                    SOMETHING LOUD.
+                    ANYTHING BUT BORING.
                   </span>
                 </h2>
               </div>
@@ -2585,7 +3433,7 @@ const CreativePortfolioView = ({
                   onClick={() =>
                     onCopy(PROFILE.contact.email, 'Email', 'creative-email')
                   }
-                  className="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-full bg-[#D4FF00] hover:bg-[#E4FF5C] active:scale-[0.98] text-[#08080A] font-mono-tech text-xs font-bold transition-all cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-full bg-[#F4EF81] hover:bg-[#FAF6A2] active:scale-[0.98] text-[#08080A] font-mono-tech text-xs font-bold transition-all cursor-pointer"
                 >
                   <Mail className="w-4 h-4" />
                   <span>{PROFILE.contact.email}</span>
@@ -2603,17 +3451,17 @@ const CreativePortfolioView = ({
                   className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-mono-tech text-xs font-bold tracking-wider uppercase transition-all cursor-pointer"
                 >
                   <span>SWITCH TO BUSINESS</span>
-                  <ArrowRight className="w-4 h-4 text-[#D4FF00]" />
+                  <ArrowRight className="w-4 h-4 text-[#F4EF81]" />
                 </button>
               </div>
             </div>
 
             <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono-tech text-[11px] text-white/45">
               <span>
-                &copy; {new Date().getFullYear()} {PROFILE.upperName} //
-                CREATIVE LAB
+                &copy; {new Date().getFullYear()} {PROFILE.upperName} // DESIGN
+                ARCHIVE
               </span>
-              <span>HANOI, VIETNAM · PRESS SWITCH ANYTIME</span>
+              <span>HANOI, VIETNAM · {PROFILE.contact.linkedinLabel}</span>
             </div>
           </div>
         </footer>
@@ -2621,7 +3469,10 @@ const CreativePortfolioView = ({
 
       <CreativeProjectModal
         project={activeProject}
-        onClose={() => setActiveProject(null)}
+        projectIndex={activeProjectIndex >= 0 ? activeProjectIndex : 0}
+        totalProjects={visibleProjects.length}
+        onClose={() => setActiveProjectId(null)}
+        onNavigateProject={handleNavigateProject}
         onCopyColor={(hex) => onCopy(hex, `Color ${hex}`, hex)}
       />
     </div>
