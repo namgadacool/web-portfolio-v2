@@ -5,7 +5,6 @@ import React, {
   useMemo,
   useCallback,
 } from 'react';
-import { createPortal } from 'react-dom';
 import {
   Download,
   Mail,
@@ -34,6 +33,8 @@ import {
   ExternalLink,
   FileText,
   BookOpen,
+  Play,
+  Film,
 } from 'lucide-react';
 
 // ============================================================================
@@ -646,6 +647,53 @@ const CREATIVE_PROJECTS = [
           },
         ],
       },
+      {
+        index: '04',
+        title: 'Event Films & Stage Screenings',
+        description:
+          'Official video storytelling produced for Viettel Talent & Viettel Future Changemakers—spanning full end-to-end event recap production and Phase 1 Closing Ceremony stage screening direction.',
+        layout: 'bento',
+        assets: [
+          {
+            type: 'video',
+            id: 'vfc-2024-changemakers-recap',
+            orgBadge: 'VIETTEL GROUP',
+            program: 'Viettel Future Changemakers 2024',
+            ownershipBadge: '100% FULL OWNERSHIP',
+            role: 'Directing · Editing · Motion · Color & Sound',
+            year: '2024',
+            orientation: 'landscape',
+            url: 'https://youtu.be/MNxHJ_w-h0g?si=8FPaYPopqhGlsa6B',
+            title: 'Changemakers Competition — Official Event Recap',
+            caption:
+              'High-energy event recap capturing the competitive intensity, collaboration, and defining moments of Changemakers Competition (VFC 2024)—owned 100% end-to-end from storyline and pacing to editing and final delivery.',
+            deliverables: ['100% Ownership', 'Event Recap', 'Editing & Motion'],
+            accent: '#EE0033',
+            accentSecondary: '#FDA4AF',
+          },
+          {
+            type: 'video',
+            id: 'viettel-talent-2026-phase1-closing',
+            orgBadge: 'VIETTEL GROUP',
+            program: 'Viettel Talent 2026 · Phase 1 Closing',
+            ownershipBadge: 'SCRIPT & POST-PROD DIRECTION',
+            role: 'Scriptwriting · Post-Production Direction',
+            year: '2026',
+            orientation: 'landscape',
+            url: 'https://youtu.be/NzCFq5sJGWA',
+            title: 'Viettel Talent 2026 — Phase 1 Closing Ceremony Film',
+            caption:
+              'Stage screening film premiered at the Viettel Talent 2026 Phase 1 Closing Ceremony—authored the narrative script, emotional pacing, and post-production direction for the editing pipeline.',
+            deliverables: [
+              'Scriptwriting',
+              'Post-Prod Direction',
+              'Stage Screening',
+            ],
+            accent: '#E11D48',
+            accentSecondary: '#F4EF81',
+          },
+        ],
+      },
     ],
   },
   {
@@ -1210,6 +1258,52 @@ const OTHER_CREATIVE_PROJECTS = [
   },
 ];
 
+// Dedicated Video & Motion Production Archive (Supports 16:9 Landscape & 9:16 Vertical Shorts/Reels)
+const CREATIVE_VIDEOS = [
+  {
+    id: 'vfc-2024-changemakers-recap',
+    orgBadge: 'VIETTEL GROUP',
+    program: 'Viettel Future Changemakers 2024',
+    ownershipBadge: '100% FULL OWNERSHIP',
+    role: 'End-to-End Video Production · Editing · Motion',
+    year: '2024',
+    orientation: 'landscape',
+    url: 'https://youtu.be/MNxHJ_w-h0g?si=8FPaYPopqhGlsa6B',
+    title: 'CHANGEMAKERS COMPETITION — EVENT RECAP',
+    subtitle: 'Viettel Future Changemakers 2024',
+    caption:
+      'High-energy event recap capturing the competitive intensity, teamwork, and breakthrough moments of Changemakers Competition—handled 100% independently from narrative pacing and cutting to motion polish and final master.',
+    deliverables: [
+      '100% End-to-End Ownership',
+      'Event Recap Film',
+      'Editing & Sound Pacing',
+    ],
+    accent: '#EE0033',
+    accentSecondary: '#FDA4AF',
+  },
+  {
+    id: 'viettel-talent-2026-phase1-closing',
+    orgBadge: 'VIETTEL GROUP',
+    program: 'Viettel Talent 2026 · Phase 1 Closing Ceremony',
+    ownershipBadge: 'SCRIPT & POST-PROD DIRECTION',
+    role: 'Scriptwriting · Post-Production Creative Direction',
+    year: '2026',
+    orientation: 'landscape',
+    url: 'https://youtu.be/NzCFq5sJGWA',
+    title: 'VIETTEL TALENT 2026 — PHASE 1 CLOSING FILM',
+    subtitle: 'Official Stage Screening Video',
+    caption:
+      'Featured screening film celebrating trainees at the Viettel Talent 2026 Phase 1 Closing Ceremony—leading script development, storytelling rhythm, and hands-on post-production direction for the editing team.',
+    deliverables: [
+      'Scriptwriting',
+      'Post-Production Direction',
+      'Mainstage Screening',
+    ],
+    accent: '#E11D48',
+    accentSecondary: '#F4EF81',
+  },
+];
+
 const CREATIVE_DISCIPLINES = [
   'BRAND IDENTITY',
   'KEY VISUALS',
@@ -1233,6 +1327,17 @@ const normalizeText = (str) =>
     .trim();
 
 const formatIndex = (idx) => String(idx + 1).padStart(2, '0');
+
+// Extracts clean 11-char YouTube video ID from youtu.be, watch?v=, shorts/, or embed/ URLs
+const extractYouTubeId = (urlOrId) => {
+  const raw = String(urlOrId || '').trim();
+  if (!raw) return '';
+  if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
+  const match = raw.match(
+    /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{11})/
+  );
+  return match ? match[1] : '';
+};
 
 const AppleStyleSystem = () => (
   <style>{`
@@ -2166,7 +2271,7 @@ const CaseStudyModal = ({
 
   if (!experience) return null;
 
-  return createPortal(
+  return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
       role="dialog"
@@ -2355,17 +2460,16 @@ const CaseStudyModal = ({
           </div>
         )}
       </div>
-    </div>,
-    document.body
+    </div>
   );
 };
 
 // ============================================================================
-// 5A. PRINTABLE RESUME PREVIEW MODAL (PORTAL CENTERED)
+// 5A. PRINTABLE RESUME PREVIEW MODAL
 // ============================================================================
 
 const ResumePreviewModal = ({ isOpen, onClose, tags, onNotify }) => {
-  const [downloadState, setDownloadState] = useState('idle');
+  const [downloadState, setDownloadState] = useState('idle'); // 'idle' | 'generating' | 'done'
 
   useEffect(() => {
     if (!isOpen) return;
@@ -2374,10 +2478,11 @@ const ResumePreviewModal = ({ isOpen, onClose, tags, onNotify }) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onEsc);
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       window.removeEventListener('keydown', onEsc);
-      document.body.style.overflow = '';
+      document.body.style.overflow = prevOverflow;
     };
   }, [isOpen, onClose]);
 
@@ -2391,6 +2496,7 @@ const ResumePreviewModal = ({ isOpen, onClose, tags, onNotify }) => {
       const fileName = PROFILE.resumeFileName || 'Resume_HoangNamLe.pdf';
       let usedStaticPdf = false;
 
+      // Download original static PDF from public/Resume_HoangNamLe.pdf when deployed
       if (PROFILE.resumePdfUrl) {
         try {
           const res = await fetch(PROFILE.resumePdfUrl, { method: 'HEAD' });
@@ -2430,7 +2536,7 @@ const ResumePreviewModal = ({ isOpen, onClose, tags, onNotify }) => {
     }
   };
 
-  return createPortal(
+  return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
       role="dialog"
@@ -2581,8 +2687,7 @@ const ResumePreviewModal = ({ isOpen, onClose, tags, onNotify }) => {
           </div>
         </div>
       </div>
-    </div>,
-    document.body
+    </div>
   );
 };
 
@@ -2596,7 +2701,7 @@ const SwitchPortalOverlay = ({ transition }) => {
   const isToCreative = transition.targetMode === 'creative';
   const isOut = transition.phase === 'out';
 
-  return createPortal(
+  return (
     <div
       aria-hidden="true"
       className="fixed inset-0 z-[100] pointer-events-none overflow-hidden"
@@ -2605,6 +2710,7 @@ const SwitchPortalOverlay = ({ transition }) => {
         '--oy': `${transition.originY}px`,
       }}
     >
+      {/* Expanding Shockwave Ring originating from the clicked SWITCH button */}
       <div
         className="portal-shockwave fixed w-28 h-28 rounded-full border-2"
         style={{
@@ -2617,6 +2723,7 @@ const SwitchPortalOverlay = ({ transition }) => {
         }}
       />
 
+      {/* Fullscreen Clip-Path Wipe Curtain */}
       <div
         className={`fixed inset-0 flex items-center justify-center ${
           isOut ? 'portal-curtain-out' : 'portal-curtain-in'
@@ -2675,7 +2782,7 @@ const SwitchPortalOverlay = ({ transition }) => {
             }`}
           >
             {isToCreative
-              ? 'CREATIVE BUT INTENTIONAL · 24–25 ARCHIVE'
+              ? 'CREATIVE BUT INTENTIONAL · 24–26 ARCHIVE'
               : 'RESTORING EXECUTIVE EDITORIAL VIEW...'}
           </p>
 
@@ -2694,8 +2801,7 @@ const SwitchPortalOverlay = ({ transition }) => {
           </div>
         </div>
       </div>
-    </div>,
-    document.body
+    </div>
   );
 };
 
@@ -2716,11 +2822,18 @@ const DesignAssetImage = ({
 }) => {
   const [candidateIdx, setCandidateIdx] = useState(0);
 
-  // Automatically try original extension -> .jpg -> .png -> .webp
+  // Automatically try .png -> .jpg -> .webp so mixed file extensions never break
   const candidates = useMemo(() => {
     if (!src) return [];
-    const base = src.replace(/\.(png|jpe?g|webp)$/i, '');
-    return Array.from(new Set([src, `${base}.jpg`, `${base}.png`, `${base}.webp`]));
+    const list = [src];
+    if (/\.png$/i.test(src)) {
+      list.push(src.replace(/\.png$/i, '.jpg'));
+      list.push(src.replace(/\.png$/i, '.webp'));
+    } else if (/\.jpe?g$/i.test(src)) {
+      list.push(src.replace(/\.jpe?g$/i, '.png'));
+      list.push(src.replace(/\.jpe?g$/i, '.webp'));
+    }
+    return list;
   }, [src]);
 
   useEffect(() => {
@@ -2748,6 +2861,8 @@ const DesignAssetImage = ({
     );
   }
 
+  // Bespoke art-directed fallback shown ONLY when local /public/* hasn't been mounted yet
+  const cleanPath = src ? src.replace(/^\//, '') : '';
   const fileName = src ? src.split('/').pop() : '';
 
   return (
@@ -2774,6 +2889,26 @@ const DesignAssetImage = ({
         className="pointer-events-none absolute inset-0 w-full h-full opacity-35"
         preserveAspectRatio="xMidYMid slice"
       >
+        {(projectId === 'viettel-ai-race-2026' ||
+          projectId === 'viettel-talent-ecosystem' ||
+          projectId === 'ves-scholarship') && (
+          <g fill="none" stroke={accent} strokeWidth="1.6">
+            <circle cx="305" cy="130" r="88" strokeDasharray="6 6" opacity="0.7" />
+            <circle cx="305" cy="130" r="56" stroke={accentSecondary} strokeWidth="2" />
+            <circle cx="305" cy="130" r="24" fill={accent} opacity="0.65" />
+            <text
+              x="305"
+              y="137"
+              textAnchor="middle"
+              fill="#FFFFFF"
+              fontFamily="Syne, sans-serif"
+              fontWeight="800"
+              fontSize="16"
+            >
+              VT
+            </text>
+          </g>
+        )}
         {projectId === 'bullseye-in-s19ht' && (
           <g fill="none" stroke={accentSecondary} strokeWidth="1.5">
             <circle cx="300" cy="130" r="88" strokeDasharray="8 6" />
@@ -2795,22 +2930,6 @@ const DesignAssetImage = ({
               points="210,165 345,165 365,120 225,120"
               stroke="#FFFFFF"
               opacity="0.5"
-            />
-            <rect
-              x="245"
-              y="96"
-              width="36"
-              height="24"
-              fill={accentSecondary}
-              opacity="0.45"
-            />
-            <rect
-              x="286"
-              y="96"
-              width="36"
-              height="24"
-              fill={accent}
-              opacity="0.45"
             />
           </g>
         )}
@@ -2867,8 +2986,8 @@ const DesignAssetImage = ({
         >
           READY FOR LOCAL ASSET
         </span>
-        <span className="font-mono-tech text-[10px] text-white/55 truncate max-w-[200px]">
-          /public{src}
+        <span className="font-mono-tech text-[10px] text-white/55 truncate max-w-[190px]">
+          /public/{cleanPath}
         </span>
       </div>
 
@@ -2878,9 +2997,7 @@ const DesignAssetImage = ({
         </p>
         <p className="mt-1 font-mono-tech text-[11px] text-white/50">
           Drop <span className="text-white/80">{fileName}</span> into{' '}
-          <span className="text-white/80">
-            public{src ? src.slice(0, src.lastIndexOf('/') + 1) : '/'}
-          </span>{' '}
+          <span className="text-white/80">public/{cleanPath.split('/')[0]}/</span>{' '}
           to render HD artwork
         </p>
       </div>
@@ -2889,7 +3006,7 @@ const DesignAssetImage = ({
 };
 
 // ============================================================================
-// 5D. FULLSCREEN IMAGE LIGHTBOX INSPECTOR (PORTAL CENTERED)
+// 5D. FULLSCREEN IMAGE LIGHTBOX INSPECTOR
 // ============================================================================
 
 const DesignLightbox = ({
@@ -2909,20 +3026,27 @@ const DesignLightbox = ({
     };
 
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [currentIndex, assets, onClose, onNavigate]);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [currentIndex, assets?.length, onClose, onNavigate]);
 
   if (currentIndex === null || !assets || !assets[currentIndex]) return null;
 
   const asset = assets[currentIndex];
 
-  return createPortal(
+  return (
     <div
       className="fixed inset-0 z-[80] flex flex-col bg-black/95 backdrop-blur-xl text-white animate-modal-in"
       role="dialog"
       aria-modal="true"
       aria-label={asset.title}
     >
+      {/* Top Bar */}
       <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-4 border-b border-white/10 shrink-0">
         <div className="min-w-0">
           <p className="font-mono-tech text-[11px] uppercase tracking-wider text-white/55 truncate">
@@ -2948,6 +3072,7 @@ const DesignLightbox = ({
         </div>
       </div>
 
+      {/* Center Stage */}
       <div className="relative flex-1 flex items-center justify-center p-4 sm:p-10 min-h-0">
         {assets.length > 1 && (
           <button
@@ -2984,345 +3109,249 @@ const DesignLightbox = ({
         )}
       </div>
 
+      {/* Bottom Caption Bar */}
       <div className="px-5 sm:px-8 py-4 border-t border-white/10 bg-black/80 text-center shrink-0">
         <p className="text-xs sm:text-sm text-white/75 max-w-2xl mx-auto">
           {asset.caption}
         </p>
       </div>
-    </div>,
-    document.body
+    </div>
   );
 };
 
 // ============================================================================
-// 5D-2. INTERACTIVE PDF SLIDE DECK & HANDBOOK READER (ZERO-LAG + BOOKMARKS)
+// 5D-2. MULTI-PAGE PDF SLIDE DECK & HANDBOOK READER (ZERO-LAG UX)
 // ============================================================================
 
-const DesignPdfDeckCard = ({
-  asset,
-  project,
-  onOpenReader,
-}) => {
-  const [pdfAvailable, setPdfAvailable] = useState(null); // null | true | false
-
-  useEffect(() => {
-    let active = true;
-    if (!asset?.src) {
-      setPdfAvailable(false);
-      return;
-    }
-
-    fetch(asset.src, { method: 'HEAD' })
-      .then((res) => {
-        if (!active) return;
-        const ct = (res.headers.get('content-type') || '').toLowerCase();
-        setPdfAvailable(res.ok && ct.includes('pdf'));
-      })
-      .catch(() => {
-        if (active) setPdfAvailable(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [asset?.src]);
-
-  const fileName = asset.src ? asset.src.split('/').pop() : '';
+const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
   const isHandbook = (asset.pageCount || 0) >= 10;
 
   return (
     <div
       className={`${
-        asset.span || ''
-      } group rounded-2xl overflow-hidden bg-[#0A0A0F] border border-white/12 hover:border-white/30 transition-all duration-300 flex flex-col`}
+        asset.span || 'sm:col-span-2'
+      } rounded-2xl overflow-hidden bg-[#0E0E14] border border-white/12 hover:border-white/28 transition-all duration-300 flex flex-col`}
     >
-      {/* Interactive Preview Stage */}
+      {/* Top Preview Banner */}
       <div
-        role="button"
-        tabIndex={0}
-        onClick={() => onOpenReader(asset, 1)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onOpenReader(asset, 1);
-          }
+        className="relative p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 overflow-hidden"
+        style={{
+          backgroundImage: `radial-gradient(circle at 86% 18%, ${project.accent}35 0%, ${project.accentSecondary}14 42%, transparent 72%)`,
         }}
-        className={`relative w-full ${
-          asset.aspect || 'aspect-[16/9]'
-        } overflow-hidden bg-[#07070A] cursor-pointer focus:outline-none`}
       >
-        {pdfAvailable === true ? (
-          <>
-            <iframe
-              src={`${asset.src}#page=1&toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
-              title={asset.title}
-              tabIndex={-1}
-              className="w-full h-full border-0 pointer-events-none bg-white"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/45 transition-opacity duration-300 group-hover:from-black/80"
-            />
-          </>
-        ) : (
-          <div
-            className="relative w-full h-full flex flex-col justify-between p-6 sm:p-8 select-none"
-            style={{
-              backgroundColor: '#0B0A0F',
-              backgroundImage: `radial-gradient(circle at 82% 22%, ${project.accent}35 0%, ${project.accentSecondary}14 45%, transparent 72%)`,
-            }}
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-30"
-              style={{
-                backgroundImage:
-                  'linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)',
-                backgroundSize: '32px 32px',
-              }}
-            />
-            <div className="relative z-10 flex items-center justify-between gap-3">
-              <span className="font-mono-tech text-[10px] text-white/50 truncate">
-                /public/viettel/{fileName}
-              </span>
-            </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-25"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)',
+            backgroundSize: '32px 32px',
+          }}
+        />
 
-            <div className="relative z-10 my-auto py-4 max-w-2xl">
-              <p
-                className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.18em] mb-2"
-                style={{ color: project.accentSecondary }}
-              >
-                {asset.docKind} · {asset.pageCount}{' '}
-                {isHandbook ? 'PAGES' : 'SLIDES'}
-              </p>
-              <h4 className="font-syne text-2xl sm:text-3xl font-extrabold text-white leading-tight">
-                {asset.title}
-              </h4>
-              <p className="mt-2.5 text-xs sm:text-sm text-white/65 leading-relaxed line-clamp-2">
-                {asset.caption}
-              </p>
-            </div>
+        <div className="relative z-10 space-y-2.5 max-w-2xl">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[#08080A]"
+              style={{ backgroundColor: project.accentSecondary }}
+            >
+              {isHandbook ? (
+                <BookOpen className="w-3 h-3" />
+              ) : (
+                <FileText className="w-3 h-3" />
+              )}
+              <span>{asset.docKind || 'PDF PUBLICATION'}</span>
+            </span>
 
-            <div className="relative z-10 flex items-center gap-2 font-mono-tech text-[11px] text-white/55">
-              <span>Interactive Reader Ready · Click to browse sections</span>
-            </div>
+            <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
+              {asset.pageCount} {isHandbook ? 'PAGES' : 'SLIDES'}
+            </span>
           </div>
-        )}
 
-        {/* Top Badges */}
-        <div className="absolute top-4 left-4 z-10 flex flex-wrap items-center gap-2">
-          <span
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[#08080A]"
-            style={{ backgroundColor: project.accentSecondary }}
+          <h4 className="font-syne text-lg sm:text-2xl font-extrabold text-white tracking-tight">
+            {asset.title}
+          </h4>
+
+          <p className="text-xs sm:text-sm text-white/70 leading-relaxed">
+            {asset.caption}
+          </p>
+        </div>
+
+        {/* Primary Action Buttons */}
+        <div className="relative z-10 flex flex-wrap sm:flex-col items-stretch gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => onOpenReader(asset, 1)}
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white hover:bg-[#F4EF81] text-[#08080A] font-mono-tech text-xs font-bold tracking-wider uppercase shadow-[0_10px_28px_rgba(0,0,0,0.45)] transition-all active:scale-[0.97] cursor-pointer"
           >
             {isHandbook ? (
-              <BookOpen className="w-3 h-3" />
+              <BookOpen className="w-4 h-4" />
             ) : (
-              <FileText className="w-3 h-3" />
+              <Maximize2 className="w-4 h-4" />
             )}
-            <span>{asset.docKind}</span>
-          </span>
-          <span className="px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
-            {asset.pageCount} {isHandbook ? 'PAGES' : 'SLIDES'}
-          </span>
-        </div>
+            <span>{isHandbook ? 'OPEN BOOKLET READER' : 'OPEN SLIDE DECK'}</span>
+          </button>
 
-        {/* Center / Bottom-Right Launch Button */}
-        <div className="absolute bottom-4 right-4 z-10 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-[#08080A] group-hover:bg-[#F4EF81] font-mono-tech text-[11px] font-bold tracking-wider uppercase shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-200 group-hover:scale-[1.03]">
-          <Maximize2 className="w-3.5 h-3.5" />
-          <span>
-            {isHandbook ? 'OPEN BOOKLET READER' : 'OPEN SLIDE DECK'}
-          </span>
+          <a
+            href={asset.src}
+            download
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-white/[0.08] hover:bg-white/15 border border-white/15 text-white font-mono-tech text-[11px] font-semibold tracking-wider uppercase transition-all"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>DOWNLOAD PDF</span>
+          </a>
         </div>
       </div>
 
-      {/* Caption + 1-Click Quick-Jump Chapter Strip */}
-      <div className="p-4 sm:p-5 bg-[#101015] border-t border-white/[0.08] space-y-3.5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-sm sm:text-base font-semibold text-white">
-              {asset.title}
-            </p>
-            <p className="mt-1 text-xs text-white/60 leading-relaxed">
-              {asset.caption}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <a
-              href={asset.src}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/12 font-mono-tech text-[10px] font-semibold text-white/85 transition-colors"
-            >
-              <ExternalLink className="w-3 h-3" />
-              <span>NEW TAB</span>
-            </a>
-            <a
-              href={asset.src}
-              download
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/12 font-mono-tech text-[10px] font-semibold text-white/85 transition-colors"
-            >
-              <Download className="w-3 h-3" />
-              <span>PDF</span>
-            </a>
-          </div>
-        </div>
-
-        {/* Quick-Jump Section Pills (Lets recruiters jump straight to key pages) */}
-        {asset.bookmarks?.length > 0 && (
-          <div className="pt-3 border-t border-white/[0.07]">
-            <p className="font-mono-tech text-[10px] uppercase tracking-wider text-white/40 mb-2">
-              QUICK JUMP TO SECTION:
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {asset.bookmarks.map((bm) => (
-                <button
-                  key={`${asset.src}-bm-${bm.page}`}
-                  type="button"
-                  onClick={() => onOpenReader(asset, bm.page)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-white/15 border border-white/10 hover:border-white/30 text-[11px] font-mono-tech text-white/80 hover:text-white transition-all cursor-pointer"
+      {/* Quick-Jump Section Bookmarks */}
+      {asset.bookmarks?.length > 0 && (
+        <div className="px-5 sm:px-7 py-4 bg-[#0A0A0F] border-t border-white/10 space-y-2.5">
+          <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">
+            QUICK JUMP TO SECTION (OPENS DIRECTLY AT PAGE)
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {asset.bookmarks.map((bm) => (
+              <button
+                key={`${asset.src}-p${bm.page}`}
+                type="button"
+                onClick={() => onOpenReader(asset, bm.page)}
+                title={bm.note}
+                className="group inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/15 border border-white/10 hover:border-white/30 text-xs text-white/85 transition-all cursor-pointer"
+              >
+                <span
+                  className="font-mono-tech text-[10px] font-bold"
+                  style={{ color: project.accentSecondary }}
                 >
-                  <span
-                    className="font-bold"
-                    style={{ color: project.accentSecondary }}
-                  >
-                    P.{String(bm.page).padStart(2, '0')}
-                  </span>
-                  <span>{bm.label}</span>
-                </button>
-              ))}
-            </div>
+                  P.{String(bm.page).padStart(2, '0')}
+                </span>
+                <span className="text-[11px] font-medium">{bm.label}</span>
+              </button>
+            ))}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };
 
 const PdfDocumentModal = ({ docState, project, onClose }) => {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pdfAvailable, setPdfAvailable] = useState(null);
-
-  const doc = docState?.asset || null;
-  const totalPages = doc?.pageCount || 1;
-  const bookmarks = doc?.bookmarks || [];
+  const asset = docState?.asset || null;
+  const totalPages = asset?.pageCount || 1;
+  const [page, setPage] = useState(docState?.initialPage || 1);
 
   useEffect(() => {
-    if (!docState?.asset) return;
-    setCurrentPage(docState.initialPage || 1);
-    setPdfAvailable(null);
-
-    let active = true;
-    fetch(docState.asset.src, { method: 'HEAD' })
-      .then((res) => {
-        if (!active) return;
-        const ct = (res.headers.get('content-type') || '').toLowerCase();
-        setPdfAvailable(res.ok && ct.includes('pdf'));
-      })
-      .catch(() => {
-        if (active) setPdfAvailable(false);
-      });
-
-    return () => {
-      active = false;
-    };
+    if (!docState) return;
+    setPage(docState.initialPage || 1);
   }, [docState]);
 
+  const changePage = useCallback(
+    (delta) => {
+      setPage((prev) => Math.min(totalPages, Math.max(1, prev + delta)));
+    },
+    [totalPages]
+  );
+
   useEffect(() => {
-    if (!doc) return;
+    if (!asset) return;
+
     const handleKey = (e) => {
       if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowRight') {
-        setCurrentPage((p) => Math.min(totalPages, p + 1));
-      }
-      if (e.key === 'ArrowLeft') {
-        setCurrentPage((p) => Math.max(1, p - 1));
-      }
+      if (e.key === 'ArrowRight') changePage(1);
+      if (e.key === 'ArrowLeft') changePage(-1);
     };
+
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [doc, totalPages, onClose]);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
 
-  if (!doc) return null;
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [Boolean(asset), changePage, onClose]);
 
-  // Find the active chapter bookmark closest to (<=) currentPage
-  const activeBookmark =
-    [...bookmarks].reverse().find((bm) => bm.page <= currentPage) ||
-    bookmarks[0] ||
-    null;
+  if (!asset) return null;
 
-  return createPortal(
+  const activeBookmark = useMemo(() => {
+    if (!asset.bookmarks?.length) return null;
+    let current = asset.bookmarks[0];
+    for (const bm of asset.bookmarks) {
+      if (bm.page <= page) current = bm;
+    }
+    return current;
+  }, [asset.bookmarks, page]);
+
+  const pdfViewerUrl = `${asset.src}#page=${page}&view=FitH&toolbar=1&navpanes=0`;
+
+  return (
     <div
-      className="fixed inset-0 z-[85] flex flex-col bg-[#060609]/98 backdrop-blur-xl text-white animate-modal-in"
+      className="fixed inset-0 z-[85] flex flex-col bg-[#06060A]/96 backdrop-blur-xl text-white animate-modal-in"
       role="dialog"
       aria-modal="true"
-      aria-label={doc.title}
+      aria-label={asset.title}
     >
-      {/* Top Studio Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-7 py-3.5 border-b border-white/10 bg-[#0D0D12] shrink-0">
+      {/* Top Studio Reader Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-7 py-3.5 border-b border-white/10 bg-[#0D0D13] shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <span
             className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold uppercase text-[#08080A] shrink-0"
             style={{ backgroundColor: project?.accentSecondary || '#F4EF81' }}
           >
-            {doc.docKind}
+            {asset.docKind || 'PDF READER'}
           </span>
           <div className="truncate">
             <p className="text-xs sm:text-sm font-semibold text-white truncate">
-              {doc.title}
+              {asset.title}
             </p>
             <p className="font-mono-tech text-[10px] text-white/50 truncate">
-              {project?.title} · USE ← / → KEYS OR CHAPTERS TO NAVIGATE
+              {project?.title} · PAGE {page} OF {totalPages}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           {/* Page Stepper */}
-          <div className="inline-flex items-center gap-1 rounded-full bg-white/[0.07] border border-white/12 p-1">
+          <div className="inline-flex items-center gap-1 rounded-full bg-white/[0.08] border border-white/12 p-1">
             <button
               type="button"
-              disabled={currentPage <= 1}
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              onClick={() => changePage(-1)}
+              disabled={page <= 1}
               aria-label="Previous page"
-              className="w-7 h-7 rounded-full hover:bg-white/15 disabled:opacity-30 flex items-center justify-center transition-colors cursor-pointer"
+              className="w-7 h-7 rounded-full hover:bg-white/15 disabled:opacity-35 flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="px-2.5 font-mono-tech text-[11px] font-semibold text-white/90 min-w-[68px] text-center">
-              {String(currentPage).padStart(2, '0')} /{' '}
-              {String(totalPages).padStart(2, '0')}
+            <span className="px-2 font-mono-tech text-[11px] font-semibold">
+              {page} / {totalPages}
             </span>
             <button
               type="button"
-              disabled={currentPage >= totalPages}
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              onClick={() => changePage(1)}
+              disabled={page >= totalPages}
               aria-label="Next page"
-              className="w-7 h-7 rounded-full hover:bg-white/15 disabled:opacity-30 flex items-center justify-center transition-colors cursor-pointer"
+              className="w-7 h-7 rounded-full hover:bg-white/15 disabled:opacity-35 flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
           <a
-            href={doc.src}
+            href={`${asset.src}#page=${page}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 font-mono-tech text-[11px] font-semibold text-white transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 font-mono-tech text-[11px] font-semibold text-white transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">FULLSCREEN TAB</span>
+            <span className="hidden md:inline">FULL TAB</span>
           </a>
 
           <a
-            href={doc.src}
+            href={asset.src}
             download
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-[#08080A] font-mono-tech text-[11px] font-bold transition-all hover:brightness-110"
-            style={{ backgroundColor: project?.accentSecondary || '#F4EF81' }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F4EF81] hover:bg-[#FAF6A2] font-mono-tech text-[11px] font-bold text-[#08080A] transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">DOWNLOAD</span>
+            <span className="hidden sm:inline">PDF</span>
           </a>
 
           <button
@@ -3336,46 +3365,48 @@ const PdfDocumentModal = ({ docState, project, onClose }) => {
         </div>
       </div>
 
-      {/* Main Reader Split Layout: Chapter Outline Sidebar + Live PDF Stage */}
+      {/* Main Split Reader Body */}
       <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
-        {/* Chapter / Slide Navigator */}
-        {bookmarks.length > 0 && (
-          <aside className="lg:w-72 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0B0B10] p-3 sm:p-4 overflow-x-auto lg:overflow-y-auto shrink-0">
-            <p className="hidden lg:block font-mono-tech text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45 mb-3 px-2">
-              TABLE OF CONTENTS ({bookmarks.length})
+        {/* Left Bookmark Table of Contents */}
+        {asset.bookmarks?.length > 0 && (
+          <aside className="lg:w-72 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0A0A10] p-3 sm:p-4 overflow-x-auto lg:overflow-y-auto shrink-0">
+            <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45 mb-2.5 hidden lg:block">
+              SECTIONS &amp; CHAPTERS
             </p>
-            <div className="flex lg:flex-col gap-1.5 min-w-max lg:min-w-0">
-              {bookmarks.map((bm) => {
-                const isActive = activeBookmark?.page === bm.page;
+            <div className="flex lg:flex-col gap-2">
+              {asset.bookmarks.map((bm) => {
+                const isCurrent = activeBookmark?.page === bm.page;
                 return (
                   <button
-                    key={`toc-${bm.page}`}
+                    key={`reader-bm-${bm.page}`}
                     type="button"
-                    onClick={() => setCurrentPage(bm.page)}
-                    className={`text-left px-3 py-2.5 rounded-xl border transition-all cursor-pointer shrink-0 lg:shrink ${
-                      isActive
+                    onClick={() => setPage(bm.page)}
+                    className={`shrink-0 lg:shrink text-left px-3 py-2.5 rounded-xl border transition-all cursor-pointer ${
+                      isCurrent
                         ? 'bg-white/12 border-white/30 text-white'
-                        : 'bg-white/[0.02] hover:bg-white/[0.06] border-transparent text-white/65 hover:text-white'
+                        : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/[0.07] text-white/70'
                     }`}
                   >
                     <div className="flex items-center gap-2">
                       <span
-                        className="font-mono-tech text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/50"
+                        className="font-mono-tech text-[10px] font-bold"
                         style={{
-                          color: isActive
+                          color: isCurrent
                             ? project?.accentSecondary || '#F4EF81'
-                            : 'rgba(255,255,255,0.6)',
+                            : 'rgba(255,255,255,0.45)',
                         }}
                       >
                         P.{String(bm.page).padStart(2, '0')}
                       </span>
-                      <span className="text-xs font-semibold whitespace-nowrap lg:whitespace-normal">
+                      <span className="text-xs font-semibold truncate">
                         {bm.label}
                       </span>
                     </div>
-                    <p className="hidden lg:block mt-1 text-[11px] text-white/50 leading-snug line-clamp-2">
-                      {bm.note}
-                    </p>
+                    {bm.note && (
+                      <p className="mt-1 text-[11px] text-white/50 leading-snug hidden lg:block">
+                        {bm.note}
+                      </p>
+                    )}
                   </button>
                 );
               })}
@@ -3383,71 +3414,421 @@ const PdfDocumentModal = ({ docState, project, onClose }) => {
           </aside>
         )}
 
-        {/* PDF Viewing Stage */}
-        <div className="flex-1 flex flex-col bg-[#14141A] p-3 sm:p-5 min-h-0">
+        {/* Right Interactive PDF Viewport */}
+        <div className="flex-1 flex flex-col bg-[#14141B] p-3 sm:p-5 min-h-0">
           <div className="relative flex-1 rounded-2xl overflow-hidden border border-white/12 bg-[#09090D] shadow-2xl">
-            {pdfAvailable === true ? (
-              <iframe
-                key={`${doc.src}-page-${currentPage}`}
-                src={`${doc.src}#page=${currentPage}&view=FitH&toolbar=1`}
-                title={`${doc.title} — Page ${currentPage}`}
-                className="w-full h-full border-0 bg-white"
-              />
-            ) : pdfAvailable === null ? (
-              <div className="w-full h-full flex items-center justify-center font-mono-tech text-xs text-white/55">
-                LOADING DOCUMENT VIEWER...
-              </div>
-            ) : (
-              /* Clean Interactive Chapter Summary Fallback when previewed outside local/Vercel host */
-              <div
-                className="w-full h-full flex flex-col items-center justify-center text-center p-6 sm:p-10"
-                style={{
-                  backgroundImage: `radial-gradient(circle at 50% 35%, ${
-                    project?.accent || '#EE0033'
-                  }28 0%, transparent 65%)`,
-                }}
-              >
-                <span
-                  className="px-3 py-1 rounded-full font-mono-tech text-[11px] font-bold text-[#08080A] mb-4"
-                  style={{
-                    backgroundColor: project?.accentSecondary || '#F4EF81',
-                  }}
-                >
-                  PAGE {String(currentPage).padStart(2, '0')} /{' '}
-                  {String(totalPages).padStart(2, '0')}
-                </span>
-                <h3 className="font-syne text-2xl sm:text-3xl font-extrabold text-white max-w-xl">
-                  {activeBookmark ? activeBookmark.label : doc.title}
-                </h3>
-                <p className="mt-3 text-sm text-white/75 max-w-lg leading-relaxed">
-                  {activeBookmark ? activeBookmark.note : doc.caption}
-                </p>
-                <p className="mt-6 px-4 py-2 rounded-full bg-white/[0.06] border border-white/10 font-mono-tech text-[11px] text-white/60">
-                  Live multi-page PDF renders automatically once{' '}
-                  <span className="text-white">{doc.src.split('/').pop()}</span>{' '}
-                  is inside <span className="text-white">public/viettel/</span>
-                </p>
-              </div>
-            )}
+            <iframe
+              key={pdfViewerUrl}
+              src={pdfViewerUrl}
+              title={`${asset.title} — Page ${page}`}
+              className="w-full h-full border-0 bg-white"
+            />
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tech text-white/50 px-1">
-            <span>
-              {activeBookmark
-                ? `SECTION: ${activeBookmark.label.toUpperCase()} — ${activeBookmark.note}`
-                : doc.caption}
-            </span>
-            <span className="shrink-0">
-              TIP: ON MOBILE, TAP &quot;FULLSCREEN TAB&quot; FOR NATIVE PINCH-ZOOM
-            </span>
-          </div>
+          {activeBookmark?.note && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-white/65">
+              <span>
+                <strong className="text-white">
+                  P.{String(activeBookmark.page).padStart(2, '0')} ·{' '}
+                  {activeBookmark.label}:
+                </strong>{' '}
+                {activeBookmark.note}
+              </span>
+              <span className="font-mono-tech text-[10px] text-white/40">
+                ON MOBILE SAFARI, TAP &ldquo;FULL TAB&rdquo; FOR NATIVE PINCH-ZOOM
+              </span>
+            </div>
+          )}
         </div>
       </div>
-    </div>,
-    document.body
+    </div>
   );
 };
 
+// ============================================================================
+// 5D-3. ZERO-LAG YOUTUBE THUMBNAIL, VIDEO CARD & CINEMA PLAYER MODAL
+// ============================================================================
+
+const YouTubeThumbnail = ({
+  url,
+  alt,
+  accent = '#EE0033',
+  accentSecondary = '#F4EF81',
+  className = '',
+}) => {
+  const videoId = useMemo(() => extractYouTubeId(url), [url]);
+  const [candidateIdx, setCandidateIdx] = useState(0);
+
+  // Cascade maxres -> sd -> hq so YouTube's missing 120px gray placeholder is never shown
+  const candidates = useMemo(() => {
+    if (!videoId) return [];
+    return [
+      `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`,
+      `https://i.ytimg.com/vi/${videoId}/sddefault.jpg`,
+      `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+    ];
+  }, [videoId]);
+
+  useEffect(() => {
+    setCandidateIdx(0);
+  }, [videoId]);
+
+  const activeSrc = candidates[candidateIdx];
+
+  if (activeSrc) {
+    return (
+      <img
+        src={activeSrc}
+        alt={alt}
+        loading="lazy"
+        onError={() => setCandidateIdx((prev) => prev + 1)}
+        onLoad={(e) => {
+          // YouTube sometimes returns a 120x90 gray placeholder with HTTP 200 for maxresdefault
+          if (e.currentTarget.naturalWidth <= 120) {
+            setCandidateIdx((prev) => prev + 1);
+          }
+        }}
+        className={`w-full h-full object-cover ${className}`}
+      />
+    );
+  }
+
+  return (
+    <div
+      className="relative w-full h-full flex flex-col justify-between p-5 select-none"
+      style={{
+        backgroundColor: '#0B0A0F',
+        backgroundImage: `radial-gradient(circle at 78% 24%, ${accent}42 0%, ${accentSecondary}18 44%, transparent 74%)`,
+      }}
+    >
+      <span className="font-mono-tech text-[10px] uppercase tracking-wider text-white/50">
+        YOUTUBE CINEMA READY
+      </span>
+      <p className="font-syne text-lg font-extrabold text-white leading-snug">
+        {alt}
+      </p>
+    </div>
+  );
+};
+
+const DesignVideoCard = ({
+  video,
+  indexLabel,
+  onPlay,
+  onHover,
+  compact = false,
+}) => {
+  const isVertical = video.orientation === 'vertical';
+
+  return (
+    <article
+      role="button"
+      tabIndex={0}
+      onMouseEnter={() => onHover && onHover(video.accent)}
+      onClick={onPlay}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onPlay();
+        }
+      }}
+      className={`group relative rounded-[26px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_64px_rgba(0,0,0,0.75)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81] ${
+        video.span || ''
+      }`}
+    >
+      {/* Thumbnail Stage + Center Play Trigger */}
+      <div
+        className={`relative w-full overflow-hidden bg-black ${
+          isVertical ? 'aspect-[9/16]' : 'aspect-[16/9]'
+        }`}
+      >
+        <div className="w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105">
+          <YouTubeThumbnail
+            url={video.url}
+            alt={video.title}
+            accent={video.accent}
+            accentSecondary={video.accentSecondary}
+          />
+        </div>
+
+        {/* Cinematic Gradient Vignette */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/45 transition-opacity duration-300 group-hover:via-black/30"
+        />
+
+        {/* Top Badges */}
+        <div className="absolute top-3.5 left-3.5 right-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {indexLabel && (
+              <span
+                className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
+                style={{ backgroundColor: video.accentSecondary || '#F4EF81' }}
+              >
+                {indexLabel}
+              </span>
+            )}
+            {video.orgBadge && (
+              <span className="px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
+                {video.orgBadge}
+              </span>
+            )}
+          </div>
+
+          {video.ownershipBadge && (
+            <span className="px-2.5 py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/20 font-mono-tech text-[10px] font-semibold text-[#F4EF81]">
+              {video.ownershipBadge}
+            </span>
+          )}
+        </div>
+
+        {/* Center Cinema Play Button */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/95 group-hover:bg-[#F4EF81] text-[#08080A] flex items-center justify-center shadow-[0_14px_40px_rgba(0,0,0,0.55)] transition-all duration-300 group-hover:scale-110">
+            <Play className="w-6 h-6 sm:w-7 sm:h-7 fill-current ml-0.5" />
+          </div>
+        </div>
+
+        {/* Bottom Watch Pill */}
+        <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 font-mono-tech text-[10px] text-white/90">
+            <Film className="w-3 h-3 text-[#F4EF81]" />
+            <span>{isVertical ? '9:16 REEL' : '16:9 FILM'}</span>
+          </span>
+
+          <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-white/85 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md">
+            PLAY FILM ↗
+          </span>
+        </div>
+      </div>
+
+      {/* Video Metadata Body */}
+      <div
+        className={`${
+          compact ? 'p-4 sm:p-5' : 'p-5 sm:p-6'
+        } flex flex-col justify-between gap-3.5 flex-1`}
+      >
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] text-white/50 mb-1.5">
+            <span className="truncate">{video.role}</span>
+            <span className="shrink-0">{video.year}</span>
+          </div>
+
+          <h3
+            className={`font-syne ${
+              compact ? 'text-base sm:text-lg' : 'text-lg sm:text-xl'
+            } font-extrabold tracking-tight text-white group-hover:text-[#F4EF81] transition-colors leading-snug`}
+          >
+            {video.title}
+          </h3>
+
+          {(video.subtitle || video.program) && (
+            <p className="text-xs font-medium text-white/55 mt-0.5">
+              {video.subtitle || video.program}
+            </p>
+          )}
+
+          <p className="mt-2.5 text-xs sm:text-[13px] text-white/70 leading-relaxed">
+            {video.caption}
+          </p>
+        </div>
+
+        {video.deliverables?.length > 0 && (
+          <div className="pt-3.5 border-t border-white/10 flex flex-wrap gap-1.5">
+            {video.deliverables.map((tag) => (
+              <span
+                key={tag}
+                className="px-2.5 py-1 rounded-full bg-white/[0.06] text-[10px] font-mono-tech text-white/75"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </article>
+  );
+};
+
+const VideoCinemaModal = ({
+  videos,
+  currentIndex,
+  contextLabel = 'MOTION & VIDEO PRODUCTION',
+  onClose,
+  onNavigate,
+}) => {
+  const video =
+    currentIndex !== null && videos && videos[currentIndex]
+      ? videos[currentIndex]
+      : null;
+
+  useEffect(() => {
+    if (!video) return;
+
+    const handleKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight' && videos.length > 1) onNavigate(1);
+      if (e.key === 'ArrowLeft' && videos.length > 1) onNavigate(-1);
+    };
+
+    window.addEventListener('keydown', handleKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [Boolean(video), videos?.length, onClose, onNavigate]);
+
+  if (!video) return null;
+
+  const videoId = extractYouTubeId(video.url);
+  const isVertical = video.orientation === 'vertical';
+  const embedSrc = videoId
+    ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`
+    : '';
+
+  return (
+    <div
+      className="fixed inset-0 z-[85] flex flex-col bg-[#050508]/96 backdrop-blur-xl text-white animate-modal-in"
+      role="dialog"
+      aria-modal="true"
+      aria-label={video.title}
+    >
+      {/* Top Cinema Control Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-8 py-3.5 border-b border-white/10 bg-[#0B0B10] shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <span
+            className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold uppercase text-[#08080A] shrink-0"
+            style={{ backgroundColor: video.accentSecondary || '#F4EF81' }}
+          >
+            {video.ownershipBadge || 'VIDEO'}
+          </span>
+          <div className="truncate">
+            <p className="font-mono-tech text-[10px] uppercase tracking-wider text-white/50 truncate">
+              {contextLabel} · {video.program || video.subtitle}
+            </p>
+            <p className="text-xs sm:text-sm font-semibold text-white truncate">
+              {video.title}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="px-3 py-1 rounded-full bg-white/10 font-mono-tech text-xs text-white/85">
+            {currentIndex + 1} / {videos.length}
+          </span>
+
+          <a
+            href={video.url}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 font-mono-tech text-[11px] font-semibold text-white transition-colors"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">YOUTUBE</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close video player"
+            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Center Cinema Stage */}
+      <div className="relative flex-1 flex items-center justify-center p-4 sm:p-8 min-h-0">
+        {videos.length > 1 && (
+          <button
+            type="button"
+            onClick={() => onNavigate(-1)}
+            aria-label="Previous video"
+            className="absolute left-3 sm:left-6 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-all cursor-pointer"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+        )}
+
+        <div
+          className={`relative rounded-2xl overflow-hidden border border-white/15 bg-black shadow-[0_28px_90px_rgba(0,0,0,0.85)] ${
+            isVertical
+              ? 'h-full max-h-[76vh] aspect-[9/16]'
+              : 'w-full max-w-5xl aspect-[16/9] max-h-[74vh]'
+          }`}
+        >
+          {embedSrc ? (
+            <iframe
+              key={videoId}
+              src={embedSrc}
+              title={video.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              className="w-full h-full border-0"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center font-mono-tech text-xs text-white/60">
+              Invalid YouTube URL
+            </div>
+          )}
+        </div>
+
+        {videos.length > 1 && (
+          <button
+            type="button"
+            onClick={() => onNavigate(1)}
+            aria-label="Next video"
+            className="absolute right-3 sm:right-6 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-all cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        )}
+      </div>
+
+      {/* Bottom Production Credit Bar */}
+      <div className="px-5 sm:px-8 py-4 border-t border-white/10 bg-[#0B0B10] shrink-0">
+        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="font-mono-tech text-[11px] text-[#F4EF81] uppercase tracking-wider">
+              ROLE: {video.role} · {video.year}
+            </p>
+            <p className="mt-1 text-xs sm:text-sm text-white/75 leading-relaxed">
+              {video.caption}
+            </p>
+          </div>
+
+          {videos.length > 1 && (
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => onNavigate(-1)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/15 border border-white/12 font-mono-tech text-[11px] text-white cursor-pointer"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                <span>PREV</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate(1)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F4EF81] hover:bg-[#FAF6A2] font-mono-tech text-[11px] font-bold text-[#08080A] cursor-pointer"
+              >
+                <span>NEXT</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// 5E. AGENCY-GRADE DESIGN CASE STUDY MODAL (VIEWPORT CENTERED — NEVER SINKS)
 // ============================================================================
 // 5E. AGENCY-GRADE DESIGN CASE STUDY MODAL (PORTAL CENTERED — NEVER SINKS)
 // ============================================================================
@@ -3465,13 +3846,30 @@ const CreativeProjectModal = ({
   const rafIdRef = useRef(null);
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [activePdfState, setActivePdfState] = useState(null);
+  const [activeVideoIndex, setActiveVideoIndex] = useState(null);
 
   const allImageAssets = useMemo(() => {
     if (!project) return [];
     const list = [];
     project.chapters.forEach((chapter) => {
       chapter.assets.forEach((asset) => {
-        if (asset.type !== 'pdf') {
+        if (asset.type !== 'pdf' && asset.type !== 'video') {
+          list.push({
+            ...asset,
+            chapterTitle: `${chapter.index} // ${chapter.title}`,
+          });
+        }
+      });
+    });
+    return list;
+  }, [project]);
+
+  const allVideoAssets = useMemo(() => {
+    if (!project) return [];
+    const list = [];
+    project.chapters.forEach((chapter) => {
+      chapter.assets.forEach((asset) => {
+        if (asset.type === 'video') {
           list.push({
             ...asset,
             chapterTitle: `${chapter.index} // ${chapter.title}`,
@@ -3488,11 +3886,12 @@ const CreativeProjectModal = ({
   }, [project]);
 
   // 1. Reset scroll position, GPU bar & overlays ONLY when switching to a different project
-  //    (NEVER resets scroll when opening/closing image Lightbox or PDF Reader!)
+  //    (NEVER resets scroll when opening/closing Lightbox, PDF Reader, or Video Player!)
   useEffect(() => {
     if (!project) return;
     setLightboxIndex(null);
     setActivePdfState(null);
+    setActiveVideoIndex(null);
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
     if (progressBarRef.current) {
       progressBarRef.current.style.transform = 'scaleX(0)';
@@ -3508,16 +3907,28 @@ const CreativeProjectModal = ({
     };
   }, [Boolean(project)]);
 
-  // 3. Escape key closes modal ONLY when no child overlay (Lightbox / PDF Reader) is active
+  // 3. Escape key closes modal ONLY when no child overlay (Lightbox / PDF / Video) is active
   useEffect(() => {
     if (!project) return;
     const handleKey = (e) => {
-      if (lightboxIndex !== null || activePdfState !== null) return;
+      if (
+        lightboxIndex !== null ||
+        activePdfState !== null ||
+        activeVideoIndex !== null
+      ) {
+        return;
+      }
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [Boolean(project), lightboxIndex, activePdfState, onClose]);
+  }, [
+    Boolean(project),
+    lightboxIndex,
+    activePdfState,
+    activeVideoIndex,
+    onClose,
+  ]);
 
   useEffect(() => {
     return () => {
@@ -3555,7 +3966,19 @@ const CreativeProjectModal = ({
     });
   };
 
-  return createPortal(
+  const openVideoInCinema = (videoId) => {
+    const idx = allVideoAssets.findIndex((v) => v.id === videoId);
+    if (idx >= 0) setActiveVideoIndex(idx);
+  };
+
+  const navigateProjectVideo = (delta) => {
+    setActiveVideoIndex((prev) => {
+      if (prev === null || allVideoAssets.length <= 1) return prev;
+      return (prev + delta + allVideoAssets.length) % allVideoAssets.length;
+    });
+  };
+
+  return (
     <>
       <div
         className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
@@ -3742,6 +4165,13 @@ const CreativeProjectModal = ({
                             })
                           }
                         />
+                      ) : asset.type === 'video' ? (
+                        <DesignVideoCard
+                          key={asset.id || asset.url}
+                          video={asset}
+                          compact
+                          onPlay={() => openVideoInCinema(asset.id)}
+                        />
                       ) : (
                         <figure
                           key={asset.src}
@@ -3833,8 +4263,15 @@ const CreativeProjectModal = ({
         project={project}
         onClose={() => setActivePdfState(null)}
       />
-    </>,
-    document.body
+
+      <VideoCinemaModal
+        videos={allVideoAssets}
+        currentIndex={activeVideoIndex}
+        contextLabel={project.title}
+        onClose={() => setActiveVideoIndex(null)}
+        onNavigate={navigateProjectVideo}
+      />
+    </>
   );
 };
 
@@ -3852,8 +4289,18 @@ const CreativePortfolioView = ({
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [activeProjectId, setActiveProjectId] = useState(null);
   const [hoveredAccent, setHoveredAccent] = useState('#EE0033');
+  const [activeVideoIndex, setActiveVideoIndex] = useState(null);
   const [otherLightboxIndex, setOtherLightboxIndex] = useState(null);
   const [otherPdfState, setOtherPdfState] = useState(null);
+
+  const landscapeVideos = useMemo(
+    () => CREATIVE_VIDEOS.filter((v) => v.orientation !== 'vertical'),
+    []
+  );
+  const verticalVideos = useMemo(
+    () => CREATIVE_VIDEOS.filter((v) => v.orientation === 'vertical'),
+    []
+  );
 
   const visibleProjects = useMemo(() => {
     if (selectedCategory === 'all') return CREATIVE_PROJECTS;
@@ -3903,6 +4350,18 @@ const CreativePortfolioView = ({
     [otherImageAssets.length]
   );
 
+  const openVideoById = useCallback((id) => {
+    const idx = CREATIVE_VIDEOS.findIndex((v) => v.id === id);
+    if (idx >= 0) setActiveVideoIndex(idx);
+  }, []);
+
+  const navigateCreativeVideo = useCallback((delta) => {
+    setActiveVideoIndex((prev) => {
+      if (prev === null || CREATIVE_VIDEOS.length <= 1) return prev;
+      return (prev + delta + CREATIVE_VIDEOS.length) % CREATIVE_VIDEOS.length;
+    });
+  }, []);
+
   const totalCuratedAssets = useMemo(
     () =>
       CREATIVE_PROJECTS.reduce(
@@ -3921,8 +4380,9 @@ const CreativePortfolioView = ({
   return (
     <div
       id="creative-top"
-      className="relative min-h-screen bg-[#08080A] creative-grid-bg text-white selection:bg-[#F4EF81] selection:text-[#08080A] overflow-x-clip animate-mode-in flex flex-col justify-between"
+      className="relative min-h-screen bg-[#08080A] creative-grid-bg text-white selection:bg-[#F4EF81] selection:text-[#08080A] overflow-x-clip flex flex-col justify-between"
     >
+      <div className="animate-mode-in flex-1 flex flex-col justify-between">
       {/* Dynamic Ambient Glow Shifting With Hovered Project DNA */}
       <div
         aria-hidden="true"
@@ -3961,6 +4421,13 @@ const CreativePortfolioView = ({
             </button>
             <button
               type="button"
+              onClick={() => scrollCreative('creative-videos')}
+              className="hover:text-[#F4EF81] transition-colors cursor-pointer"
+            >
+              VIDEOS
+            </button>
+            <button
+              type="button"
               onClick={() => scrollCreative('creative-other')}
               className="hover:text-[#F4EF81] transition-colors cursor-pointer hidden sm:inline"
             >
@@ -3969,7 +4436,7 @@ const CreativePortfolioView = ({
             <button
               type="button"
               onClick={() => scrollCreative('creative-craft')}
-              className="hover:text-[#F4EF81] transition-colors cursor-pointer"
+              className="hover:text-[#F4EF81] transition-colors cursor-pointer hidden md:inline"
             >
               CRAFT
             </button>
@@ -4020,8 +4487,8 @@ const CreativePortfolioView = ({
             <div className="inline-flex items-center gap-2 font-mono-tech text-[11px] text-white/55">
               <Layers className="w-3.5 h-3.5 text-[#F4EF81]" />
               <span>
-                {CREATIVE_PROJECTS.length} PROJECTS · {totalCuratedAssets}{' '}
-                CURATED ASSETS
+                {CREATIVE_PROJECTS.length} PROJECTS · {CREATIVE_VIDEOS.length}{' '}
+                FILMS · {totalCuratedAssets} ASSETS
               </span>
             </div>
           </div>
@@ -4153,12 +4620,27 @@ const CreativePortfolioView = ({
               const pdfCount = allProjectAssets.filter(
                 (a) => a.type === 'pdf'
               ).length;
-              const imgCount = allProjectAssets.length - pdfCount;
+              const videoCount = allProjectAssets.filter(
+                (a) => a.type === 'video'
+              ).length;
+              const imgCount = allProjectAssets.length - pdfCount - videoCount;
+              const badgeParts = [];
+              if (imgCount > 0) {
+                badgeParts.push(
+                  `${imgCount} ${imgCount > 1 ? 'VISUALS' : 'VISUAL'}`
+                );
+              }
+              if (pdfCount > 0) {
+                badgeParts.push(`${pdfCount} ${pdfCount > 1 ? 'DECKS' : 'DECK'}`);
+              }
+              if (videoCount > 0) {
+                badgeParts.push(
+                  `${videoCount} ${videoCount > 1 ? 'FILMS' : 'FILM'}`
+                );
+              }
               const assetBadgeText =
-                pdfCount > 0
-                  ? `${imgCount} VISUALS · ${pdfCount} ${
-                      pdfCount > 1 ? 'DECKS' : 'DECK'
-                    }`
+                badgeParts.length > 1
+                  ? badgeParts.join(' · ')
                   : `${allProjectAssets.length} ASSETS`;
               const gridSpan =
                 visibleProjects.length === 1
@@ -4270,6 +4752,71 @@ const CreativePortfolioView = ({
         </section>
 
         {/* ====================================================================
+            2A. MOTION & VIDEO PRODUCTION (YOUTUBE ZERO-LAG CINEMA SHOWCASE)
+        ==================================================================== */}
+        <section
+          id="creative-videos"
+          className="py-10 sm:py-14 scroll-mt-24 space-y-8"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#F4EF81] mb-2">
+                02 // MOTION, RECAPS &amp; STAGE FILMS
+              </p>
+              <h2 className="font-syne text-2xl sm:text-4xl font-extrabold tracking-tight uppercase">
+                VIDEO PRODUCTION
+              </h2>
+            </div>
+
+            <span className="font-mono-tech text-[11px] text-white/50">
+              {CREATIVE_VIDEOS.length}{' '}
+              {CREATIVE_VIDEOS.length > 1 ? 'FEATURED FILMS' : 'FEATURED FILM'}{' '}
+              · CLICK TO PLAY IN CINEMA VIEW
+            </span>
+          </div>
+
+          {/* 16:9 Widescreen Films & Event Recaps */}
+          {landscapeVideos.length > 0 && (
+            <div
+              className={`grid grid-cols-1 ${
+                landscapeVideos.length > 1 ? 'md:grid-cols-2' : ''
+              } gap-6`}
+            >
+              {landscapeVideos.map((video, idx) => (
+                <DesignVideoCard
+                  key={video.id}
+                  video={video}
+                  indexLabel={formatIndex(idx)}
+                  onHover={setHoveredAccent}
+                  onPlay={() => openVideoById(video.id)}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* 9:16 Vertical Shorts & Reels (Renders automatically when vertical clips are added) */}
+          {verticalVideos.length > 0 && (
+            <div className="space-y-4 pt-2">
+              <p className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-white/50">
+                SHORT-FORM &amp; VERTICAL REELS (9:16)
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {verticalVideos.map((video, idx) => (
+                  <DesignVideoCard
+                    key={video.id}
+                    video={video}
+                    indexLabel={formatIndex(landscapeVideos.length + idx)}
+                    onHover={setHoveredAccent}
+                    onPlay={() => openVideoById(video.id)}
+                    compact
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* ====================================================================
             2B. OTHER PROJECTS & SELECTED SINGLES (EXTENSIBLE ARCHIVE)
         ==================================================================== */}
         <section
@@ -4279,7 +4826,7 @@ const CreativePortfolioView = ({
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#F4EF81] mb-2">
-                02 // STANDALONE VISUALS &amp; SELECTED SINGLES
+                03 // STANDALONE VISUALS &amp; SELECTED SINGLES
               </p>
               <h2 className="font-syne text-2xl sm:text-4xl font-extrabold tracking-tight uppercase">
                 OTHER PROJECTS
@@ -4425,7 +4972,7 @@ const CreativePortfolioView = ({
                 </span>
                 <div>
                   <p className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#F4EF81]">
-                    03 // TOOLS &amp; PRODUCTION STACK
+                    04 // TOOLS &amp; PRODUCTION STACK
                   </p>
                   <h3 className="font-syne text-xl sm:text-2xl font-bold tracking-tight">
                     HOW THESE WORLDS GET BUILT
@@ -4478,7 +5025,7 @@ const CreativePortfolioView = ({
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
               <div>
                 <p className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[#F4EF81] mb-3">
-                  04 // LET&apos;S COLLABORATE
+                  05 // LET&apos;S COLLABORATE
                 </p>
                 <h2 className="font-syne text-3xl sm:text-5xl font-extrabold tracking-tight uppercase leading-[1.02]">
                   IDEAS THAT ARE
@@ -4527,6 +5074,7 @@ const CreativePortfolioView = ({
           </div>
         </footer>
       </main>
+      </div>
 
       <CreativeProjectModal
         project={activeProject}
@@ -4559,6 +5107,14 @@ const CreativePortfolioView = ({
           accentSecondary: '#FDA4AF',
         }}
         onClose={() => setOtherPdfState(null)}
+      />
+
+      <VideoCinemaModal
+        videos={CREATIVE_VIDEOS}
+        currentIndex={activeVideoIndex}
+        contextLabel="VIDEO PRODUCTION"
+        onClose={() => setActiveVideoIndex(null)}
+        onNavigate={navigateCreativeVideo}
       />
     </div>
   );
@@ -4761,8 +5317,9 @@ export default function App() {
       ) : (
         <div
           id="top"
-          className="relative min-h-screen bg-[#F5F5F7] text-[#1D1D1F] selection:bg-[#4F46E5] selection:text-white overflow-x-clip animate-mode-in flex flex-col justify-between"
+          className="relative min-h-screen bg-[#F5F5F7] text-[#1D1D1F] selection:bg-[#4F46E5] selection:text-white overflow-x-clip flex flex-col justify-between"
         >
+          <div className="animate-mode-in flex-1 flex flex-col justify-between">
           {/* Subtle Pastel Blue / Indigo Ambient Radial Glow Behind Frosted Surfaces */}
           <div
             aria-hidden="true"
@@ -5187,17 +5744,18 @@ export default function App() {
               </div>
             </footer>
           </main>
-
-          {/* Case Study Sheet Modal */}
-          <CaseStudyModal
-            experience={modalExperience}
-            currentIndex={modalIndex >= 0 ? modalIndex : 0}
-            total={activeModalList.length}
-            onClose={() => setModalExpId(null)}
-            onNavigate={handleModalNavigate}
-          />
+          </div>
         </div>
       )}
+
+      {/* Case Study Sheet Modal (Outside animated wrapper so fixed stays viewport-centered) */}
+      <CaseStudyModal
+        experience={modalExperience}
+        currentIndex={modalIndex >= 0 ? modalIndex : 0}
+        total={activeModalList.length}
+        onClose={() => setModalExpId(null)}
+        onNavigate={handleModalNavigate}
+      />
 
       {/* Printable Resume Modal (Shared across both modes) */}
       <ResumePreviewModal
