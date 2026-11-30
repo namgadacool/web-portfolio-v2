@@ -921,7 +921,7 @@ const CREATIVE_PROJECTS = [
         index: '01',
         title: 'Live KV Narrative - The Breakthrough Throw',
         description:
-          'Hold your cursor on any layer for a moment to pause & inspect my craft notes, replay the impact, or click to zoom.',
+          'Hover any layer to spotlight it and read its craft note right beside it, or click to zoom.',
         layout: 'narrative',
         sceneType: 'bullseye-throw',
         bgSrc: '/forum/bullseye-background.png',
@@ -1085,7 +1085,7 @@ const CREATIVE_PROJECTS = [
         index: '01',
         title: 'Live KV Narrative - Voyage\u00A0to\u00A0the\u00A0Open\u00A0Sea',
         description:
-          'Sunlit ocean voyage built on the official bridge-and-sky backdrop as the container ship surges forward with sea spray and prism sunbeams. Hold your cursor on any layer to inspect.',
+          'Sunlit ocean voyage built on the official bridge-and-sky backdrop as the container ship surges forward. Hover either layer to read its note right beside it.',
         layout: 'narrative',
         sceneType: 'nhts-voyage',
         bgSrc: '/forum/nhts2025-background.png',
@@ -1325,7 +1325,7 @@ const CREATIVE_PROJECTS = [
         index: '01',
         title: 'Live Brand Expression - Street to Pop-Art',
         description:
-          'Interactive layered stage pairing the outdoor crimson billboard with the kinetic 3D pop-art wordmark burst. Hover either element to inspect.',
+          'Layered stage pairing the outdoor crimson billboard with the kinetic 3D pop-art wordmark burst. Hover either piece to read its note.',
         layout: 'narrative',
         sceneType: 'ftu-brand-burst',
         assets: [
@@ -1450,61 +1450,16 @@ const CREATIVE_PROJECTS = [
     chapters: [
       {
         index: '01',
-        title: 'Live Pit-Lane Stage - Lights Out at Station\u00A063',
-        description:
-          'High-octane top-down F1 pit-stop scene with the yellow car tearing up the racing lane, stadium floodlights, tire smoke, and pit-crew sparks. Hold your cursor on any layer to inspect.',
-        layout: 'narrative',
-        sceneType: 'station63-pitstop',
-        bgSrc: '/forum/kv-ctv_background.png',
-        assets: [
-          {
-            slot: 'maincar',
-            src: '/forum/kv-ctv_xeduachinh.png',
-            title: 'Station\u00A063 Pit Box & Red F1 Car',
-            caption:
-              'Top-down vector illustration of the main crimson race car, Station\u00A063 fuel rig, and six synchronized pit crew members.',
-            creditBadge: 'Solo KV · Centerpiece',
-            creditHighlight: true,
-          },
-          {
-            slot: 'fastcar',
-            src: '/forum/kv-ctv_xeduaphu.png',
-            title: 'Fast-Lane Yellow Race Car',
-            caption:
-              'Secondary F1 car blasting up the main track lane to contrast pit-stop teamwork against full race velocity.',
-            creditBadge: 'Solo KV · Track',
-          },
-          {
-            slot: 'title',
-            src: '/forum/kv-ctv_text.png',
-            title: 'Custom Racing Event Wordmark',
-            caption:
-              'Bold italic racing typography flanked by fading checkered flags for immediate motorsport energy.',
-            creditBadge: 'Solo KV · Type',
-            creditHighlight: true,
-          },
-          {
-            slot: 'track',
-            src: '/forum/kv-ctv_background.png',
-            title: 'Top-Down Pit Lane & Track Backdrop',
-            caption:
-              'Asymmetric race-circuit backdrop pairing the light-blue speed lane and crimson pit wall with textured pit-box asphalt.',
-            creditBadge: 'Solo KV · Backdrop',
-          },
-        ],
-      },
-      {
-        index: '02',
         title: 'Final Key Visual Composites',
         description:
-          'Finished widescreen cover and square avatar adaptations ready for event rollout. Hover either format for notes or click to zoom.',
+          'Finished widescreen cover and square avatar adaptations for FTU\u00A0Open\u00A0Day\u00A02024 crew recruitment. Hover either format for notes or click to zoom.',
         layout: 'hover-bleed',
         assets: [
           {
             src: '/forum/kv-ctv_back.png',
             title: 'Widescreen Event Cover (16:9)',
             caption:
-              'Track-inspired banner pairing the Station\u00A063 pit scene with application and interview milestones.',
+              'Track-inspired banner pairing the Station\u00A063 pit scene with the event recruitment layout.',
             creditBadge: 'Solo KV · 16:9',
             creditHighlight: true,
             fit: 'cover',
@@ -1517,13 +1472,47 @@ const CREATIVE_PROJECTS = [
             src: '/forum/kv-ctv_avt.png',
             title: 'Square Pit-Box Avatar (1:1)',
             caption:
-              'Centered overhead pit-box crop accented with checkered flags so the illustration holds up in square social feeds.',
+              'Centered overhead pit-box crop accented with checkered flags for square social feeds.',
             creditBadge: 'Solo KV · 1:1',
             fit: 'cover',
             imgClassName: 'scale-[1.28]',
             bg: '#09090D',
             span: 'sm:col-span-2 lg:col-span-4',
             aspect: 'aspect-square lg:aspect-auto lg:h-full',
+          },
+        ],
+      },
+      {
+        index: '02',
+        title: 'Key Visual Craft Breakdown',
+        description:
+          'Core vector assets illustrated in Illustrator and polished in Photoshop. Hover each element for notes or click to inspect.',
+        layout: 'hover-bleed',
+        assets: [
+          {
+            src: '/forum/kv-ctv_xeduachinh.png',
+            title: 'Station\u00A063 Pit Box & Red F1 Car',
+            caption:
+              'Top-down vector illustration of the main crimson race car, Station\u00A063 fuel rig, and six synchronized pit crew members.',
+            creditBadge: 'Solo KV · Centerpiece',
+            creditHighlight: true,
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 50% 42%, rgba(250,204,21,0.22) 0%, rgba(225,29,72,0.2) 48%, #100C18 100%)',
+            span: 'sm:col-span-1 lg:col-span-6',
+            aspect: 'aspect-[4/3.6]',
+          },
+          {
+            src: '/forum/kv-ctv_text.png',
+            title: 'Custom Racing Event Wordmark',
+            caption:
+              'Bold italic racing typography flanked by fading checkered flags.',
+            creditBadge: 'Solo KV · Type',
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 50% 50%, rgba(239,68,68,0.28) 0%, rgba(250,204,21,0.12) 52%, #100C18 100%)',
+            span: 'sm:col-span-1 lg:col-span-6',
+            aspect: 'aspect-[4/3.6]',
           },
         ],
       },
@@ -1615,6 +1604,67 @@ const normalizeText = (str) =>
     .trim();
 
 const formatIndex = (idx) => String(idx + 1).padStart(2, '0');
+
+// ============================================================================
+// 2A. ZERO-LAG IMAGE PRELOAD & DECODE CACHE (PREVENTS POP-IN & SCROLL STUTTER)
+// ============================================================================
+
+const loadedImageUrls = new Set();
+const inflightImagePreloads = new Set();
+
+const getImageCandidates = (src) => {
+  if (!src) return [];
+  const list = [src];
+  if (/\.png$/i.test(src)) {
+    list.push(src.replace(/\.png$/i, '.jpg'));
+    list.push(src.replace(/\.png$/i, '.webp'));
+  } else if (/\.jpeg$/i.test(src)) {
+    list.push(src.replace(/\.jpeg$/i, '.jpg'));
+    list.push(src.replace(/\.jpeg$/i, '.png'));
+  } else if (/\.jpg$/i.test(src)) {
+    list.push(src.replace(/\.jpg$/i, '.png'));
+    list.push(src.replace(/\.jpg$/i, '.webp'));
+  }
+  return list;
+};
+
+const preloadImageUrl = (src) => {
+  if (
+    typeof window === 'undefined' ||
+    !src ||
+    loadedImageUrls.has(src) ||
+    inflightImagePreloads.has(src)
+  ) {
+    return;
+  }
+  inflightImagePreloads.add(src);
+  const img = new Image();
+  img.decoding = 'async';
+  img.onload = () => {
+    loadedImageUrls.add(src);
+    inflightImagePreloads.delete(src);
+    if (typeof img.decode === 'function') {
+      img.decode().catch(() => {});
+    }
+  };
+  img.onerror = () => {
+    inflightImagePreloads.delete(src);
+  };
+  img.src = src;
+};
+
+const preloadProjectImages = (project) => {
+  if (!project) return;
+  if (project.coverSrc) preloadImageUrl(project.coverSrc);
+  (project.chapters || []).forEach((chapter) => {
+    if (chapter.bgSrc) preloadImageUrl(chapter.bgSrc);
+    (chapter.assets || []).forEach((asset) => {
+      if (asset.src && asset.type !== 'pdf' && asset.type !== 'video') {
+        preloadImageUrl(asset.src);
+      }
+    });
+  });
+};
 
 // Extracts clean 11-char YouTube video ID from youtu.be, watch?v=, shorts/, or embed/ URLs
 const extractYouTubeId = (urlOrId) => {
@@ -2137,128 +2187,29 @@ const AppleStyleSystem = () => (
       }
     }
 
-    @keyframes f1LightPulse {
-      0%, 40% {
-        background-color: #EF4444;
-        box-shadow: 0 0 14px rgba(239, 68, 68, 0.9);
-      }
-      55%, 100% {
-        background-color: #22C55E;
-        box-shadow: 0 0 16px rgba(34, 197, 94, 0.9);
-      }
-    }
-
-    @keyframes trackSpeedRush {
+    @keyframes tooltipPopIn {
       0% {
-        transform: translate3d(0, -100%, 0);
         opacity: 0;
-      }
-      20% {
-        opacity: 0.75;
-      }
-      85% {
-        opacity: 0.6;
+        transform: translate3d(0, 6px, 0) scale(0.96);
       }
       100% {
-        transform: translate3d(0, 260%, 0);
-        opacity: 0;
-      }
-    }
-
-    @keyframes f1FastLaneZoom {
-      0% {
-        transform: translate3d(0, 155%, 0) scale(0.98);
-        opacity: 0;
-      }
-      10% {
         opacity: 1;
-      }
-      84% {
-        opacity: 1;
-      }
-      100% {
-        transform: translate3d(0, -165%, 0) scale(1.02);
-        opacity: 0;
-      }
-    }
-
-    @keyframes pitEngineIdle {
-      0%, 100% {
         transform: translate3d(0, 0, 0) scale(1);
       }
-      25% {
-        transform: translate3d(0.9px, -1.1px, 0) scale(1.006);
-      }
-      50% {
-        transform: translate3d(-0.9px, 0.9px, 0) scale(1);
-      }
-      75% {
-        transform: translate3d(0.7px, 0.7px, 0) scale(1.007);
-      }
     }
 
-    @keyframes pitWheelSpark {
-      0%, 72%, 100% {
-        opacity: 0;
-        transform: scale(0.3) rotate(0deg);
-      }
-      76% {
-        opacity: 1;
-        transform: scale(1.35) rotate(25deg);
-      }
-      84% {
-        opacity: 0.25;
-        transform: scale(0.6) rotate(45deg);
-      }
-      88% {
-        opacity: 0.95;
-        transform: scale(1.2) rotate(70deg);
-      }
-    }
-
-    @keyframes chevronStream {
+    @keyframes beaconPulseRing {
       0% {
-        transform: translate3d(-18px, 0, 0);
-        opacity: 0.35;
-      }
-      50% {
-        opacity: 0.95;
-      }
-      100% {
-        transform: translate3d(18px, 0, 0);
-        opacity: 0.35;
-      }
-    }
-
-    @keyframes smokeDriftSlow {
-      0%, 100% {
-        transform: translate3d(-4%, 2%, 0) scale(1);
-        opacity: 0.28;
-      }
-      50% {
-        transform: translate3d(5%, -5%, 0) scale(1.12);
-        opacity: 0.52;
-      }
-    }
-
-    @keyframes rpmBarPulse {
-      0%, 100% {
-        transform: scaleX(0.62);
-      }
-      45% {
-        transform: scaleX(0.98);
+        transform: scale(0.9);
+        opacity: 0.9;
       }
       70% {
-        transform: scaleX(0.78);
+        transform: scale(1.75);
+        opacity: 0;
       }
-    }
-
-    @keyframes dwellBarFill {
-      from {
-        transform: scaleX(0);
-      }
-      to {
-        transform: scaleX(1);
+      100% {
+        transform: scale(1.75);
+        opacity: 0;
       }
     }
 
@@ -2327,72 +2278,12 @@ const AppleStyleSystem = () => (
       animation: popBurstBounce 4.4s ease-in-out infinite;
     }
 
-    .anim-f1-light {
-      animation: f1LightPulse 3.6s ease-in-out infinite;
+    .anim-tooltip-in {
+      animation: tooltipPopIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    .anim-track-rush {
-      will-change: transform, opacity;
-      animation: trackSpeedRush 1.15s linear infinite;
-    }
-
-    .anim-f1-fastlane {
-      will-change: transform, opacity;
-      animation: f1FastLaneZoom 2.8s cubic-bezier(0.3, 0.04, 0.22, 1) infinite;
-    }
-
-    .anim-pit-engine {
-      will-change: transform;
-      animation: pitEngineIdle 1.9s ease-in-out infinite;
-    }
-
-    .anim-pit-spark {
-      will-change: transform, opacity;
-      animation: pitWheelSpark 2.8s ease-out infinite;
-    }
-
-    .anim-chevron-stream {
-      will-change: transform, opacity;
-      animation: chevronStream 1.8s ease-in-out infinite;
-    }
-
-    .anim-smoke-drift {
-      will-change: transform, opacity;
-      animation: smokeDriftSlow 8s ease-in-out infinite;
-    }
-
-    .anim-rpm-bar {
-      transform-origin: left center;
-      will-change: transform;
-      animation: rpmBarPulse 2.4s ease-in-out infinite;
-    }
-
-    .anim-dwell-fill {
-      transform-origin: left center;
-      animation: dwellBarFill 500ms linear forwards;
-    }
-
-    .narrative-paused .anim-steel-gleam,
-    .narrative-paused .anim-mecha-throw,
-    .narrative-paused .anim-dart-launch,
-    .narrative-paused .anim-board-recoil,
-    .narrative-paused .anim-impact-ring,
-    .narrative-paused .anim-impact-smoke,
-    .narrative-paused .anim-nhts-sky,
-    .narrative-paused .anim-nhts-prism,
-    .narrative-paused .anim-nhts-wind,
-    .narrative-paused .anim-ship-sail,
-    .narrative-paused .anim-bow-spray,
-    .narrative-paused .anim-water-wake,
-    .narrative-paused .anim-pop-burst,
-    .narrative-paused .anim-track-rush,
-    .narrative-paused .anim-f1-fastlane,
-    .narrative-paused .anim-pit-engine,
-    .narrative-paused .anim-pit-spark,
-    .narrative-paused .anim-chevron-stream,
-    .narrative-paused .anim-smoke-drift,
-    .narrative-paused .anim-rpm-bar {
-      animation-play-state: paused;
+    .anim-beacon-ring {
+      animation: beaconPulseRing 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
     }
 
     .animate-typo-float {
@@ -2434,14 +2325,7 @@ const AppleStyleSystem = () => (
       .anim-bow-spray,
       .anim-water-wake,
       .anim-pop-burst,
-      .anim-f1-light,
-      .anim-track-rush,
-      .anim-f1-fastlane,
-      .anim-pit-engine,
-      .anim-pit-spark,
-      .anim-chevron-stream,
-      .anim-smoke-drift,
-      .anim-rpm-bar {
+      .anim-beacon-ring {
         animation: none !important;
       }
     }
@@ -2944,29 +2828,20 @@ function printCleanResumeDocument(tags) {
 // ============================================================================
 
 const WorkplacePhoto = ({ src, alt, className = '', fallbackGradient = '' }) => {
+  const candidates = useMemo(() => getImageCandidates(src), [src]);
   const [candidateIdx, setCandidateIdx] = useState(0);
-
-  const candidates = useMemo(() => {
-    if (!src) return [];
-    const list = [src];
-    if (/\.jpeg$/i.test(src)) {
-      list.push(src.replace(/\.jpeg$/i, '.jpg'));
-      list.push(src.replace(/\.jpeg$/i, '.png'));
-    } else if (/\.jpg$/i.test(src)) {
-      list.push(src.replace(/\.jpg$/i, '.jpeg'));
-      list.push(src.replace(/\.jpg$/i, '.png'));
-    } else if (/\.png$/i.test(src)) {
-      list.push(src.replace(/\.png$/i, '.jpg'));
-      list.push(src.replace(/\.png$/i, '.jpeg'));
-    }
-    return list;
-  }, [src]);
+  const activeSrc = candidates[candidateIdx];
+  const [loaded, setLoaded] = useState(() =>
+    Boolean(activeSrc && loadedImageUrls.has(activeSrc))
+  );
 
   useEffect(() => {
     setCandidateIdx(0);
   }, [src]);
 
-  const activeSrc = candidates[candidateIdx];
+  useEffect(() => {
+    setLoaded(Boolean(activeSrc && loadedImageUrls.has(activeSrc)));
+  }, [activeSrc]);
 
   if (!activeSrc) {
     return (
@@ -2989,10 +2864,16 @@ const WorkplacePhoto = ({ src, alt, className = '', fallbackGradient = '' }) => 
     <img
       src={activeSrc}
       alt={alt}
-      loading="lazy"
+      loading="eager"
       decoding="async"
+      onLoad={() => {
+        loadedImageUrls.add(activeSrc);
+        setLoaded(true);
+      }}
       onError={() => setCandidateIdx((prev) => prev + 1)}
-      className={`w-full h-full object-cover ${className}`}
+      className={`w-full h-full object-cover transition-opacity duration-300 ${
+        loaded ? 'opacity-100' : 'opacity-0'
+      } ${className}`}
     />
   );
 };
@@ -3911,29 +3792,36 @@ const DesignAssetImage = ({
   bg = '#07070A',
   stageBg = '',
   floatMotion = false,
+  eager = false,
+  priority = false,
   imgClassName = '',
   className = '',
 }) => {
+  const candidates = useMemo(() => getImageCandidates(src), [src]);
   const [candidateIdx, setCandidateIdx] = useState(0);
-
-  const candidates = useMemo(() => {
-    if (!src) return [];
-    const list = [src];
-    if (/\.png$/i.test(src)) {
-      list.push(src.replace(/\.png$/i, '.jpg'));
-      list.push(src.replace(/\.png$/i, '.webp'));
-    } else if (/\.jpe?g$/i.test(src)) {
-      list.push(src.replace(/\.jpe?g$/i, '.png'));
-      list.push(src.replace(/\.jpe?g$/i, '.webp'));
-    }
-    return list;
-  }, [src]);
+  const activeSrc = candidates[candidateIdx];
+  const [loaded, setLoaded] = useState(() =>
+    Boolean(activeSrc && loadedImageUrls.has(activeSrc))
+  );
 
   useEffect(() => {
     setCandidateIdx(0);
   }, [src]);
 
-  const activeSrc = candidates[candidateIdx];
+  useEffect(() => {
+    setLoaded(Boolean(activeSrc && loadedImageUrls.has(activeSrc)));
+  }, [activeSrc]);
+
+  const handleImgLoad = () => {
+    if (activeSrc) loadedImageUrls.add(activeSrc);
+    setLoaded(true);
+  };
+
+  const imgLoading = eager || priority ? 'eager' : 'lazy';
+  const fetchPriority = priority ? 'high' : undefined;
+  const fadeClass = loaded
+    ? 'opacity-100'
+    : 'opacity-0 transition-opacity duration-250';
 
   if (activeSrc) {
     if (fit === 'natural') {
@@ -3945,10 +3833,12 @@ const DesignAssetImage = ({
           <img
             src={activeSrc}
             alt={alt}
-            loading="lazy"
+            loading={imgLoading}
             decoding="async"
+            fetchPriority={fetchPriority}
+            onLoad={handleImgLoad}
             onError={() => setCandidateIdx((prev) => prev + 1)}
-            className={`w-full h-auto block ${imgClassName}`}
+            className={`w-full h-auto block ${fadeClass} ${imgClassName}`}
           />
         </div>
       );
@@ -3985,12 +3875,14 @@ const DesignAssetImage = ({
           <img
             src={activeSrc}
             alt={alt}
-            loading="lazy"
+            loading={imgLoading}
             decoding="async"
+            fetchPriority={fetchPriority}
+            onLoad={handleImgLoad}
             onError={() => setCandidateIdx((prev) => prev + 1)}
-            className={`relative z-10 max-w-[92%] max-h-[90%] w-auto h-auto object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)] ${
+            className={`relative z-10 max-w-[92%] max-h-[90%] w-auto h-auto object-contain drop-shadow-[0_14px_28px_rgba(0,0,0,0.55)] ${
               fit === 'typo' || floatMotion ? 'animate-typo-float' : ''
-            } ${imgClassName}`}
+            } ${fadeClass} ${imgClassName}`}
           />
         </div>
       );
@@ -4004,12 +3896,14 @@ const DesignAssetImage = ({
         <img
           src={activeSrc}
           alt={alt}
-          loading="lazy"
+          loading={imgLoading}
           decoding="async"
+          fetchPriority={fetchPriority}
+          onLoad={handleImgLoad}
           onError={() => setCandidateIdx((prev) => prev + 1)}
           className={`w-full h-full ${
             fit === 'contain' ? 'object-contain p-3 sm:p-5' : 'object-cover'
-          } ${imgClassName}`}
+          } ${fadeClass} ${imgClassName}`}
         />
       </div>
     );
@@ -4142,6 +4036,8 @@ const DesignLightbox = ({
             accentSecondary={project?.accentSecondary}
             fit="contain"
             bg="#000000"
+            eager
+            priority
           />
         </div>
 
@@ -4167,881 +4063,110 @@ const DesignLightbox = ({
 };
 
 // ============================================================================
-// 5D-1. VIEW-ONLY PDF.JS CANVAS ENGINE (SLIDE DECKS & 30-PAGE HANDBOOK)
+// 5D-4. INTERACTIVE NARRATIVE KEY VISUAL STAGES (NO-FREEZE + ADJACENT TOOLTIP)
 // ============================================================================
 
-const PDFJS_CDN_URL =
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-const PDFJS_WORKER_URL =
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-let pdfJsLoadPromise = null;
-const pdfDocCache = new Map();
-
-function loadPdfJsLibrary() {
-  if (typeof window === 'undefined') {
-    return Promise.reject(new Error('Window unavailable'));
-  }
-  if (window.pdfjsLib) {
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
-    return Promise.resolve(window.pdfjsLib);
-  }
-  if (!pdfJsLoadPromise) {
-    pdfJsLoadPromise = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = PDFJS_CDN_URL;
-      script.async = true;
-      script.onload = () => {
-        if (window.pdfjsLib) {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
-          resolve(window.pdfjsLib);
-        } else {
-          reject(new Error('PDF.js failed to initialize'));
-        }
-      };
-      script.onerror = () => reject(new Error('Failed to load PDF.js'));
-      document.head.appendChild(script);
-    });
-  }
-  return pdfJsLoadPromise;
-}
-
-async function getPdfDocument(url) {
-  if (pdfDocCache.has(url)) return pdfDocCache.get(url);
-  const pdfjsLib = await loadPdfJsLibrary();
-  const loadingTask = pdfjsLib.getDocument({
-    url,
-    withCredentials: false,
-  });
-  const docPromise = loadingTask.promise.catch((err) => {
-    pdfDocCache.delete(url);
-    throw err;
-  });
-  pdfDocCache.set(url, docPromise);
-  return docPromise;
-}
-
-const PdfCoverPreview = ({ src, title, pageCount, accent, accentSecondary }) => {
-  const canvasRef = useRef(null);
-  const [status, setStatus] = useState('loading');
-
-  useEffect(() => {
-    let cancelled = false;
-    let renderTask = null;
-
-    const renderPageOne = async () => {
-      if (!src) {
-        setStatus('fallback');
-        return;
-      }
-      try {
-        const pdfDoc = await getPdfDocument(src);
-        if (cancelled) return;
-        const page = await pdfDoc.getPage(1);
-        if (cancelled) return;
-
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        const baseViewport = page.getViewport({ scale: 1 });
-        const targetWidth = 640;
-        const scale = targetWidth / baseViewport.width;
-        const viewport = page.getViewport({ scale });
-
-        canvas.width = Math.floor(viewport.width);
-        canvas.height = Math.floor(viewport.height);
-
-        renderTask = page.render({ canvasContext: ctx, viewport });
-        await renderTask.promise;
-        if (!cancelled) setStatus('ready');
-      } catch {
-        if (!cancelled) setStatus('fallback');
-      }
-    };
-
-    renderPageOne();
-    return () => {
-      cancelled = true;
-      if (renderTask && renderTask.cancel) {
-        try {
-          renderTask.cancel();
-        } catch {
-          // Ignore cancel race
-        }
-      }
-    };
-  }, [src]);
-
-  return (
-    <div
-      onContextMenu={(e) => e.preventDefault()}
-      className="relative w-full h-full min-h-[210px] bg-[#0B0B10] flex items-center justify-center overflow-hidden select-none"
-    >
-      <canvas
-        ref={canvasRef}
-        className={`w-full h-full object-cover transition-opacity duration-300 ${
-          status === 'ready' ? 'opacity-100' : 'opacity-0 absolute'
-        }`}
-      />
-
-      {status === 'loading' && (
-        <div className="flex flex-col items-center gap-2 text-white/55 font-mono-tech text-[11px]">
-          <Loader2 className="w-5 h-5 animate-spin" style={{ color: accentSecondary }} />
-          <span>Rendering cover...</span>
-        </div>
-      )}
-
-      {status === 'fallback' && (
-        <div
-          className="w-full h-full p-5 flex flex-col justify-between"
-          style={{
-            background: `radial-gradient(circle at 80% 20%, ${accent}38 0%, #0E0E14 70%)`,
-          }}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span
-              className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
-              style={{ backgroundColor: accentSecondary }}
-            >
-              {pageCount} pages
-            </span>
-            <FileText className="w-4 h-4 text-white/45" />
-          </div>
-          <div className="pt-8">
-            <p className="font-syne text-sm sm:text-base font-bold text-white leading-snug">
-              {title}
-            </p>
-            <p className="mt-1 font-mono-tech text-[10px] text-white/45 truncate">
-              {src}
-            </p>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
-const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
-  const isBooklet = (asset.pageCount || 0) >= 10;
-
-  return (
-    <article className="sm:col-span-2 rounded-2xl overflow-hidden bg-[#101016] border border-white/12 hover:border-white/28 transition-colors">
-      <div className="grid grid-cols-1 lg:grid-cols-12">
-        {/* Left: Live Page 1 Cover Preview (View-Only Canvas) */}
-        <button
-          type="button"
-          onClick={() => onOpenReader(asset, 1)}
-          className="lg:col-span-5 relative group overflow-hidden border-b lg:border-b-0 lg:border-r border-white/10 cursor-pointer text-left focus:outline-none"
-        >
-          <div className="w-full aspect-[16/10] lg:h-full lg:aspect-auto transition-transform duration-500 group-hover:scale-[1.03]">
-            <PdfCoverPreview
-              src={asset.src}
-              title={asset.title}
-              pageCount={asset.pageCount}
-              accent={project.accent}
-              accentSecondary={project.accentSecondary}
-            />
-          </div>
-
-          <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/80 border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
-            <Lock className="w-3 h-3 text-[#F4EF81]" />
-            <span>View only · {asset.pageCount}p</span>
-          </span>
-
-          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-[#08080A] font-mono-tech text-[10px] font-bold shadow-lg group-hover:bg-[#F4EF81] transition-colors">
-            {isBooklet ? (
-              <BookOpen className="w-3.5 h-3.5" />
-            ) : (
-              <FileText className="w-3.5 h-3.5" />
-            )}
-            <span>{isBooklet ? 'Open handbook' : 'Open slide deck'}</span>
-          </span>
-        </button>
-
-        {/* Right: Metadata + Quick-Jump Chapter Bookmarks */}
-        <div className="lg:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-5">
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <span
-                className="font-mono-tech text-[11px] font-semibold tracking-wide"
-                style={{ color: project.accentSecondary }}
-              >
-                {asset.docKind || 'Publication'}
-              </span>
-              <span className="font-mono-tech text-[10px] text-white/45">
-                Interactive canvas reader
-              </span>
-            </div>
-
-            <h4 className="font-syne text-lg sm:text-xl font-bold text-white text-balance">
-              {asset.title}
-            </h4>
-            <p className="mt-2 text-xs sm:text-sm text-white/70 leading-relaxed text-pretty">
-              {asset.caption}
-            </p>
-          </div>
-
-          {asset.bookmarks && asset.bookmarks.length > 0 && (
-            <div className="space-y-2.5 pt-3 border-t border-white/10">
-              <p className="font-mono-tech text-[10px] tracking-wide text-white/45">
-                Quick jump to section
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {asset.bookmarks.map((bm) => (
-                  <button
-                    key={`${bm.page}-${bm.label}`}
-                    type="button"
-                    onClick={() => onOpenReader(asset, bm.page)}
-                    title={bm.note}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/10 text-[11px] font-mono-tech text-white/85 transition-colors cursor-pointer"
-                  >
-                    <span
-                      className="font-bold"
-                      style={{ color: project.accentSecondary }}
-                    >
-                      P.{String(bm.page).padStart(2, '0')}
-                    </span>
-                    <span>{bm.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </article>
-  );
-};
-
-const PdfDocumentModal = ({ docState, project, onClose }) => {
-  const asset = docState?.asset || null;
-  const initialPage = docState?.initialPage || 1;
-  const isOpen = Boolean(asset);
-
-  const [currentPage, setCurrentPage] = useState(1);
-  const [numPages, setNumPages] = useState(1);
-  const [zoom, setZoom] = useState(1);
-  const [status, setStatus] = useState('loading');
-  const [errorMsg, setErrorMsg] = useState('');
-
-  const canvasRef = useRef(null);
-  const stageRef = useRef(null);
-  const touchStartXRef = useRef(null);
-
-  const bookmarks = useMemo(() => asset?.bookmarks || [], [asset]);
-
-  useEffect(() => {
-    if (!isOpen || !asset) return;
-    setCurrentPage(initialPage || 1);
-    setNumPages(asset.pageCount || 1);
-    setZoom(1);
-    setStatus('loading');
-    setErrorMsg('');
-  }, [isOpen, asset?.src, initialPage]);
-
-  // Block save/print shortcuts & support keyboard page navigation while viewing
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e) => {
-      if ((e.metaKey || e.ctrlKey) && (e.key === 's' || e.key === 'p' || e.key === 'S' || e.key === 'P')) {
-        e.preventDefault();
-        return;
-      }
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      } else if (e.key === 'ArrowRight') {
-        setCurrentPage((p) => Math.min(numPages, p + 1));
-      } else if (e.key === 'ArrowLeft') {
-        setCurrentPage((p) => Math.max(1, p - 1));
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, numPages, onClose]);
-
-  // Render active PDF page onto view-only Retina canvas
-  useEffect(() => {
-    if (!isOpen || !asset?.src) return;
-    let cancelled = false;
-    let renderTask = null;
-
-    const renderPage = async () => {
-      setStatus('loading');
-      try {
-        const pdfDoc = await getPdfDocument(asset.src);
-        if (cancelled) return;
-        const total = pdfDoc.numPages || asset.pageCount || 1;
-        setNumPages(total);
-        const safePage = Math.min(Math.max(1, currentPage), total);
-        const page = await pdfDoc.getPage(safePage);
-        if (cancelled) return;
-
-        const canvas = canvasRef.current;
-        const stage = stageRef.current;
-        if (!canvas || !stage) return;
-
-        const ctx = canvas.getContext('2d');
-        const baseViewport = page.getViewport({ scale: 1 });
-        const availW = Math.max(320, stage.clientWidth - 36);
-        const availH = Math.max(260, stage.clientHeight - 36);
-        const fitScale = Math.min(
-          availW / baseViewport.width,
-          availH / baseViewport.height
-        );
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const displayScale = Math.max(0.35, fitScale * zoom);
-        const viewport = page.getViewport({ scale: displayScale * dpr });
-
-        canvas.width = Math.floor(viewport.width);
-        canvas.height = Math.floor(viewport.height);
-        canvas.style.width = `${Math.floor(baseViewport.width * displayScale)}px`;
-        canvas.style.height = `${Math.floor(baseViewport.height * displayScale)}px`;
-
-        renderTask = page.render({ canvasContext: ctx, viewport });
-        await renderTask.promise;
-        if (!cancelled) setStatus('ready');
-      } catch {
-        if (!cancelled) {
-          setStatus('error');
-          setErrorMsg(
-            'Preview unavailable in sandbox — this deck renders automatically once hosted with your public/viettel/ PDF files.'
-          );
-        }
-      }
-    };
-
-    renderPage();
-    return () => {
-      cancelled = true;
-      if (renderTask && renderTask.cancel) {
-        try {
-          renderTask.cancel();
-        } catch {
-          // Ignore cancel race
-        }
-      }
-    };
-  }, [isOpen, asset?.src, currentPage, zoom]);
-
-  const activeBookmark = useMemo(() => {
-    if (!bookmarks.length) return null;
-    let found = bookmarks[0];
-    for (let i = 0; i < bookmarks.length; i += 1) {
-      if (bookmarks[i].page <= currentPage) found = bookmarks[i];
-    }
-    return found;
-  }, [bookmarks, currentPage]);
-
-  if (!isOpen) return null;
-
-  return (
-    <div
-      onContextMenu={(e) => e.preventDefault()}
-      className="fixed inset-0 z-[85] flex flex-col bg-[#07070A]/98 text-white select-none animate-modal-in"
-      role="dialog"
-      aria-modal="true"
-      aria-label={asset.title}
-    >
-      {/* Top Toolbar (View-Only — No Download or Print Controls) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-7 py-3.5 border-b border-white/10 bg-[#0D0D13] shrink-0">
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 font-mono-tech text-[10px] font-semibold text-[#F4EF81] shrink-0">
-            <Lock className="w-3 h-3" />
-            <span>View only</span>
-          </span>
-          <div className="truncate">
-            <p className="font-syne text-sm sm:text-base font-bold text-white truncate">
-              {asset.title}
-            </p>
-            <p className="font-mono-tech text-[10px] text-white/50 truncate">
-              {project?.title} · Page {currentPage} of {numPages}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="inline-flex items-center rounded-full bg-white/[0.07] border border-white/12 p-0.5">
-            <button
-              type="button"
-              onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.25).toFixed(2)))}
-              aria-label="Zoom out"
-              className="w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
-            >
-              <ZoomOut className="w-3.5 h-3.5" />
-            </button>
-            <span className="px-2 font-mono-tech text-[11px] text-white/80">
-              {Math.round(zoom * 100)}%
-            </span>
-            <button
-              type="button"
-              onClick={() => setZoom((z) => Math.min(2, +(z + 0.25).toFixed(2)))}
-              aria-label="Zoom in"
-              className="w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
-            >
-              <ZoomIn className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close document reader"
-            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
-      {/* Main Reader Split: Optional Chapter Sidebar + Canvas Stage */}
-      <div className="flex-1 flex min-h-0 overflow-hidden">
-        {bookmarks.length > 0 && (
-          <aside className="hidden md:flex w-64 lg:w-72 flex-col border-r border-white/10 bg-[#0B0B10] overflow-y-auto p-4 space-y-2 shrink-0">
-            <p className="font-mono-tech text-[10px] uppercase tracking-wider text-white/45 px-2 pb-1">
-              Chapters ({bookmarks.length})
-            </p>
-            {bookmarks.map((bm) => {
-              const isCurrent = activeBookmark?.page === bm.page;
-              return (
-                <button
-                  key={`${bm.page}-${bm.label}`}
-                  type="button"
-                  onClick={() => setCurrentPage(bm.page)}
-                  className={`w-full text-left rounded-xl p-3 border transition-colors cursor-pointer ${
-                    isCurrent
-                      ? 'bg-white/10 border-white/25 text-white'
-                      : 'bg-white/[0.02] hover:bg-white/[0.06] border-transparent text-white/70'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold truncate">
-                      {bm.label}
-                    </span>
-                    <span
-                      className="font-mono-tech text-[10px] font-bold shrink-0"
-                      style={{ color: project?.accentSecondary || '#F4EF81' }}
-                    >
-                      P.{String(bm.page).padStart(2, '0')}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[11px] text-white/50 leading-snug line-clamp-2">
-                    {bm.note}
-                  </p>
-                </button>
-              );
-            })}
-          </aside>
-        )}
-
-        {/* Canvas Viewport with Touch Swipe Support */}
-        <div
-          ref={stageRef}
-          onTouchStart={(e) => {
-            touchStartXRef.current = e.touches[0]?.clientX ?? null;
-          }}
-          onTouchEnd={(e) => {
-            if (touchStartXRef.current === null) return;
-            const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
-            const delta = endX - touchStartXRef.current;
-            touchStartXRef.current = null;
-            if (delta < -48) setCurrentPage((p) => Math.min(numPages, p + 1));
-            if (delta > 48) setCurrentPage((p) => Math.max(1, p - 1));
-          }}
-          className="relative flex-1 overflow-auto flex items-center justify-center p-4 sm:p-6 bg-[#07070A]"
-        >
-          {status === 'loading' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/65 font-mono-tech text-xs z-10 pointer-events-none">
-              <Loader2 className="w-6 h-6 animate-spin text-[#F4EF81]" />
-              <span>Loading page {currentPage}...</span>
-            </div>
-          )}
-
-          {status === 'error' ? (
-            <div className="max-w-md rounded-2xl bg-[#111118] border border-white/12 p-6 text-center space-y-3">
-              <FileText className="w-8 h-8 mx-auto text-white/45" />
-              <p className="font-syne text-base font-bold text-white">
-                {asset.title}
-              </p>
-              <p className="text-xs text-white/65 leading-relaxed">{errorMsg}</p>
-              {activeBookmark && (
-                <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3 text-left">
-                  <p className="font-mono-tech text-[10px] text-[#F4EF81]">
-                    P.{String(activeBookmark.page).padStart(2, '0')} ·{' '}
-                    {activeBookmark.label}
-                  </p>
-                  <p className="mt-1 text-xs text-white/75">
-                    {activeBookmark.note}
-                  </p>
-                </div>
-              )}
-            </div>
-          ) : (
-            <canvas
-              ref={canvasRef}
-              className={`rounded-xl shadow-[0_24px_70px_rgba(0,0,0,0.8)] transition-opacity duration-200 ${
-                status === 'ready' ? 'opacity-100' : 'opacity-20'
-              }`}
-            />
-          )}
-        </div>
-      </div>
-
-      {/* Bottom Page Navigation Bar */}
-      <div className="flex items-center justify-between gap-3 px-4 sm:px-7 py-3 border-t border-white/10 bg-[#0D0D13] shrink-0">
-        <button
-          type="button"
-          disabled={currentPage <= 1}
-          onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.08] hover:bg-white/15 disabled:opacity-35 text-xs font-mono-tech text-white transition-colors cursor-pointer"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          <span>Prev page</span>
-        </button>
-
-        <div className="text-center min-w-0">
-          <p className="font-mono-tech text-xs font-semibold text-white">
-            {currentPage} / {numPages}
-          </p>
-          {activeBookmark && (
-            <p className="text-[11px] text-white/55 truncate max-w-[240px] sm:max-w-md">
-              {activeBookmark.label}
-            </p>
-          )}
-        </div>
-
-        <button
-          type="button"
-          disabled={currentPage >= numPages}
-          onClick={() => setCurrentPage((p) => Math.min(numPages, p + 1))}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#F4EF81] hover:bg-[#FAF6A2] disabled:opacity-35 text-[#08080A] text-xs font-mono-tech font-bold transition-colors cursor-pointer"
-        >
-          <span>Next page</span>
-          <ChevronRight className="w-4 h-4" />
-        </button>
-      </div>
-    </div>
-  );
-};
-
-// ============================================================================
-// 5D-2. ZERO-LAG YOUTUBE VIDEO CARD & CINEMA MODAL
-// ============================================================================
-
-const DesignVideoCard = ({
-  video,
-  indexLabel,
-  onPlay,
-  onHover,
-  compact = false,
-}) => {
-  const videoId = extractYouTubeId(video.url);
-  const [thumbQuality, setThumbQuality] = useState(0);
-
-  const thumbUrls = useMemo(() => {
-    if (!videoId) return [];
-    return [
-      `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`,
-      `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
-    ];
-  }, [videoId]);
-
-  useEffect(() => {
-    setThumbQuality(0);
-  }, [videoId]);
-
-  const activeThumb = thumbUrls[thumbQuality];
-  const isVertical = video.orientation === 'vertical';
-
-  return (
-    <article
-      role="button"
-      tabIndex={0}
-      onMouseEnter={() => onHover && onHover(video.accent)}
-      onClick={onPlay}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onPlay();
-        }
-      }}
-      className="perf-card group relative rounded-[24px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_64px_rgba(0,0,0,0.75)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81]"
-    >
-      {/* Thumbnail Poster + Play Button */}
-      <div
-        className={`relative w-full ${
-          isVertical ? 'aspect-[9/14]' : 'aspect-[16/9]'
-        } overflow-hidden bg-black`}
-      >
-        {activeThumb ? (
-          <img
-            src={activeThumb}
-            alt={video.title}
-            loading="lazy"
-            decoding="async"
-            onError={() => setThumbQuality((prev) => prev + 1)}
-            className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
-          />
-        ) : (
-          <div
-            className="w-full h-full flex items-center justify-center"
-            style={{
-              background: `radial-gradient(circle at 50% 45%, ${
-                video.accent || '#EE0033'
-              }40 0%, #09090D 75%)`,
-            }}
-          >
-            <Film className="w-10 h-10 text-white/35" />
-          </div>
-        )}
-
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/35"
-        />
-
-        {/* Top Left Badges */}
-        <div className="absolute top-3.5 left-3.5 flex flex-wrap items-center gap-1.5">
-          {indexLabel && (
-            <span
-              className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
-              style={{ backgroundColor: video.accentSecondary || '#F4EF81' }}
-            >
-              {indexLabel}
-            </span>
-          )}
-          {video.ownershipBadge && (
-            <span className="px-2.5 py-1 rounded-full bg-black/80 border border-white/20 font-mono-tech text-[10px] font-semibold text-white">
-              {video.ownershipBadge}
-            </span>
-          )}
-        </div>
-
-        {/* Center Play Trigger */}
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/95 text-[#08080A] flex items-center justify-center shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-all duration-300 group-hover:scale-110 group-hover:bg-[#F4EF81]">
-            <Play className="w-6 h-6 fill-current ml-0.5" />
-          </span>
-        </div>
-      </div>
-
-      {/* Video Details */}
-      <div className={`${compact ? 'p-4 sm:p-5' : 'p-5 sm:p-6'} flex flex-col gap-2.5 flex-1`}>
-        <div className="flex items-center justify-between gap-2 font-mono-tech text-[10px] sm:text-[11px] text-white/50">
-          <span className="truncate">{video.program || video.role}</span>
-          <span className="shrink-0">{video.year}</span>
-        </div>
-
-        <h3 className="font-syne text-lg sm:text-xl font-bold text-white group-hover:text-[#F4EF81] transition-colors text-balance">
-          {video.title}
-        </h3>
-
-        <p className="text-xs sm:text-sm text-white/70 leading-relaxed text-pretty line-clamp-2">
-          {video.caption}
-        </p>
-
-        {video.deliverables && video.deliverables.length > 0 && (
-          <div className="pt-3 mt-auto border-t border-white/10 flex flex-wrap gap-1.5">
-            {video.deliverables.map((tag) => (
-              <span
-                key={tag}
-                className="px-2.5 py-1 rounded-full bg-white/[0.06] font-mono-tech text-[10px] text-white/75"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
-    </article>
-  );
-};
-
-const VideoCinemaModal = ({
-  videos,
-  currentIndex,
-  contextLabel,
-  onClose,
-  onNavigate,
-}) => {
-  const isOpen =
-    currentIndex !== null && Boolean(videos && videos[currentIndex]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKey = (e) => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowRight' && videos.length > 1) onNavigate(1);
-      if (e.key === 'ArrowLeft' && videos.length > 1) onNavigate(-1);
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [isOpen, videos?.length, onClose, onNavigate]);
-
-  if (!isOpen) return null;
-
-  const video = videos[currentIndex];
-  const videoId = extractYouTubeId(video.url);
-  const embedUrl = videoId
-    ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`
-    : '';
-  const isVertical = video.orientation === 'vertical';
-
-  return (
-    <div
-      className="fixed inset-0 z-[85] flex flex-col bg-black/96 text-white animate-modal-in"
-      role="dialog"
-      aria-modal="true"
-      aria-label={video.title}
-    >
-      <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-4 border-b border-white/10 shrink-0">
-        <div className="min-w-0">
-          <p className="font-mono-tech text-[11px] text-white/55 truncate">
-            {contextLabel} · {video.program || video.year}
-          </p>
-          <p className="font-syne text-sm sm:text-base font-bold text-white truncate">
-            {video.title}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5 shrink-0">
-          {video.url && (
-            <a
-              href={video.url}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 font-mono-tech text-[11px] text-white transition-colors"
-            >
-              <span>YouTube</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
-          )}
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close video player"
-            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
-      <div className="relative flex-1 flex items-center justify-center p-4 sm:p-8 min-h-0">
-        {videos.length > 1 && (
-          <button
-            type="button"
-            onClick={() => onNavigate(-1)}
-            aria-label="Previous video"
-            className="absolute left-3 sm:left-6 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-all cursor-pointer"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-        )}
-
-        <div
-          className={`w-full ${
-            isVertical
-              ? 'max-w-[380px] aspect-[9/16] max-h-[76vh]'
-              : 'max-w-5xl aspect-[16/9] max-h-[76vh]'
-          } rounded-2xl overflow-hidden border border-white/15 bg-black shadow-[0_24px_80px_rgba(0,0,0,0.85)]`}
-        >
-          {embedUrl ? (
-            <iframe
-              key={videoId}
-              src={embedUrl}
-              title={video.title}
-              className="w-full h-full border-0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-xs text-white/60">
-              Invalid video URL
-            </div>
-          )}
-        </div>
-
-        {videos.length > 1 && (
-          <button
-            type="button"
-            onClick={() => onNavigate(1)}
-            aria-label="Next video"
-            className="absolute right-3 sm:right-6 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-all cursor-pointer"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-        )}
-      </div>
-
-      <div className="px-5 sm:px-8 py-4 border-t border-white/10 bg-black/80 text-center shrink-0">
-        <p className="text-xs sm:text-sm text-white/75 max-w-2xl mx-auto text-pretty">
-          <span className="font-mono-tech text-[#F4EF81] mr-2">
-            [{video.ownershipBadge || video.role}]
-          </span>
-          {video.caption}
-        </p>
-      </div>
-    </div>
-  );
-};
-
-// ============================================================================
-// 5D-4. INTERACTIVE NARRATIVE KEY VISUAL STAGES (DWELL HOVER + ATMOSPHERICS)
-// ============================================================================
-
-// Extension-safe image loader for Narrative Stage layers (.png <-> .jpg <-> .webp)
+// Extension-safe eager image loader for Narrative Stage layers (zero pop-in / zero lag)
 const SmartLayerImg = ({ src, alt, className = '' }) => {
+  const candidates = useMemo(() => getImageCandidates(src), [src]);
   const [idx, setIdx] = useState(0);
-
-  const candidates = useMemo(() => {
-    if (!src) return [];
-    const list = [src];
-    if (/\.png$/i.test(src)) {
-      list.push(src.replace(/\.png$/i, '.jpg'));
-      list.push(src.replace(/\.png$/i, '.webp'));
-    } else if (/\.jpe?g$/i.test(src)) {
-      list.push(src.replace(/\.jpe?g$/i, '.png'));
-      list.push(src.replace(/\.jpe?g$/i, '.webp'));
-    }
-    return list;
-  }, [src]);
+  const activeSrc = candidates[idx];
+  const [loaded, setLoaded] = useState(() =>
+    Boolean(activeSrc && loadedImageUrls.has(activeSrc))
+  );
 
   useEffect(() => {
     setIdx(0);
   }, [src]);
 
-  const activeSrc = candidates[idx];
+  useEffect(() => {
+    setLoaded(Boolean(activeSrc && loadedImageUrls.has(activeSrc)));
+  }, [activeSrc]);
+
   if (!activeSrc) return null;
 
   return (
     <img
       src={activeSrc}
       alt={alt}
+      loading="eager"
       decoding="async"
+      fetchPriority="high"
+      onLoad={() => {
+        loadedImageUrls.add(activeSrc);
+        setLoaded(true);
+      }}
       onError={() => setIdx((prev) => prev + 1)}
-      className={className}
+      className={`${loaded ? 'opacity-100' : 'opacity-0 transition-opacity duration-200'} ${className}`}
     />
   );
 };
 
+// Contextual floating tooltip rendered directly adjacent to the hovered/selected layer
+const AdjacentLayerTooltip = ({ asset, positionClass, project }) => {
+  if (!asset) return null;
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={`pointer-events-none absolute z-40 w-[235px] sm:w-[290px] rounded-2xl bg-[#0A0A10]/94 border border-white/20 p-3.5 shadow-[0_20px_48px_rgba(0,0,0,0.82)] anim-tooltip-in ${positionClass}`}
+    >
+      <div className="flex items-center justify-between gap-2 mb-1.5">
+        {asset.creditBadge ? (
+          <span
+            className={`px-2 py-0.5 rounded-full font-mono-tech text-[9.5px] font-bold tracking-wide ${
+              asset.creditHighlight
+                ? 'text-[#08080A]'
+                : 'bg-white/14 text-white/95'
+            }`}
+            style={
+              asset.creditHighlight
+                ? { backgroundColor: project.accentSecondary || '#F4EF81' }
+                : undefined
+            }
+          >
+            {asset.creditBadge}
+          </span>
+        ) : (
+          <span />
+        )}
+        <span className="font-mono-tech text-[9.5px] text-white/45">
+          Click to zoom
+        </span>
+      </div>
+
+      <p className="font-syne text-xs sm:text-[13px] font-bold text-white leading-snug">
+        {asset.title}
+      </p>
+      <p className="mt-1 text-[11px] sm:text-xs text-white/75 leading-relaxed text-pretty">
+        {asset.caption}
+      </p>
+    </div>
+  );
+};
+
+// Crisp selection indicator dot + pulse ring shown on the hovered element
+const SelectedBeacon = ({ color = '#F4EF81', className = 'top-2 right-2' }) => (
+  <span
+    aria-hidden="true"
+    className={`pointer-events-none absolute z-30 flex items-center justify-center w-4 h-4 ${className}`}
+  >
+    <span
+      className="anim-beacon-ring absolute inset-0 rounded-full"
+      style={{ backgroundColor: color }}
+    />
+    <span
+      className="relative w-2 h-2 rounded-full ring-2 ring-black/70"
+      style={{ backgroundColor: color }}
+    />
+  </span>
+);
+
 const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
-  // Intentional dwell-hover state: casual mouse sweeps NEVER accidentally pause animations!
-  const [inspectedSlot, setInspectedSlot] = useState(null);
-  const [pendingSlot, setPendingSlot] = useState(null);
+  // Instant non-freezing selection: animations keep running smoothly while siblings dim slightly
+  const [activeSlot, setActiveSlot] = useState(null);
   const [replayTick, setReplayTick] = useState(0);
-  const dwellTimerRef = useRef(null);
-
-  const clearDwell = useCallback(() => {
-    if (dwellTimerRef.current) {
-      clearTimeout(dwellTimerRef.current);
-      dwellTimerRef.current = null;
-    }
-  }, []);
-
-  useEffect(() => {
-    return () => clearDwell();
-  }, [clearDwell]);
 
   const bySlot = useMemo(() => {
     const map = {};
@@ -5051,41 +4176,16 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
     return map;
   }, [chapter.assets]);
 
-  const activeAsset = inspectedSlot ? bySlot[inspectedSlot] : null;
-  const pendingAsset = pendingSlot && !inspectedSlot ? bySlot[pendingSlot] : null;
+  const activeAsset = activeSlot ? bySlot[activeSlot] : null;
   const sceneType = chapter.sceneType;
 
-  // 500ms intentional hover dwell on canvas layers so accidental sweeps never freeze the scene
-  const beginCanvasDwell = useCallback(
-    (slot) => {
-      clearDwell();
-      if (inspectedSlot === slot) return;
-      setPendingSlot(slot);
-      dwellTimerRef.current = setTimeout(() => {
-        setInspectedSlot(slot);
-        setPendingSlot(null);
-      }, 500);
-    },
-    [clearDwell, inspectedSlot]
-  );
-
-  const endCanvasDwell = useCallback(
-    (slot) => {
-      clearDwell();
-      setPendingSlot((prev) => (prev === slot ? null : prev));
-      setInspectedSlot((prev) => (prev === slot ? null : prev));
-    },
-    [clearDwell]
-  );
-
   const interactiveWrapProps = (slot) => ({
-    onMouseEnter: () => beginCanvasDwell(slot),
-    onMouseLeave: () => endCanvasDwell(slot),
-    onFocus: () => {
-      clearDwell();
-      setInspectedSlot(slot);
-    },
-    onBlur: () => endCanvasDwell(slot),
+    onMouseEnter: () => setActiveSlot(slot),
+    onMouseLeave: () =>
+      setActiveSlot((prev) => (prev === slot ? null : prev)),
+    onFocus: () => setActiveSlot(slot),
+    onBlur: () =>
+      setActiveSlot((prev) => (prev === slot ? null : prev)),
     onClick: () => {
       const target = bySlot[slot];
       if (target) onInspectAsset(target.src);
@@ -5093,120 +4193,39 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
     'aria-label': bySlot[slot]?.title || slot,
   });
 
-  // Bottom HUD dock with dwell feedback bar + instant layer pill inspection
-  const renderHoverInfoHud = (defaultHint) => (
-    <div className="relative z-30 mt-auto px-4 sm:px-6 py-3.5 bg-[#09090F]/92 border-t border-white/12 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div className="min-w-0 flex-1">
-        {activeAsset ? (
-          <div className="flex flex-wrap items-center gap-2">
-            {activeAsset.creditBadge && (
-              <span
-                className={`px-2 py-0.5 rounded-full font-mono-tech text-[10px] font-bold shrink-0 ${
-                  activeAsset.creditHighlight
-                    ? 'text-[#08080A]'
-                    : 'bg-white/12 text-white/90'
-                }`}
-                style={
-                  activeAsset.creditHighlight
-                    ? { backgroundColor: project.accentSecondary || '#F4EF81' }
-                    : undefined
-                }
-              >
-                {activeAsset.creditBadge}
-              </span>
-            )}
-            <span className="font-syne text-xs sm:text-sm font-bold text-white">
-              {activeAsset.title}
-            </span>
-            <span className="text-xs text-white/75 text-pretty">
-              - {activeAsset.caption}
-            </span>
-          </div>
-        ) : pendingAsset ? (
-          <div className="flex items-center gap-3">
-            <span className="font-mono-tech text-[11px] text-white/80 shrink-0">
-              Hold to inspect <strong className="text-white">{pendingAsset.title}</strong>
-            </span>
-            <span className="w-20 h-1.5 rounded-full bg-white/12 overflow-hidden shrink-0">
-              <span
-                key={pendingSlot}
-                className="block h-full w-full anim-dwell-fill rounded-full"
-                style={{ backgroundColor: project.accentSecondary || '#F4EF81' }}
-              />
-            </span>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center gap-2 text-xs text-white/65">
-            <span
-              className="w-2 h-2 rounded-full shrink-0"
-              style={{ backgroundColor: project.accentSecondary || '#F4EF81' }}
-            />
-            <span>{defaultHint}</span>
-          </div>
-        )}
-      </div>
+  // Gentle dim for non-selected layers; crisp luminous highlight + lift for selected layer
+  const getLayerVisualClass = (slot, baseHighlight = '') => {
+    if (!activeSlot) return 'opacity-100';
+    if (activeSlot === slot) {
+      return `opacity-100 scale-[1.035] brightness-110 ${baseHighlight}`;
+    }
+    return 'opacity-45 brightness-[0.8]';
+  };
 
-      {/* Layer Selector Pills (intentional hover or tap for immediate inspection) */}
-      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-        {(chapter.assets || []).map((item) => {
-          const isFocused = inspectedSlot === item.slot;
-          return (
-            <button
-              key={item.slot}
-              type="button"
-              onMouseEnter={() => {
-                clearDwell();
-                setPendingSlot(null);
-                setInspectedSlot(item.slot);
-              }}
-              onMouseLeave={() => setInspectedSlot(null)}
-              onClick={() => onInspectAsset(item.src)}
-              className={`px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-semibold transition-all cursor-pointer ${
-                isFocused
-                  ? 'bg-[#F4EF81] text-[#08080A]'
-                  : 'bg-white/[0.07] hover:bg-white/16 text-white/80 border border-white/10'
-              }`}
-            >
-              {item.title.split(' - ')[0].split(' ')[0]}
-            </button>
-          );
-        })}
-
-        {sceneType === 'bullseye-throw' && (
-          <button
-            type="button"
-            onClick={() => {
-              clearDwell();
-              setInspectedSlot(null);
-              setPendingSlot(null);
-              setReplayTick((t) => t + 1);
-            }}
-            title="Replay dart throw animation"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E71024] hover:bg-[#ff283c] text-white font-mono-tech text-[10px] font-bold transition-colors cursor-pointer"
-          >
-            <RotateCcw className="w-3 h-3" />
-            <span>Replay</span>
-          </button>
-        )}
-      </div>
-    </div>
-  );
+  // Compact cinema stage wrapper so the entire animation fits cleanly inside the viewport at once
+  const stageContainerClass =
+    'relative w-full max-w-[920px] mx-auto rounded-[22px] overflow-hidden border border-white/15 shadow-[0_20px_60px_rgba(0,0,0,0.6)]';
+  const stageViewportClass =
+    'relative w-full aspect-[16/9] max-h-[56vh] min-h-[260px] overflow-hidden select-none';
 
   // --------------------------------------------------------------------------
   // SCENE 1: BULLSEYE IN S19HT - METALLIC KV, CORNER DARTBOARD & IMPACT FX
   // --------------------------------------------------------------------------
   if (sceneType === 'bullseye-throw') {
+    const bullseyeTooltipPos = {
+      title: 'left-[43%] top-[6%]',
+      mecha: 'right-[37%] top-[18%]',
+      dart: 'left-[38%] top-[12%]',
+      dartboard: 'left-[47%] bottom-[8%]',
+    };
+
     return (
-      <div
-        className={`relative rounded-[24px] overflow-hidden border border-white/15 bg-[#090C12] flex flex-col shadow-[0_24px_70px_rgba(0,0,0,0.65)] ${
-          inspectedSlot ? 'narrative-paused' : ''
-        }`}
-      >
+      <div className={`${stageContainerClass} bg-[#090C12]`}>
         <div
           key={replayTick}
-          className="relative w-full aspect-[16/10] sm:aspect-[16/9] min-h-[380px] sm:min-h-[500px] overflow-hidden select-none bg-[#0D1624]"
+          className={`${stageViewportClass} bg-[#0D1624]`}
         >
-          {/* 1. AUTHENTIC BRUSHED STEEL GRUNGE KV BACKGROUND (.png) */}
+          {/* 1. AUTHENTIC BRUSHED STEEL GRUNGE KV BACKGROUND */}
           {chapter.bgSrc && (
             <SmartLayerImg
               src={chapter.bgSrc}
@@ -5215,17 +4234,17 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
             />
           )}
 
-          {/* Animated Metallic Light Sweep & Dramatic Rim Vignette */}
+          {/* Lightweight GPU Metallic Gleam & Vignette (No heavy blur filters) */}
           <div
             aria-hidden="true"
-            className="anim-steel-gleam pointer-events-none absolute inset-y-0 left-0 w-[38%] bg-gradient-to-r from-transparent via-[#93C5FD]/25 to-transparent mix-blend-screen"
+            className="anim-steel-gleam pointer-events-none absolute inset-y-0 left-0 w-[34%] bg-gradient-to-r from-transparent via-[#93C5FD]/22 to-transparent"
           />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                'radial-gradient(circle at 68% 40%, rgba(255,255,255,0.08) 0%, rgba(9,16,28,0.16) 54%, rgba(4,7,14,0.58) 100%)',
+                'radial-gradient(circle at 68% 40%, rgba(255,255,255,0.06) 0%, rgba(9,16,28,0.16) 54%, rgba(4,7,14,0.56) 100%)',
             }}
           />
 
@@ -5253,17 +4272,19 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
             <button
               type="button"
               {...interactiveWrapProps('title')}
-              className={`absolute top-[4.5%] left-[3.5%] z-20 w-[44%] sm:w-[40%] max-w-[430px] cursor-zoom-in transition-all duration-300 focus:outline-none ${
-                inspectedSlot && inspectedSlot !== 'title'
-                  ? 'opacity-40 scale-95'
-                  : 'opacity-100 hover:scale-[1.03]'
-              }`}
+              className={`absolute top-[4.5%] left-[3.5%] z-20 w-[42%] sm:w-[39%] max-w-[360px] cursor-zoom-in transition-[opacity,transform,filter] duration-250 focus:outline-none ${getLayerVisualClass(
+                'title',
+                'drop-shadow-[0_0_20px_rgba(244,239,129,0.55)]'
+              )}`}
             >
               <div className="relative animate-typo-float">
+                {activeSlot === 'title' && (
+                  <SelectedBeacon color="#F4EF81" className="-top-1 -right-1" />
+                )}
                 <SmartLayerImg
                   src={bySlot.title.src}
                   alt={bySlot.title.title}
-                  className="w-full h-auto object-contain drop-shadow-[0_14px_28px_rgba(0,0,0,0.78)]"
+                  className="w-full h-auto object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.7)]"
                 />
               </div>
             </button>
@@ -5274,35 +4295,37 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
             <button
               type="button"
               {...interactiveWrapProps('dartboard')}
-              className={`absolute bottom-0 left-0 z-10 w-[56%] sm:w-[50%] max-w-[600px] cursor-zoom-in transition-opacity duration-300 focus:outline-none ${
-                inspectedSlot && inspectedSlot !== 'dartboard'
-                  ? 'opacity-40'
-                  : 'opacity-100'
-              }`}
+              className={`absolute bottom-0 left-0 z-10 w-[52%] sm:w-[47%] max-w-[460px] cursor-zoom-in transition-[opacity,transform,filter] duration-250 focus:outline-none ${getLayerVisualClass(
+                'dartboard',
+                'drop-shadow-[0_0_20px_rgba(244,239,129,0.5)]'
+              )}`}
             >
               <div className="relative anim-board-recoil">
+                {activeSlot === 'dartboard' && (
+                  <SelectedBeacon color="#F4EF81" className="top-[18%] right-[16%]" />
+                )}
                 <SmartLayerImg
                   src={bySlot.dartboard.src}
                   alt={bySlot.dartboard.title}
-                  className="w-full h-auto object-contain object-left-bottom drop-shadow-[0_16px_38px_rgba(0,0,0,0.85)]"
+                  className="w-full h-auto object-contain object-left-bottom drop-shadow-[0_14px_28px_rgba(0,0,0,0.75)]"
                 />
-                {/* Synchronized Energy Impact Smoke Puff */}
+                {/* Pure Radial-Gradient Impact Puff (Zero Blur Cost) */}
                 <span
                   aria-hidden="true"
-                  className="anim-impact-smoke pointer-events-none absolute left-[42%] top-[54%] w-40 h-40 rounded-full blur-xl"
+                  className="anim-impact-smoke pointer-events-none absolute left-[42%] top-[54%] w-36 h-36 rounded-full"
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(254,240,138,0.85) 0%, rgba(231,16,36,0.55) 45%, transparent 75%)',
+                      'radial-gradient(circle, rgba(254,240,138,0.82) 0%, rgba(231,16,36,0.48) 38%, transparent 72%)',
                   }}
                 />
                 {/* Dual Expanding Shockwave Rings */}
                 <span
                   aria-hidden="true"
-                  className="anim-impact-ring pointer-events-none absolute left-[42%] top-[54%] w-28 h-28 rounded-full border-[3px] border-[#F4EF81] shadow-[0_0_36px_rgba(231,16,36,0.95)]"
+                  className="anim-impact-ring pointer-events-none absolute left-[42%] top-[54%] w-24 h-24 rounded-full border-[3px] border-[#F4EF81]"
                 />
                 <span
                   aria-hidden="true"
-                  className="anim-impact-ring pointer-events-none absolute left-[42%] top-[54%] w-20 h-20 rounded-full border-2 border-[#FFFFFF]/80"
+                  className="anim-impact-ring pointer-events-none absolute left-[42%] top-[54%] w-16 h-16 rounded-full border-2 border-white/80"
                   style={{ animationDelay: '120ms' }}
                 />
               </div>
@@ -5314,70 +4337,92 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
             <button
               type="button"
               {...interactiveWrapProps('mecha')}
-              className={`absolute right-[5%] sm:right-[9%] bottom-[-2%] z-20 h-[86%] sm:h-[92%] cursor-zoom-in transition-all duration-300 focus:outline-none ${
-                inspectedSlot && inspectedSlot !== 'mecha'
-                  ? 'opacity-40'
-                  : 'opacity-100 hover:brightness-110'
-              }`}
+              className={`absolute right-[5%] sm:right-[8%] bottom-[-2%] z-20 h-[86%] sm:h-[92%] cursor-zoom-in transition-[opacity,transform,filter] duration-250 focus:outline-none ${getLayerVisualClass(
+                'mecha',
+                'drop-shadow-[0_0_24px_rgba(244,239,129,0.6)]'
+              )}`}
             >
               <div className="relative h-full anim-mecha-throw">
-                {/* Warm Hero Rim Glow Behind Mecha */}
+                {activeSlot === 'mecha' && (
+                  <SelectedBeacon color="#F4EF81" className="top-[8%] left-[12%]" />
+                )}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-[12%] rounded-full blur-2xl opacity-55"
+                  className="pointer-events-none absolute inset-[6%] rounded-full opacity-55"
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(231,16,36,0.5) 0%, rgba(56,189,248,0.28) 55%, transparent 75%)',
+                      'radial-gradient(circle, rgba(231,16,36,0.42) 0%, rgba(56,189,248,0.22) 48%, transparent 72%)',
                   }}
                 />
                 <SmartLayerImg
                   src={bySlot.mecha.src}
                   alt={bySlot.mecha.title}
-                  className="relative z-10 h-full w-auto object-contain drop-shadow-[0_24px_45px_rgba(0,0,0,0.85)]"
+                  className="relative z-10 h-full w-auto object-contain drop-shadow-[0_18px_32px_rgba(0,0,0,0.75)]"
                 />
               </div>
             </button>
           )}
 
-          {/* 5. FOREGROUND HERO PROJECTILE: LARGE MISSILE DART + PLASMA THRUSTER GLOW (MY CRAFT) */}
+          {/* 5. FOREGROUND HERO PROJECTILE: LARGE MISSILE DART (MY CRAFT) */}
           {bySlot.dart && (
             <button
               type="button"
               {...interactiveWrapProps('dart')}
-              className={`absolute left-[22%] sm:left-[21%] top-[44%] sm:top-[43%] z-30 w-[40%] sm:w-[37%] max-w-[440px] cursor-zoom-in transition-opacity duration-300 focus:outline-none ${
-                inspectedSlot && inspectedSlot !== 'dart'
-                  ? 'opacity-40'
-                  : 'opacity-100'
-              }`}
+              className={`absolute left-[22%] sm:left-[21%] top-[44%] sm:top-[43%] z-30 w-[39%] sm:w-[36%] max-w-[350px] cursor-zoom-in transition-[opacity,transform,filter] duration-250 focus:outline-none ${getLayerVisualClass(
+                'dart',
+                'drop-shadow-[0_0_24px_rgba(244,239,129,0.7)]'
+              )}`}
             >
               <div className="relative anim-dart-launch">
-                {/* Thruster Plasma Glow Behind Dart */}
+                {activeSlot === 'dart' && (
+                  <SelectedBeacon color="#F4EF81" className="top-[10%] right-[14%]" />
+                )}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute right-[8%] top-[10%] w-24 h-24 rounded-full blur-xl opacity-80"
+                  className="pointer-events-none absolute right-[4%] top-[6%] w-24 h-24 rounded-full opacity-80"
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(254,240,138,0.9) 0%, rgba(239,68,68,0.65) 50%, transparent 75%)',
+                      'radial-gradient(circle, rgba(254,240,138,0.85) 0%, rgba(239,68,68,0.5) 45%, transparent 72%)',
                   }}
                 />
                 <SmartLayerImg
                   src={bySlot.dart.src}
                   alt={bySlot.dart.title}
-                  className="relative z-10 w-full h-auto object-contain drop-shadow-[0_18px_36px_rgba(231,16,36,0.78)]"
+                  className="relative z-10 w-full h-auto object-contain drop-shadow-[0_14px_28px_rgba(231,16,36,0.65)]"
                 />
               </div>
             </button>
           )}
 
-          <div className="pointer-events-none absolute top-3.5 right-4 z-30 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/68 border border-white/15 font-mono-tech text-[10px] text-white/85">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#F4EF81] animate-pulse" />
-            <span>Hold cursor on a layer to inspect</span>
+          {/* Floating Adjacent Info Tooltip (Appears Right Beside Hovered Element) */}
+          <AdjacentLayerTooltip
+            asset={activeAsset}
+            positionClass={
+              (activeSlot && bullseyeTooltipPos[activeSlot]) ||
+              'left-[4%] bottom-[6%]'
+            }
+            project={project}
+          />
+
+          {/* Compact Corner Controls (Replay + Subtle Hint) */}
+          <div className="absolute top-3 right-3 z-30 flex items-center gap-2">
+            {!activeSlot && (
+              <span className="pointer-events-none hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/68 border border-white/15 font-mono-tech text-[10px] text-white/80">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#F4EF81]" />
+                <span>Hover elements to inspect</span>
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => setReplayTick((t) => t + 1)}
+              title="Replay dart throw"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E71024] hover:bg-[#ff283c] text-white font-mono-tech text-[10px] font-bold shadow-md transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Replay</span>
+            </button>
           </div>
         </div>
-
-        {renderHoverInfoHud(
-          'Hold your cursor for 0.5s on the mecha, dart, dartboard, or wordmark to pause & inspect - click to zoom.'
-        )}
       </div>
     );
   }
@@ -5386,14 +4431,15 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
   // SCENE 2: FTU OPEN DAY 2025 - MAJESTIC OCEAN SURGE, GOD RAYS, WIND & SPRAY
   // --------------------------------------------------------------------------
   if (sceneType === 'nhts-voyage') {
+    const nhtsTooltipPos = {
+      ship: 'left-[53%] bottom-[8%]',
+      title: 'left-[4%] top-[10%]',
+    };
+
     return (
-      <div
-        className={`relative rounded-[24px] overflow-hidden border border-white/15 bg-[#BBE1FF] flex flex-col shadow-[0_24px_70px_rgba(0,0,0,0.55)] ${
-          inspectedSlot ? 'narrative-paused' : ''
-        }`}
-      >
-        <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] min-h-[380px] sm:min-h-[500px] overflow-hidden select-none bg-[#8BC8FF]">
-          {/* 1. OFFICIAL SUNLIT SKYLINE, BRIDGE & OCEAN HORIZON (.png) */}
+      <div className={`${stageContainerClass} bg-[#BBE1FF]`}>
+        <div className={`${stageViewportClass} bg-[#8BC8FF]`}>
+          {/* 1. OFFICIAL SUNLIT SKYLINE, BRIDGE & OCEAN HORIZON */}
           {chapter.bgSrc && (
             <SmartLayerImg
               src={chapter.bgSrc}
@@ -5402,18 +4448,21 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
             />
           )}
 
-          {/* 2. VOLUMETRIC PRISM GOD-RAYS SWEEPING FROM THE CENTRAL SUN */}
+          {/* 2. VOLUMETRIC PRISM GOD-RAYS (Pure Gradient, No Blend/Blur Bottleneck) */}
           <div
             aria-hidden="true"
-            className="anim-nhts-prism pointer-events-none absolute inset-y-0 left-[12%] w-[62%] mix-blend-screen"
+            className="anim-nhts-prism pointer-events-none absolute inset-y-0 left-[12%] w-[62%]"
             style={{
               background:
-                'linear-gradient(115deg, transparent 0%, rgba(255,255,255,0.55) 34%, rgba(186,230,253,0.48) 50%, rgba(244,114,182,0.24) 64%, transparent 100%)',
+                'linear-gradient(115deg, transparent 0%, rgba(255,255,255,0.42) 34%, rgba(186,230,253,0.34) 50%, rgba(244,114,182,0.18) 64%, transparent 100%)',
             }}
           />
 
           {/* 3. OCEAN BREEZE & WIND RIBBONS STREAMING ACROSS THE HORIZON */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+          >
             <span
               className="anim-nhts-wind absolute top-[20%] left-0 w-[34%] h-[2px] rounded-full bg-gradient-to-r from-transparent via-white/80 to-transparent"
               style={{ animationDelay: '0s' }}
@@ -5433,85 +4482,97 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
             <button
               type="button"
               {...interactiveWrapProps('ship')}
-              className={`absolute left-[3%] sm:left-[5%] bottom-[7%] sm:bottom-[8%] z-20 w-[56%] sm:w-[51%] max-w-[600px] cursor-zoom-in transition-all duration-300 focus:outline-none ${
-                inspectedSlot && inspectedSlot !== 'ship'
-                  ? 'opacity-65'
-                  : 'opacity-100 hover:brightness-105'
-              }`}
+              className={`absolute left-[3%] sm:left-[5%] bottom-[7%] sm:bottom-[8%] z-20 w-[54%] sm:w-[50%] max-w-[490px] cursor-zoom-in transition-[opacity,transform,filter] duration-250 focus:outline-none ${getLayerVisualClass(
+                'ship',
+                'drop-shadow-[0_0_24px_rgba(255,255,255,0.85)]'
+              )}`}
             >
               <div className="relative anim-ship-sail">
-                {/* Broad Sunlit Ocean Wake Under Hull */}
+                {activeSlot === 'ship' && (
+                  <SelectedBeacon color="#F97316" className="top-[10%] right-[14%]" />
+                )}
+                {/* Broad Sunlit Ocean Wake Under Hull (Pure Radial Gradient) */}
                 <div
                   aria-hidden="true"
-                  className="anim-water-wake pointer-events-none absolute -bottom-3 left-[4%] right-[4%] h-10 rounded-full blur-md"
+                  className="anim-water-wake pointer-events-none absolute -bottom-3 left-[4%] right-[4%] h-10 rounded-full"
                   style={{
                     background:
-                      'radial-gradient(ellipse at center, rgba(255,255,255,0.92) 0%, rgba(125,211,252,0.65) 52%, transparent 80%)',
+                      'radial-gradient(ellipse at center, rgba(255,255,255,0.88) 0%, rgba(125,211,252,0.52) 48%, transparent 78%)',
                   }}
                 />
                 {/* Energetic Bow Wave & Sea Spray Burst */}
                 <div
                   aria-hidden="true"
-                  className="anim-bow-spray pointer-events-none absolute bottom-[6%] right-[12%] w-28 h-20 rounded-full blur-lg mix-blend-screen"
+                  className="anim-bow-spray pointer-events-none absolute bottom-[4%] right-[10%] w-28 h-20 rounded-full"
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(186,230,253,0.6) 55%, transparent 78%)',
+                      'radial-gradient(circle, rgba(255,255,255,0.88) 0%, rgba(186,230,253,0.48) 48%, transparent 76%)',
                   }}
                 />
                 <div
                   aria-hidden="true"
-                  className="anim-bow-spray pointer-events-none absolute bottom-[5%] left-[12%] w-24 h-16 rounded-full blur-lg mix-blend-screen"
+                  className="anim-bow-spray pointer-events-none absolute bottom-[3%] left-[10%] w-24 h-16 rounded-full"
                   style={{
                     animationDelay: '1.1s',
                     background:
-                      'radial-gradient(circle, rgba(255,255,255,0.88) 0%, rgba(125,211,252,0.5) 55%, transparent 78%)',
+                      'radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(125,211,252,0.4) 48%, transparent 76%)',
                   }}
                 />
                 <SmartLayerImg
                   src={bySlot.ship.src}
                   alt={bySlot.ship.title}
-                  className="relative z-10 w-full h-auto object-contain drop-shadow-[0_22px_32px_rgba(30,58,138,0.34)]"
+                  className="relative z-10 w-full h-auto object-contain drop-shadow-[0_18px_28px_rgba(30,58,138,0.3)]"
                 />
               </div>
             </button>
           )}
 
-          {/* 5. RIGHT HERO: 3D CRYSTAL RING TYPOGRAPHY WITH IRIDESCENT SHEEN */}
+          {/* 5. RIGHT HERO: 3D CRYSTAL RING TYPOGRAPHY */}
           {bySlot.title && (
             <button
               type="button"
               {...interactiveWrapProps('title')}
-              className={`absolute right-[3.5%] sm:right-[5%] top-[13%] sm:top-[15%] z-20 w-[45%] sm:w-[42%] max-w-[500px] cursor-zoom-in transition-all duration-300 focus:outline-none ${
-                inspectedSlot && inspectedSlot !== 'title'
-                  ? 'opacity-60 scale-95'
-                  : 'opacity-100 hover:scale-[1.03]'
-              }`}
+              className={`absolute right-[3.5%] sm:right-[5%] top-[13%] sm:top-[15%] z-20 w-[44%] sm:w-[41%] max-w-[410px] cursor-zoom-in transition-[opacity,transform,filter] duration-250 focus:outline-none ${getLayerVisualClass(
+                'title',
+                'drop-shadow-[0_0_24px_rgba(249,115,22,0.65)]'
+              )}`}
             >
-              <div className="relative animate-typo-float overflow-hidden rounded-2xl">
+              <div className="relative animate-typo-float">
+                {activeSlot === 'title' && (
+                  <SelectedBeacon color="#F97316" className="top-1 left-2" />
+                )}
                 <SmartLayerImg
                   src={bySlot.title.src}
                   alt={bySlot.title.title}
-                  className="w-full h-auto object-contain drop-shadow-[0_14px_28px_rgba(59,130,246,0.32)]"
+                  className="w-full h-auto object-contain drop-shadow-[0_12px_24px_rgba(59,130,246,0.3)]"
                 />
               </div>
             </button>
           )}
 
-          {/* Soft Atmospheric Horizon Sea-Mist Along Bottom Edge */}
+          {/* Soft Atmospheric Horizon Sea-Mist */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#38BDF8]/30 via-white/10 to-transparent z-20"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#38BDF8]/28 via-white/10 to-transparent z-20"
           />
 
-          <div className="pointer-events-none absolute bottom-3.5 left-4 z-30 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0F172A]/75 border border-white/25 font-mono-tech text-[10px] text-white">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] animate-pulse" />
-            <span>FTU Open Day 2025 · Voyage scene</span>
-          </div>
-        </div>
+          {/* Floating Adjacent Info Tooltip */}
+          <AdjacentLayerTooltip
+            asset={activeAsset}
+            positionClass={
+              (activeSlot && nhtsTooltipPos[activeSlot]) ||
+              'left-[4%] bottom-[6%]'
+            }
+            project={project}
+          />
 
-        {renderHoverInfoHud(
-          'Hold your cursor for 0.5s on the vessel or 3D crystal title to pause & inspect - click to zoom.'
-        )}
+          {!activeSlot && (
+            <div className="pointer-events-none absolute bottom-3 left-3.5 z-30 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0F172A]/72 border border-white/25 font-mono-tech text-[10px] text-white">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8]" />
+              <span>Hover vessel or title to inspect</span>
+            </div>
+          )}
+        </div>
       </div>
     );
   }
@@ -5520,21 +4581,24 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
   // SCENE 3: FTU BRAND EXPRESSION - STREET BILLBOARD + BURSTING 3D POP TYPE
   // --------------------------------------------------------------------------
   if (sceneType === 'ftu-brand-burst') {
+    const ftuTooltipPos = {
+      billboard: 'left-[4%] bottom-[7%]',
+      popwordmark: 'right-[43%] bottom-[9%]',
+    };
+
     return (
-      <div
-        className={`relative rounded-[24px] overflow-hidden border border-white/15 bg-[#120608] flex flex-col shadow-[0_24px_70px_rgba(0,0,0,0.65)] ${
-          inspectedSlot ? 'narrative-paused' : ''
-        }`}
-      >
-        <div className="relative w-full aspect-[16/9] min-h-[320px] sm:min-h-[450px] overflow-hidden select-none">
+      <div className={`${stageContainerClass} bg-[#120608]`}>
+        <div className={stageViewportClass}>
           {bySlot.billboard && (
             <button
               type="button"
               {...interactiveWrapProps('billboard')}
-              className={`absolute inset-0 w-full h-full cursor-zoom-in transition-all duration-500 focus:outline-none ${
-                inspectedSlot === 'popwordmark'
-                  ? 'scale-100 brightness-50'
-                  : 'hover:scale-[1.03] brightness-95'
+              className={`absolute inset-0 w-full h-full cursor-zoom-in transition-[opacity,transform,filter] duration-300 focus:outline-none ${
+                activeSlot === 'popwordmark'
+                  ? 'opacity-55 brightness-75'
+                  : activeSlot === 'billboard'
+                  ? 'scale-[1.02] brightness-105'
+                  : 'brightness-95'
               }`}
             >
               <SmartLayerImg
@@ -5548,273 +4612,48 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
           {/* Warm Architectural Sunlight Sweep Across Billboard */}
           <div
             aria-hidden="true"
-            className="anim-steel-gleam pointer-events-none absolute inset-y-0 left-0 w-[35%] bg-gradient-to-r from-transparent via-amber-200/20 to-transparent mix-blend-screen"
+            className="anim-steel-gleam pointer-events-none absolute inset-y-0 left-0 w-[34%] bg-gradient-to-r from-transparent via-amber-200/18 to-transparent"
           />
 
           {bySlot.popwordmark && (
             <button
               type="button"
               {...interactiveWrapProps('popwordmark')}
-              className={`absolute right-[4%] bottom-[8%] z-20 w-[44%] sm:w-[38%] max-w-[390px] cursor-zoom-in transition-all duration-300 focus:outline-none ${
-                inspectedSlot === 'billboard'
-                  ? 'opacity-40 scale-95'
-                  : 'opacity-100 hover:scale-105'
-              }`}
+              className={`absolute right-[4%] bottom-[8%] z-20 w-[42%] sm:w-[37%] max-w-[340px] cursor-zoom-in transition-[opacity,transform,filter] duration-250 focus:outline-none ${getLayerVisualClass(
+                'popwordmark',
+                'drop-shadow-[0_0_24px_rgba(252,165,165,0.7)]'
+              )}`}
             >
               <div className="relative anim-pop-burst">
+                {activeSlot === 'popwordmark' && (
+                  <SelectedBeacon color="#FCA5A5" className="top-1 left-2" />
+                )}
                 <SmartLayerImg
                   src={bySlot.popwordmark.src}
                   alt={bySlot.popwordmark.title}
-                  className="w-full h-auto object-contain drop-shadow-[0_22px_40px_rgba(0,0,0,0.85)]"
+                  className="w-full h-auto object-contain drop-shadow-[0_18px_32px_rgba(0,0,0,0.8)]"
                 />
               </div>
             </button>
           )}
 
-          <div className="pointer-events-none absolute top-4 left-4 z-20 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/75 border border-white/15 font-mono-tech text-[10px] text-white/90">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#EF4444] animate-pulse" />
-            <span>OOH billboard + 3D pop-art overlay</span>
-          </div>
-        </div>
-
-        {renderHoverInfoHud(
-          'Hold your cursor for 0.5s on the billboard or foreground 3D pop wordmark to inspect - click to zoom.'
-        )}
-      </div>
-    );
-  }
-
-  // --------------------------------------------------------------------------
-  // SCENE 4: STATION 63 - ENERGETIC MOTORSPORT PIT-LANE (LOCKED ON-TRACK!)
-  // --------------------------------------------------------------------------
-  if (sceneType === 'station63-pitstop') {
-    return (
-      <div
-        className={`relative rounded-[24px] overflow-hidden border border-white/15 bg-[#161022] flex flex-col shadow-[0_24px_70px_rgba(0,0,0,0.7)] ${
-          inspectedSlot ? 'narrative-paused' : ''
-        }`}
-      >
-        {/* Top F1 Race-Control Starting Lights Bar */}
-        <div className="px-4 sm:px-6 py-2.5 bg-[#0E0C17] border-b border-white/10 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            {[0, 1, 2, 3, 4].map((lightIdx) => (
-              <span
-                key={lightIdx}
-                className="anim-f1-light w-2.5 h-2.5 rounded-full bg-red-500"
-                style={{ animationDelay: `${lightIdx * 160}ms` }}
-              />
-            ))}
-            <span className="ml-2 font-mono-tech text-[10px] font-bold tracking-wider text-[#FACC15]">
-              STATION 63 · LIGHTS OUT &amp; AWAY WE GO
-            </span>
-          </div>
-          <span className="font-mono-tech text-[10px] text-white/50 hidden sm:inline">
-            FTU OPEN DAY 2024 · PIT CREW
-          </span>
-        </div>
-
-        <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] min-h-[380px] sm:min-h-[500px] overflow-hidden select-none bg-[#1B1326]">
-          {/* 1. OFFICIAL TOP-DOWN TRACK & PIT-LANE BACKDROP (object-left keeps blue lane at exact 0%-11.5%) */}
-          {bySlot.track && (
-            <button
-              type="button"
-              {...interactiveWrapProps('track')}
-              className="absolute inset-0 w-full h-full cursor-zoom-in focus:outline-none"
-            >
-              <SmartLayerImg
-                src={bySlot.track.src}
-                alt={bySlot.track.title}
-                className="w-full h-full object-cover object-left"
-              />
-            </button>
-          )}
-
-          {/* Stadium Floodlights & Drifting Pit-Lane Tire Haze */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 46% 52% at 78% 52%, rgba(250,204,21,0.18) 0%, rgba(225,29,72,0.14) 45%, transparent 74%), radial-gradient(ellipse 40% 44% at 42% 28%, rgba(251,146,60,0.2) 0%, transparent 70%)',
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="anim-smoke-drift pointer-events-none absolute left-[24%] bottom-[-8%] w-[52%] h-[42%] rounded-full blur-3xl"
-            style={{
-              background:
-                'radial-gradient(ellipse at center, rgba(255,255,255,0.22) 0%, rgba(250,204,21,0.1) 50%, transparent 75%)',
-            }}
+          {/* Floating Adjacent Info Tooltip */}
+          <AdjacentLayerTooltip
+            asset={activeAsset}
+            positionClass={
+              (activeSlot && ftuTooltipPos[activeSlot]) ||
+              'left-[4%] bottom-[7%]'
+            }
+            project={project}
           />
 
-          {/* 2. LEFT RACING LANE (EXACT 0% - 11.4% BLUE TRACK): SPEED STREAKS + ON-TRACK YELLOW F1 CAR */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-[11.4%] overflow-hidden z-10"
-          >
-            <span
-              className="anim-track-rush absolute left-[22%] top-0 w-[2px] h-20 rounded-full bg-gradient-to-b from-transparent via-white/80 to-transparent"
-              style={{ animationDelay: '0s' }}
-            />
-            <span
-              className="anim-track-rush absolute left-[76%] top-0 w-[2px] h-24 rounded-full bg-gradient-to-b from-transparent via-[#FACC15]/85 to-transparent"
-              style={{ animationDelay: '0.45s' }}
-            />
-            <span
-              className="anim-track-rush absolute left-[48%] top-0 w-[1.5px] h-16 rounded-full bg-gradient-to-b from-transparent via-white/65 to-transparent"
-              style={{ animationDelay: '0.8s' }}
-            />
-          </div>
-
-          {bySlot.fastcar && (
-            <button
-              type="button"
-              {...interactiveWrapProps('fastcar')}
-              className={`absolute left-[5.7%] -translate-x-1/2 top-0 bottom-0 z-20 w-[7.2%] max-w-[78px] flex items-center justify-center cursor-zoom-in transition-opacity duration-300 focus:outline-none ${
-                inspectedSlot && inspectedSlot !== 'fastcar'
-                  ? 'opacity-40'
-                  : 'opacity-100'
-              }`}
-            >
-              <div className="relative w-full anim-f1-fastlane">
-                {/* Aerodynamic Nose Slipstream Arc */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 w-[115%] h-4 rounded-t-full border-t-2 border-white/80 opacity-85"
-                />
-                {/* High-Speed Tire Smoke & Exhaust Slipstream Behind Car */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-[84%] w-[95%] h-28 rounded-full bg-gradient-to-b from-white/75 via-[#FACC15]/40 to-transparent blur-md"
-                />
-                <SmartLayerImg
-                  src={bySlot.fastcar.src}
-                  alt={bySlot.fastcar.title}
-                  className="relative z-10 w-full h-auto object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.5)]"
-                />
-              </div>
-            </button>
-          )}
-
-          {/* 3. CENTER-LEFT HERO: CUSTOM RACING WORDMARK + ENERGETIC TELEMETRY FILL (NO EMPTY VOID!) */}
-          <div className="absolute left-[21.5%] top-[9%] bottom-[9%] w-[39%] z-20 flex flex-col justify-between pointer-events-none">
-            {bySlot.title && (
-              <button
-                type="button"
-                {...interactiveWrapProps('title')}
-                className={`pointer-events-auto w-full cursor-zoom-in transition-all duration-300 focus:outline-none ${
-                  inspectedSlot && inspectedSlot !== 'title'
-                    ? 'opacity-40 scale-95'
-                    : 'opacity-100 hover:scale-[1.03]'
-                }`}
-              >
-                <div className="relative animate-typo-float">
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-[12%] rounded-full blur-2xl opacity-65"
-                    style={{
-                      background:
-                        'radial-gradient(circle, rgba(239,68,68,0.55) 0%, rgba(250,204,21,0.3) 60%, transparent 80%)',
-                    }}
-                  />
-                  <SmartLayerImg
-                    src={bySlot.title.src}
-                    alt={bySlot.title.title}
-                    className="relative z-10 w-full h-auto object-contain drop-shadow-[0_14px_26px_rgba(0,0,0,0.7)]"
-                  />
-                </div>
-              </button>
-            )}
-
-            {/* Energetic F1 Pit-Wall Telemetry & Recruitment Timeline Block */}
-            <div className="rounded-2xl bg-[#0D0A16]/78 border border-white/12 p-3.5 sm:p-4 space-y-2.5 shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono-tech text-[10px] font-bold tracking-wider text-[#FACC15] uppercase">
-                  Pit Stop Telemetry · K63
-                </span>
-                <span className="anim-chevron-stream font-mono-tech text-[11px] font-extrabold text-[#EF4444] tracking-widest">
-                  &gt;&gt;&gt;
-                </span>
-              </div>
-
-              {/* Animated Racing RPM Energy Bar */}
-              <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                <div className="anim-rpm-bar h-full w-full rounded-full bg-gradient-to-r from-[#3B82F6] via-[#FACC15] to-[#EF4444]" />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 pt-0.5">
-                <div className="rounded-xl bg-white/[0.05] border border-white/10 px-2.5 py-1.5">
-                  <p className="font-mono-tech text-[9px] text-white/50 uppercase">
-                    Application
-                  </p>
-                  <p className="font-syne text-xs sm:text-sm font-extrabold text-white">
-                    28/01 - 01/02
-                  </p>
-                </div>
-                <div className="rounded-xl bg-white/[0.05] border border-white/10 px-2.5 py-1.5">
-                  <p className="font-mono-tech text-[9px] text-white/50 uppercase">
-                    Interview
-                  </p>
-                  <p className="font-syne text-xs sm:text-sm font-extrabold text-[#FACC15]">
-                    03/02 · Pit Box
-                  </p>
-                </div>
-              </div>
+          {!activeSlot && (
+            <div className="pointer-events-none absolute top-3.5 left-3.5 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/72 border border-white/15 font-mono-tech text-[10px] text-white/90">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#EF4444]" />
+              <span>Hover billboard or 3D badge to inspect</span>
             </div>
-          </div>
-
-          {/* 4. RIGHT PIT BOX: STATION 63 FUEL RIG + RED F1 CAR + WHEEL-GUN SPARKS */}
-          {bySlot.maincar && (
-            <button
-              type="button"
-              {...interactiveWrapProps('maincar')}
-              className={`absolute right-[2.5%] sm:right-[4%] bottom-[3%] z-20 h-[86%] sm:h-[90%] cursor-zoom-in transition-all duration-300 focus:outline-none ${
-                inspectedSlot && inspectedSlot !== 'maincar'
-                  ? 'opacity-40'
-                  : 'opacity-100 hover:brightness-105'
-              }`}
-            >
-              <div className="relative h-full anim-pit-engine">
-                {/* Warm Amber Pit-Rig Ground Glow */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-[4%] top-[36%] w-28 h-28 rounded-full blur-2xl opacity-55"
-                  style={{
-                    background:
-                      'radial-gradient(circle, rgba(250,204,21,0.7) 0%, rgba(249,115,22,0.35) 55%, transparent 78%)',
-                  }}
-                />
-                {/* Crisp Wheel-Gun Pit Sparks on Front & Rear Tires */}
-                <span
-                  aria-hidden="true"
-                  className="anim-pit-spark pointer-events-none absolute left-[44%] top-[22%] w-6 h-6 rounded-full"
-                  style={{
-                    background:
-                      'radial-gradient(circle, #FFFFFF 0%, #FACC15 45%, transparent 72%)',
-                  }}
-                />
-                <span
-                  aria-hidden="true"
-                  className="anim-pit-spark pointer-events-none absolute right-[16%] bottom-[26%] w-6 h-6 rounded-full"
-                  style={{
-                    animationDelay: '1.1s',
-                    background:
-                      'radial-gradient(circle, #FFFFFF 0%, #FACC15 45%, transparent 72%)',
-                  }}
-                />
-                <SmartLayerImg
-                  src={bySlot.maincar.src}
-                  alt={bySlot.maincar.title}
-                  className="relative z-10 h-full w-auto object-contain drop-shadow-[0_22px_36px_rgba(0,0,0,0.75)]"
-                />
-              </div>
-            </button>
           )}
         </div>
-
-        {renderHoverInfoHud(
-          'Hold your cursor for 0.5s on the Station 63 pit crew, fast-lane yellow car, racing title, or track backdrop to inspect.'
-        )}
       </div>
     );
   }
@@ -5897,6 +4736,7 @@ const CreativeProjectModal = ({
   //    (NEVER resets scroll when opening/closing Lightbox, PDF Reader, or Video Player!)
   useEffect(() => {
     if (!project) return;
+    preloadProjectImages(project);
     setLightboxIndex(null);
     setActivePdfState(null);
     setActiveVideoIndex(null);
@@ -6235,6 +5075,7 @@ const CreativeProjectModal = ({
                                     stageBg={asset.stageBg || ''}
                                     floatMotion={Boolean(asset.floatMotion)}
                                     imgClassName={asset.imgClassName || ''}
+                                    eager
                                   />
                                 </div>
 
@@ -6466,6 +5307,16 @@ const CreativePortfolioView = ({
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+
+  // Proactively preload all visible covers + standalone pieces for instant rendering
+  useEffect(() => {
+    CREATIVE_PROJECTS.forEach((proj) => {
+      if (proj.coverSrc) preloadImageUrl(proj.coverSrc);
+    });
+    OTHER_CREATIVE_PROJECTS.forEach((item) => {
+      if (item.src && item.type !== 'pdf') preloadImageUrl(item.src);
+    });
+  }, []);
 
   return (
     <div
@@ -6753,11 +5604,19 @@ const CreativePortfolioView = ({
                   key={project.id}
                   role="button"
                   tabIndex={0}
-                  onMouseEnter={() => handleHoverAccent(project.accent)}
-                  onClick={() => setActiveProjectId(project.id)}
+                  onMouseEnter={() => {
+                    handleHoverAccent(project.accent);
+                    preloadProjectImages(project);
+                  }}
+                  onFocus={() => preloadProjectImages(project)}
+                  onClick={() => {
+                    preloadProjectImages(project);
+                    setActiveProjectId(project.id);
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
+                      preloadProjectImages(project);
                       setActiveProjectId(project.id);
                     }
                   }}
@@ -6775,6 +5634,8 @@ const CreativePortfolioView = ({
                         fit="cover"
                         bg={project.coverBg}
                         imgClassName={project.coverImgClass || ''}
+                        eager
+                        priority={idx < 2}
                       />
                     </div>
 
@@ -7224,6 +6085,13 @@ export default function App() {
     document.documentElement.style.backgroundColor = bg;
     document.body.style.backgroundColor = bg;
   }, [portfolioMode]);
+
+  // Preload workplace photos on initial mount for instant Business Minimal cards
+  useEffect(() => {
+    EXPERIENCES.forEach((exp) => {
+      if (exp.workplaceImage) preloadImageUrl(exp.workplaceImage);
+    });
+  }, []);
 
   // Sync browser tab title & favicon (/public/logo.svg) with active mode
   useEffect(() => {
