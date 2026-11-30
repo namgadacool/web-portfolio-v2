@@ -341,23 +341,22 @@ const CREATIVE_PROJECTS = [
     number: '01',
     orgBadge: 'Viettel Group',
     title: 'Viettel AI Race 2026',
-    subtitle: 'Key Visual, Social Suite & Press Deck',
+    subtitle: 'Social Campaign Rollout & 6-Slide Press Deck',
     client: 'Viettel Group · Employer Branding',
-    role: 'Key Visual · Social Design · Press Deck',
+    role: 'Social Media Rollout · Press Deck (KV Adaptation)',
     year: '2026',
-    categories: ['branding-kv', 'social', 'decks-editorial'],
+    categories: ['social', 'decks-editorial'],
     accent: '#EE0033',
     accentSecondary: '#FF8A80',
     coverSrc: '/viettel/viettelairace2026-kv.png',
     coverFit: 'cover',
     coverBg: '#120306',
-    coverLabel: 'Viettel AI Race 2026 - Official Campaign Key Visual',
+    coverLabel: 'Viettel AI Race 2026 - Campaign Visual Context',
     summary:
-      'Campaign key visual, social series, and a 6-slide press briefing deck for Viettel AI Race 2026 ("Together we can change"), built to keep dense competition details clear at a glance.',
+      'Social media rollout and a 6-slide press briefing deck adapted from the official Viettel AI Race 2026 visual identity ("Together\u00A0we\u00A0can\u00A0change") - turning dense competition specs into clear, scannable visuals.',
     conceptNote:
-      'AI competitions come with plenty of fine print - GPU specs, problem tracks, deadlines, and prize tiers. Using a racing-track perspective and a human-meets-AI motif keeps technical information feeling sharp and energetic instead of reading like a spreadsheet.',
+      'Working from the official campaign key visual (developed by the KV team), I adapted that high-speed identity across every social post, registration ad, milestone recap, and the 6-slide media briefing deck - keeping GPU perks, problem tracks, deadlines, and prize tiers crisp at a glance.',
     deliverables: [
-      'Campaign Key Visual',
       'Social Ads & Posts',
       'Infographic Cards',
       'Milestone Recap',
@@ -367,24 +366,14 @@ const CREATIVE_PROJECTS = [
     chapters: [
       {
         index: '01',
-        title: 'Key Visual & Social Campaign Suite',
+        title: 'Social Campaign Rollout',
         description:
-          'Starting from the widescreen campaign key visual, adapted into six social assets covering registration ads, finalist perks, Q&A channels, and round recaps.',
+          'Six social assets I designed from the official campaign visual system - covering registration ads, finalist perks, Q&A channels, rules notices, and preliminary recaps.',
         layout: 'featured-grid',
         assets: [
           {
-            src: '/viettel/viettelairace2026-kv.png',
-            title: 'Official Key Visual - Together We Can Change',
-            caption:
-              'Widescreen hero visual pairing the human-AI hand motif, binary speed lines, and contestants crossing the finish line.',
-            fit: 'cover',
-            bg: '#120306',
-            span: 'sm:col-span-2',
-            aspect: 'aspect-[16/9]',
-          },
-          {
             src: '/viettel/viettelairace2026-ads_post.jpg',
-            title: 'Registration Ad - 780M VND Prize Pool',
+            title: 'Registration Ad - 780M\u00A0VND Prize Pool',
             caption:
               'Square acquisition visual highlighting the NLP, CV, and LLM tracks alongside the QR code and 30/07/2026 deadline.',
             fit: 'cover',
@@ -395,16 +384,16 @@ const CREATIVE_PROJECTS = [
             src: '/viettel/viettelairace2026-post1.jpg',
             title: 'Team Benefits - Semi-Finals & Finals',
             caption:
-              'Two-column breakdown covering NVIDIA H200 GPU access, real Viettel datasets, and sponsored travel for the Da Nang finals.',
+              'Two-column breakdown covering NVIDIA\u00A0H200\u00A0GPU access, real Viettel datasets, and sponsored travel for the Da\u00A0Nang finals.',
             fit: 'cover',
             bg: '#120306',
             aspect: 'aspect-square',
           },
           {
             src: '/viettel/viettelairace2026-post5.jpg',
-            title: 'Journey Recap - From The Start',
+            title: 'Journey Recap - From\u00A0The\u00A0Start',
             caption:
-              'Preliminary milestone card visualizing 2,893 contestants, 1,628 teams, 138 national/international awardees, and 14 countries.',
+              'Preliminary milestone card visualizing 2,893 contestants, 1,628 teams, 138 national/international awardees, and 14\u00A0countries.',
             fit: 'cover',
             bg: '#120306',
             aspect: 'aspect-square',
@@ -413,7 +402,7 @@ const CREATIVE_PROJECTS = [
             src: '/viettel/viettelairace2026-post4.jpg',
             title: 'Weekly Top-1 Reward Announcement',
             caption:
-              'Bold 3D display lettering spotlighting weekly leaderboard prizes for Week 02 and Week 03 of the preliminary round.',
+              'Bold 3D display lettering spotlighting weekly leaderboard prizes for Week\u00A002 and Week\u00A003 of the preliminary round.',
             fit: 'cover',
             bg: '#120306',
             aspect: 'aspect-square',
@@ -432,7 +421,7 @@ const CREATIVE_PROJECTS = [
             src: '/viettel/viettelairace2026-post2.jpg',
             title: 'Competition Rules Notice',
             caption:
-              'Clean white announcement card framed by the campaign key visual for quick, readable rule clarifications.',
+              'Clean white announcement card framed by the campaign visual system for quick, readable rule clarifications.',
             fit: 'cover',
             bg: '#120306',
             span: 'sm:col-span-2',
@@ -442,9 +431,9 @@ const CREATIVE_PROJECTS = [
       },
       {
         index: '02',
-        title: 'Press Conference Deck (6 Slides)',
+        title: 'Press Conference Deck (6\u00A0Slides)',
         description:
-          'Widescreen slide deck created for media briefings. Open the view-only reader or jump straight to a slide below.',
+          'Widescreen slide deck I designed for media briefings. Preview the cover below, open the view-only reader, or jump straight to a slide.',
         layout: 'single',
         assets: [
           {
@@ -454,14 +443,14 @@ const CREATIVE_PROJECTS = [
             src: '/viettel/viettelairace2026-slides_show_hopbao.pdf',
             title: 'Viettel AI Race 2026 - Press Conference Deck',
             caption:
-              '6-slide overview covering global eligibility, the 3 AI problem tracks (3D BTS Digital Twin, Medical AI Reasoning, LLM Serving Optimization), timeline, and prize structure.',
+              '6-slide overview covering global eligibility, the 3\u00A0AI problem tracks (3D\u00A0BTS Digital Twin, Medical AI Reasoning, LLM Serving Optimization), timeline, and prize structure.',
             span: 'sm:col-span-2',
             aspect: 'aspect-[16/9]',
             bookmarks: [
               {
                 page: 1,
                 label: 'Cover Slide',
-                note: 'Opening title slide with the Viettel AI Race 2026 key visual.',
+                note: 'Opening title slide adapted from the Viettel AI Race 2026 identity.',
               },
               {
                 page: 2,
@@ -470,8 +459,8 @@ const CREATIVE_PROJECTS = [
               },
               {
                 page: 3,
-                label: '3 AI Tracks',
-                note: '01 3D BTS Digital Twin · 02 Medical Knowledge AI · 03 LLM Optimization.',
+                label: '3\u00A0AI Tracks',
+                note: '01\u00A03D\u00A0BTS Digital Twin · 02\u00A0Medical Knowledge AI · 03\u00A0LLM Optimization.',
               },
               {
                 page: 4,
@@ -481,7 +470,7 @@ const CREATIVE_PROJECTS = [
               {
                 page: 5,
                 label: 'Prize Tiers',
-                note: '780M VND total: 3 First Prizes (200M VND) and 9 Consolation Prizes (20M VND).',
+                note: '780M\u00A0VND total: 3 First Prizes (200M\u00A0VND) and 9 Consolation Prizes (20M\u00A0VND).',
               },
               {
                 page: 6,
@@ -499,23 +488,22 @@ const CREATIVE_PROJECTS = [
     number: '02',
     orgBadge: 'Viettel Group',
     title: 'Viettel Talent 2026',
-    subtitle: 'Launch KV, 30-Page Handbook, Stage Slides & Films',
+    subtitle: '30-Page Handbook, Closing Slides & Event Films',
     client: 'Viettel Group · VDT & VFC Programs',
-    role: 'Key Visual · Editorial Layout · Stage Slides · Video',
+    role: '30-Page Handbook · Stage Slides · Event Films',
     year: '2026',
-    categories: ['branding-kv', 'posm-print', 'decks-editorial'],
+    categories: ['posm-print', 'decks-editorial'],
     accent: '#E11D48',
     accentSecondary: '#FDA4AF',
     coverSrc: '/viettel/vietteltalent2026-kv.jpg',
     coverFit: 'cover',
     coverBg: '#FFFFFF',
-    coverLabel: 'Viettel Talent 2026 - Innovate at the Core Key Visual',
+    coverLabel: 'Viettel Talent 2026 - Campaign Visual Context',
     summary:
-      'Visual assets bringing Viettel Digital Talent and Viettel Future Changemakers under one ecosystem - from the launch key visual and a 30-page handbook to closing ceremony slides and event films.',
+      'Editorial handbook (30\u00A0pages), VFC closing ceremony stage slides, and two event films produced within the Viettel Talent 2026 ecosystem ("Innovate\u00A0at\u00A0the\u00A0core").',
     conceptNote:
-      'Two talent pathways, one consistent look ("Innovate at the core"). Clean crimson-and-white layouts keep 30 pages of training syllabi, speaker lineups, and multi-year initiative tables easy to scan without feeling heavy.',
+      'Building on the official Viettel Talent 2026 key visual (created by the campaign KV team), I designed the 30-page official handbook, crafted the 3-slide VFC closing deck, and led two event films - keeping dense syllabi, speaker rosters, and multi-year initiative tables effortless to read.',
     deliverables: [
-      'Launch Key Visual',
       '30-Page Handbook',
       'Closing Stage Slides',
       'Event Films',
@@ -524,28 +512,9 @@ const CREATIVE_PROJECTS = [
     chapters: [
       {
         index: '01',
-        title: 'Launch Key Visual - Innovate at the Core',
+        title: 'Official Program Handbook (30\u00A0Pages)',
         description:
-          'Widescreen visual connecting Viettel Digital Talent (VDT) and Viettel Future Changemakers (VFC) around a clean orbital layout.',
-        layout: 'single',
-        assets: [
-          {
-            src: '/viettel/vietteltalent2026-kv.jpg',
-            title: 'Viettel Talent 2026 - Launch Key Visual',
-            caption:
-              'Unites both talent pathways with alumni portraits, domain icons, QR code, and the 15.03.2026 application deadline.',
-            fit: 'cover',
-            bg: '#FFFFFF',
-            span: 'sm:col-span-2',
-            aspect: 'aspect-[16/9]',
-          },
-        ],
-      },
-      {
-        index: '02',
-        title: 'Official Program Handbook (30 Pages)',
-        description:
-          'Full multi-section handbook introducing both VDT and VFC. Use the bookmarks below to skip straight to specific chapters.',
+          'Full multi-section publication I designed to introduce both VDT and VFC. Preview page\u00A01 or use the bookmarks to jump directly to a chapter.',
         layout: 'single',
         assets: [
           {
@@ -555,7 +524,7 @@ const CREATIVE_PROJECTS = [
             src: '/viettel/vietteltalent-handbook.pdf',
             title: 'Viettel Talent 2026 - Official Program Handbook',
             caption:
-              '30-page publication covering leadership messages, 8 VDT technology tracks, 3 VFC management tracks, speaker rosters, 2021-2025 tech initiatives, and alumni stories.',
+              '30-page publication covering leadership messages, 8\u00A0VDT technology tracks, 3\u00A0VFC management tracks, speaker rosters, 2021-2025 tech initiatives, and alumni stories.',
             span: 'sm:col-span-2',
             aspect: 'aspect-[16/10]',
             bookmarks: [
@@ -572,7 +541,7 @@ const CREATIVE_PROJECTS = [
               {
                 page: 6,
                 label: 'Digital Talent',
-                note: 'Section 1 introduction covering 8 core technology domains.',
+                note: 'Section\u00A01 introduction covering 8 core technology domains.',
               },
               {
                 page: 9,
@@ -592,12 +561,12 @@ const CREATIVE_PROJECTS = [
               {
                 page: 20,
                 label: 'VDT Highlights',
-                note: '~21,000 applications across 6 years, 19+ countries, and ~2,000 trained students.',
+                note: '~21,000 applications across 6\u00A0years, 19+ countries, and ~2,000 trained students.',
               },
               {
                 page: 21,
                 label: 'Changemakers',
-                note: 'Section 2 introduction to the VFC management trainee track.',
+                note: 'Section\u00A02 introduction to the VFC management trainee track.',
               },
               {
                 page: 26,
@@ -607,17 +576,17 @@ const CREATIVE_PROJECTS = [
               {
                 page: 29,
                 label: 'VFC Results',
-                note: '~6,000 applications over 3 years, 70+ trainees, and closing page.',
+                note: '~6,000 applications over 3\u00A0years, 70+ trainees, and closing page.',
               },
             ],
           },
         ],
       },
       {
-        index: '03',
-        title: 'VFC 2024 Closing Ceremony Slides (3 Slides)',
+        index: '02',
+        title: 'VFC 2024 Closing Ceremony Slides (3\u00A0Slides)',
         description:
-          'Widescreen stage slides designed for the Viettel Future Changemakers Closing Ceremony ("Shape the Future").',
+          'Widescreen stage slides I designed for the Viettel Future Changemakers Closing Ceremony ("Shape\u00A0the\u00A0Future").',
         layout: 'single',
         assets: [
           {
@@ -634,7 +603,7 @@ const CREATIVE_PROJECTS = [
               {
                 page: 1,
                 label: 'Opening Visual',
-                note: 'Shape the Future title lockup paired with a 6-panel trainee portrait strip.',
+                note: '"Shape\u00A0the\u00A0Future" title lockup paired with a 6-panel trainee portrait strip.',
               },
               {
                 page: 2,
@@ -644,14 +613,14 @@ const CREATIVE_PROJECTS = [
               {
                 page: 3,
                 label: 'Product Metrics',
-                note: 'Key figures across TV360 (400K users/mo), Virtual Assistant (4M interactions), and Viettel Money.',
+                note: 'Key figures across TV360 (400K\u00A0users/mo), Virtual Assistant (4M\u00A0interactions), and Viettel Money.',
               },
             ],
           },
         ],
       },
       {
-        index: '04',
+        index: '03',
         title: 'Event Films & Stage Screenings',
         description:
           'Two films produced for Viettel Future Changemakers and Viettel Talent - one handled 100% solo, and one led on script and post-production direction.',
@@ -669,7 +638,7 @@ const CREATIVE_PROJECTS = [
             url: 'https://youtu.be/MNxHJ_w-h0g?si=8FPaYPopqhGlsa6B',
             title: 'Changemakers Competition Recap',
             caption:
-              'Event recap for Changemakers Competition (VFC 2024), handled 100% end-to-end from pacing and story cut to final edit.',
+              'Event recap for Changemakers Competition (VFC\u00A02024), handled 100% end-to-end from pacing and story cut to final edit.',
             deliverables: ['100% ownership', 'Event recap', 'Editing'],
             accent: '#EE0033',
             accentSecondary: '#FDA4AF',
@@ -684,9 +653,9 @@ const CREATIVE_PROJECTS = [
             year: '2026',
             orientation: 'landscape',
             url: 'https://youtu.be/NzCFq5sJGWA',
-            title: 'Viettel Talent 2026 - Phase 1 Closing Film',
+            title: 'Viettel Talent 2026 - Phase\u00A01 Closing Film',
             caption:
-              'Screening video shown at the Viettel Talent 2026 Phase 1 Closing Ceremony. Wrote the script and guided post-production direction.',
+              'Screening video shown at the Viettel Talent 2026 Phase\u00A01 Closing Ceremony. Wrote the script and guided post-production direction.',
             deliverables: ['Scriptwriting', 'Post-prod direction', 'Stage film'],
             accent: '#E11D48',
             accentSecondary: '#F4EF81',
@@ -700,9 +669,9 @@ const CREATIVE_PROJECTS = [
     number: '03',
     orgBadge: 'FTU Forum',
     title: 'Bullseye in S19HT',
-    subtitle: 'FTU Forum Gen 19 Recruitment Campaign',
+    subtitle: 'Collab KV (Character & Dart), Print POSM & Social',
     client: 'Foreign Trade University Student Forum',
-    role: 'Key Visual · Illustration · Merch & POSM',
+    role: 'Collab KV (Character & Dart) · Solo POSM & Social',
     year: '2024',
     categories: ['branding-kv', 'posm-print', 'social'],
     accent: '#E71024',
@@ -710,14 +679,14 @@ const CREATIVE_PROJECTS = [
     coverSrc: '/forum/bullseye-kv-back.jpg',
     coverFit: 'cover',
     coverBg: '#09090D',
-    coverLabel: 'Bullseye in S19HT - Final Recruitment Key Visual',
+    coverLabel: 'Bullseye in S19HT - Recruitment Campaign Key Visual',
     summary:
-      'A mecha-meets-darts identity for FTU Forum Gen 19 recruitment, blending "Bullseye" and "Triple 19" into custom illustration, print merch, and social rollouts.',
+      'Mecha-meets-darts identity for FTU Forum Gen\u00A019 recruitment. I collaborated on the key visual by illustrating the mecha mascot and missile dart, then solo-crafted the flyers, stickers, keychains, and social rollout.',
     conceptNote:
-      'Basically a childhood anime daydream turned into a real club campaign. The mascot nods to the 1979 Gundam RX-78, the title type takes cues from Super Sentai Gaoranger, and the dart shatters the board to capture bold new-generation energy.',
+      'Basically a childhood anime daydream turned into a real club campaign. On the collaborative key visual, I illustrated the RX-78-inspired mecha mascot and missile dart; beyond the KV, I designed the print POSM, merch, and social campaign assets end-to-end.',
     deliverables: [
-      'Mecha Key Visual',
-      'Custom Wordmark',
+      'Mecha Character (KV)',
+      'Missile Dart (KV)',
       'Tri-Fold Flyer',
       'Stickers & Keychains',
       'Social & Booth Assets',
@@ -726,91 +695,112 @@ const CREATIVE_PROJECTS = [
     chapters: [
       {
         index: '01',
-        title: 'Final Key Visuals & Craft Breakdown',
+        title: 'Collab Key Visual & My Character / Dart Craft',
         description:
-          'Completed campaign visuals alongside the individual vector parts built from scratch in Illustrator.',
-        layout: 'featured-grid',
+          'Final collaborative visuals alongside my hero vector contributions (the mecha character and missile dart) and the campaign wordmark.',
+        layout: 'showcase',
         assets: [
           {
             src: '/forum/bullseye-kv-back.jpg',
             title: 'Widescreen Recruitment Cover',
             caption:
-              'Full banner pairing the mecha mascot, shattered dartboard, and four-stage recruitment timeline.',
+              'Collaborative campaign banner uniting my mecha mascot and dart with the shattered dartboard and recruitment timeline.',
+            creditBadge: 'Collab KV',
             fit: 'cover',
             bg: '#08080C',
             span: 'sm:col-span-2',
             aspect: 'aspect-[16/9]',
           },
           {
-            src: '/forum/bullseye-kv-avt.jpg',
-            title: 'Square Key Visual & Event Avatar',
-            caption:
-              'Compact square lockup tailored for social announcements and event profile thumbnails.',
-            fit: 'cover',
-            bg: '#08080C',
-            aspect: 'aspect-square',
-          },
-          {
-            src: '/forum/bullseye-kv-text.png',
-            title: 'Custom Event Wordmark',
-            caption:
-              'Lettering inspired by Super Sentai Gaoranger, swapping the apostrophe for a stylized dart.',
-            fit: 'contain',
-            bg: '#08080C',
-            aspect: 'aspect-square',
-          },
-          {
             src: '/forum/bullseye-kv-nhanvat.png',
             title: 'Mecha Mascot Character',
             caption:
-              'Inspired by the classic 1979 Gundam RX-78 with subtle FTU Forum club details worked into the armor.',
-            fit: 'contain',
-            bg: '#0A0A0F',
-            aspect: 'aspect-[4/5]',
-          },
-          {
-            src: '/forum/bullseye-kv-robothead.png',
-            title: 'Mecha Head Badge',
-            caption:
-              'Simplified geometric emblem built to stay crisp at small sizes on stickers and merch.',
-            fit: 'contain',
-            bg: '#101218',
+              'My vector illustration inspired by the 1979 Gundam RX-78, customized with subtle FTU Forum emblem details.',
+            creditBadge: 'My craft · Character',
+            creditHighlight: true,
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 50% 35%, rgba(231,16,36,0.42) 0%, rgba(29,53,87,0.52) 55%, #090C14 100%)',
+            floatMotion: true,
             aspect: 'aspect-[4/5]',
           },
           {
             src: '/forum/bullseye-kv-phitieu.png',
             title: 'Missile-Style Dart',
             caption:
-              'A dart with subtle Gundam missile cues, rendered with motion blur to add speed to the layout.',
-            fit: 'contain',
-            bg: '#0A0A0F',
-            aspect: 'aspect-[16/10]',
+              'My dart illustration blending dart geometry with mecha missile cues and motion blur for visual speed.',
+            creditBadge: 'My craft · Dart',
+            creditHighlight: true,
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 55% 45%, rgba(244,239,129,0.28) 0%, rgba(231,16,36,0.45) 48%, #0B0910 100%)',
+            floatMotion: true,
+            aspect: 'aspect-[4/5]',
+          },
+          {
+            src: '/forum/bullseye-kv-text.png',
+            title: 'Event Wordmark - Gaoranger Vibe',
+            caption:
+              'Super Sentai Gaoranger-inspired title lockup with a stylized dart replacing the apostrophe.',
+            creditBadge: 'Collab KV · Type',
+            fit: 'typo',
+            stageBg:
+              'radial-gradient(ellipse at 50% 50%, rgba(231,16,36,0.42) 0%, rgba(238,186,76,0.18) 45%, #0B080C 85%)',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/7]',
+          },
+          {
+            src: '/forum/bullseye-kv-avt.jpg',
+            title: 'Square Key Visual & Event Avatar',
+            caption:
+              'Compact square lockup tailored for social announcements and event profile thumbnails.',
+            creditBadge: 'Collab KV',
+            fit: 'cover',
+            bg: '#08080C',
+            aspect: 'aspect-square',
+          },
+          {
+            src: '/forum/bullseye-kv-robothead.png',
+            title: 'Mecha Head Emblem',
+            caption:
+              'Simplified geometric badge derived from the mascot to stay sharp on stickers and merch.',
+            creditBadge: 'My craft · Character',
+            creditHighlight: true,
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 50% 50%, rgba(244,239,129,0.25) 0%, rgba(231,16,36,0.34) 48%, #0E1118 100%)',
+            floatMotion: true,
+            aspect: 'aspect-square',
           },
           {
             src: '/forum/bullseye-kv-dartboard.png',
             title: 'Shattered Dartboard',
             caption:
-              'Fractured target board symbolizing breakthrough spirit and pushing past comfort zones.',
+              'Fractured target board anchoring the breakthrough concept behind the key visual.',
+            creditBadge: 'Collab KV',
             fit: 'cover',
             bg: '#08080C',
-            aspect: 'aspect-[16/10]',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/8]',
           },
         ],
       },
       {
         index: '02',
-        title: 'Print POSM & Merch',
+        title: 'Print POSM & Merch (Solo Rollout)',
         description:
-          'Bringing the digital visuals onto physical items students could actually pick up and keep at campus booths.',
-        layout: 'bento',
+          'Physical pieces I designed to bring the digital energy onto campus booths.',
+        layout: 'showcase',
         assets: [
           {
             src: '/forum/bullseye-flyer.png',
             title: 'Tri-Fold Recruitment Flyer',
             caption:
-              'Folded print guide covering annual club activities, four department intros, and key interview dates.',
-            fit: 'contain',
-            bg: '#09090D',
+              'Folded print guide covering annual club activities, four department intros, and interview milestones.',
+            creditBadge: 'Solo design',
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 30% 25%, rgba(56,189,248,0.24) 0%, rgba(29,53,87,0.45) 45%, #090C13 100%)',
             span: 'sm:col-span-2',
             aspect: 'aspect-[16/10]',
           },
@@ -819,17 +809,23 @@ const CREATIVE_PROJECTS = [
             title: 'Die-Cut Sticker Pack',
             caption:
               'Mecha emblem and wordmark decals packaged in matte zip-lock sleeves.',
-            fit: 'contain',
-            bg: '#09090D',
+            creditBadge: 'Solo design',
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 60% 35%, rgba(231,16,36,0.36) 0%, rgba(24,24,32,0.85) 65%, #09090D 100%)',
+            floatMotion: true,
             aspect: 'aspect-[4/5]',
           },
           {
             src: '/forum/bullseye-keychain.png',
             title: 'Acrylic Dart Keychains',
             caption:
-              'Two colorways (orange and crimson) made as booth giveaway charms.',
-            fit: 'contain',
-            bg: '#121318',
+              'Two colorways (orange and crimson) turned into booth giveaway charms from my dart asset.',
+            creditBadge: 'Solo design',
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 50% 45%, rgba(244,239,129,0.26) 0%, rgba(231,16,36,0.34) 50%, #121018 100%)',
+            floatMotion: true,
             aspect: 'aspect-[4/5]',
           },
         ],
@@ -838,16 +834,18 @@ const CREATIVE_PROJECTS = [
         index: '03',
         title: 'Social Rollout & Campus Booth',
         description:
-          'How the identity played out across Instagram posts, deadline reminders, and the real-life recruitment booth.',
-        layout: 'single',
+          'Instagram posts, deadline reminders, and live campus booth visuals designed for recruitment week.',
+        layout: 'showcase',
         assets: [
           {
             src: '/forum/bullseye-socialpost.png',
             title: 'Social Media & On-Ground Highlights',
             caption:
               'Instagram feed visuals, interview schedule cards, application reminders, and booth snapshots on campus.',
-            fit: 'contain',
-            bg: '#060609',
+            creditBadge: 'Solo design',
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 50% 20%, rgba(29,53,87,0.5) 0%, rgba(231,16,36,0.22) 55%, #08090D 100%)',
             span: 'sm:col-span-2',
             aspect: 'aspect-[16/9]',
           },
@@ -860,7 +858,7 @@ const CREATIVE_PROJECTS = [
     number: '04',
     orgBadge: 'FTU',
     title: 'FTU Admissions Day 2025',
-    subtitle: 'Voyage to the Open Sea - Full Event Identity',
+    subtitle: 'Voyage\u00A0to\u00A0the\u00A0Open\u00A0Sea - Solo Event Identity',
     client: 'Foreign Trade University · Admissions Counseling Day',
     role: 'Solo Key Visual · Event Branding · Handbook · POSM',
     year: '2025',
@@ -870,11 +868,11 @@ const CREATIVE_PROJECTS = [
     coverSrc: '/forum/nhts2025-kv-back.jpg',
     coverFit: 'cover',
     coverBg: '#080B12',
-    coverLabel: 'FTU Admissions Day 2025 - Final Key Visual Cover',
+    coverLabel: 'FTU Admissions Day 2025 - Solo Key Visual Cover',
     summary:
-      'My first solo large-scale key visual for FTU Admissions Counseling Day 2025 - centered on a container ship setting sail across backdrops, a print handbook, stationery, and event merch.',
+      'My first solo large-scale key visual for FTU Admissions Counseling Day 2025 - centered on a container ship setting sail across backdrops, a printed handbook, stationery, and event merch.',
     conceptNote:
-      'A personal milestone (and a few late nights that were worth it). The container ship reflects FTU’s international spirit, with colorful containers representing the diversity of majors and core values. Gotham Black type keeps everything steady and clear from afar.',
+      'A personal milestone (and a few late nights that were worth it). The container ship reflects FTU’s global outlook, with colorful containers standing for its diverse majors and core values. Bold Gotham Black lettering anchors the system across every campus touchpoint.',
     deliverables: [
       'Solo Key Visual',
       'Admissions Handbook',
@@ -886,10 +884,10 @@ const CREATIVE_PROJECTS = [
     chapters: [
       {
         index: '01',
-        title: 'Key Visual & Core Elements',
+        title: 'Key Visual, Animated Type & Vessel Craft',
         description:
-          'Bold Gotham Black lettering paired with shimmering rings and a custom vector container ship cutting through open waters.',
-        layout: 'featured-grid',
+          'Full-bleed campaign banners paired with lively showcases of the custom 3D title lockup and vector container ship.',
+        layout: 'showcase',
         assets: [
           {
             src: '/forum/nhts2025-kv-back.jpg',
@@ -902,6 +900,17 @@ const CREATIVE_PROJECTS = [
             aspect: 'aspect-[16/9]',
           },
           {
+            src: '/forum/nhts2025-kv-text.png',
+            title: '3D Crystal Ring Typography',
+            caption:
+              'Gotham Black title lockup energized with coral-to-orange gradients and iridescent semi-circular rings.',
+            fit: 'typo',
+            stageBg:
+              'radial-gradient(ellipse at 50% 50%, rgba(56,189,248,0.38) 0%, rgba(249,115,22,0.22) 48%, #091326 88%)',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/8]',
+          },
+          {
             src: '/forum/nhts2025-kv-avt.jpg',
             title: 'Square Key Visual & Event Avatar',
             caption:
@@ -911,30 +920,24 @@ const CREATIVE_PROJECTS = [
             aspect: 'aspect-square',
           },
           {
-            src: '/forum/nhts2025-kv-text.png',
-            title: '3D Title Typography',
-            caption:
-              'Gotham Black title lockup accented with coral-to-orange gradients and iridescent semi-circular rings.',
-            fit: 'contain',
-            bg: '#080B12',
-            aspect: 'aspect-square',
-          },
-          {
             src: '/forum/nhts2025-kv-ship.png',
-            title: 'Container Ship Illustration',
+            title: 'Container Ship Vector Illustration',
             caption:
-              'Vector-illustrated hull stacked with multi-colored cargo blocks representing FTU’s diverse majors.',
-            fit: 'contain',
-            bg: '#080B12',
-            aspect: 'aspect-[16/10]',
+              'Custom-illustrated crimson hull carrying multi-colored cargo blocks representing FTU’s diverse faculties.',
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 50% 55%, rgba(56,189,248,0.42) 0%, rgba(30,58,138,0.5) 55%, #07101F 100%)',
+            floatMotion: true,
+            aspect: 'aspect-square',
           },
           {
             src: '/forum/nhts2025-backdrop.png',
             title: 'L-Shaped Check-In Backdrop',
             caption:
               'Two-wall photo backdrop separating the ship artwork from check-in times so photos stay clean and readable.',
-            fit: 'contain',
-            bg: '#080B12',
+            fit: 'stage',
+            stageBg:
+              'linear-gradient(135deg, #0D1B35 0%, #16325C 50%, #091322 100%)',
             aspect: 'aspect-[16/10]',
           },
           {
@@ -942,9 +945,9 @@ const CREATIVE_PROJECTS = [
             title: 'Digital Widescreen Adaptation',
             caption:
               'Clean screen format used across online registration portals and event previews.',
-            fit: 'contain',
-            bg: '#080B12',
-            span: 'sm:col-span-2',
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 60% 30%, rgba(56,189,248,0.3) 0%, rgba(15,23,42,0.85) 65%, #070B14 100%)',
             aspect: 'aspect-[16/10]',
           },
         ],
@@ -954,15 +957,17 @@ const CREATIVE_PROJECTS = [
         title: 'Admissions Handbook 2025 (Print Layout)',
         description:
           'Cover design and interior editorial spreads for FTU’s printed undergraduate admissions guidebook.',
-        layout: 'trio',
+        layout: 'showcase',
         assets: [
           {
             src: '/forum/nhts2025-brochure_front.png',
             title: 'Handbook Front Cover',
             caption:
-              'Institutional header framing the ship illustration with clear print typography.',
-            fit: 'contain',
-            bg: '#090B11',
+              'Institutional header framing the ship illustration with crisp print typography.',
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 50% 35%, rgba(56,189,248,0.34) 0%, rgba(30,64,175,0.32) 55%, #0A1120 100%)',
+            floatMotion: true,
             aspect: 'aspect-[4/5]',
           },
           {
@@ -970,17 +975,20 @@ const CREATIVE_PROJECTS = [
             title: 'Handbook Back Cover',
             caption:
               'Continuation of the bridge horizon paired with editorial credits and a playful FTU mark.',
-            fit: 'contain',
-            bg: '#090B11',
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 50% 35%, rgba(59,130,246,0.32) 0%, rgba(15,23,42,0.75) 60%, #0A1120 100%)',
+            floatMotion: true,
             aspect: 'aspect-[4/5]',
           },
           {
             src: '/forum/nhts2025-brochure_open.png',
             title: 'Interior Editorial Spread',
             caption:
-              'Two-column reading grid with campus aerial photography and blue section dividers.',
-            fit: 'contain',
-            bg: '#090B11',
+              'Two-column reading grid with campus aerial photography and clean blue section dividers.',
+            fit: 'stage',
+            stageBg:
+              'linear-gradient(135deg, #0E1B33 0%, #1B3B6F 48%, #0A1120 100%)',
             span: 'sm:col-span-2',
             aspect: 'aspect-[16/10]',
           },
@@ -991,7 +999,7 @@ const CREATIVE_PROJECTS = [
         title: 'Event Space, Signage & Merch',
         description:
           'Extending the visual system across campus structures, gift bags, stationery, and social avatar frames.',
-        layout: 'bento',
+        layout: 'showcase',
         assets: [
           {
             src: '/forum/nhts2025-stationeryset.png',
@@ -1008,8 +1016,9 @@ const CREATIVE_PROJECTS = [
             title: 'Overhead Venue Banner',
             caption:
               'Panoramic hanging banner balancing artwork, event hours, and partner logos.',
-            fit: 'contain',
-            bg: '#090B11',
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 50% 45%, rgba(56,189,248,0.28) 0%, rgba(15,23,42,0.85) 65%, #070B14 100%)',
             aspect: 'aspect-[16/10]',
           },
           {
@@ -1017,17 +1026,20 @@ const CREATIVE_PROJECTS = [
             title: 'Street Pole Flags',
             caption:
               'Double-sided vertical flags highlighting FTU values: Integrity, Resilience, Innovation, and Excellence.',
-            fit: 'contain',
-            bg: '#090B11',
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 50% 45%, rgba(139,92,246,0.28) 0%, rgba(30,41,59,0.75) 60%, #090C14 100%)',
             aspect: 'aspect-[16/10]',
           },
           {
             src: '/forum/nhts2025-bag_front.png',
             title: 'Paper Gift Bag - Front',
             caption:
-              'Key visual layout adapted neatly around the bag handles.',
-            fit: 'contain',
-            bg: '#090B11',
+              'Key visual layout adapted cleanly around the rope handles.',
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 50% 40%, rgba(56,189,248,0.32) 0%, rgba(249,115,22,0.16) 55%, #0A101D 100%)',
+            floatMotion: true,
             aspect: 'aspect-[4/5]',
           },
           {
@@ -1035,8 +1047,10 @@ const CREATIVE_PROJECTS = [
             title: 'Paper Gift Bag - Back',
             caption:
               'Clean horizon artwork anchored by the Foreign Trade University logo.',
-            fit: 'contain',
-            bg: '#090B11',
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 50% 40%, rgba(59,130,246,0.32) 0%, rgba(15,23,42,0.75) 60%, #0A101D 100%)',
+            floatMotion: true,
             aspect: 'aspect-[4/5]',
           },
           {
@@ -1072,7 +1086,7 @@ const CREATIVE_PROJECTS = [
     summary:
       'Brand visuals and social posts for FTU’s 2024-2025 enrollment season - moving comfortably between formal announcements and upbeat freshman community content.',
     conceptNote:
-      'Admissions updates can easily look dry, so the goal was keeping deadlines and methods crystal clear while holding onto FTU’s signature crimson energy across both official notices and playful K64 welcome cards.',
+      'Admissions updates can easily feel dry, so the goal was keeping deadlines and methods crystal clear while holding onto FTU’s signature crimson energy across both official notices and playful K64 welcome cards.',
     deliverables: [
       'Billboard Mockup',
       '3D Pop Wordmark',
@@ -1087,7 +1101,7 @@ const CREATIVE_PROJECTS = [
         title: 'Brand Type & Visual Expressions',
         description:
           'Bold red typographic pieces exploring FTU’s identity across outdoor signage and pop-art stickers.',
-        layout: 'bento',
+        layout: 'showcase',
         assets: [
           {
             src: '/forum/ftu-branding1.png',
@@ -1103,8 +1117,9 @@ const CREATIVE_PROJECTS = [
             title: '3D Pop-Art Wordmark',
             caption:
               'Comic-style extruded FTU badge built for energetic student outreach posts.',
-            fit: 'contain',
-            bg: '#141418',
+            fit: 'typo',
+            stageBg:
+              'radial-gradient(circle at 50% 50%, rgba(239,68,68,0.48) 0%, rgba(127,29,29,0.52) 50%, #14070A 100%)',
             aspect: 'aspect-[16/10]',
           },
         ],
@@ -1113,16 +1128,17 @@ const CREATIVE_PROJECTS = [
         index: '02',
         title: '2025 Enrollment Social Posts',
         description:
-          'Six campaign posts covering formal admissions disclosures, portal countdowns, webinars, and the K64 freshman group launch.',
-        layout: 'social-grid',
+          'Six full-bleed campaign posts covering formal admissions disclosures, portal countdowns, webinars, and the K64 freshman group launch.',
+        layout: 'social-bleed',
         assets: [
           {
             src: '/forum/ftu-social1.png',
             title: 'K64 Freshman Group Launch',
             caption:
-              'Playful textured red graphic welcoming the incoming 2007 cohort ("Brave The Storm").',
-            fit: 'contain',
-            bg: '#09090C',
+              'Playful textured red graphic welcoming the incoming 2007 cohort ("Brave\u00A0The\u00A0Storm").',
+            fit: 'cover',
+            imgClassName: 'scale-[1.18]',
+            bg: '#B91C1C',
             aspect: 'aspect-[16/10]',
           },
           {
@@ -1130,17 +1146,19 @@ const CREATIVE_PROJECTS = [
             title: '2025 Admission Methods Notice',
             caption:
               'Geometric 3D accents framing key admission method updates with strong contrast.',
-            fit: 'contain',
-            bg: '#09090C',
+            fit: 'cover',
+            imgClassName: 'scale-[1.18]',
+            bg: '#B91C1C',
             aspect: 'aspect-[16/10]',
           },
           {
             src: '/forum/ftu-social2.png',
             title: '1-Week Portal Countdown',
             caption:
-              'Clear countdown card reminding applicants of the PT 1, 3, 4 registration closing time.',
-            fit: 'contain',
-            bg: '#09090C',
+              'Clear countdown card reminding applicants of the PT\u00A01,\u00A03,\u00A04 registration closing time.',
+            fit: 'cover',
+            imgClassName: 'scale-[1.18]',
+            bg: '#DC2626',
             aspect: 'aspect-[16/10]',
           },
           {
@@ -1148,8 +1166,9 @@ const CREATIVE_PROJECTS = [
             title: 'Trial Registration System Open',
             caption:
               'High-contrast inverted tags highlighting the launch of the practice registration portal.',
-            fit: 'contain',
-            bg: '#09090C',
+            fit: 'cover',
+            imgClassName: 'scale-[1.18]',
+            bg: '#DC2626',
             aspect: 'aspect-[16/10]',
           },
           {
@@ -1157,8 +1176,9 @@ const CREATIVE_PROJECTS = [
             title: 'Official 2025 Admissions Announcement',
             caption:
               'Clean white editorial card with a metallic university header for formal disclosures.',
-            fit: 'contain',
-            bg: '#09090C',
+            fit: 'cover',
+            imgClassName: 'scale-[1.18]',
+            bg: '#DC2626',
             aspect: 'aspect-[16/10]',
           },
           {
@@ -1166,8 +1186,9 @@ const CREATIVE_PROJECTS = [
             title: 'Admissions Consultation Webinar',
             caption:
               'Date-first layout making webinar registration details easy to catch on busy feeds.',
-            fit: 'contain',
-            bg: '#09090C',
+            fit: 'cover',
+            imgClassName: 'scale-[1.18]',
+            bg: '#DC2626',
             aspect: 'aspect-[16/10]',
           },
         ],
@@ -1179,7 +1200,7 @@ const CREATIVE_PROJECTS = [
     number: '06',
     orgBadge: 'FTU',
     title: 'Station 63 - Crew Recruitment',
-    subtitle: 'F1 Pit-Stop Key Visual for NHTS 2024',
+    subtitle: 'F1 Pit-Stop Key Visual for NHTS\u00A02024',
     client: 'FTU Admissions Day 2024',
     role: 'Concept · Vector Illustration · Key Visual',
     year: '2024',
@@ -1192,9 +1213,9 @@ const CREATIVE_PROJECTS = [
     coverBg: '#09090D',
     coverLabel: 'Top-Down Formula 1 Pit Stop Recruitment Key Visual',
     summary:
-      'A top-down Formula 1 pit-stop concept ("Station 63") built to recruit event collaborators for NHTS 2024 - illustrated in Illustrator and finished in Photoshop.',
+      'A top-down Formula\u00A01 pit-stop concept ("Station\u00A063") built to recruit event collaborators for NHTS\u00A02024 - illustrated in Illustrator and finished in Photoshop.',
     conceptNote:
-      'Running a campus-wide admissions day feels a lot like a 2-second pit stop: everyone has a role and timing is everything. Framing the crew from above at "Station 63" (a nod to cohort K63) made recruitment feel far more fun than a plain text poster.',
+      'Running a campus-wide admissions day feels a lot like a 2-second pit stop: everyone has a role and timing is everything. Framing the crew from above at "Station\u00A063" (a nod to cohort K63) made recruitment feel far more fun than a plain text poster.',
     deliverables: [
       'Top-Down Vector Art',
       'Widescreen Event Cover',
@@ -1207,15 +1228,16 @@ const CREATIVE_PROJECTS = [
         index: '01',
         title: 'Key Visual & Format Adaptations',
         description:
-          'Built in Adobe Illustrator with final texture polish in Photoshop, adapted cleanly for both event banners and square avatars.',
-        layout: 'bento',
+          'Built in Adobe Illustrator with final texture polish in Photoshop, adapted full-bleed across event banners and square avatars.',
+        layout: 'showcase',
         assets: [
           {
             src: '/forum/kv-ctv_back.png',
             title: 'Widescreen Event Cover',
             caption:
-              'Track-inspired banner pairing the Station 63 pit scene with application and interview dates.',
-            fit: 'contain',
+              'Track-inspired banner pairing the Station\u00A063 pit scene with application and interview dates.',
+            fit: 'cover',
+            imgClassName: 'scale-[1.22]',
             bg: '#08080D',
             span: 'sm:col-span-2',
             aspect: 'aspect-[16/9]',
@@ -1225,10 +1247,11 @@ const CREATIVE_PROJECTS = [
             title: 'Square Event Avatar',
             caption:
               'Centered pit-box crop accented with checkered flags so the illustration holds up in square feeds.',
-            fit: 'contain',
+            fit: 'cover',
+            imgClassName: 'scale-[1.28]',
             bg: '#08080D',
-            span: 'sm:col-span-2',
-            aspect: 'aspect-[16/11]',
+            span: 'sm:col-span-2 sm:max-w-xl sm:mx-auto sm:w-full',
+            aspect: 'aspect-square',
           },
         ],
       },
@@ -1245,9 +1268,9 @@ const OTHER_CREATIVE_PROJECTS = [
     year: '2026',
     title: 'Viettel Excellence Scholarship',
     oneLiner:
-      'Viettel Excellence Scholarship - Hero banner for 15 international and 60 domestic scholarship grants (2026).',
+      'Viettel Excellence Scholarship - Hero banner for 15\u00A0international and 60\u00A0domestic scholarship grants (2026).',
     caption:
-      'Hero banner for Viettel Excellence Scholarship, featuring 15 international and 60 domestic scholarship grants.',
+      'Hero banner for Viettel Excellence Scholarship, featuring 15\u00A0international and 60\u00A0domestic scholarship grants.',
     src: '/viettel/ves_scholarship-banner.jpg',
     bg: '#F8FAFC',
     accent: '#EE0033',
@@ -1541,6 +1564,84 @@ const AppleStyleSystem = () => (
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
       will-change: scroll-position;
+    }
+
+    /* Typography Wrap Hygiene (prevents orphan words & awkward slogan splits) */
+    .text-balance {
+      text-wrap: balance;
+    }
+
+    .text-pretty {
+      text-wrap: pretty;
+    }
+
+    /* Vibrant Lively Animations for Typography & Hero Cutout Stages (GPU-only) */
+    @keyframes typoFloat {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+      }
+      50% {
+        transform: translate3d(0, -7px, 0) rotate(-0.6deg) scale(1.02);
+      }
+    }
+
+    @keyframes stageSheenSweep {
+      0% {
+        transform: translate3d(-135%, 0, 0) skewX(-20deg);
+      }
+      45%, 100% {
+        transform: translate3d(235%, 0, 0) skewX(-20deg);
+      }
+    }
+
+    @keyframes kineticRayPulse {
+      0%, 100% {
+        opacity: 0.35;
+        transform: scale(1) rotate(0deg);
+      }
+      50% {
+        opacity: 0.65;
+        transform: scale(1.06) rotate(4deg);
+      }
+    }
+
+    @keyframes heroGradientFlow {
+      0%, 100% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+    }
+
+    .animate-typo-float {
+      will-change: transform;
+      animation: typoFloat 4.8s ease-in-out infinite;
+    }
+
+    .animate-stage-sheen {
+      will-change: transform;
+      animation: stageSheenSweep 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    .animate-kinetic-rays {
+      will-change: transform, opacity;
+      animation: kineticRayPulse 7s ease-in-out infinite;
+    }
+
+    .animate-gradient-flow {
+      background-size: 200% auto;
+      animation: heroGradientFlow 6s ease infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-typo-float,
+      .animate-stage-sheen,
+      .animate-kinetic-rays,
+      .animate-gradient-flow,
+      .animate-marquee {
+        animation: none !important;
+      }
     }
 
     @keyframes portalClipExpand {
@@ -2919,6 +3020,8 @@ const DesignAssetImage = ({
   accentSecondary = '#F4EF81',
   fit = 'cover',
   bg = '#07070A',
+  stageBg = '',
+  floatMotion = false,
   className = '',
   imgClassName = '',
 }) => {
@@ -2962,6 +3065,103 @@ const DesignAssetImage = ({
         </div>
       );
     }
+
+    // Vibrant Animated Typography Showcase Stage
+    if (fit === 'typo') {
+      return (
+        <div
+          className={`relative w-full h-full overflow-hidden flex items-center justify-center ${className}`}
+          style={{
+            backgroundColor: '#0A090F',
+            backgroundImage:
+              stageBg ||
+              `radial-gradient(ellipse at 50% 50%, ${accent}45 0%, ${accentSecondary}18 48%, #09080E 90%)`,
+          }}
+        >
+          {/* Subtle Kinetic Grid & Radial Burst */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-30"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)',
+              backgroundSize: '28px 28px',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="animate-kinetic-rays pointer-events-none absolute inset-[-20%]"
+            style={{
+              background: `conic-gradient(from 0deg at 50% 50%, transparent 0deg, ${accentSecondary}24 22deg, transparent 44deg, transparent 120deg, ${accent}28 145deg, transparent 175deg, transparent 260deg, ${accentSecondary}20 285deg, transparent 320deg)`,
+            }}
+          />
+          {/* Animated Diagonal Sheen */}
+          <div
+            aria-hidden="true"
+            className="animate-stage-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/15 to-transparent"
+          />
+          <div className="relative z-10 w-full h-full flex items-center justify-center p-3 sm:p-5 animate-typo-float">
+            <img
+              src={activeSrc}
+              alt={alt}
+              loading="lazy"
+              decoding="async"
+              onError={() => setCandidateIdx((prev) => prev + 1)}
+              className={`max-w-[94%] max-h-[88%] object-contain drop-shadow-[0_14px_34px_rgba(0,0,0,0.65)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06] ${imgClassName}`}
+            />
+          </div>
+        </div>
+      );
+    }
+
+    // Vibrant Full-Presence Studio Stage for Cutouts, Characters & 3D Mockups
+    if (fit === 'stage') {
+      return (
+        <div
+          className={`relative w-full h-full overflow-hidden flex items-center justify-center ${className}`}
+          style={{
+            backgroundColor: '#0A0B10',
+            backgroundImage:
+              stageBg ||
+              `radial-gradient(circle at 50% 42%, ${accent}38 0%, ${accentSecondary}14 52%, #090A0F 100%)`,
+          }}
+        >
+          {/* Subtle Architectural Dot/Grid Texture */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-22"
+            style={{
+              backgroundImage:
+                'radial-gradient(rgba(255,255,255,0.22) 1px, transparent 1px)',
+              backgroundSize: '20px 20px',
+            }}
+          />
+          {/* Soft Center Backlight */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute w-[72%] h-[72%] rounded-full opacity-45"
+            style={{
+              background: `radial-gradient(circle, ${accentSecondary}30 0%, transparent 70%)`,
+            }}
+          />
+          <div
+            className={`relative z-10 w-full h-full flex items-center justify-center p-2 sm:p-3 ${
+              floatMotion ? 'animate-typo-float' : ''
+            }`}
+          >
+            <img
+              src={activeSrc}
+              alt={alt}
+              loading="lazy"
+              decoding="async"
+              onError={() => setCandidateIdx((prev) => prev + 1)}
+              className={`w-full h-full object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05] group-hover:-translate-y-1 ${imgClassName}`}
+            />
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div
         className={`relative w-full h-full overflow-hidden ${className}`}
@@ -3354,6 +3554,148 @@ async function getCachedPdfDocument(src) {
   return doc;
 }
 
+/**
+ * Renders live Page 1 of a PDF onto a protected view-only <canvas> directly
+ * inside the deck card so visitors immediately see the real slide/booklet cover.
+ */
+const PdfCoverPreview = ({ asset, project }) => {
+  const canvasRef = useRef(null);
+  const boxRef = useRef(null);
+  const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'fallback'
+
+  useEffect(() => {
+    if (!asset?.src) {
+      setStatus('fallback');
+      return;
+    }
+
+    let cancelled = false;
+    let activeTask = null;
+    setStatus('loading');
+
+    const renderCover = async () => {
+      try {
+        const doc = await getCachedPdfDocument(asset.src);
+        if (cancelled) return;
+        const firstPage = await doc.getPage(1);
+        if (cancelled || !canvasRef.current || !boxRef.current) return;
+
+        const targetW = Math.max(320, boxRef.current.clientWidth || 480);
+        const baseViewport = firstPage.getViewport({ scale: 1 });
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const scale = (targetW / baseViewport.width) * dpr;
+        const viewport = firstPage.getViewport({ scale });
+
+        const canvas = canvasRef.current;
+        const ctx = canvas.getContext('2d', { alpha: false });
+        if (!ctx) {
+          setStatus('fallback');
+          return;
+        }
+
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+
+        activeTask = firstPage.render({
+          canvasContext: ctx,
+          viewport,
+        });
+        await activeTask.promise;
+
+        if (!cancelled) setStatus('ready');
+      } catch (err) {
+        if (err?.name !== 'RenderingCancelledException' && !cancelled) {
+          setStatus('fallback');
+        }
+      }
+    };
+
+    renderCover();
+
+    return () => {
+      cancelled = true;
+      if (activeTask) {
+        try {
+          activeTask.cancel();
+        } catch {
+          // Ignore already completed render
+        }
+      }
+    };
+  }, [asset?.src]);
+
+  const isHandbook = (asset.pageCount || 0) >= 10;
+
+  return (
+    <div
+      ref={boxRef}
+      className="relative w-full aspect-[16/10] rounded-xl overflow-hidden border border-white/15 bg-[#09090F] flex items-center justify-center"
+    >
+      <canvas
+        ref={canvasRef}
+        onContextMenu={(e) => e.preventDefault()}
+        draggable={false}
+        className={`w-full h-full object-cover pointer-events-none transition-opacity duration-300 ${
+          status === 'ready' ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+
+      {status === 'loading' && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#0D0D14]">
+          <Loader2 className="w-5 h-5 text-[#F4EF81] animate-spin" />
+          <span className="font-mono-tech text-[10px] text-white/55">
+            Rendering cover preview...
+          </span>
+        </div>
+      )}
+
+      {status === 'fallback' && (
+        <div
+          className="absolute inset-0 p-5 flex flex-col justify-between text-left"
+          style={{
+            backgroundImage: `radial-gradient(circle at 82% 22%, ${project.accent}42 0%, ${project.accentSecondary}16 48%, #0B0A10 100%)`,
+          }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className="px-2.5 py-0.5 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
+              style={{ backgroundColor: project.accentSecondary }}
+            >
+              P.01 Cover
+            </span>
+            <span className="font-mono-tech text-[10px] text-white/55">
+              {asset.pageCount} {isHandbook ? 'pages' : 'slides'}
+            </span>
+          </div>
+          <div>
+            <p className="font-syne text-base sm:text-lg font-extrabold text-white leading-snug text-balance">
+              {asset.title}
+            </p>
+            {asset.bookmarks?.[0]?.note && (
+              <p className="mt-1 text-[11px] text-white/65 line-clamp-2 text-pretty">
+                {asset.bookmarks[0].note}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Subtle Hover Action Pill Over Live Cover */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/25 opacity-80 group-hover/deck:opacity-100 transition-opacity" />
+      <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#09090E]/85 border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
+          <Lock className="w-2.5 h-2.5 text-[#F4EF81]" />
+          <span>Cover preview · P.01</span>
+        </span>
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-[#08080A] font-mono-tech text-[10px] font-bold transition-transform duration-200 group-hover/deck:scale-105">
+          <Maximize2 className="w-2.5 h-2.5" />
+          <span>Read</span>
+        </span>
+      </div>
+    </div>
+  );
+};
+
 const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
   const isHandbook = (asset.pageCount || 0) >= 10;
 
@@ -3362,18 +3704,18 @@ const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
       onContextMenu={(e) => e.preventDefault()}
       className={`${
         asset.span || 'sm:col-span-2'
-      } perf-card rounded-2xl overflow-hidden bg-[#0E0E14] border border-white/12 hover:border-white/28 transition-colors duration-200 flex flex-col select-none`}
+      } perf-card group/deck rounded-2xl overflow-hidden bg-[#0E0E14] border border-white/12 hover:border-white/28 transition-colors duration-200 flex flex-col select-none`}
     >
-      {/* Top Preview Banner */}
+      {/* Split Top Preview: Live Page 1 Cover + Editorial Summary & CTA */}
       <div
-        className="relative p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 overflow-hidden"
+        className="relative p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 items-center overflow-hidden"
         style={{
-          backgroundImage: `radial-gradient(circle at 86% 18%, ${project.accent}35 0%, ${project.accentSecondary}14 42%, transparent 72%)`,
+          backgroundImage: `radial-gradient(circle at 86% 18%, ${project.accent}32 0%, ${project.accentSecondary}12 42%, transparent 72%)`,
         }}
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-25"
+          className="pointer-events-none absolute inset-0 opacity-20"
           style={{
             backgroundImage:
               'linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)',
@@ -3381,63 +3723,74 @@ const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
           }}
         />
 
-        <div className="relative z-10 space-y-2.5 max-w-2xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold tracking-wide text-[#08080A]"
-              style={{ backgroundColor: project.accentSecondary }}
-            >
-              {isHandbook ? (
-                <BookOpen className="w-3 h-3" />
-              ) : (
-                <FileText className="w-3 h-3" />
-              )}
-              <span>{asset.docKind || 'PDF Publication'}</span>
-            </span>
+        {/* Live View-Only Page 1 Cover Thumbnail */}
+        <button
+          type="button"
+          onClick={() => onOpenReader(asset, 1)}
+          className="relative z-10 md:col-span-6 w-full text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81] rounded-xl transition-transform duration-300 group-hover/deck:scale-[1.015]"
+        >
+          <PdfCoverPreview asset={asset} project={project} />
+        </button>
 
-            <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
-              {asset.pageCount} {isHandbook ? 'pages' : 'slides'}
-            </span>
+        {/* Right Info & Reader Trigger */}
+        <div className="relative z-10 md:col-span-6 flex flex-col justify-between space-y-4">
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold tracking-wide text-[#08080A]"
+                style={{ backgroundColor: project.accentSecondary }}
+              >
+                {isHandbook ? (
+                  <BookOpen className="w-3 h-3" />
+                ) : (
+                  <FileText className="w-3 h-3" />
+                )}
+                <span>{asset.docKind || 'PDF Publication'}</span>
+              </span>
 
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/12 font-mono-tech text-[10px] font-medium text-white/70">
-              <Lock className="w-2.5 h-2.5 text-[#F4EF81]" />
-              <span>View only</span>
-            </span>
+              <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
+                {asset.pageCount} {isHandbook ? 'pages' : 'slides'}
+              </span>
+
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/12 font-mono-tech text-[10px] font-medium text-white/70">
+                <Lock className="w-2.5 h-2.5 text-[#F4EF81]" />
+                <span>View only</span>
+              </span>
+            </div>
+
+            <h4 className="font-syne text-lg sm:text-2xl font-extrabold text-white tracking-tight text-balance">
+              {asset.title}
+            </h4>
+
+            <p className="text-xs sm:text-sm text-white/70 leading-relaxed text-pretty">
+              {asset.caption}
+            </p>
           </div>
 
-          <h4 className="font-syne text-lg sm:text-2xl font-extrabold text-white tracking-tight">
-            {asset.title}
-          </h4>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => onOpenReader(asset, 1)}
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-[#F4EF81] text-[#08080A] font-mono-tech text-xs font-bold tracking-wide shadow-[0_10px_28px_rgba(0,0,0,0.45)] transition-all active:scale-[0.97] cursor-pointer"
+            >
+              {isHandbook ? (
+                <BookOpen className="w-4 h-4" />
+              ) : (
+                <Maximize2 className="w-4 h-4" />
+              )}
+              <span>{isHandbook ? 'Open booklet reader' : 'Open slide deck'}</span>
+            </button>
 
-          <p className="text-xs sm:text-sm text-white/70 leading-relaxed">
-            {asset.caption}
-          </p>
-        </div>
-
-        {/* View-Only Primary Trigger (Downloads Intentionally Disabled) */}
-        <div className="relative z-10 flex flex-col items-stretch gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => onOpenReader(asset, 1)}
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white hover:bg-[#F4EF81] text-[#08080A] font-mono-tech text-xs font-bold tracking-wide shadow-[0_10px_28px_rgba(0,0,0,0.45)] transition-all active:scale-[0.97] cursor-pointer"
-          >
-            {isHandbook ? (
-              <BookOpen className="w-4 h-4" />
-            ) : (
-              <Maximize2 className="w-4 h-4" />
-            )}
-            <span>{isHandbook ? 'Open booklet reader' : 'Open slide deck'}</span>
-          </button>
-
-          <span className="text-center font-mono-tech text-[10px] text-white/45">
-            Protected preview · view only
-          </span>
+            <span className="font-mono-tech text-[10px] text-white/45">
+              Protected preview · no download
+            </span>
+          </div>
         </div>
       </div>
 
       {/* Quick-Jump Section Bookmarks */}
       {asset.bookmarks?.length > 0 && (
-        <div className="px-5 sm:px-7 py-4 bg-[#0A0A0F] border-t border-white/10 space-y-2.5">
+        <div className="px-5 sm:px-6 py-4 bg-[#0A0A0F] border-t border-white/10 space-y-2.5">
           <p className="font-mono-tech text-[10px] font-semibold tracking-[0.12em] text-white/45">
             Quick jump to section
           </p>
@@ -4578,15 +4931,15 @@ const CreativeProjectModal = ({
             <div className="space-y-6">
               <div>
                 <p
-                  className="font-mono-tech text-xs tracking-wide mb-2"
+                  className="font-mono-tech text-xs tracking-wide mb-2 text-balance"
                   style={{ color: project.accentSecondary }}
                 >
                   {project.subtitle}
                 </p>
-                <h2 className="font-syne text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.06]">
+                <h2 className="font-syne text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.06] text-balance">
                   {project.title}
                 </h2>
-                <p className="mt-4 text-sm sm:text-base text-white/80 leading-relaxed max-w-3xl">
+                <p className="mt-4 text-sm sm:text-base text-white/80 leading-relaxed max-w-3xl text-pretty">
                   {project.summary}
                 </p>
               </div>
@@ -4647,9 +5000,9 @@ const CreativeProjectModal = ({
                   className="font-mono-tech text-[11px] font-semibold tracking-wide mb-2"
                   style={{ color: project.accentSecondary }}
                 >
-                  Behind the concept
+                  Scope &amp; creative note
                 </p>
-                <p className="text-sm text-white/85 leading-relaxed">
+                <p className="text-sm text-white/85 leading-relaxed text-pretty">
                   {project.conceptNote}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-1.5">
@@ -4667,92 +5020,134 @@ const CreativeProjectModal = ({
 
             {/* Curated Visual Chapters */}
             <div className="space-y-12">
-              {project.chapters.map((chapter) => (
-                <section key={chapter.index} className="space-y-4">
-                  <div className="flex flex-wrap items-end justify-between gap-2 pb-3 border-b border-white/10">
-                    <div>
-                      <p
-                        className="font-mono-tech text-[11px] font-semibold tracking-wide"
-                        style={{ color: project.accentSecondary }}
-                      >
-                        Part {chapter.index}
-                      </p>
-                      <h3 className="font-syne text-xl sm:text-2xl font-bold text-white mt-0.5">
-                        {chapter.title}
-                      </h3>
-                    </div>
-                    <p className="text-xs text-white/60 max-w-md">
-                      {chapter.description}
-                    </p>
-                  </div>
+              {project.chapters.map((chapter) => {
+                const isSocialBleed = chapter.layout === 'social-bleed';
+                const gridColsClass = isSocialBleed
+                  ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5'
+                  : 'grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5';
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {chapter.assets.map((asset) =>
-                      asset.type === 'pdf' ? (
-                        <DesignPdfDeckCard
-                          key={asset.src}
-                          asset={asset}
-                          project={project}
-                          onOpenReader={(pdfAsset, page) =>
-                            setActivePdfState({
-                              asset: pdfAsset,
-                              initialPage: page || 1,
-                            })
-                          }
-                        />
-                      ) : asset.type === 'video' ? (
-                        <DesignVideoCard
-                          key={asset.id || asset.url}
-                          video={asset}
-                          compact
-                          onPlay={() => openVideoInCinema(asset.id)}
-                        />
-                      ) : (
-                        <figure
-                          key={asset.src}
-                          className={`${
-                            asset.span || ''
-                          } perf-card group rounded-2xl overflow-hidden bg-[#060609] border border-white/10 hover:border-white/30 transition-colors duration-200 flex flex-col`}
+                return (
+                  <section key={chapter.index} className="space-y-4">
+                    <div className="flex flex-wrap items-end justify-between gap-2 pb-3 border-b border-white/10">
+                      <div>
+                        <p
+                          className="font-mono-tech text-[11px] font-semibold tracking-wide"
+                          style={{ color: project.accentSecondary }}
                         >
-                          <button
-                            type="button"
-                            onClick={() => openAssetInLightbox(asset.src)}
-                            className={`relative w-full ${
-                              asset.aspect || 'aspect-[16/10]'
-                            } overflow-hidden cursor-zoom-in text-left focus:outline-none`}
+                          Part {chapter.index}
+                        </p>
+                        <h3 className="font-syne text-xl sm:text-2xl font-bold text-white mt-0.5 text-balance">
+                          {chapter.title}
+                        </h3>
+                      </div>
+                      <p className="text-xs text-white/60 max-w-md text-pretty">
+                        {chapter.description}
+                      </p>
+                    </div>
+
+                    <div className={`grid ${gridColsClass}`}>
+                      {chapter.assets.map((asset) =>
+                        asset.type === 'pdf' ? (
+                          <DesignPdfDeckCard
+                            key={asset.src}
+                            asset={asset}
+                            project={project}
+                            onOpenReader={(pdfAsset, page) =>
+                              setActivePdfState({
+                                asset: pdfAsset,
+                                initialPage: page || 1,
+                              })
+                            }
+                          />
+                        ) : asset.type === 'video' ? (
+                          <DesignVideoCard
+                            key={asset.id || asset.url}
+                            video={asset}
+                            compact
+                            onPlay={() => openVideoInCinema(asset.id)}
+                          />
+                        ) : (
+                          <figure
+                            key={asset.src}
+                            className={`${
+                              asset.span || ''
+                            } perf-card group relative rounded-2xl overflow-hidden bg-[#060609] border border-white/10 hover:border-white/35 transition-all duration-300 flex flex-col`}
                           >
-                            <div className="w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]">
-                              <DesignAssetImage
-                                src={asset.src}
-                                alt={asset.title}
-                                projectId={project.id}
-                                accent={project.accent}
-                                accentSecondary={project.accentSecondary}
-                                fit={asset.fit || 'cover'}
-                                bg={asset.bg || '#000000'}
-                              />
-                            </div>
+                            <button
+                              type="button"
+                              onClick={() => openAssetInLightbox(asset.src)}
+                              className={`relative w-full ${
+                                asset.aspect || 'aspect-[16/10]'
+                              } overflow-hidden cursor-zoom-in text-left focus:outline-none`}
+                            >
+                              <div className="w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]">
+                                <DesignAssetImage
+                                  src={asset.src}
+                                  alt={asset.title}
+                                  projectId={project.id}
+                                  accent={project.accent}
+                                  accentSecondary={project.accentSecondary}
+                                  fit={asset.fit || 'cover'}
+                                  bg={asset.bg || '#000000'}
+                                  stageBg={asset.stageBg || ''}
+                                  floatMotion={Boolean(asset.floatMotion)}
+                                  imgClassName={asset.imgClassName || ''}
+                                />
+                              </div>
 
-                            <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/20 font-mono-tech text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                              <Maximize2 className="w-3 h-3" />
-                              <span>Zoom</span>
-                            </span>
-                          </button>
+                              {/* Optional Role / Contribution Pill (e.g. My craft · Character) */}
+                              {asset.creditBadge && (
+                                <span
+                                  className={`absolute top-3 left-3 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold tracking-wide shadow-lg ${
+                                    asset.creditHighlight
+                                      ? 'text-[#08080A]'
+                                      : 'bg-[#09090E]/82 border border-white/20 text-white/90'
+                                  }`}
+                                  style={
+                                    asset.creditHighlight
+                                      ? {
+                                          backgroundColor:
+                                            project.accentSecondary || '#F4EF81',
+                                        }
+                                      : undefined
+                                  }
+                                >
+                                  {asset.creditBadge}
+                                </span>
+                              )}
 
-                          <figcaption className="px-4 py-3.5 bg-[#101015] border-t border-white/[0.07]">
-                            <p className="text-xs sm:text-sm font-semibold text-white">
-                              {asset.title}
-                            </p>
-                            <p className="mt-1 text-xs text-white/60 leading-relaxed">
-                              {asset.caption}
-                            </p>
-                          </figcaption>
-                        </figure>
-                      )
-                    )}
-                  </div>
-                </section>
-              ))}
+                              <span className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/20 font-mono-tech text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                <Maximize2 className="w-3 h-3" />
+                                <span>Zoom</span>
+                              </span>
+
+                              {/* Sleek Full-Bleed Overlay Caption on Social Bleed Grids */}
+                              {isSocialBleed && (
+                                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-3.5 bg-gradient-to-t from-black/85 via-black/45 to-transparent">
+                                  <p className="text-xs font-semibold text-white leading-snug text-balance">
+                                    {asset.title}
+                                  </p>
+                                </div>
+                              )}
+                            </button>
+
+                            {!isSocialBleed && (
+                              <figcaption className="px-4 py-3.5 bg-[#101015] border-t border-white/[0.07]">
+                                <p className="text-xs sm:text-sm font-semibold text-white text-balance">
+                                  {asset.title}
+                                </p>
+                                <p className="mt-1 text-xs text-white/60 leading-relaxed text-pretty">
+                                  {asset.caption}
+                                </p>
+                              </figcaption>
+                            )}
+                          </figure>
+                        )
+                      )}
+                    </div>
+                  </section>
+                );
+              })}
             </div>
             </div>
           </div>
@@ -5048,11 +5443,11 @@ const CreativePortfolioView = ({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
             <div className="lg:col-span-8 min-w-0">
-              <h1 className="font-syne text-3xl sm:text-5xl lg:text-[52px] xl:text-[60px] font-extrabold tracking-tight leading-[1.12]">
+              <h1 className="font-syne text-3xl sm:text-5xl lg:text-[52px] xl:text-[60px] font-extrabold tracking-tight leading-[1.12] text-balance">
                 <span className="block text-white">
                   {DESIGN_PROFILE.philosophyLine1}
                 </span>
-                <span className="block bg-gradient-to-r from-[#F4EF81] via-[#F97316] to-[#E71024] bg-clip-text text-transparent pb-2 pr-1">
+                <span className="block bg-gradient-to-r from-[#F4EF81] via-[#F97316] to-[#E71024] bg-clip-text text-transparent animate-gradient-flow pb-2 pr-1">
                   {DESIGN_PROFILE.philosophyLine2}
                 </span>
               </h1>
@@ -5262,15 +5657,15 @@ const CreativePortfolioView = ({
                         <span className="shrink-0">{project.year}</span>
                       </div>
 
-                      <h3 className="font-syne text-xl sm:text-2xl font-extrabold tracking-tight text-white group-hover:text-[#F4EF81] transition-colors">
+                      <h3 className="font-syne text-xl sm:text-2xl font-extrabold tracking-tight text-white group-hover:text-[#F4EF81] transition-colors text-balance">
                         {project.title}
                       </h3>
 
-                      <p className="text-xs font-medium text-white/55 mt-0.5">
+                      <p className="text-xs font-medium text-white/55 mt-0.5 text-balance">
                         {project.subtitle}
                       </p>
 
-                      <p className="mt-3 text-xs sm:text-sm text-white/70 leading-relaxed line-clamp-2">
+                      <p className="mt-3 text-xs sm:text-sm text-white/70 leading-relaxed line-clamp-2 text-pretty">
                         {project.summary}
                       </p>
                     </div>
