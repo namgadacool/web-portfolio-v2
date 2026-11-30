@@ -337,37 +337,47 @@ const CREATIVE_PROJECTS = [
     number: '01',
     orgBadge: 'VIETTEL GROUP',
     title: 'VIETTEL AI RACE 2026',
-    subtitle: 'National AI Competition — Social Campaign & Press Deck',
+    subtitle: 'National AI Competition — Key Visual, Social Suite & Press Deck',
     client: 'Viettel Group · Employer Branding & Talent Acquisition',
-    role: 'Campaign Visuals · Social Media Design · Press Deck Layout',
+    role: 'Key Visual · Social Media Design · Press Deck Layout',
     year: '2026',
     categories: ['branding-kv', 'social', 'decks-editorial'],
     accent: '#EE0033',
     accentSecondary: '#FF8A80',
-    coverSrc: '/viettel/viettelairace2026-post3.jpg',
+    coverSrc: '/viettel/viettelairace2026-kv.png',
     coverFit: 'cover',
     coverBg: '#120306',
-    coverLabel: 'Viettel AI Race 2026 — High-Velocity Campaign Key Visual',
+    coverLabel: 'Viettel AI Race 2026 — Official Campaign Key Visual',
     summary:
-      'High-octane visual suite and 6-slide press conference deck for Viettel AI Race 2026 ("Together we can change")—mobilizing 2,893 contestants and 1,628 teams across 14 countries around a 780M VND prize pool.',
+      'High-octane key visual, social suite, and 6-slide press conference deck for Viettel AI Race 2026 ("Together we can change")—mobilizing 2,893 contestants and 1,628 teams across 14 countries around a 780M VND prize pool.',
     conceptNote:
       'Built around kinetic race-track perspective, crimson telemetry lighting, and a human-meets-AI gesture motif. Every social format—from performance ads and NVIDIA H200 benefit breakdowns to technical notices and post-preliminary impact recaps—stays instantly legible under dense technical information.',
     deliverables: [
+      'Campaign Key Visual',
       'Performance Ads',
       'Social Info-Graphics',
       'Impact Recap Card',
       '6-Slide Press Deck (PDF)',
-      'Competition Notices',
     ],
     palette: ['#EE0033', '#99001F', '#FF4D6D', '#FFFFFF', '#0D0406'],
     chapters: [
       {
         index: '01',
-        title: 'Campaign Social & Performance Visual Suite',
+        title: 'Hero Key Visual & Social Campaign Suite',
         description:
-          'Six high-contrast digital touchpoints guiding AI engineers from initial acquisition ads through finalist perks, Q&A channels, and preliminary impact recaps.',
+          'Leading with the official widescreen key visual, followed by six digital touchpoints guiding AI engineers from acquisition ads through finalist perks, Q&A channels, and preliminary impact recaps.',
         layout: 'featured-grid',
         assets: [
+          {
+            src: '/viettel/viettelairace2026-kv.png',
+            title: 'Official Campaign Key Visual — Together We Can Change',
+            caption:
+              'Widescreen hero key visual uniting the human-AI touchpoint motif, binary telemetry tunnel, and young AI builders crossing the finish line.',
+            fit: 'cover',
+            bg: '#120306',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/9]',
+          },
           {
             src: '/viettel/viettelairace2026-ads_post.jpg',
             title: 'Acquisition Hero Ad — 780M VND Prize Pool',
@@ -484,32 +494,51 @@ const CREATIVE_PROJECTS = [
     id: 'viettel-talent-ecosystem',
     number: '02',
     orgBadge: 'VIETTEL GROUP',
-    title: 'VIETTEL TALENT ECOSYSTEM',
-    subtitle: '30-Page Program Handbook, Scholarship & VFC Closing Deck',
-    client: 'Viettel Group · Viettel Talent 2026 & VES',
-    role: 'Editorial Publication · Presentation Design · Key Visual Banner',
+    title: 'VIETTEL TALENT 2026',
+    subtitle: 'Innovate at the Core — Key Visual, 30-Page Handbook & VFC Deck',
+    client: 'Viettel Group · Viettel Talent 2026 (VDT & VFC)',
+    role: 'Campaign Key Visual · Editorial Publication · Stage Presentation',
     year: '2026',
     categories: ['branding-kv', 'posm-print', 'decks-editorial'],
     accent: '#E11D48',
     accentSecondary: '#FDA4AF',
-    coverSrc: '/viettel/ves_scholarship-banner.jpg',
+    coverSrc: '/viettel/vietteltalent2026-kv.jpg',
     coverFit: 'cover',
-    coverBg: '#190509',
-    coverLabel: 'Viettel Excellence Scholarship & Talent 2026 Ecosystem',
+    coverBg: '#FFFFFF',
+    coverLabel: 'Viettel Talent 2026 — Innovate at the Core Key Visual',
     summary:
-      'Long-form editorial design and executive presentation materials uniting Viettel’s flagship talent pathways—a 30-page Viettel Talent 2026 Handbook, the VFC Closing Ceremony LED deck, and the Viettel Excellence Scholarship banner.',
+      'Unified brand visuals, long-form editorial publication, and executive stage presentation for Viettel’s flagship talent ecosystem—spanning the launch key visual, a 30-page Official Handbook, and the VFC Closing Ceremony LED deck.',
     conceptNote:
-      'Balancing enterprise authority with youthful ambition: clean white-and-crimson corporate grids elevate dense curricula, speaker rosters (Google, Amazon, Microsoft, Adobe), and multi-year impact data (~21,000 VDT applications) into scannable, executive-ready reading experiences.',
+      'Anchored by concentric orbital geometry ("Innovate at the core") connecting Viettel Digital Talent and Viettel Future Changemakers under one ecosystem. Clean white-and-crimson corporate grids elevate dense curricula, global speaker rosters (Google, Amazon, Microsoft, Adobe), and multi-year impact data (~21,000 VDT applications).',
     deliverables: [
+      'Ecosystem Key Visual',
       '30-Page Editorial Handbook',
       'Closing Ceremony LED Slides',
-      'Scholarship Hero Banner',
       'Infographic & Data Tables',
     ],
     palette: ['#EE0033', '#E11D48', '#1F2937', '#F3F4F6', '#FFFFFF'],
     chapters: [
       {
         index: '01',
+        title: 'Campaign Key Visual — Innovate at the Core',
+        description:
+          'Widescreen recruitment key visual uniting Viettel Digital Talent (VDT) and Viettel Future Changemakers (VFC) around a clean concentric tech orbit.',
+        layout: 'single',
+        assets: [
+          {
+            src: '/viettel/vietteltalent2026-kv.jpg',
+            title: 'Viettel Talent 2026 — Official Launch Key Visual',
+            caption:
+              'One ecosystem, two talent pathways: spotlighting real alumni portraits, domain badges, QR application trigger, and the 15.03.2026 deadline.',
+            fit: 'cover',
+            bg: '#FFFFFF',
+            span: 'sm:col-span-2',
+            aspect: 'aspect-[16/9]',
+          },
+        ],
+      },
+      {
+        index: '02',
         title: 'Flagship Publication — Viettel Talent 2026 Handbook (30 Pages)',
         description:
           'Complete multi-section editorial guidebook uniting Viettel Digital Talent (VDT) and Viettel Future Changemakers (VFC). Use the quick-jump bookmarks to inspect key spreads instantly.',
@@ -581,7 +610,7 @@ const CREATIVE_PROJECTS = [
         ],
       },
       {
-        index: '02',
+        index: '03',
         title: 'Event Presentation — VFC Closing Ceremony Deck (3 Slides)',
         description:
           'Widescreen stage & LED presentation visuals designed for the Viettel Future Changemakers Closing Ceremony ("Shape the Future — Dẫn lối tương lai").',
@@ -614,25 +643,6 @@ const CREATIVE_PROJECTS = [
                 note: 'TV360 (400K users/mo), AI Virtual Assistant (4M interactions), Viettel Money (>100B VND).',
               },
             ],
-          },
-        ],
-      },
-      {
-        index: '03',
-        title: 'Viettel Excellence Scholarship Key Visual',
-        description:
-          'Clean corporate hero banner built for web portals and talent outreach announcements.',
-        layout: 'single',
-        assets: [
-          {
-            src: '/viettel/ves_scholarship-banner.jpg',
-            title: 'Viettel Excellence Scholarship — Panoramic Hero Banner',
-            caption:
-              'Crisp white-and-crimson architectural banner spotlighting 15 international and 60 domestic scholarship grants.',
-            fit: 'cover',
-            bg: '#F8FAFC',
-            span: 'sm:col-span-2',
-            aspect: 'aspect-[21/8]',
           },
         ],
       },
@@ -1177,6 +1187,26 @@ const CREATIVE_PROJECTS = [
         ],
       },
     ],
+  },
+];
+
+// Standalone single-piece visuals, one-off banners, and side projects (easily extensible!)
+const OTHER_CREATIVE_PROJECTS = [
+  {
+    id: 'ves-scholarship',
+    orgBadge: 'VIETTEL GROUP',
+    category: 'KEY VISUAL BANNER',
+    year: '2026',
+    title: 'VIETTEL EXCELLENCE SCHOLARSHIP',
+    subtitle: 'National & International Scholarship Launch Banner',
+    caption:
+      'Crisp white-and-crimson architectural hero banner built for web portals and talent outreach—spotlighting 15 international and 60 domestic scholarship grants.',
+    src: '/viettel/ves_scholarship-banner.jpg',
+    fit: 'cover',
+    bg: '#F8FAFC',
+    accent: '#EE0033',
+    accentSecondary: '#FDA4AF',
+    deliverables: ['Web Hero Banner', 'Campaign Key Visual', 'Talent Outreach'],
   },
 ];
 
@@ -2082,12 +2112,21 @@ const CaseStudyModal = ({
   onNavigate,
 }) => {
   const scrollRef = useRef(null);
-  const [progress, setProgress] = useState(0);
+  const progressBarRef = useRef(null);
+  const rafIdRef = useRef(null);
 
+  // Reset scroll & GPU progress bar ONLY when switching experience
   useEffect(() => {
     if (!experience) return;
-    setProgress(0);
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    if (progressBarRef.current) {
+      progressBarRef.current.style.transform = 'scaleX(0)';
+    }
+  }, [experience?.id]);
+
+  // Lock body scroll & keyboard navigation while modal is open
+  useEffect(() => {
+    if (!experience) return;
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
@@ -2102,16 +2141,30 @@ const CaseStudyModal = ({
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = '';
     };
-  }, [experience, total, onClose, onNavigate]);
+  }, [Boolean(experience), total, onClose, onNavigate]);
+
+  useEffect(() => {
+    return () => {
+      if (rafIdRef.current !== null) {
+        window.cancelAnimationFrame(rafIdRef.current);
+      }
+    };
+  }, []);
+
+  const handleScroll = useCallback(() => {
+    if (rafIdRef.current !== null) return;
+    rafIdRef.current = window.requestAnimationFrame(() => {
+      rafIdRef.current = null;
+      const el = scrollRef.current;
+      const bar = progressBarRef.current;
+      if (!el || !bar) return;
+      const max = el.scrollHeight - el.clientHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 1;
+      bar.style.transform = `scaleX(${ratio})`;
+    });
+  }, []);
 
   if (!experience) return null;
-
-  const handleScroll = () => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const max = el.scrollHeight - el.clientHeight;
-    setProgress(max > 0 ? Math.min(100, (el.scrollTop / max) * 100) : 100);
-  };
 
   return createPortal(
     <div
@@ -2128,11 +2181,12 @@ const CaseStudyModal = ({
 
       {/* Apple Sheet Container */}
       <div className="relative z-10 w-full max-w-3xl max-h-[90vh] flex flex-col rounded-[30px] bg-white/95 backdrop-blur-2xl border border-white shadow-[0_32px_90px_rgba(15,23,42,0.28)] overflow-hidden animate-modal-in">
-        {/* Reading Progress Bar */}
-        <div className="h-[3px] w-full bg-black/[0.06] shrink-0">
+        {/* 120fps GPU-Accelerated Reading Progress Bar */}
+        <div className="h-[3px] w-full bg-black/[0.06] shrink-0 overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-[#4F46E5] to-[#0EA5E9] transition-[width] duration-150"
-            style={{ width: `${progress}%` }}
+            ref={progressBarRef}
+            className="h-full w-full origin-left will-change-transform bg-gradient-to-r from-[#4F46E5] to-[#0EA5E9]"
+            style={{ transform: 'scaleX(0)' }}
           />
         </div>
 
@@ -2813,8 +2867,8 @@ const DesignAssetImage = ({
         >
           READY FOR LOCAL ASSET
         </span>
-        <span className="font-mono-tech text-[10px] text-white/55 truncate max-w-[180px]">
-          /public/forum/{fileName}
+        <span className="font-mono-tech text-[10px] text-white/55 truncate max-w-[200px]">
+          /public{src}
         </span>
       </div>
 
@@ -2824,7 +2878,10 @@ const DesignAssetImage = ({
         </p>
         <p className="mt-1 font-mono-tech text-[11px] text-white/50">
           Drop <span className="text-white/80">{fileName}</span> into{' '}
-          <span className="text-white/80">public/forum/</span> to render HD artwork
+          <span className="text-white/80">
+            public{src ? src.slice(0, src.lastIndexOf('/') + 1) : '/'}
+          </span>{' '}
+          to render HD artwork
         </p>
       </div>
     </div>
@@ -3404,7 +3461,8 @@ const CreativeProjectModal = ({
   onCopyColor,
 }) => {
   const scrollRef = useRef(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const progressBarRef = useRef(null);
+  const rafIdRef = useRef(null);
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [activePdfState, setActivePdfState] = useState(null);
 
@@ -3429,34 +3487,61 @@ const CreativeProjectModal = ({
     return project.chapters.reduce((sum, ch) => sum + ch.assets.length, 0);
   }, [project]);
 
+  // 1. Reset scroll position, GPU bar & overlays ONLY when switching to a different project
+  //    (NEVER resets scroll when opening/closing image Lightbox or PDF Reader!)
   useEffect(() => {
     if (!project) return;
-    setScrollProgress(0);
     setLightboxIndex(null);
     setActivePdfState(null);
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    if (progressBarRef.current) {
+      progressBarRef.current.style.transform = 'scaleX(0)';
+    }
+  }, [project?.id]);
 
+  // 2. Lock background page scroll while modal is open
+  useEffect(() => {
+    if (!project) return;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [Boolean(project)]);
+
+  // 3. Escape key closes modal ONLY when no child overlay (Lightbox / PDF Reader) is active
+  useEffect(() => {
+    if (!project) return;
     const handleKey = (e) => {
       if (lightboxIndex !== null || activePdfState !== null) return;
       if (e.key === 'Escape') onClose();
     };
-
     window.addEventListener('keydown', handleKey);
-    document.body.style.overflow = 'hidden';
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [Boolean(project), lightboxIndex, activePdfState, onClose]);
+
+  useEffect(() => {
     return () => {
-      window.removeEventListener('keydown', handleKey);
-      document.body.style.overflow = '';
+      if (rafIdRef.current !== null) {
+        window.cancelAnimationFrame(rafIdRef.current);
+      }
     };
-  }, [project, lightboxIndex, activePdfState, onClose]);
+  }, []);
+
+  // 4. Zero-lag, zero-rerender GPU scroll progress tracking
+  const handleScroll = useCallback(() => {
+    if (rafIdRef.current !== null) return;
+    rafIdRef.current = window.requestAnimationFrame(() => {
+      rafIdRef.current = null;
+      const el = scrollRef.current;
+      const bar = progressBarRef.current;
+      if (!el || !bar) return;
+      const max = el.scrollHeight - el.clientHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 1;
+      bar.style.transform = `scaleX(${ratio})`;
+    });
+  }, []);
 
   if (!project) return null;
-
-  const handleScroll = () => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const max = el.scrollHeight - el.clientHeight;
-    setScrollProgress(max > 0 ? Math.min(100, (el.scrollTop / max) * 100) : 100);
-  };
 
   const openAssetInLightbox = (src) => {
     const idx = allImageAssets.findIndex((a) => a.src === src);
@@ -3484,12 +3569,13 @@ const CreativeProjectModal = ({
         />
 
         <div className="relative z-10 w-full max-w-5xl max-h-[88vh] flex flex-col rounded-[28px] bg-[#0B0B0F] border border-white/15 text-white shadow-[0_32px_100px_rgba(0,0,0,0.8)] overflow-hidden animate-modal-in">
-          {/* Dynamic Accent Reading Progress Bar */}
-          <div className="h-[3px] w-full bg-white/10 shrink-0">
+          {/* 120fps GPU-Accelerated Accent Reading Progress Bar */}
+          <div className="h-[3px] w-full bg-white/10 shrink-0 overflow-hidden">
             <div
-              className="h-full transition-[width] duration-150"
+              ref={progressBarRef}
+              className="h-full w-full origin-left will-change-transform"
               style={{
-                width: `${scrollProgress}%`,
+                transform: 'scaleX(0)',
                 background: `linear-gradient(90deg, ${project.accent}, ${project.accentSecondary})`,
               }}
             />
@@ -3765,7 +3851,9 @@ const CreativePortfolioView = ({
 }) => {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [activeProjectId, setActiveProjectId] = useState(null);
-  const [hoveredAccent, setHoveredAccent] = useState('#E71024');
+  const [hoveredAccent, setHoveredAccent] = useState('#EE0033');
+  const [otherLightboxIndex, setOtherLightboxIndex] = useState(null);
+  const [otherPdfState, setOtherPdfState] = useState(null);
 
   const visibleProjects = useMemo(() => {
     if (selectedCategory === 'all') return CREATIVE_PROJECTS;
@@ -3773,6 +3861,17 @@ const CreativePortfolioView = ({
       p.categories.includes(selectedCategory)
     );
   }, [selectedCategory]);
+
+  const otherImageAssets = useMemo(
+    () =>
+      OTHER_CREATIVE_PROJECTS.filter((item) => item.type !== 'pdf').map(
+        (item) => ({
+          ...item,
+          chapterTitle: `${item.orgBadge} // ${item.category}`,
+        })
+      ),
+    []
+  );
 
   const activeProjectIndex = visibleProjects.findIndex(
     (p) => p.id === activeProjectId
@@ -3794,13 +3893,23 @@ const CreativePortfolioView = ({
     [visibleProjects]
   );
 
+  const navigateOtherLightbox = useCallback(
+    (delta) => {
+      setOtherLightboxIndex((prev) => {
+        if (prev === null || otherImageAssets.length <= 1) return prev;
+        return (prev + delta + otherImageAssets.length) % otherImageAssets.length;
+      });
+    },
+    [otherImageAssets.length]
+  );
+
   const totalCuratedAssets = useMemo(
     () =>
       CREATIVE_PROJECTS.reduce(
         (sum, p) =>
           sum + p.chapters.reduce((cSum, ch) => cSum + ch.assets.length, 0),
         0
-      ),
+      ) + OTHER_CREATIVE_PROJECTS.length,
     []
   );
 
@@ -3849,6 +3958,13 @@ const CreativePortfolioView = ({
               className="hover:text-[#F4EF81] transition-colors cursor-pointer"
             >
               WORKS
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollCreative('creative-other')}
+              className="hover:text-[#F4EF81] transition-colors cursor-pointer hidden sm:inline"
+            >
+              OTHER
             </button>
             <button
               type="button"
@@ -4154,6 +4270,150 @@ const CreativePortfolioView = ({
         </section>
 
         {/* ====================================================================
+            2B. OTHER PROJECTS & SELECTED SINGLES (EXTENSIBLE ARCHIVE)
+        ==================================================================== */}
+        <section
+          id="creative-other"
+          className="py-10 sm:py-14 scroll-mt-24 space-y-6"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#F4EF81] mb-2">
+                02 // STANDALONE VISUALS &amp; SELECTED SINGLES
+              </p>
+              <h2 className="font-syne text-2xl sm:text-4xl font-extrabold tracking-tight uppercase">
+                OTHER PROJECTS
+              </h2>
+            </div>
+
+            <span className="font-mono-tech text-[11px] text-white/50">
+              {OTHER_CREATIVE_PROJECTS.length}{' '}
+              {OTHER_CREATIVE_PROJECTS.length > 1 ? 'ARCHIVED ITEMS' : 'ARCHIVED ITEM'}{' '}
+              · CLICK TO INSPECT
+            </span>
+          </div>
+
+          <div
+            className={`grid grid-cols-1 ${
+              OTHER_CREATIVE_PROJECTS.length > 1 ? 'md:grid-cols-2' : ''
+            } gap-6`}
+          >
+            {OTHER_CREATIVE_PROJECTS.map((item, idx) => {
+              const isSingle = OTHER_CREATIVE_PROJECTS.length === 1;
+
+              const handleOpenOther = () => {
+                if (item.type === 'pdf') {
+                  setOtherPdfState({ asset: item, initialPage: 1 });
+                } else {
+                  const imgIdx = otherImageAssets.findIndex(
+                    (a) => a.id === item.id
+                  );
+                  if (imgIdx >= 0) setOtherLightboxIndex(imgIdx);
+                }
+              };
+
+              return (
+                <article
+                  key={item.id}
+                  role="button"
+                  tabIndex={0}
+                  onMouseEnter={() => setHoveredAccent(item.accent)}
+                  onClick={handleOpenOther}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleOpenOther();
+                    }
+                  }}
+                  className={`group relative rounded-[28px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_64px_rgba(0,0,0,0.7)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81] ${
+                    isSingle
+                      ? 'grid grid-cols-1 lg:grid-cols-12 items-stretch'
+                      : 'flex flex-col justify-between'
+                  }`}
+                >
+                  {/* Preview Visual */}
+                  <div
+                    className={`relative overflow-hidden bg-black ${
+                      isSingle
+                        ? 'lg:col-span-7 aspect-[16/9] lg:aspect-auto lg:min-h-[280px]'
+                        : 'aspect-[16/9] w-full'
+                    }`}
+                  >
+                    <div className="w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105">
+                      <DesignAssetImage
+                        src={item.src}
+                        alt={item.title}
+                        projectId={item.id}
+                        accent={item.accent}
+                        accentSecondary={item.accentSecondary}
+                        fit={item.fit || 'cover'}
+                        bg={item.bg || '#0A0A0F'}
+                      />
+                    </div>
+
+                    <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
+                      <span
+                        className="px-2.5 py-1 rounded-full font-mono-tech text-[11px] font-bold text-[#08080A]"
+                        style={{ backgroundColor: item.accentSecondary }}
+                      >
+                        {formatIndex(idx)}
+                      </span>
+                      <span className="px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
+                        {item.orgBadge}
+                      </span>
+                    </div>
+
+                    <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/20 font-mono-tech text-[11px] font-semibold text-white transition-all duration-300 group-hover:bg-white group-hover:text-[#08080A]">
+                      <Maximize2 className="w-3.5 h-3.5" />
+                      <span>{item.type === 'pdf' ? 'OPEN PDF' : 'INSPECT'}</span>
+                    </div>
+                  </div>
+
+                  {/* Metadata Side / Bottom */}
+                  <div
+                    className={`p-6 sm:p-7 flex flex-col justify-between gap-4 ${
+                      isSingle ? 'lg:col-span-5' : 'flex-1'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 font-mono-tech text-[11px] text-white/50 mb-2">
+                        <span>{item.category}</span>
+                        <span>{item.year}</span>
+                      </div>
+
+                      <h3 className="font-syne text-xl sm:text-2xl font-extrabold tracking-tight text-white group-hover:text-[#F4EF81] transition-colors">
+                        {item.title}
+                      </h3>
+
+                      <p className="text-xs font-medium text-white/55 mt-1">
+                        {item.subtitle}
+                      </p>
+
+                      <p className="mt-3 text-xs sm:text-sm text-white/70 leading-relaxed">
+                        {item.caption}
+                      </p>
+                    </div>
+
+                    {item.deliverables?.length > 0 && (
+                      <div className="pt-4 border-t border-white/10 flex flex-wrap gap-1.5">
+                        {item.deliverables.map((tag) => (
+                          <span
+                            key={tag}
+                            className="px-2.5 py-1 rounded-full bg-white/[0.06] text-[10px] font-mono-tech text-white/75"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ====================================================================
             3. CREATIVE TOOLKIT & CRAFT STACK
         ==================================================================== */}
         <section id="creative-craft" className="py-12 sm:py-16 scroll-mt-24">
@@ -4165,7 +4425,7 @@ const CreativePortfolioView = ({
                 </span>
                 <div>
                   <p className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#F4EF81]">
-                    02 // TOOLS &amp; PRODUCTION STACK
+                    03 // TOOLS &amp; PRODUCTION STACK
                   </p>
                   <h3 className="font-syne text-xl sm:text-2xl font-bold tracking-tight">
                     HOW THESE WORLDS GET BUILT
@@ -4218,7 +4478,7 @@ const CreativePortfolioView = ({
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
               <div>
                 <p className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[#F4EF81] mb-3">
-                  03 // LET&apos;S COLLABORATE
+                  04 // LET&apos;S COLLABORATE
                 </p>
                 <h2 className="font-syne text-3xl sm:text-5xl font-extrabold tracking-tight uppercase leading-[1.02]">
                   IDEAS THAT ARE
@@ -4275,6 +4535,30 @@ const CreativePortfolioView = ({
         onClose={() => setActiveProjectId(null)}
         onNavigateProject={handleNavigateProject}
         onCopyColor={(hex) => onCopy(hex, `Color ${hex}`, hex)}
+      />
+
+      <DesignLightbox
+        assets={otherImageAssets}
+        currentIndex={otherLightboxIndex}
+        project={{
+          id: 'other-projects',
+          title: 'OTHER PROJECTS',
+          accent: '#EE0033',
+          accentSecondary: '#FDA4AF',
+        }}
+        onClose={() => setOtherLightboxIndex(null)}
+        onNavigate={navigateOtherLightbox}
+      />
+
+      <PdfDocumentModal
+        docState={otherPdfState}
+        project={{
+          id: 'other-projects',
+          title: 'OTHER PROJECTS',
+          accent: '#EE0033',
+          accentSecondary: '#FDA4AF',
+        }}
+        onClose={() => setOtherPdfState(null)}
       />
     </div>
   );
