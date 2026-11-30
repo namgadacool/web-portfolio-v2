@@ -49,6 +49,7 @@ const PROFILE = {
   name: 'Lê Hoàng Nam',
   upperName: 'LÊ HOÀNG NAM',
   initials: 'LN',
+  logoUrl: '/logo.svg',
   title: 'Digital Marketing & Recruitment Marketing',
   location: 'Ngõ Trạm, Hoàn Kiếm, Hà Nội',
   // Đã liên kết trực tiếp với file public/Resume_HoangNamLe.pdf trên máy bạn.
@@ -1331,9 +1332,75 @@ const extractYouTubeId = (urlOrId) => {
   return match ? match[1] : '';
 };
 
+// Maps URL paths (/business vs /portfolio) to active portfolio mode
+const getModeFromPath = (pathname = '', hash = '') => {
+  const cleanPath = String(pathname || '').toLowerCase();
+  const cleanHash = String(hash || '').toLowerCase();
+  if (
+    cleanPath.startsWith('/portfolio') ||
+    cleanPath.startsWith('/design') ||
+    cleanHash === '#portfolio'
+  ) {
+    return 'creative';
+  }
+  return 'business';
+};
+
+// Safely updates browser URL (/business or /portfolio) without crashing in sandboxed iframes
+const syncBrowserUrl = (mode, method = 'push') => {
+  if (typeof window === 'undefined') return;
+  const targetPath = mode === 'creative' ? '/portfolio' : '/business';
+  try {
+    if (window.location.pathname === targetPath) return;
+    if (method === 'replace') {
+      window.history.replaceState({ mode }, '', targetPath);
+    } else {
+      window.history.pushState({ mode }, '', targetPath);
+    }
+  } catch {
+    // Sandboxed preview environments may disallow pushState
+  }
+};
+
+// Personal Brand Logo (loads /public/logo.svg with crisp monogram fallback)
+const BrandLogo = ({ mode = 'business' }) => {
+  const [failed, setFailed] = useState(false);
+
+  if (!failed && PROFILE.logoUrl) {
+    return (
+      <span
+        className={`w-7 h-7 rounded-full overflow-hidden flex items-center justify-center shrink-0 ${
+          mode === 'creative'
+            ? 'bg-white/10 ring-1 ring-white/15'
+            : 'bg-black/[0.04] ring-1 ring-black/[0.08]'
+        }`}
+      >
+        <img
+          src={PROFILE.logoUrl}
+          alt={PROFILE.name}
+          onError={() => setFailed(true)}
+          className="w-5 h-5 object-contain"
+        />
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={`w-7 h-7 rounded-full text-[11px] flex items-center justify-center shrink-0 ${
+        mode === 'creative'
+          ? 'bg-[#E71024] text-white font-syne font-extrabold'
+          : 'bg-[#1D1D1F] text-white font-semibold tracking-tight'
+      }`}
+    >
+      {PROFILE.initials}
+    </span>
+  );
+};
+
 const AppleStyleSystem = () => (
   <style>{`
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
     :root {
       --canvas: #F5F5F7;
@@ -1429,7 +1496,7 @@ const AppleStyleSystem = () => (
        CREATIVE / ENERGETIC MODE & CINEMATIC SWITCH PORTAL TRANSITION
     ====================================================================== */
     .font-syne {
-      font-family: 'Syne', 'Inter', sans-serif;
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     .font-mono-tech {
@@ -4891,9 +4958,7 @@ const CreativePortfolioView = ({
             onClick={() => scrollCreative('creative-top')}
             className="flex items-center gap-2 pl-1 shrink-0 cursor-pointer"
           >
-            <span className="w-7 h-7 rounded-full bg-[#E71024] text-white font-syne text-[11px] font-extrabold flex items-center justify-center">
-              {PROFILE.initials}
-            </span>
+            <BrandLogo mode="creative" />
             <span className="font-mono-tech text-[11px] font-semibold tracking-wide text-white hidden sm:inline">
               {DESIGN_PROFILE.studioTag}
             </span>
@@ -5555,7 +5620,11 @@ const CreativePortfolioView = ({
 // ============================================================================
 
 export default function App() {
-  const [portfolioMode, setPortfolioMode] = useState('business'); // 'business' | 'creative'
+  const [portfolioMode, setPortfolioMode] = useState(() =>
+    typeof window !== 'undefined'
+      ? getModeFromPath(window.location.pathname, window.location.hash)
+      : 'business'
+  ); // 'business' (/business) | 'creative' (/portfolio)
   const [switchTransition, setSwitchTransition] = useState(null);
   const transitionTimersRef = useRef([]);
 
@@ -5576,6 +5645,47 @@ export default function App() {
     document.documentElement.style.backgroundColor = bg;
     document.body.style.backgroundColor = bg;
   }, [portfolioMode]);
+
+  // Sync browser tab title & favicon (/public/logo.svg) with active mode
+  useEffect(() => {
+    document.title =
+      portfolioMode === 'creative'
+        ? 'Nam Hoang - Design Portfolio'
+        : `${PROFILE.name} - Business Portfolio`;
+
+    if (PROFILE.logoUrl) {
+      let link = document.querySelector("link[rel~='icon']");
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      link.type = 'image/svg+xml';
+      link.href = PROFILE.logoUrl;
+    }
+  }, [portfolioMode]);
+
+  // Normalize root URL (/) to /business and handle browser Back/Forward navigation
+  useEffect(() => {
+    if (window.location.pathname === '/' || window.location.pathname === '') {
+      syncBrowserUrl(portfolioMode, 'replace');
+    }
+
+    const handlePopState = () => {
+      const nextMode = getModeFromPath(
+        window.location.pathname,
+        window.location.hash
+      );
+      setModalExpId(null);
+      setCvOpen(false);
+      setHoveredIndex(null);
+      setPortfolioMode(nextMode);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const scrollToSection = useCallback((id) => {
     const el = document.getElementById(id);
@@ -5705,6 +5815,7 @@ export default function App() {
 
       const swapTimer = setTimeout(() => {
         setPortfolioMode(targetMode);
+        syncBrowserUrl(targetMode, 'push');
         window.scrollTo({ top: 0, behavior: 'auto' });
       }, 500);
 
@@ -5770,9 +5881,7 @@ export default function App() {
                 onClick={() => scrollToSection('top')}
                 className="flex items-center gap-2.5 pl-1 shrink-0 cursor-pointer"
               >
-                <span className="w-7 h-7 rounded-full bg-[#1D1D1F] text-white text-[11px] font-semibold flex items-center justify-center tracking-tight">
-                  {PROFILE.initials}
-                </span>
+                <BrandLogo mode="business" />
                 <span className="text-xs sm:text-[13px] font-semibold tracking-tight text-[#1D1D1F] hidden sm:inline">
                   {PROFILE.name}
                 </span>
