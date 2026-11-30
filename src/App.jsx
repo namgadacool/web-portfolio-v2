@@ -42,7 +42,7 @@ import {
 } from 'lucide-react';
 
 // ============================================================================
-// 1. DATA LAYER (ORIGINAL BUSINESS MINIMAL DATA — 100% PRESERVED)
+// 1. DATA LAYER (SINGLE SOURCE OF TRUTH — EDIT HERE WITHOUT TOUCHING UI CODE)
 // ============================================================================
 
 const PROFILE = {
@@ -51,7 +51,7 @@ const PROFILE = {
   initials: 'LN',
   title: 'Digital Marketing & Recruitment Marketing',
   location: 'Ngõ Trạm, Hoàn Kiếm, Hà Nội',
-  // Liên kết trực tiếp với file public/Resume_HoangNamLe.pdf trên máy bạn.
+  // Đã liên kết trực tiếp với file public/Resume_HoangNamLe.pdf trên máy bạn.
   // Khi chạy trên máy/Vercel sẽ tải thẳng bản CV gốc; ở chế độ sandbox tự fallback sang PDF A4.
   resumePdfUrl: '/Resume_HoangNamLe.pdf',
   resumeFileName: 'Resume_HoangNamLe.pdf',
@@ -114,7 +114,7 @@ const COMPETENCY_TAGS = [
   },
 ];
 
-// Core Work Experiences strictly from CV
+// Core Work Experiences strictly from CV (no unrequested job-interest grouping)
 const EXPERIENCES = [
   {
     id: 'viettel-group',
@@ -287,64 +287,62 @@ const EXPERIENCES = [
 ];
 
 // ============================================================================
-// 1B. REAL DESIGN PORTFOLIO DATA — NAM HOANG (2024–2025 CURATED ARCHIVE)
-// Includes the 4 new final KV files:
-//   bullseye-kv-back.jpg, bullseye-kv-avt.jpg, nhts2025-kv-back.jpg, nhts2025-kv-avt.jpg
-// All 4 project preview covers are consistently full-bleed 16:9!
+// 1B. REAL DESIGN PORTFOLIO DATA - NAM HOANG (CURATED ARCHIVE)
+// 100% English copy for clean Syne typography, factual scope, zero em-dashes.
 // ============================================================================
 
 const DESIGN_PROFILE = {
-  studioTag: 'NAM HOANG // 24–25',
-  philosophyLine1: 'CREATIVE BUT INTENTIONAL.',
-  philosophyLine2: 'PLAYFUL BUT PROFESSIONAL.',
+  studioTag: 'Nam Hoang · 24-26',
+  philosophyLine1: 'Creative but intentional.',
+  philosophyLine2: 'Playful but professional.',
   about:
-    "I'm Nam, a third-year Digital Marketing student at FTU. Curious by nature, creative by habit, and always up for ideas that are anything but boring.",
-  attitudes: ['COMMITMENT', 'OPEN-MINDEDNESS', 'ADAPTABILITY'],
+    "I'm Nam, a Digital Marketing student at FTU. Curious by nature, creative by habit, and always up for ideas that are anything but boring.",
+  attitudes: ['Commitment', 'Open-mindedness', 'Adaptability'],
   tools: [
     {
       code: 'Ai',
       name: 'Illustrator',
-      role: 'Vector Key Visuals, Custom Typography & Print POSM',
+      role: 'Vector key visuals, custom type, and print layouts',
       accent: '#FF9A00',
     },
     {
       code: 'Ps',
       name: 'Photoshop',
-      role: 'Compositing, Lighting Polish & Physical Mockups',
+      role: 'Photo compositing, lighting polish, and mockups',
       accent: '#31A8FF',
     },
     {
       code: 'Ae',
       name: 'After Effects',
-      role: 'Motion Graphics, Social Reels & Campaign Teasers',
+      role: 'Motion graphics, social edits, and event recaps',
       accent: '#9999FF',
     },
     {
       code: '3D',
       name: 'Blender',
-      role: 'Experimental 3D Key Visuals & Spatial Assets',
+      role: 'Experimental 3D visuals and spatial graphics',
       accent: '#F5792A',
     },
   ],
 };
 
 const DESIGN_FILTER_CATEGORIES = [
-  { id: 'all', label: 'ALL WORKS' },
-  { id: 'branding-kv', label: 'BRANDING & KV' },
-  { id: 'social', label: 'SOCIAL SYSTEMS' },
-  { id: 'posm-print', label: 'POSM & EDITORIAL' },
-  { id: 'decks-editorial', label: 'SLIDES & HANDBOOKS' },
+  { id: 'all', label: 'All works' },
+  { id: 'branding-kv', label: 'Branding & KV' },
+  { id: 'social', label: 'Social' },
+  { id: 'posm-print', label: 'POSM & Print' },
+  { id: 'decks-editorial', label: 'Decks & Handbooks' },
 ];
 
 const CREATIVE_PROJECTS = [
   {
     id: 'viettel-ai-race-2026',
     number: '01',
-    orgBadge: 'VIETTEL GROUP',
-    title: 'VIETTEL AI RACE 2026',
-    subtitle: 'National AI Competition — Key Visual, Social Suite & Press Deck',
-    client: 'Viettel Group · Employer Branding & Talent Acquisition',
-    role: 'Key Visual · Social Media Design · Press Deck Layout',
+    orgBadge: 'Viettel Group',
+    title: 'Viettel AI Race 2026',
+    subtitle: 'Key Visual, Social Suite & Press Deck',
+    client: 'Viettel Group · Employer Branding',
+    role: 'Key Visual · Social Design · Press Deck',
     year: '2026',
     categories: ['branding-kv', 'social', 'decks-editorial'],
     accent: '#EE0033',
@@ -352,32 +350,32 @@ const CREATIVE_PROJECTS = [
     coverSrc: '/viettel/viettelairace2026-kv.png',
     coverFit: 'cover',
     coverBg: '#120306',
-    coverLabel: 'Viettel AI Race 2026 — Official Campaign Key Visual',
+    coverLabel: 'Viettel AI Race 2026 - Official Campaign Key Visual',
     summary:
-      'High-octane key visual, social suite, and 6-slide press conference deck for Viettel AI Race 2026 ("Together we can change")—mobilizing 2,893 contestants and 1,628 teams across 14 countries around a 780M VND prize pool.',
+      'Campaign key visual, social series, and a 6-slide press briefing deck for Viettel AI Race 2026 ("Together we can change"), built to keep dense competition details clear at a glance.',
     conceptNote:
-      'Built around kinetic race-track perspective, crimson telemetry lighting, and a human-meets-AI gesture motif. Every social format—from performance ads and NVIDIA H200 benefit breakdowns to technical notices and post-preliminary impact recaps—stays instantly legible under dense technical information.',
+      'AI competitions come with plenty of fine print - GPU specs, problem tracks, deadlines, and prize tiers. Using a racing-track perspective and a human-meets-AI motif keeps technical information feeling sharp and energetic instead of reading like a spreadsheet.',
     deliverables: [
       'Campaign Key Visual',
-      'Performance Ads',
-      'Social Info-Graphics',
-      'Impact Recap Card',
-      '6-Slide Press Deck (PDF)',
+      'Social Ads & Posts',
+      'Infographic Cards',
+      'Milestone Recap',
+      '6-Slide Press Deck',
     ],
     palette: ['#EE0033', '#99001F', '#FF4D6D', '#FFFFFF', '#0D0406'],
     chapters: [
       {
         index: '01',
-        title: 'Hero Key Visual & Social Campaign Suite',
+        title: 'Key Visual & Social Campaign Suite',
         description:
-          'Leading with the official widescreen key visual, followed by six digital touchpoints guiding AI engineers from acquisition ads through finalist perks, Q&A channels, and preliminary impact recaps.',
+          'Starting from the widescreen campaign key visual, adapted into six social assets covering registration ads, finalist perks, Q&A channels, and round recaps.',
         layout: 'featured-grid',
         assets: [
           {
             src: '/viettel/viettelairace2026-kv.png',
-            title: 'Official Campaign Key Visual — Together We Can Change',
+            title: 'Official Key Visual - Together We Can Change',
             caption:
-              'Widescreen hero key visual uniting the human-AI touchpoint motif, binary telemetry tunnel, and young AI builders crossing the finish line.',
+              'Widescreen hero visual pairing the human-AI hand motif, binary speed lines, and contestants crossing the finish line.',
             fit: 'cover',
             bg: '#120306',
             span: 'sm:col-span-2',
@@ -385,45 +383,45 @@ const CREATIVE_PROJECTS = [
           },
           {
             src: '/viettel/viettelairace2026-ads_post.jpg',
-            title: 'Acquisition Hero Ad — 780M VND Prize Pool',
+            title: 'Registration Ad - 780M VND Prize Pool',
             caption:
-              'Conversion-focused square ad highlighting NLP, CV, and LLM tracks alongside QR registration and 30/07/2026 deadline.',
+              'Square acquisition visual highlighting the NLP, CV, and LLM tracks alongside the QR code and 30/07/2026 deadline.',
             fit: 'cover',
             bg: '#120306',
             aspect: 'aspect-square',
           },
           {
             src: '/viettel/viettelairace2026-post1.jpg',
-            title: 'Team Benefits — Semi-Finals & Da Nang Finals',
+            title: 'Team Benefits - Semi-Finals & Finals',
             caption:
-              'Dual-column benefit infographic spotlighting dedicated NVIDIA H200 GPU allocation, real Viettel datasets, and fully sponsored Da Nang hackathon travel.',
+              'Two-column breakdown covering NVIDIA H200 GPU access, real Viettel datasets, and sponsored travel for the Da Nang finals.',
             fit: 'cover',
             bg: '#120306',
             aspect: 'aspect-square',
           },
           {
             src: '/viettel/viettelairace2026-post5.jpg',
-            title: 'Journey Recap — From The Start',
+            title: 'Journey Recap - From The Start',
             caption:
-              'Data-driven milestone visual celebrating 2,893 contestants, 1,628 teams, 138 national/international awardees, and 14 participating countries.',
+              'Preliminary milestone card visualizing 2,893 contestants, 1,628 teams, 138 national/international awardees, and 14 countries.',
             fit: 'cover',
             bg: '#120306',
             aspect: 'aspect-square',
           },
           {
             src: '/viettel/viettelairace2026-post4.jpg',
-            title: 'Weekly Top-1 Milestone Reward Card',
+            title: 'Weekly Top-1 Reward Announcement',
             caption:
-              'Bold 3D extruded Vietnamese display typography energizing mid-round leaderboard momentum during Week 02 & Week 03.',
+              'Bold 3D display lettering spotlighting weekly leaderboard prizes for Week 02 and Week 03 of the preliminary round.',
             fit: 'cover',
             bg: '#120306',
             aspect: 'aspect-square',
           },
           {
             src: '/viettel/viettelairace2026-post3.jpg',
-            title: 'Official Q&A & Community Channels',
+            title: 'Official Q&A & Support Channels',
             caption:
-              'Widescreen directional card routing contestants cleanly across the Competition Forum, Facebook Group, and Viettel Careers Fanpage.',
+              'Widescreen guide directing contestants to the Competition Forum, Facebook Group, and Viettel Careers Fanpage.',
             fit: 'cover',
             bg: '#120306',
             span: 'sm:col-span-2',
@@ -431,9 +429,9 @@ const CREATIVE_PROJECTS = [
           },
           {
             src: '/viettel/viettelairace2026-post2.jpg',
-            title: 'Official Competition Integrity Notice',
+            title: 'Competition Rules Notice',
             caption:
-              'High-contrast clean white modal card framed by the signature human-robot visual motif for rapid formal announcements.',
+              'Clean white announcement card framed by the campaign key visual for quick, readable rule clarifications.',
             fit: 'cover',
             bg: '#120306',
             span: 'sm:col-span-2',
@@ -443,51 +441,51 @@ const CREATIVE_PROJECTS = [
       },
       {
         index: '02',
-        title: 'Press Conference Presentation Deck (6 Slides)',
+        title: 'Press Conference Deck (6 Slides)',
         description:
-          'Interactive multi-slide deck crafted for media briefings and launch announcements—open the built-in Slide Studio or jump straight to any section below.',
+          'Widescreen slide deck created for media briefings. Open the view-only reader or jump straight to a slide below.',
         layout: 'single',
         assets: [
           {
             type: 'pdf',
-            docKind: 'PRESS SLIDE DECK',
+            docKind: 'Press Slide Deck',
             pageCount: 6,
             src: '/viettel/viettelairace2026-slides_show_hopbao.pdf',
-            title: 'Viettel AI Race 2026 — Official Press Conference Deck',
+            title: 'Viettel AI Race 2026 - Press Conference Deck',
             caption:
-              '6-slide widescreen presentation covering global eligibility, 3 flagship AI problem tracks (3D BTS Digital Twin, Medical AI Reasoning, LLM GPU Optimization), timeline, and 780M VND prize tiers.',
+              '6-slide overview covering global eligibility, the 3 AI problem tracks (3D BTS Digital Twin, Medical AI Reasoning, LLM Serving Optimization), timeline, and prize structure.',
             span: 'sm:col-span-2',
             aspect: 'aspect-[16/9]',
             bookmarks: [
               {
                 page: 1,
-                label: 'Cover KV',
-                note: 'Viettel AI Race 2026 — Together we can change opening title slide.',
+                label: 'Cover Slide',
+                note: 'Opening title slide with the Viettel AI Race 2026 key visual.',
               },
               {
                 page: 2,
                 label: 'Eligibility',
-                note: 'Open globally to Individuals, Research Groups, and Organizations.',
+                note: 'Open globally to individuals, research groups, and organizations.',
               },
               {
                 page: 3,
                 label: '3 AI Tracks',
-                note: '01 3D BTS Digital Twin · 02 Medical Knowledge AI · 03 LLM Infrastructure Optimization.',
+                note: '01 3D BTS Digital Twin · 02 Medical Knowledge AI · 03 LLM Optimization.',
               },
               {
                 page: 4,
                 label: 'Timeline',
-                note: 'Full milestone roadmap from Registration (26/06) to Award Gala (11/09).',
+                note: 'Key dates from registration (26/06) to the award ceremony (11/09).',
               },
               {
                 page: 5,
-                label: '780M Prizes',
-                note: '3 First Prizes (200M VND each) & 9 Consolation Prizes (20M VND each).',
+                label: 'Prize Tiers',
+                note: '780M VND total: 3 First Prizes (200M VND) and 9 Consolation Prizes (20M VND).',
               },
               {
                 page: 6,
-                label: 'Register & QR',
-                note: '2-step team registration guide with scannable QR to competition.viettel.vn.',
+                label: 'How to Register',
+                note: 'Two-step registration guide with QR link to competition.viettel.vn.',
               },
             ],
           },
@@ -498,11 +496,11 @@ const CREATIVE_PROJECTS = [
   {
     id: 'viettel-talent-ecosystem',
     number: '02',
-    orgBadge: 'VIETTEL GROUP',
-    title: 'VIETTEL TALENT 2026',
-    subtitle: 'Innovate at the Core — Key Visual, 30-Page Handbook & VFC Deck',
-    client: 'Viettel Group · Viettel Talent 2026 (VDT & VFC)',
-    role: 'Campaign Key Visual · Editorial Publication · Stage Presentation',
+    orgBadge: 'Viettel Group',
+    title: 'Viettel Talent 2026',
+    subtitle: 'Launch KV, 30-Page Handbook, Stage Slides & Films',
+    client: 'Viettel Group · VDT & VFC Programs',
+    role: 'Key Visual · Editorial Layout · Stage Slides · Video',
     year: '2026',
     categories: ['branding-kv', 'posm-print', 'decks-editorial'],
     accent: '#E11D48',
@@ -510,31 +508,31 @@ const CREATIVE_PROJECTS = [
     coverSrc: '/viettel/vietteltalent2026-kv.jpg',
     coverFit: 'cover',
     coverBg: '#FFFFFF',
-    coverLabel: 'Viettel Talent 2026 — Innovate at the Core Key Visual',
+    coverLabel: 'Viettel Talent 2026 - Innovate at the Core Key Visual',
     summary:
-      'Unified brand visuals, long-form editorial publication, and executive stage presentation for Viettel’s flagship talent ecosystem—spanning the launch key visual, a 30-page Official Handbook, and the VFC Closing Ceremony LED deck.',
+      'Visual assets bringing Viettel Digital Talent and Viettel Future Changemakers under one ecosystem - from the launch key visual and a 30-page handbook to closing ceremony slides and event films.',
     conceptNote:
-      'Anchored by concentric orbital geometry ("Innovate at the core") connecting Viettel Digital Talent and Viettel Future Changemakers under one ecosystem. Clean white-and-crimson corporate grids elevate dense curricula, global speaker rosters (Google, Amazon, Microsoft, Adobe), and multi-year impact data (~21,000 VDT applications).',
+      'Two talent pathways, one consistent look ("Innovate at the core"). Clean crimson-and-white layouts keep 30 pages of training syllabi, speaker lineups, and multi-year initiative tables easy to scan without feeling heavy.',
     deliverables: [
-      'Ecosystem Key Visual',
-      '30-Page Editorial Handbook',
-      'Closing Ceremony LED Slides',
-      'Infographic & Data Tables',
+      'Launch Key Visual',
+      '30-Page Handbook',
+      'Closing Stage Slides',
+      'Event Films',
     ],
     palette: ['#EE0033', '#E11D48', '#1F2937', '#F3F4F6', '#FFFFFF'],
     chapters: [
       {
         index: '01',
-        title: 'Campaign Key Visual — Innovate at the Core',
+        title: 'Launch Key Visual - Innovate at the Core',
         description:
-          'Widescreen recruitment key visual uniting Viettel Digital Talent (VDT) and Viettel Future Changemakers (VFC) around a clean concentric tech orbit.',
+          'Widescreen visual connecting Viettel Digital Talent (VDT) and Viettel Future Changemakers (VFC) around a clean orbital layout.',
         layout: 'single',
         assets: [
           {
             src: '/viettel/vietteltalent2026-kv.jpg',
-            title: 'Viettel Talent 2026 — Official Launch Key Visual',
+            title: 'Viettel Talent 2026 - Launch Key Visual',
             caption:
-              'One ecosystem, two talent pathways: spotlighting real alumni portraits, domain badges, QR application trigger, and the 15.03.2026 deadline.',
+              'Unites both talent pathways with alumni portraits, domain icons, QR code, and the 15.03.2026 application deadline.',
             fit: 'cover',
             bg: '#FFFFFF',
             span: 'sm:col-span-2',
@@ -544,71 +542,71 @@ const CREATIVE_PROJECTS = [
       },
       {
         index: '02',
-        title: 'Flagship Publication — Viettel Talent 2026 Handbook (30 Pages)',
+        title: 'Official Program Handbook (30 Pages)',
         description:
-          'Complete multi-section editorial guidebook uniting Viettel Digital Talent (VDT) and Viettel Future Changemakers (VFC). Use the quick-jump bookmarks to inspect key spreads instantly.',
+          'Full multi-section handbook introducing both VDT and VFC. Use the bookmarks below to skip straight to specific chapters.',
         layout: 'single',
         assets: [
           {
             type: 'pdf',
-            docKind: 'OFFICIAL HANDBOOK',
+            docKind: 'Program Handbook',
             pageCount: 30,
             src: '/viettel/vietteltalent-handbook.pdf',
-            title: 'Viettel Talent 2026 — Official Program Handbook',
+            title: 'Viettel Talent 2026 - Official Program Handbook',
             caption:
-              '30-page comprehensive publication covering executive vision, 8 deep-tech tracks (VDT), 3 management tracks (VFC), global speaker rosters, 5 years of awarded tech initiatives, and alumni stories.',
+              '30-page publication covering leadership messages, 8 VDT technology tracks, 3 VFC management tracks, speaker rosters, 2021-2025 tech initiatives, and alumni stories.',
             span: 'sm:col-span-2',
             aspect: 'aspect-[16/10]',
             bookmarks: [
               {
                 page: 1,
                 label: 'Cover & Intro',
-                note: 'Dual-pathway ecosystem map introducing VDT & VFC.',
+                note: 'Overview of the dual-pathway Viettel Talent 2026 ecosystem.',
               },
               {
                 page: 4,
                 label: "Chairman's Note",
-                note: 'Leadership vision statement from Chairman & CEO Lt. Gen. Tào Đức Thắng.',
+                note: 'Message from Viettel Chairman & CEO Lt. Gen. Tao Duc Thang.',
               },
               {
                 page: 6,
                 label: 'Digital Talent',
-                note: 'Section 1 opener & overview of 8 core deep-tech training domains.',
+                note: 'Section 1 introduction covering 8 core technology domains.',
               },
               {
                 page: 9,
-                label: 'Tech Syllabus',
-                note: '1,000+ training hours curriculum matrix across AI, Cloud, 5G, Semiconductor & Aerospace.',
+                label: 'VDT Syllabus',
+                note: 'Training curriculum matrix across AI, Cloud, 5G, Semiconductor, and Aerospace.',
               },
               {
                 page: 11,
-                label: 'Global Speakers',
-                note: 'International professors & senior engineers from Texas, Warwick, Google & TikTok.',
+                label: 'VDT Speakers',
+                note: 'Guest professors and engineers from international universities and tech firms.',
               },
               {
                 page: 14,
-                label: 'VDT Initiatives',
-                note: '5-year archive (2021–2025) of breakthrough student technology initiatives.',
+                label: 'Tech Initiatives',
+                note: '2021-2025 archive of awarded VDT student projects.',
               },
               {
                 page: 20,
-                label: 'VDT Impact',
-                note: '~21,000 applications, 19+ countries, ~2,000 trained talents & alumni stories.',
+                label: 'VDT Highlights',
+                note: '~21,000 applications across 6 years, 19+ countries, and ~2,000 trained students.',
               },
               {
                 page: 21,
                 label: 'Changemakers',
-                note: 'Section 2: Viettel Future Changemakers (VFC) management trainee journey.',
+                note: 'Section 2 introduction to the VFC management trainee track.',
               },
               {
                 page: 26,
                 label: 'VFC Mentors',
-                note: 'Product & strategy leaders from Viettel, Amazon, Adobe & Microsoft.',
+                note: 'Product and strategy speakers from Viettel, Amazon, Adobe, and Microsoft.',
               },
               {
                 page: 29,
-                label: 'Results & Outro',
-                note: '~6,000 VFC applications, 70+ trainees & closing brand manifesto.',
+                label: 'VFC Results',
+                note: '~6,000 applications over 3 years, 70+ trainees, and closing page.',
               },
             ],
           },
@@ -616,36 +614,36 @@ const CREATIVE_PROJECTS = [
       },
       {
         index: '03',
-        title: 'Event Presentation — VFC Closing Ceremony Deck (3 Slides)',
+        title: 'VFC 2024 Closing Ceremony Slides (3 Slides)',
         description:
-          'Widescreen stage & LED presentation visuals designed for the Viettel Future Changemakers Closing Ceremony ("Shape the Future — Dẫn lối tương lai").',
+          'Widescreen stage slides designed for the Viettel Future Changemakers Closing Ceremony ("Shape the Future").',
         layout: 'single',
         assets: [
           {
             type: 'pdf',
-            docKind: 'STAGE SLIDE DECK',
+            docKind: 'Stage Slide Deck',
             pageCount: 3,
             src: '/viettel/begiangvfc2024-slides_show.pdf',
-            title: 'Viettel Future Changemakers — Closing Ceremony LED Slides',
+            title: 'Viettel Future Changemakers - Closing Ceremony Slides',
             caption:
-              '3-slide high-impact visual deck pairing sliced portrait framing, typographic vision clouds, and flagship business KPI callouts (TV360, Virtual Assistant, Viettel Money).',
+              '3-slide LED visual deck pairing sliced trainee portraits, a typographic collage, and product metrics across TV360, Virtual Assistant, and Viettel Money.',
             span: 'sm:col-span-2',
             aspect: 'aspect-[16/9]',
             bookmarks: [
               {
                 page: 1,
-                label: 'Closing Hero',
-                note: 'Shape the Future title lockup with 6-panel sliced trainee portrait strip.',
+                label: 'Opening Visual',
+                note: 'Shape the Future title lockup paired with a 6-panel trainee portrait strip.',
               },
               {
                 page: 2,
-                label: 'Vision Collage',
-                note: 'Kinetic typographic word-cloud celebrating national digital transformation projects.',
+                label: 'Word Collage',
+                note: 'Typographic backdrop highlighting Viettel digital transformation themes.',
               },
               {
                 page: 3,
-                label: 'Impact Metrics',
-                note: 'TV360 (400K users/mo), AI Virtual Assistant (4M interactions), Viettel Money (>100B VND).',
+                label: 'Product Metrics',
+                note: 'Key figures across TV360 (400K users/mo), Virtual Assistant (4M interactions), and Viettel Money.',
               },
             ],
           },
@@ -655,44 +653,40 @@ const CREATIVE_PROJECTS = [
         index: '04',
         title: 'Event Films & Stage Screenings',
         description:
-          'Official video storytelling produced for Viettel Talent & Viettel Future Changemakers—spanning full end-to-end event recap production and Phase 1 Closing Ceremony stage screening direction.',
+          'Two films produced for Viettel Future Changemakers and Viettel Talent - one handled 100% solo, and one led on script and post-production direction.',
         layout: 'bento',
         assets: [
           {
             type: 'video',
             id: 'vfc-2024-changemakers-recap',
-            orgBadge: 'VIETTEL GROUP',
+            orgBadge: 'Viettel Group',
             program: 'Viettel Future Changemakers 2024',
-            ownershipBadge: '100% FULL OWNERSHIP',
-            role: 'Directing · Editing · Motion · Color & Sound',
+            ownershipBadge: '100% ownership',
+            role: 'Full production & editing',
             year: '2024',
             orientation: 'landscape',
             url: 'https://youtu.be/MNxHJ_w-h0g?si=8FPaYPopqhGlsa6B',
-            title: 'Changemakers Competition — Official Event Recap',
+            title: 'Changemakers Competition Recap',
             caption:
-              'High-energy event recap capturing the competitive intensity, collaboration, and defining moments of Changemakers Competition (VFC 2024)—owned 100% end-to-end from storyline and pacing to editing and final delivery.',
-            deliverables: ['100% Ownership', 'Event Recap', 'Editing & Motion'],
+              'Event recap for Changemakers Competition (VFC 2024), handled 100% end-to-end from pacing and story cut to final edit.',
+            deliverables: ['100% ownership', 'Event recap', 'Editing'],
             accent: '#EE0033',
             accentSecondary: '#FDA4AF',
           },
           {
             type: 'video',
             id: 'viettel-talent-2026-phase1-closing',
-            orgBadge: 'VIETTEL GROUP',
+            orgBadge: 'Viettel Group',
             program: 'Viettel Talent 2026 · Phase 1 Closing',
-            ownershipBadge: 'SCRIPT & POST-PROD DIRECTION',
-            role: 'Scriptwriting · Post-Production Direction',
+            ownershipBadge: 'Script & post-prod direction',
+            role: 'Scriptwriting & post-production direction',
             year: '2026',
             orientation: 'landscape',
             url: 'https://youtu.be/NzCFq5sJGWA',
-            title: 'Viettel Talent 2026 — Phase 1 Closing Ceremony Film',
+            title: 'Viettel Talent 2026 - Phase 1 Closing Film',
             caption:
-              'Stage screening film premiered at the Viettel Talent 2026 Phase 1 Closing Ceremony—authored the narrative script, emotional pacing, and post-production direction for the editing pipeline.',
-            deliverables: [
-              'Scriptwriting',
-              'Post-Prod Direction',
-              'Stage Screening',
-            ],
+              'Screening video shown at the Viettel Talent 2026 Phase 1 Closing Ceremony. Wrote the script and guided post-production direction.',
+            deliverables: ['Scriptwriting', 'Post-prod direction', 'Stage film'],
             accent: '#E11D48',
             accentSecondary: '#F4EF81',
           },
@@ -703,11 +697,11 @@ const CREATIVE_PROJECTS = [
   {
     id: 'bullseye-in-s19ht',
     number: '03',
-    orgBadge: 'FTU FORUM',
-    title: 'BULLSEYE IN S19HT',
+    orgBadge: 'FTU Forum',
+    title: 'Bullseye in S19HT',
     subtitle: 'FTU Forum Gen 19 Recruitment Campaign',
     client: 'Foreign Trade University Student Forum',
-    role: 'Key Visual · Brand Identity · Illustration · POSM',
+    role: 'Key Visual · Illustration · Merch & POSM',
     year: '2024',
     categories: ['branding-kv', 'posm-print', 'social'],
     accent: '#E71024',
@@ -715,32 +709,32 @@ const CREATIVE_PROJECTS = [
     coverSrc: '/forum/bullseye-kv-back.jpg',
     coverFit: 'cover',
     coverBg: '#09090D',
-    coverLabel: 'Bullseye in S19HT — Final Recruitment Key Visual Cover',
+    coverLabel: 'Bullseye in S19HT - Final Recruitment Key Visual',
     summary:
-      'High-energy mecha-meets-darts visual identity for the 19th generation recruitment of FTU Forum—translating "Bullseye" and "Triple 19" into custom hero illustration, typography, merch, and social rollout.',
+      'A mecha-meets-darts identity for FTU Forum Gen 19 recruitment, blending "Bullseye" and "Triple 19" into custom illustration, print merch, and social rollouts.',
     conceptNote:
-      'Rooted in childhood nostalgia turned into bold club identity: an RX-78 Gundam-inspired mascot launches a missile-stylized dart that shatters the dartboard—symbolizing breakthrough determination and the relentless energy of a new generation.',
+      'Basically a childhood anime daydream turned into a real club campaign. The mascot nods to the 1979 Gundam RX-78, the title type takes cues from Super Sentai Gaoranger, and the dart shatters the board to capture bold new-generation energy.',
     deliverables: [
       'Mecha Key Visual',
-      'Custom Gaoranger Type',
+      'Custom Wordmark',
       'Tri-Fold Flyer',
-      'Sticker Pack & Keychains',
-      'Social Campaign & Booth',
+      'Stickers & Keychains',
+      'Social & Booth Assets',
     ],
     palette: ['#E71024', '#EEBA4C', '#F4EF81', '#1D3557', '#0A0B0E'],
     chapters: [
       {
         index: '01',
-        title: 'Final Key Visuals & Craft Anatomy',
+        title: 'Final Key Visuals & Craft Breakdown',
         description:
-          'Complete campaign key visuals paired with every vector-illustrated component crafted from scratch—balancing Super Sentai typographic punch with dynamic mecha storytelling.',
+          'Completed campaign visuals alongside the individual vector parts built from scratch in Illustrator.',
         layout: 'featured-grid',
         assets: [
           {
             src: '/forum/bullseye-kv-back.jpg',
-            title: 'Widescreen Recruitment Key Visual Cover',
+            title: 'Widescreen Recruitment Cover',
             caption:
-              'Final campaign banner uniting the RX-78 mecha hero, shattered dartboard, and 4-stage recruitment timeline.',
+              'Full banner pairing the mecha mascot, shattered dartboard, and four-stage recruitment timeline.',
             fit: 'cover',
             bg: '#08080C',
             span: 'sm:col-span-2',
@@ -750,7 +744,7 @@ const CREATIVE_PROJECTS = [
             src: '/forum/bullseye-kv-avt.jpg',
             title: 'Square Key Visual & Event Avatar',
             caption:
-              'High-impact square hero lockup engineered for Facebook/Instagram announcements and mobile event feeds.',
+              'Compact square lockup tailored for social announcements and event profile thumbnails.',
             fit: 'cover',
             bg: '#08080C',
             aspect: 'aspect-square',
@@ -759,7 +753,7 @@ const CREATIVE_PROJECTS = [
             src: '/forum/bullseye-kv-text.png',
             title: 'Custom Event Wordmark',
             caption:
-              'Inspired by Super Sentai Gaoranger lettering with a stylized dart replacing the apostrophe in a red-orange-yellow palette.',
+              'Lettering inspired by Super Sentai Gaoranger, swapping the apostrophe for a stylized dart.',
             fit: 'contain',
             bg: '#08080C',
             aspect: 'aspect-square',
@@ -768,25 +762,25 @@ const CREATIVE_PROJECTS = [
             src: '/forum/bullseye-kv-nhanvat.png',
             title: 'Mecha Mascot Character',
             caption:
-              'Inspired by the classic 1979 Gundam RX-78, customized with subtle FTU Forum emblem cues.',
+              'Inspired by the classic 1979 Gundam RX-78 with subtle FTU Forum club details worked into the armor.',
             fit: 'contain',
             bg: '#0A0A0F',
             aspect: 'aspect-[4/5]',
           },
           {
             src: '/forum/bullseye-kv-robothead.png',
-            title: 'Vector Mecha Head Emblem',
+            title: 'Mecha Head Badge',
             caption:
-              'Clean geometric badge version engineered to scale down crisply on stickers, avatars, and merch.',
+              'Simplified geometric emblem built to stay crisp at small sizes on stickers and merch.',
             fit: 'contain',
             bg: '#101218',
             aspect: 'aspect-[4/5]',
           },
           {
             src: '/forum/bullseye-kv-phitieu.png',
-            title: 'Missile-Inspired Dart',
+            title: 'Missile-Style Dart',
             caption:
-              'Motion-blurred projectile blending dart geometry with mecha weaponry to drive visual velocity.',
+              'A dart with subtle Gundam missile cues, rendered with motion blur to add speed to the layout.',
             fit: 'contain',
             bg: '#0A0A0F',
             aspect: 'aspect-[16/10]',
@@ -795,7 +789,7 @@ const CREATIVE_PROJECTS = [
             src: '/forum/bullseye-kv-dartboard.png',
             title: 'Shattered Dartboard',
             caption:
-              'Fractured target board symbolizing breakthrough ambition and shattering personal limits.',
+              'Fractured target board symbolizing breakthrough spirit and pushing past comfort zones.',
             fit: 'cover',
             bg: '#08080C',
             aspect: 'aspect-[16/10]',
@@ -804,16 +798,16 @@ const CREATIVE_PROJECTS = [
       },
       {
         index: '02',
-        title: 'Print POSM & Tactile Merch',
+        title: 'Print POSM & Merch',
         description:
-          'Extending the digital visual system into physical touchpoints that prospective students could hold, collect, and take home from campus booths.',
+          'Bringing the digital visuals onto physical items students could actually pick up and keep at campus booths.',
         layout: 'bento',
         assets: [
           {
             src: '/forum/bullseye-flyer.png',
             title: 'Tri-Fold Recruitment Flyer',
             caption:
-              'Structured editorial timeline of club activities, 4 department profiles, and recruitment milestones.',
+              'Folded print guide covering annual club activities, four department intros, and key interview dates.',
             fit: 'contain',
             bg: '#09090D',
             span: 'sm:col-span-2',
@@ -821,18 +815,18 @@ const CREATIVE_PROJECTS = [
           },
           {
             src: '/forum/bullseye-sticker.png',
-            title: 'Streetwear Sticker Pack',
+            title: 'Die-Cut Sticker Pack',
             caption:
-              'Die-cut mecha head and wordmark decals packaged in matte zip-lock sleeves.',
+              'Mecha emblem and wordmark decals packaged in matte zip-lock sleeves.',
             fit: 'contain',
             bg: '#09090D',
             aspect: 'aspect-[4/5]',
           },
           {
             src: '/forum/bullseye-keychain.png',
-            title: 'Custom Acrylic Keychains',
+            title: 'Acrylic Dart Keychains',
             caption:
-              'Dual-colorway missile-dart charms (Solar Orange & Crimson) for booth giveaway rewards.',
+              'Two colorways (orange and crimson) made as booth giveaway charms.',
             fit: 'contain',
             bg: '#121318',
             aspect: 'aspect-[4/5]',
@@ -841,16 +835,16 @@ const CREATIVE_PROJECTS = [
       },
       {
         index: '03',
-        title: 'Social Rollout & On-Ground Activation',
+        title: 'Social Rollout & Campus Booth',
         description:
-          'Cohesive visual translation across Instagram announcements, application reminders, and live campus recruitment booth experiences.',
+          'How the identity played out across Instagram posts, deadline reminders, and the real-life recruitment booth.',
         layout: 'single',
         assets: [
           {
             src: '/forum/bullseye-socialpost.png',
-            title: 'Social Media & Campus Booth Showcase',
+            title: 'Social Media & On-Ground Highlights',
             caption:
-              'Integrated feed posts, interview logistics cards, deadline reminders, and real-world booth photobooth & flyer activations.',
+              'Instagram feed visuals, interview schedule cards, application reminders, and booth snapshots on campus.',
             fit: 'contain',
             bg: '#060609',
             span: 'sm:col-span-2',
@@ -864,10 +858,10 @@ const CREATIVE_PROJECTS = [
     id: 'nhts-ftu-2025',
     number: '04',
     orgBadge: 'FTU',
-    title: 'NGÀY HỘI TUYỂN SINH FTU 2025',
-    subtitle: 'Con Đường Ra Biển Lớn — Voyage to the Open Sea',
+    title: 'FTU Admissions Day 2025',
+    subtitle: 'Voyage to the Open Sea - Full Event Identity',
     client: 'Foreign Trade University · Admissions Counseling Day',
-    role: 'Solo Key Visual · Event Branding · Editorial Layout · POSM',
+    role: 'Solo Key Visual · Event Branding · Handbook · POSM',
     year: '2025',
     categories: ['branding-kv', 'posm-print'],
     accent: '#38BDF8',
@@ -875,15 +869,15 @@ const CREATIVE_PROJECTS = [
     coverSrc: '/forum/nhts2025-kv-back.jpg',
     coverFit: 'cover',
     coverBg: '#080B12',
-    coverLabel: 'Ngày Hội Tuyển Sinh FTU 2025 — Final Key Visual Cover',
+    coverLabel: 'FTU Admissions Day 2025 - Final Key Visual Cover',
     summary:
-      "Full event visual identity for FTU's largest annual admissions day—centered on a container ship sailing toward global horizons, spanning stage backdrops, a multi-page admissions handbook, signage, and merch.",
+      'My first solo large-scale key visual for FTU Admissions Counseling Day 2025 - centered on a container ship setting sail across backdrops, a print handbook, stationery, and event merch.',
     conceptNote:
-      'A personal milestone: my first large-scale solo key visual system. The container ship embodies FTU’s spirit of global integration, with each colorful cargo block representing the diversity of majors and FTU’s core values—Inclusion, Diversity, Integrity, Innovation, Excellence, and Resilience.',
+      'A personal milestone (and a few late nights that were worth it). The container ship reflects FTU’s international spirit, with colorful containers representing the diversity of majors and core values. Gotham Black type keeps everything steady and clear from afar.',
     deliverables: [
-      'Key Visual Illustration',
-      'Admissions Handbook Layout',
-      'Backdrop & Hanging Banner',
+      'Solo Key Visual',
+      'Admissions Handbook',
+      'Backdrop & Banners',
       'Street Flags & Gift Bags',
       'Stationery & Avatar Frame',
     ],
@@ -891,16 +885,16 @@ const CREATIVE_PROJECTS = [
     chapters: [
       {
         index: '01',
-        title: 'Final Key Visuals & Architecture',
+        title: 'Key Visual & Core Elements',
         description:
-          'Bold Gotham Black typography wrapped in shimmering crystal rings paired with a custom-illustrated ocean vessel cutting across open waters.',
+          'Bold Gotham Black lettering paired with shimmering rings and a custom vector container ship cutting through open waters.',
         layout: 'featured-grid',
         assets: [
           {
             src: '/forum/nhts2025-kv-back.jpg',
-            title: 'Widescreen Event Key Visual Cover',
+            title: 'Widescreen Event Key Visual',
             caption:
-              'Final panoramic key visual uniting the crimson container ship, cable-stayed bridge horizon, and 30/03/2025 event lockup.',
+              'Full event banner combining the crimson container ship, bridge skyline, and 30/03/2025 schedule lockup.',
             fit: 'cover',
             bg: '#080B12',
             span: 'sm:col-span-2',
@@ -910,43 +904,43 @@ const CREATIVE_PROJECTS = [
             src: '/forum/nhts2025-kv-avt.jpg',
             title: 'Square Key Visual & Event Avatar',
             caption:
-              'Centered square key visual framed with official FTU crests for social announcements and event profile launches.',
+              'Centered square crop with official FTU crests for event announcements and social profiles.',
             fit: 'cover',
             bg: '#080B12',
             aspect: 'aspect-square',
           },
           {
             src: '/forum/nhts2025-kv-text.png',
-            title: '3D Crystal Ring Typography',
+            title: '3D Title Typography',
             caption:
-              'Gotham Black title lockup energized with coral-to-orange gradients and iridescent semi-circular rings.',
+              'Gotham Black title lockup accented with coral-to-orange gradients and iridescent semi-circular rings.',
             fit: 'contain',
             bg: '#080B12',
             aspect: 'aspect-square',
           },
           {
             src: '/forum/nhts2025-kv-ship.png',
-            title: 'Hero Container Ship Illustration',
+            title: 'Container Ship Illustration',
             caption:
-              'Vector-illustrated crimson hull carrying multi-colored containers symbolizing FTU’s diverse academic faculties.',
+              'Vector-illustrated hull stacked with multi-colored cargo blocks representing FTU’s diverse majors.',
             fit: 'contain',
             bg: '#080B12',
             aspect: 'aspect-[16/10]',
           },
           {
             src: '/forum/nhts2025-backdrop.png',
-            title: 'L-Shaped Main Check-In Backdrop',
+            title: 'L-Shaped Check-In Backdrop',
             caption:
-              'Spatial wrap separating the hero vessel illustration from schedule logistics for crisp campus wayfinding and photo moments.',
+              'Two-wall photo backdrop separating the ship artwork from check-in times so photos stay clean and readable.',
             fit: 'contain',
             bg: '#080B12',
             aspect: 'aspect-[16/10]',
           },
           {
             src: '/forum/nhts2025-laptop.png',
-            title: 'Digital Key Visual Showcase',
+            title: 'Digital Widescreen Adaptation',
             caption:
-              'High-contrast widescreen adaptation for online admissions portals, livestream backdrops, and web banners.',
+              'Clean screen format used across online registration portals and event previews.',
             fit: 'contain',
             bg: '#080B12',
             span: 'sm:col-span-2',
@@ -956,16 +950,16 @@ const CREATIVE_PROJECTS = [
       },
       {
         index: '02',
-        title: 'Editorial Publication — Cẩm Nang Tuyển Sinh 2025',
+        title: 'Admissions Handbook 2025 (Print Layout)',
         description:
-          'Complete print cover design and multi-column interior layout for FTU’s official undergraduate admissions guidebook.',
+          'Cover design and interior editorial spreads for FTU’s printed undergraduate admissions guidebook.',
         layout: 'trio',
         assets: [
           {
             src: '/forum/nhts2025-brochure_front.png',
             title: 'Handbook Front Cover',
             caption:
-              'Clean institutional header framing the hero ship illustration with crisp typographic hierarchy.',
+              'Institutional header framing the ship illustration with clear print typography.',
             fit: 'contain',
             bg: '#090B11',
             aspect: 'aspect-[4/5]',
@@ -974,7 +968,7 @@ const CREATIVE_PROJECTS = [
             src: '/forum/nhts2025-brochure_back.png',
             title: 'Handbook Back Cover',
             caption:
-              'Continuous sky-and-bridge horizon artwork with editorial credits and playful FTU signature mark.',
+              'Continuation of the bridge horizon paired with editorial credits and a playful FTU mark.',
             fit: 'contain',
             bg: '#090B11',
             aspect: 'aspect-[4/5]',
@@ -983,7 +977,7 @@ const CREATIVE_PROJECTS = [
             src: '/forum/nhts2025-brochure_open.png',
             title: 'Interior Editorial Spread',
             caption:
-              'Balanced 2-column typography, aerial campus photography, and clean blue section bars for effortless reading.',
+              'Two-column reading grid with campus aerial photography and blue section dividers.',
             fit: 'contain',
             bg: '#090B11',
             span: 'sm:col-span-2',
@@ -993,16 +987,16 @@ const CREATIVE_PROJECTS = [
       },
       {
         index: '03',
-        title: 'Event Space, Signage & Merch Ecosystem',
+        title: 'Event Space, Signage & Merch',
         description:
-          'End-to-end brand rollout across physical campus structures, take-home bags, custom event stationery, and social avatar activations.',
+          'Extending the visual system across campus structures, gift bags, stationery, and social avatar frames.',
         layout: 'bento',
         assets: [
           {
             src: '/forum/nhts2025-stationeryset.png',
-            title: 'Complete POSM & Stationery Flatlay',
+            title: 'POSM & Stationery Flatlay',
             caption:
-              'Isometric campus map, stamp cards, admissions handbook, event flyer, custom NHTS packing tape, and mascot keychain.',
+              'Campus map, stamp cards, printed handbook, event flyer, custom NHTS tape, and mascot keychain.',
             fit: 'cover',
             bg: '#E5E7EB',
             span: 'sm:col-span-2',
@@ -1010,45 +1004,45 @@ const CREATIVE_PROJECTS = [
           },
           {
             src: '/forum/nhts2025-banner.png',
-            title: 'Suspended Overhead Venue Banner',
+            title: 'Overhead Venue Banner',
             caption:
-              'Wide panoramic layout balancing vessel motion, event schedule, and sponsor recognition.',
+              'Panoramic hanging banner balancing artwork, event hours, and partner logos.',
             fit: 'contain',
             bg: '#090B11',
             aspect: 'aspect-[16/10]',
           },
           {
             src: '/forum/nhts2025-flagbanner.png',
-            title: 'Double-Sided Street Pole Flags',
+            title: 'Street Pole Flags',
             caption:
-              'Student ambassador vertical banners highlighting FTU values: Integrity, Resilience, Innovation, Excellence.',
+              'Double-sided vertical flags highlighting FTU values: Integrity, Resilience, Innovation, and Excellence.',
             fit: 'contain',
             bg: '#090B11',
             aspect: 'aspect-[16/10]',
           },
           {
             src: '/forum/nhts2025-bag_front.png',
-            title: 'Event Paper Gift Bag — Front',
+            title: 'Paper Gift Bag - Front',
             caption:
-              'Full-bleed key visual adaptation tailored around rope handles.',
+              'Key visual layout adapted neatly around the bag handles.',
             fit: 'contain',
             bg: '#090B11',
             aspect: 'aspect-[4/5]',
           },
           {
             src: '/forum/nhts2025-bag_back.png',
-            title: 'Event Paper Gift Bag — Back',
+            title: 'Paper Gift Bag - Back',
             caption:
-              'Clean horizon continuation anchored by official Foreign Trade University institutional branding.',
+              'Clean horizon artwork anchored by the Foreign Trade University logo.',
             fit: 'contain',
             bg: '#090B11',
             aspect: 'aspect-[4/5]',
           },
           {
             src: '/forum/nhts2025-avatarframe.png',
-            title: 'Community Avatar Frame Activation',
+            title: 'Event Avatar Frame',
             caption:
-              'Iridescent geometric frame system driving pre-event social buzz among organizing crew and volunteers.',
+              'Iridescent geometric frame used by organizers and volunteers ahead of event day.',
             fit: 'cover',
             bg: '#0A0A0D',
             span: 'sm:col-span-2',
@@ -1062,11 +1056,11 @@ const CREATIVE_PROJECTS = [
     id: 'ftu-admissions-social',
     number: '05',
     orgBadge: 'FTU',
-    title: 'FTU 2025 ADMISSIONS SYSTEM',
-    subtitle: 'Official Brand Visuals & Social Media Suite',
-    client: 'Foreign Trade University · Admissions Communications',
-    role: 'Visual System · Social Media Design · Brand Typography',
-    year: '2024–2025',
+    title: 'FTU Admissions Social Suite',
+    subtitle: 'Brand Visuals & 2024-2025 Enrollment Posts',
+    client: 'Foreign Trade University · Admissions',
+    role: 'Visual System · Social Media · Brand Type',
+    year: '2024-2025',
     categories: ['social', 'branding-kv'],
     accent: '#EF4444',
     accentSecondary: '#FCA5A5',
@@ -1075,39 +1069,39 @@ const CREATIVE_PROJECTS = [
     coverBg: '#160707',
     coverLabel: 'FTU Crimson Billboard Expression & Social Suite',
     summary:
-      "A cohesive suite of social announcements, countdowns, webinar cards, and expressive brand visuals crafted for FTU's 2024–2025 enrollment cycle—balancing institutional clarity with unmistakable FTU red energy.",
+      'Brand visuals and social posts for FTU’s 2024-2025 enrollment season - moving comfortably between formal announcements and upbeat freshman community content.',
     conceptNote:
-      'Admissions communications must be scannable in under 2 seconds on mobile feeds while staying unmistakably Foreign Trade University. By anchoring every template in signature FTU Crimson, high-contrast glass cards, and punchy typographic hierarchy, serious announcements and student community posts share one unified voice.',
+      'Admissions updates can easily look dry, so the goal was keeping deadlines and methods crystal clear while holding onto FTU’s signature crimson energy across both official notices and playful K64 welcome cards.',
     deliverables: [
-      'OOH Brand Expression',
+      'Billboard Mockup',
       '3D Pop Wordmark',
-      'Official Announcement Templates',
+      'Official Notice Templates',
       'Countdown & Webinar Cards',
-      'K64 Community Launch',
+      'K64 Group Launch',
     ],
     palette: ['#DC2626', '#EF4444', '#FCA5A5', '#FFFFFF', '#18181B'],
     chapters: [
       {
         index: '01',
-        title: 'Brand Expression & Typographic Craft',
+        title: 'Brand Type & Visual Expressions',
         description:
-          'Bold red typographic explorations translating FTU’s spirited identity across environmental OOH and playful pop-art stickers.',
+          'Bold red typographic pieces exploring FTU’s identity across outdoor signage and pop-art stickers.',
         layout: 'bento',
         assets: [
           {
             src: '/forum/ftu-branding1.png',
-            title: 'Environmental OOH Billboard Mockup',
+            title: 'Outdoor Billboard Mockup',
             caption:
-              'Layered outlined and italic display type across signature FTU crimson gradients.',
+              'Layered outlined and italic type set against FTU’s signature crimson gradient.',
             fit: 'cover',
             bg: '#0B0606',
             aspect: 'aspect-[16/10]',
           },
           {
             src: '/forum/ftu-branding2.png',
-            title: 'Pop-Burst 3D Typographic Badge',
+            title: '3D Pop-Art Wordmark',
             caption:
-              'High-impact comic-extruded FTU wordmark created for energetic student outreach touchpoints.',
+              'Comic-style extruded FTU badge built for energetic student outreach posts.',
             fit: 'contain',
             bg: '#141418',
             aspect: 'aspect-[16/10]',
@@ -1116,52 +1110,52 @@ const CREATIVE_PROJECTS = [
       },
       {
         index: '02',
-        title: '2025 Enrollment Social Media Suite',
+        title: '2025 Enrollment Social Posts',
         description:
-          'Six real campaign posts spanning high-stakes official announcements, registration countdowns, live webinars, and the K64 incoming student group launch.',
+          'Six campaign posts covering formal admissions disclosures, portal countdowns, webinars, and the K64 freshman group launch.',
         layout: 'social-grid',
         assets: [
           {
             src: '/forum/ftu-social1.png',
-            title: 'K64 Incoming Group Launch — Brave The Storm',
+            title: 'K64 Freshman Group Launch',
             caption:
-              'Playful textured crimson card welcoming the 2007 cohort into FTU’s official freshman community.',
+              'Playful textured red graphic welcoming the incoming 2007 cohort ("Brave The Storm").',
             fit: 'contain',
             bg: '#09090C',
             aspect: 'aspect-[16/10]',
           },
           {
             src: '/forum/ftu-social6.png',
-            title: '2025 Undergraduate Admission Methods',
+            title: '2025 Admission Methods Notice',
             caption:
-              '3D geometric crystal accents framing key admission method disclosures with bold readability.',
+              'Geometric 3D accents framing key admission method updates with strong contrast.',
             fit: 'contain',
             bg: '#09090C',
             aspect: 'aspect-[16/10]',
           },
           {
             src: '/forum/ftu-social2.png',
-            title: 'Portal Closing 1-Week Countdown',
+            title: '1-Week Portal Countdown',
             caption:
-              'High-urgency frosted crimson layout spotlighting the PT 1, 3, 4 registration deadline.',
+              'Clear countdown card reminding applicants of the PT 1, 3, 4 registration closing time.',
             fit: 'contain',
             bg: '#09090C',
             aspect: 'aspect-[16/10]',
           },
           {
             src: '/forum/ftu-social3.png',
-            title: 'Trial Registration System Launch',
+            title: 'Trial Registration System Open',
             caption:
-              'High-contrast inverted pill tags drawing immediate eye focus to critical system open status.',
+              'High-contrast inverted tags highlighting the launch of the practice registration portal.',
             fit: 'contain',
             bg: '#09090C',
             aspect: 'aspect-[16/10]',
           },
           {
             src: '/forum/ftu-social4.png',
-            title: 'Official 2025 Admissions Disclosure',
+            title: 'Official 2025 Admissions Announcement',
             caption:
-              'Clean white-centered editorial card with metallic institution pill for formal announcements.',
+              'Clean white editorial card with a metallic university header for formal disclosures.',
             fit: 'contain',
             bg: '#09090C',
             aspect: 'aspect-[16/10]',
@@ -1170,7 +1164,7 @@ const CREATIVE_PROJECTS = [
             src: '/forum/ftu-social5.png',
             title: 'Admissions Consultation Webinar',
             caption:
-              'Date-forward card hierarchy optimizing webinar registration clarity across Facebook and Zalo.',
+              'Date-first layout making webinar registration details easy to catch on busy feeds.',
             fit: 'contain',
             bg: '#09090C',
             aspect: 'aspect-[16/10]',
@@ -1183,44 +1177,43 @@ const CREATIVE_PROJECTS = [
     id: 'ctv-nhts-station-63',
     number: '06',
     orgBadge: 'FTU',
-    title: 'STATION 63 // TUYỂN CTV NHTS',
-    subtitle: 'F1 Pit Stop Recruitment Key Visual',
-    client: 'FTU Admissions Counseling Day 2024',
-    role: 'Concept Direction · Vector Illustration · Key Visual',
+    title: 'Station 63 - Crew Recruitment',
+    subtitle: 'F1 Pit-Stop Key Visual for NHTS 2024',
+    client: 'FTU Admissions Day 2024',
+    role: 'Concept · Vector Illustration · Key Visual',
     year: '2024',
     categories: ['branding-kv'],
     accent: '#FACC15',
     accentSecondary: '#EF4444',
     coverSrc: '/forum/kv-ctv_back.png',
     coverFit: 'cover',
-    // Subtle zoom crops out the black margin baked inside kv-ctv_back.png so all 4 cards bleed edge-to-edge identically
     coverImgClass: 'scale-[1.24]',
     coverBg: '#09090D',
     coverLabel: 'Top-Down Formula 1 Pit Stop Recruitment Key Visual',
     summary:
-      'An F1 pit-stop concept ("Station 63") designed to recruit collaborators for NHTS 2024—capturing the synchronized speed, split-second coordination, and high-octane teamwork behind running a flagship campus event.',
+      'A top-down Formula 1 pit-stop concept ("Station 63") built to recruit event collaborators for NHTS 2024 - illustrated in Illustrator and finished in Photoshop.',
     conceptNote:
-      'Instead of generic recruitment posters, the entire event crew is framed from a birds-eye Formula 1 pit lane perspective: every collaborator plays a mission-critical role at "Station 63" (a nod to cohort K63) to refuel and launch the main race car at peak velocity.',
+      'Running a campus-wide admissions day feels a lot like a 2-second pit stop: everyone has a role and timing is everything. Framing the crew from above at "Station 63" (a nod to cohort K63) made recruitment feel far more fun than a plain text poster.',
     deliverables: [
-      'Top-Down Vector Illustration',
+      'Top-Down Vector Art',
       'Widescreen Event Cover',
-      'Square Avatar Adaptation',
-      'Custom Racing Wordmark',
+      'Square Avatar Crop',
+      'Custom Racing Title',
     ],
     palette: ['#E11D48', '#FACC15', '#3B82F6', '#1E1B2E', '#FFFFFF'],
     chapters: [
       {
         index: '01',
-        title: 'Key Visual & Multi-Format System',
+        title: 'Key Visual & Format Adaptations',
         description:
-          'Vector-illustrated in Adobe Illustrator and textured in Photoshop, cleanly adapted across widescreen event covers and square social avatars.',
+          'Built in Adobe Illustrator with final texture polish in Photoshop, adapted cleanly for both event banners and square avatars.',
         layout: 'bento',
         assets: [
           {
             src: '/forum/kv-ctv_back.png',
-            title: 'Widescreen Event Cover Key Visual',
+            title: 'Widescreen Event Cover',
             caption:
-              'Asymmetric racing-track composition pairing the Pit Stop Station 63 scene with clear application and interview dates.',
+              'Track-inspired banner pairing the Station 63 pit scene with application and interview dates.',
             fit: 'contain',
             bg: '#08080D',
             span: 'sm:col-span-2',
@@ -1228,9 +1221,9 @@ const CREATIVE_PROJECTS = [
           },
           {
             src: '/forum/kv-ctv_avt.png',
-            title: 'Square Event Avatar & Social Feed Visual',
+            title: 'Square Event Avatar',
             caption:
-              'Centered pit-box crop accented with checkered race flags to maximize punch inside square social thumbnails.',
+              'Centered pit-box crop accented with checkered flags so the illustration holds up in square feeds.',
             fit: 'contain',
             bg: '#08080D',
             span: 'sm:col-span-2',
@@ -1242,66 +1235,61 @@ const CREATIVE_PROJECTS = [
   },
 ];
 
-// Standalone single-piece visuals, one-off banners, and side projects (easily extensible!)
+// Standalone single-piece visuals and side projects - image + 1 short line each
 const OTHER_CREATIVE_PROJECTS = [
   {
     id: 'ves-scholarship',
-    orgBadge: 'VIETTEL GROUP',
-    category: 'KEY VISUAL BANNER',
+    orgBadge: 'Viettel Group',
+    category: 'Key Visual Banner',
     year: '2026',
-    title: 'VIETTEL EXCELLENCE SCHOLARSHIP',
-    subtitle: 'National & International Scholarship Launch Banner',
+    title: 'Viettel Excellence Scholarship',
+    oneLiner:
+      'Viettel Excellence Scholarship - Hero banner for 15 international and 60 domestic scholarship grants (2026).',
     caption:
-      'Crisp white-and-crimson architectural hero banner built for web portals and talent outreach—spotlighting 15 international and 60 domestic scholarship grants.',
+      'Hero banner for Viettel Excellence Scholarship, featuring 15 international and 60 domestic scholarship grants.',
     src: '/viettel/ves_scholarship-banner.jpg',
-    fit: 'cover',
     bg: '#F8FAFC',
     accent: '#EE0033',
     accentSecondary: '#FDA4AF',
-    deliverables: ['Web Hero Banner', 'Campaign Key Visual', 'Talent Outreach'],
   },
 ];
 
-// Dedicated Video & Motion Production Archive (Supports 16:9 Landscape & 9:16 Vertical Shorts/Reels)
+// Dedicated Video Production Archive (Supports 16:9 Landscape & 9:16 Vertical Shorts/Reels)
 const CREATIVE_VIDEOS = [
   {
     id: 'vfc-2024-changemakers-recap',
-    orgBadge: 'VIETTEL GROUP',
+    orgBadge: 'Viettel Group',
     program: 'Viettel Future Changemakers 2024',
-    ownershipBadge: '100% FULL OWNERSHIP',
-    role: 'End-to-End Video Production · Editing · Motion',
+    ownershipBadge: '100% ownership',
+    role: 'Full video production & editing',
     year: '2024',
     orientation: 'landscape',
     url: 'https://youtu.be/MNxHJ_w-h0g?si=8FPaYPopqhGlsa6B',
-    title: 'CHANGEMAKERS COMPETITION — EVENT RECAP',
+    title: 'Changemakers Competition Recap',
     subtitle: 'Viettel Future Changemakers 2024',
     caption:
-      'High-energy event recap capturing the competitive intensity, teamwork, and breakthrough moments of Changemakers Competition—handled 100% independently from narrative pacing and cutting to motion polish and final master.',
-    deliverables: [
-      '100% End-to-End Ownership',
-      'Event Recap Film',
-      'Editing & Sound Pacing',
-    ],
+      'Event recap for Changemakers Competition (VFC 2024), handled 100% end-to-end - from structuring the storyline and pacing to editing and final delivery.',
+    deliverables: ['100% ownership', 'Event recap', 'Editing & pacing'],
     accent: '#EE0033',
     accentSecondary: '#FDA4AF',
   },
   {
     id: 'viettel-talent-2026-phase1-closing',
-    orgBadge: 'VIETTEL GROUP',
-    program: 'Viettel Talent 2026 · Phase 1 Closing Ceremony',
-    ownershipBadge: 'SCRIPT & POST-PROD DIRECTION',
-    role: 'Scriptwriting · Post-Production Creative Direction',
+    orgBadge: 'Viettel Group',
+    program: 'Viettel Talent 2026 · Phase 1 Closing',
+    ownershipBadge: 'Script & post-prod direction',
+    role: 'Scriptwriting & post-production direction',
     year: '2026',
     orientation: 'landscape',
     url: 'https://youtu.be/NzCFq5sJGWA',
-    title: 'VIETTEL TALENT 2026 — PHASE 1 CLOSING FILM',
-    subtitle: 'Official Stage Screening Video',
+    title: 'Viettel Talent 2026 - Phase 1 Closing Film',
+    subtitle: 'Stage Screening Video',
     caption:
-      'Featured screening film celebrating trainees at the Viettel Talent 2026 Phase 1 Closing Ceremony—leading script development, storytelling rhythm, and hands-on post-production direction for the editing team.',
+      'Screening film shown at the Viettel Talent 2026 Phase 1 Closing Ceremony. Wrote the narrative script and guided post-production direction through final edit.',
     deliverables: [
       'Scriptwriting',
-      'Post-Production Direction',
-      'Mainstage Screening',
+      'Post-prod direction',
+      'Stage screening',
     ],
     accent: '#E11D48',
     accentSecondary: '#F4EF81',
@@ -1309,14 +1297,14 @@ const CREATIVE_VIDEOS = [
 ];
 
 const CREATIVE_DISCIPLINES = [
-  'BRAND IDENTITY',
-  'KEY VISUALS',
-  'VECTOR ILLUSTRATION',
-  'EDITORIAL LAYOUT',
-  'EVENT POSM',
-  'SOCIAL SYSTEMS',
-  'TYPOGRAPHY',
-  'ART DIRECTION',
+  'Brand Identity',
+  'Key Visuals',
+  'Vector Illustration',
+  'Editorial Layout',
+  'Event POSM',
+  'Social Systems',
+  'Typography',
+  'Video & Motion',
 ];
 
 // ============================================================================
@@ -2801,7 +2789,7 @@ const SwitchPortalOverlay = ({ transition }) => {
 
         <div className="relative z-10 flex flex-col items-center text-center px-6 portal-label-in">
           <div
-            className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-mono-tech font-semibold uppercase tracking-[0.18em] mb-4 ${
+            className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-mono-tech font-semibold tracking-[0.12em] mb-4 ${
               isToCreative
                 ? 'bg-[#F4EF81] text-[#08080A] shadow-[0_0_32px_rgba(244,239,129,0.45)]'
                 : 'bg-[#1D1D1F] text-white shadow-[0_10px_30px_rgba(0,0,0,0.16)]'
@@ -2812,25 +2800,25 @@ const SwitchPortalOverlay = ({ transition }) => {
             ) : (
               <Sparkles className="w-3.5 h-3.5" />
             )}
-            <span>{isToCreative ? 'MODE // 02' : 'MODE // 01'}</span>
+            <span>{isToCreative ? 'Mode 02' : 'Mode 01'}</span>
           </div>
 
           <p
-            className={`text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight uppercase ${
+            className={`text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight ${
               isToCreative ? 'font-syne text-white' : 'text-[#1D1D1F]'
             }`}
           >
-            {isToCreative ? 'NAM HOANG // DESIGN' : 'BUSINESS MINIMAL'}
+            {isToCreative ? 'Nam Hoang · Design' : 'Business Minimal'}
           </p>
 
           <p
-            className={`mt-2 text-xs font-mono-tech uppercase tracking-[0.2em] ${
+            className={`mt-2 text-xs font-mono-tech tracking-[0.12em] ${
               isToCreative ? 'text-white/60' : 'text-[#6E6E73]'
             }`}
           >
             {isToCreative
-              ? 'CREATIVE BUT INTENTIONAL · 24–26 ARCHIVE'
-              : 'RESTORING EXECUTIVE EDITORIAL VIEW...'}
+              ? 'Creative but intentional · 24-26 archive'
+              : 'Restoring executive view...'}
           </p>
 
           <div
@@ -2890,6 +2878,23 @@ const DesignAssetImage = ({
   const activeSrc = candidates[candidateIdx];
 
   if (activeSrc) {
+    if (fit === 'natural') {
+      return (
+        <div
+          className={`relative w-full overflow-hidden ${className}`}
+          style={{ backgroundColor: bg }}
+        >
+          <img
+            src={activeSrc}
+            alt={alt}
+            loading="lazy"
+            decoding="async"
+            onError={() => setCandidateIdx((prev) => prev + 1)}
+            className={`w-full h-auto block ${imgClassName}`}
+          />
+        </div>
+      );
+    }
     return (
       <div
         className={`relative w-full h-full overflow-hidden ${className}`}
@@ -2915,7 +2920,9 @@ const DesignAssetImage = ({
 
   return (
     <div
-      className={`relative w-full h-full overflow-hidden select-none flex flex-col justify-between p-5 sm:p-6 ${className}`}
+      className={`relative w-full ${
+        fit === 'natural' ? 'min-h-[200px] sm:min-h-[240px]' : 'h-full'
+      } overflow-hidden select-none flex flex-col justify-between p-5 sm:p-6 ${className}`}
       style={{
         backgroundColor: '#0A0A0E',
         backgroundImage: `radial-gradient(circle at 82% 22%, ${accent}38 0%, ${accentSecondary}16 42%, transparent 72%)`,
@@ -3029,10 +3036,10 @@ const DesignAssetImage = ({
 
       <div className="relative z-10 flex items-center justify-between gap-2">
         <span
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono-tech font-semibold uppercase tracking-wider text-[#08080A]"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono-tech font-semibold tracking-wide text-[#08080A]"
           style={{ backgroundColor: accentSecondary }}
         >
-          READY FOR LOCAL ASSET
+          Local asset ready
         </span>
         <span className="font-mono-tech text-[10px] text-white/55 truncate max-w-[190px]">
           /public/{cleanPath}
@@ -3100,7 +3107,7 @@ const DesignLightbox = ({
       {/* Top Bar */}
       <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-4 border-b border-white/10 shrink-0">
         <div className="min-w-0">
-          <p className="font-mono-tech text-[11px] uppercase tracking-wider text-white/55 truncate">
+          <p className="font-mono-tech text-[11px] tracking-wide text-white/55 truncate">
             {project?.title} · {asset.chapterTitle}
           </p>
           <p className="text-sm sm:text-base font-semibold text-white truncate">
@@ -3310,7 +3317,7 @@ const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
         <div className="relative z-10 space-y-2.5 max-w-2xl">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[#08080A]"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold tracking-wide text-[#08080A]"
               style={{ backgroundColor: project.accentSecondary }}
             >
               {isHandbook ? (
@@ -3318,16 +3325,16 @@ const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
               ) : (
                 <FileText className="w-3 h-3" />
               )}
-              <span>{asset.docKind || 'PDF PUBLICATION'}</span>
+              <span>{asset.docKind || 'PDF Publication'}</span>
             </span>
 
             <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
-              {asset.pageCount} {isHandbook ? 'PAGES' : 'SLIDES'}
+              {asset.pageCount} {isHandbook ? 'pages' : 'slides'}
             </span>
 
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/12 font-mono-tech text-[10px] font-medium text-white/70">
               <Lock className="w-2.5 h-2.5 text-[#F4EF81]" />
-              <span>VIEW ONLY</span>
+              <span>View only</span>
             </span>
           </div>
 
@@ -3345,18 +3352,18 @@ const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
           <button
             type="button"
             onClick={() => onOpenReader(asset, 1)}
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white hover:bg-[#F4EF81] text-[#08080A] font-mono-tech text-xs font-bold tracking-wider uppercase shadow-[0_10px_28px_rgba(0,0,0,0.45)] transition-all active:scale-[0.97] cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white hover:bg-[#F4EF81] text-[#08080A] font-mono-tech text-xs font-bold tracking-wide shadow-[0_10px_28px_rgba(0,0,0,0.45)] transition-all active:scale-[0.97] cursor-pointer"
           >
             {isHandbook ? (
               <BookOpen className="w-4 h-4" />
             ) : (
               <Maximize2 className="w-4 h-4" />
             )}
-            <span>{isHandbook ? 'OPEN BOOKLET READER' : 'OPEN SLIDE DECK'}</span>
+            <span>{isHandbook ? 'Open booklet reader' : 'Open slide deck'}</span>
           </button>
 
           <span className="text-center font-mono-tech text-[10px] text-white/45">
-            PROTECTED PREVIEW · NO DOWNLOAD
+            Protected preview · view only
           </span>
         </div>
       </div>
@@ -3364,8 +3371,8 @@ const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
       {/* Quick-Jump Section Bookmarks */}
       {asset.bookmarks?.length > 0 && (
         <div className="px-5 sm:px-7 py-4 bg-[#0A0A0F] border-t border-white/10 space-y-2.5">
-          <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">
-            QUICK JUMP TO SECTION (OPENS DIRECTLY AT PAGE)
+          <p className="font-mono-tech text-[10px] font-semibold tracking-[0.12em] text-white/45">
+            Quick jump to section
           </p>
           <div className="flex flex-wrap gap-2">
             {asset.bookmarks.map((bm) => (
@@ -3621,21 +3628,21 @@ const PdfDocumentModal = ({ docState, project, onClose }) => {
       aria-modal="true"
       aria-label={asset.title}
     >
-      {/* Top Studio Reader Toolbar (View-Only — No Download or Raw File Links) */}
+      {/* Top Studio Reader Toolbar (View-Only - No Download or Raw File Links) */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-7 py-3.5 border-b border-white/10 bg-[#0D0D13] shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <span
-            className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold uppercase text-[#08080A] shrink-0"
+            className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A] shrink-0"
             style={{ backgroundColor: project?.accentSecondary || '#F4EF81' }}
           >
-            {asset.docKind || 'SLIDE READER'}
+            {asset.docKind || 'Slide Reader'}
           </span>
           <div className="truncate">
             <p className="text-xs sm:text-sm font-semibold text-white truncate">
               {asset.title}
             </p>
             <p className="font-mono-tech text-[10px] text-white/50 truncate">
-              {project?.title} · PAGE {page} OF {totalPages}
+              {project?.title} · Page {page} of {totalPages}
             </p>
           </div>
         </div>
@@ -3698,7 +3705,7 @@ const PdfDocumentModal = ({ docState, project, onClose }) => {
 
           <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/12 font-mono-tech text-[10px] font-semibold text-white/75">
             <Lock className="w-3 h-3 text-[#F4EF81]" />
-            <span>VIEW ONLY</span>
+            <span>View only</span>
           </span>
 
           <button
@@ -3717,8 +3724,8 @@ const PdfDocumentModal = ({ docState, project, onClose }) => {
         {/* Left Bookmark Table of Contents */}
         {asset.bookmarks?.length > 0 && (
           <aside className="lg:w-72 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0A0A10] p-3 sm:p-4 overflow-x-auto lg:overflow-y-auto shrink-0">
-            <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45 mb-2.5 hidden lg:block">
-              SECTIONS &amp; CHAPTERS
+            <p className="font-mono-tech text-[10px] font-semibold tracking-[0.12em] text-white/45 mb-2.5 hidden lg:block">
+              Sections &amp; chapters
             </p>
             <div className="flex lg:flex-col gap-2">
               {asset.bookmarks.map((bm) => {
@@ -3797,8 +3804,8 @@ const PdfDocumentModal = ({ docState, project, onClose }) => {
             {docStatus === 'loading' && (
               <div className="flex flex-col items-center gap-3 text-center px-6">
                 <Loader2 className="w-7 h-7 text-[#F4EF81] animate-spin" />
-                <p className="font-mono-tech text-xs text-white/70 uppercase tracking-wider">
-                  LOADING PROTECTED DECK...
+                <p className="font-mono-tech text-xs text-white/70 tracking-wide">
+                  Loading protected deck...
                 </p>
               </div>
             )}
@@ -3831,15 +3838,15 @@ const PdfDocumentModal = ({ docState, project, onClose }) => {
                 }}
               >
                 <span
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono-tech text-[10px] font-bold uppercase text-[#08080A]"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
                   style={{
                     backgroundColor: project?.accentSecondary || '#F4EF81',
                   }}
                 >
                   <Lock className="w-3 h-3" />
                   <span>
-                    PAGE {String(page).padStart(2, '0')} /{' '}
-                    {String(totalPages).padStart(2, '0')} · VIEW-ONLY PREVIEW
+                    Page {String(page).padStart(2, '0')} /{' '}
+                    {String(totalPages).padStart(2, '0')} · View-only preview
                   </span>
                 </span>
 
@@ -3870,7 +3877,7 @@ const PdfDocumentModal = ({ docState, project, onClose }) => {
                 {activeBookmark.note}
               </span>
               <span className="font-mono-tech text-[10px] text-white/40">
-                USE ← → ARROWS OR SWIPE · PROTECTED VIEW-ONLY DECK
+                Use arrow keys or swipe · View only
               </span>
             </div>
           )}
@@ -4029,11 +4036,11 @@ const DesignVideoCard = ({
         <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/15 font-mono-tech text-[10px] text-white/90">
             <Film className="w-3 h-3 text-[#F4EF81]" />
-            <span>{isVertical ? '9:16 REEL' : '16:9 FILM'}</span>
+            <span>{isVertical ? '9:16 reel' : '16:9 film'}</span>
           </span>
 
-          <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-white/85 px-2.5 py-1 rounded-full bg-[#09090E]/80">
-            PLAY FILM ↗
+          <span className="font-mono-tech text-[10px] font-semibold tracking-wide text-white/85 px-2.5 py-1 rounded-full bg-[#09090E]/80">
+            Watch film ↗
           </span>
         </div>
       </div>
@@ -4089,7 +4096,7 @@ const DesignVideoCard = ({
 const VideoCinemaModal = ({
   videos,
   currentIndex,
-  contextLabel = 'MOTION & VIDEO PRODUCTION',
+  contextLabel = 'Video Production',
   onClose,
   onNavigate,
 }) => {
@@ -4136,13 +4143,13 @@ const VideoCinemaModal = ({
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-8 py-3.5 border-b border-white/10 bg-[#0B0B10] shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <span
-            className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold uppercase text-[#08080A] shrink-0"
+            className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A] shrink-0"
             style={{ backgroundColor: video.accentSecondary || '#F4EF81' }}
           >
-            {video.ownershipBadge || 'VIDEO'}
+            {video.ownershipBadge || 'Video'}
           </span>
           <div className="truncate">
-            <p className="font-mono-tech text-[10px] uppercase tracking-wider text-white/50 truncate">
+            <p className="font-mono-tech text-[10px] tracking-wide text-white/50 truncate">
               {contextLabel} · {video.program || video.subtitle}
             </p>
             <p className="text-xs sm:text-sm font-semibold text-white truncate">
@@ -4163,7 +4170,7 @@ const VideoCinemaModal = ({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 font-mono-tech text-[11px] font-semibold text-white transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">YOUTUBE</span>
+            <span className="hidden sm:inline">YouTube</span>
           </a>
 
           <button
@@ -4229,8 +4236,8 @@ const VideoCinemaModal = ({
       <div className="px-5 sm:px-8 py-4 border-t border-white/10 bg-[#0B0B10] shrink-0">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="font-mono-tech text-[11px] text-[#F4EF81] uppercase tracking-wider">
-              ROLE: {video.role} · {video.year}
+            <p className="font-mono-tech text-[11px] text-[#F4EF81] tracking-wide">
+              Role: {video.role} · {video.year}
             </p>
             <p className="mt-1 text-xs sm:text-sm text-white/75 leading-relaxed">
               {video.caption}
@@ -4245,14 +4252,14 @@ const VideoCinemaModal = ({
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/15 border border-white/12 font-mono-tech text-[11px] text-white cursor-pointer"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
-                <span>PREV</span>
+                <span>Prev</span>
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate(1)}
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F4EF81] hover:bg-[#FAF6A2] font-mono-tech text-[11px] font-bold text-[#08080A] cursor-pointer"
               >
-                <span>NEXT</span>
+                <span>Next</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -4471,14 +4478,14 @@ const CreativeProjectModal = ({
                 className="px-2.5 py-1 rounded-full font-mono-tech text-[11px] font-bold text-[#08080A] shrink-0"
                 style={{ backgroundColor: project.accentSecondary }}
               >
-                CASE {project.number}
+                Case {project.number}
               </span>
               <div className="truncate">
                 <p className="font-syne text-sm sm:text-base font-bold text-white truncate">
                   {project.title}
                 </p>
                 <p className="font-mono-tech text-[10px] sm:text-[11px] text-white/55 truncate">
-                  {project.client} · {totalAssetsCount} CURATED ASSETS
+                  {project.client} · {totalAssetsCount} items
                 </p>
               </div>
             </div>
@@ -4504,12 +4511,12 @@ const CreativeProjectModal = ({
             <div className="space-y-6">
               <div>
                 <p
-                  className="font-mono-tech text-[11px] uppercase tracking-[0.18em] mb-2"
+                  className="font-mono-tech text-xs tracking-wide mb-2"
                   style={{ color: project.accentSecondary }}
                 >
                   {project.subtitle}
                 </p>
-                <h2 className="font-syne text-3xl sm:text-5xl font-extrabold tracking-tight uppercase leading-[1.02]">
+                <h2 className="font-syne text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.06]">
                   {project.title}
                 </h2>
                 <p className="mt-4 text-sm sm:text-base text-white/80 leading-relaxed max-w-3xl">
@@ -4520,7 +4527,7 @@ const CreativeProjectModal = ({
               {/* Project Metadata Strip */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4">
-                  <p className="font-mono-tech text-[10px] uppercase tracking-wider text-white/45">
+                  <p className="font-mono-tech text-[10px] tracking-wide text-white/45">
                     Client / Context
                   </p>
                   <p className="mt-1 text-xs sm:text-sm font-medium text-white">
@@ -4529,7 +4536,7 @@ const CreativeProjectModal = ({
                 </div>
 
                 <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4">
-                  <p className="font-mono-tech text-[10px] uppercase tracking-wider text-white/45">
+                  <p className="font-mono-tech text-[10px] tracking-wide text-white/45">
                     Creative Role
                   </p>
                   <p className="mt-1 text-xs sm:text-sm font-medium text-white">
@@ -4538,8 +4545,8 @@ const CreativeProjectModal = ({
                 </div>
 
                 <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4">
-                  <p className="font-mono-tech text-[10px] uppercase tracking-wider text-white/45 mb-2">
-                    Color System (Click to Copy)
+                  <p className="font-mono-tech text-[10px] tracking-wide text-white/45 mb-2">
+                    Color Palette (click to copy)
                   </p>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {project.palette.map((hex) => (
@@ -4570,10 +4577,10 @@ const CreativeProjectModal = ({
                 }}
               >
                 <p
-                  className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.16em] mb-2"
+                  className="font-mono-tech text-[11px] font-semibold tracking-wide mb-2"
                   style={{ color: project.accentSecondary }}
                 >
-                  CONCEPT &amp; ART DIRECTION INSIGHT
+                  Behind the concept
                 </p>
                 <p className="text-sm text-white/85 leading-relaxed">
                   {project.conceptNote}
@@ -4598,10 +4605,10 @@ const CreativeProjectModal = ({
                   <div className="flex flex-wrap items-end justify-between gap-2 pb-3 border-b border-white/10">
                     <div>
                       <p
-                        className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.18em]"
+                        className="font-mono-tech text-[11px] font-semibold tracking-wide"
                         style={{ color: project.accentSecondary }}
                       >
-                        CHAPTER {chapter.index}
+                        Part {chapter.index}
                       </p>
                       <h3 className="font-syne text-xl sm:text-2xl font-bold text-white mt-0.5">
                         {chapter.title}
@@ -4661,7 +4668,7 @@ const CreativeProjectModal = ({
 
                             <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/20 font-mono-tech text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                               <Maximize2 className="w-3 h-3" />
-                              <span>INSPECT</span>
+                              <span>Zoom</span>
                             </span>
                           </button>
 
@@ -4691,12 +4698,12 @@ const CreativeProjectModal = ({
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/12 text-xs font-mono-tech text-white transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
-              <span>PREV PROJECT</span>
+              <span>Prev project</span>
             </button>
 
             <span className="font-mono-tech text-[11px] text-white/45 hidden sm:inline">
               {formatIndex(projectIndex)} / {formatIndex(totalProjects - 1)} ·
-              CLICK ANY ARTWORK TO ZOOM
+              Click any image to zoom
             </span>
 
             <button
@@ -4705,7 +4712,7 @@ const CreativeProjectModal = ({
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-mono-tech font-bold text-[#08080A] transition-all hover:brightness-110 cursor-pointer"
               style={{ backgroundColor: project.accentSecondary }}
             >
-              <span>NEXT PROJECT</span>
+              <span>Next project</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
@@ -4887,46 +4894,46 @@ const CreativePortfolioView = ({
             <span className="w-7 h-7 rounded-full bg-[#E71024] text-white font-syne text-[11px] font-extrabold flex items-center justify-center">
               {PROFILE.initials}
             </span>
-            <span className="font-mono-tech text-[11px] font-semibold tracking-wider text-white hidden sm:inline">
+            <span className="font-mono-tech text-[11px] font-semibold tracking-wide text-white hidden sm:inline">
               {DESIGN_PROFILE.studioTag}
             </span>
           </button>
 
-          <nav className="flex items-center gap-3 sm:gap-5 font-mono-tech text-[11px] sm:text-xs text-white/65">
+          <nav className="flex items-center gap-3 sm:gap-5 font-mono-tech text-[11px] sm:text-xs text-white/70">
             <button
               type="button"
               onClick={() => scrollCreative('creative-works')}
               className="hover:text-[#F4EF81] transition-colors cursor-pointer"
             >
-              WORKS
+              Works
             </button>
             <button
               type="button"
               onClick={() => scrollCreative('creative-videos')}
               className="hover:text-[#F4EF81] transition-colors cursor-pointer"
             >
-              VIDEOS
+              Videos
             </button>
             <button
               type="button"
               onClick={() => scrollCreative('creative-other')}
               className="hover:text-[#F4EF81] transition-colors cursor-pointer hidden sm:inline"
             >
-              OTHER
+              Other
             </button>
             <button
               type="button"
               onClick={() => scrollCreative('creative-craft')}
               className="hover:text-[#F4EF81] transition-colors cursor-pointer hidden md:inline"
             >
-              CRAFT
+              Craft
             </button>
             <button
               type="button"
               onClick={() => scrollCreative('creative-contact')}
               className="hover:text-[#F4EF81] transition-colors cursor-pointer"
             >
-              CONTACT
+              Contact
             </button>
           </nav>
 
@@ -4960,57 +4967,56 @@ const CreativePortfolioView = ({
         ==================================================================== */}
         <section className="pt-14 sm:pt-20 pb-12 sm:pb-16">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/15 font-mono-tech text-[11px] tracking-wider text-white/85">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/15 font-mono-tech text-[11px] tracking-wide text-white/85">
               <span className="w-2 h-2 rounded-full bg-[#E71024] animate-pulse" />
-              <span>VISUAL &amp; BRANDING ARCHIVE // 2024–2025</span>
+              <span>Design &amp; Visual Archive · 2024-2026</span>
             </div>
 
             <div className="inline-flex items-center gap-2 font-mono-tech text-[11px] text-white/55">
               <Layers className="w-3.5 h-3.5 text-[#F4EF81]" />
               <span>
-                {CREATIVE_PROJECTS.length} PROJECTS · {CREATIVE_VIDEOS.length}{' '}
-                FILMS · {totalCuratedAssets} ASSETS
+                {CREATIVE_PROJECTS.length} projects · {CREATIVE_VIDEOS.length}{' '}
+                films · {totalCuratedAssets} items
               </span>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
-            <div className="lg:col-span-8">
-              <h1 className="font-syne text-4xl sm:text-6xl md:text-[72px] font-extrabold tracking-tight leading-[0.96] uppercase">
+            <div className="lg:col-span-8 min-w-0">
+              <h1 className="font-syne text-3xl sm:text-5xl lg:text-[52px] xl:text-[60px] font-extrabold tracking-tight leading-[1.12]">
                 <span className="block text-white">
                   {DESIGN_PROFILE.philosophyLine1}
                 </span>
-                <span className="block bg-gradient-to-r from-[#F4EF81] via-[#F97316] to-[#E71024] bg-clip-text text-transparent mt-1">
+                <span className="block bg-gradient-to-r from-[#F4EF81] via-[#F97316] to-[#E71024] bg-clip-text text-transparent pb-2 pr-1">
                   {DESIGN_PROFILE.philosophyLine2}
                 </span>
               </h1>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="mt-7 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => scrollCreative('creative-works')}
-                  className="group inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white hover:bg-[#F4EF81] text-[#08080A] font-mono-tech text-xs font-bold tracking-wider uppercase transition-all active:scale-[0.97] cursor-pointer"
+                  className="group inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white hover:bg-[#F4EF81] text-[#08080A] font-mono-tech text-xs font-bold tracking-wide transition-all active:scale-[0.97] cursor-pointer"
                 >
-                  <span>EXPLORE SELECTED WORKS</span>
+                  <span>Explore selected works</span>
                   <ArrowDown className="w-4 h-4 transition-transform group-hover:translate-y-0.5" />
                 </button>
 
-                <a
-                  href={PROFILE.contact.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/18 text-white font-mono-tech text-xs font-semibold tracking-wider uppercase transition-all"
+                <button
+                  type="button"
+                  onClick={() => scrollCreative('creative-videos')}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/18 text-white font-mono-tech text-xs font-semibold tracking-wide transition-all cursor-pointer"
                 >
-                  <span>LINKEDIN</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#F4EF81]" />
-                </a>
+                  <Film className="w-3.5 h-3.5 text-[#F4EF81]" />
+                  <span>Watch films</span>
+                </button>
               </div>
             </div>
 
             <aside className="lg:col-span-4 rounded-[26px] bg-[#111117]/90 border border-white/12 p-5 sm:p-6 space-y-4 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
               <div className="flex items-center justify-between">
-                <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F4EF81]">
-                  THEY CALL ME NAM HOANG
+                <span className="font-mono-tech text-[11px] font-semibold tracking-wide text-[#F4EF81]">
+                  They call me Nam Hoang
                 </span>
                 <Flame className="w-4 h-4 text-[#E71024]" />
               </div>
@@ -5023,7 +5029,7 @@ const CreativePortfolioView = ({
                 {DESIGN_PROFILE.attitudes.map((trait) => (
                   <span
                     key={trait}
-                    className="px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 font-mono-tech text-[10px] font-semibold tracking-wider text-white/80"
+                    className="px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 font-mono-tech text-[10px] font-medium text-white/80"
                   >
                     {trait}
                   </span>
@@ -5044,7 +5050,7 @@ const CreativePortfolioView = ({
               {CREATIVE_DISCIPLINES.map((item) => (
                 <span
                   key={`${dup}-${item}`}
-                  className="inline-flex items-center gap-8 font-syne text-sm sm:text-base font-bold tracking-wider uppercase whitespace-nowrap text-white/85"
+                  className="inline-flex items-center gap-8 font-syne text-sm sm:text-base font-bold tracking-wide whitespace-nowrap text-white/85"
                 >
                   <span>{item}</span>
                   <span className="text-[#E71024]">✦</span>
@@ -5065,11 +5071,11 @@ const CreativePortfolioView = ({
         >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div>
-              <p className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#F4EF81] mb-2">
-                01 // SELECTED VISUAL CASE STUDIES
+              <p className="font-mono-tech text-xs tracking-wide text-[#F4EF81] mb-2">
+                01 · Selected case studies
               </p>
-              <h2 className="font-syne text-3xl sm:text-5xl font-extrabold tracking-tight uppercase">
-                FEATURED WORKS
+              <h2 className="font-syne text-3xl sm:text-5xl font-extrabold tracking-tight">
+                Featured Works
               </h2>
             </div>
 
@@ -5081,7 +5087,7 @@ const CreativePortfolioView = ({
                     key={cat.id}
                     type="button"
                     onClick={() => setSelectedCategory(cat.id)}
-                    className={`px-3.5 py-2 rounded-full font-mono-tech text-[11px] font-semibold tracking-wider uppercase transition-all active:scale-[0.97] cursor-pointer ${
+                    className={`px-3.5 py-2 rounded-full font-mono-tech text-[11px] font-semibold tracking-wide transition-all active:scale-[0.97] cursor-pointer ${
                       isActive
                         ? 'bg-[#F4EF81] text-[#08080A] shadow-[0_6px_20px_rgba(244,239,129,0.28)]'
                         : 'bg-white/[0.06] hover:bg-white/12 text-white/70 border border-white/10'
@@ -5110,21 +5116,21 @@ const CreativePortfolioView = ({
               const badgeParts = [];
               if (imgCount > 0) {
                 badgeParts.push(
-                  `${imgCount} ${imgCount > 1 ? 'VISUALS' : 'VISUAL'}`
+                  `${imgCount} ${imgCount > 1 ? 'visuals' : 'visual'}`
                 );
               }
               if (pdfCount > 0) {
-                badgeParts.push(`${pdfCount} ${pdfCount > 1 ? 'DECKS' : 'DECK'}`);
+                badgeParts.push(`${pdfCount} ${pdfCount > 1 ? 'decks' : 'deck'}`);
               }
               if (videoCount > 0) {
                 badgeParts.push(
-                  `${videoCount} ${videoCount > 1 ? 'FILMS' : 'FILM'}`
+                  `${videoCount} ${videoCount > 1 ? 'films' : 'film'}`
                 );
               }
               const assetBadgeText =
                 badgeParts.length > 1
                   ? badgeParts.join(' · ')
-                  : `${allProjectAssets.length} ASSETS`;
+                  : `${allProjectAssets.length} items`;
               const gridSpan =
                 visibleProjects.length === 1
                   ? 'md:col-span-12'
@@ -5178,7 +5184,7 @@ const CreativePortfolioView = ({
                     </div>
 
                     <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#09090E]/82 border border-white/20 font-mono-tech text-[11px] font-semibold text-white transition-all duration-300 group-hover:bg-white group-hover:text-[#08080A]">
-                      <span>OPEN CASE</span>
+                      <span>Open case</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </div>
                   </div>
@@ -5243,18 +5249,17 @@ const CreativePortfolioView = ({
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#F4EF81] mb-2">
-                02 // MOTION, RECAPS &amp; STAGE FILMS
+              <p className="font-mono-tech text-xs tracking-wide text-[#F4EF81] mb-2">
+                02 · Event recaps &amp; stage screenings
               </p>
-              <h2 className="font-syne text-2xl sm:text-4xl font-extrabold tracking-tight uppercase">
-                VIDEO PRODUCTION
+              <h2 className="font-syne text-2xl sm:text-4xl font-extrabold tracking-tight">
+                Video Production
               </h2>
             </div>
 
             <span className="font-mono-tech text-[11px] text-white/50">
               {CREATIVE_VIDEOS.length}{' '}
-              {CREATIVE_VIDEOS.length > 1 ? 'FEATURED FILMS' : 'FEATURED FILM'}{' '}
-              · CLICK TO PLAY IN CINEMA VIEW
+              {CREATIVE_VIDEOS.length > 1 ? 'films' : 'film'} · Click to watch
             </span>
           </div>
 
@@ -5280,8 +5285,8 @@ const CreativePortfolioView = ({
           {/* 9:16 Vertical Shorts & Reels (Renders automatically when vertical clips are added) */}
           {verticalVideos.length > 0 && (
             <div className="space-y-4 pt-2">
-              <p className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-white/50">
-                SHORT-FORM &amp; VERTICAL REELS (9:16)
+              <p className="font-mono-tech text-[11px] tracking-wide text-white/50">
+                Short-form &amp; vertical reels (9:16)
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {verticalVideos.map((video, idx) => (
@@ -5300,7 +5305,7 @@ const CreativePortfolioView = ({
         </section>
 
         {/* ====================================================================
-            2B. OTHER PROJECTS & SELECTED SINGLES (EXTENSIBLE ARCHIVE)
+            2B. OTHER PROJECTS (UNCROPPED FULL IMAGE + 1 SHORT LINE)
         ==================================================================== */}
         <section
           id="creative-other"
@@ -5308,18 +5313,16 @@ const CreativePortfolioView = ({
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#F4EF81] mb-2">
-                03 // STANDALONE VISUALS &amp; SELECTED SINGLES
+              <p className="font-mono-tech text-xs tracking-wide text-[#F4EF81] mb-2">
+                03 · Standalone pieces
               </p>
-              <h2 className="font-syne text-2xl sm:text-4xl font-extrabold tracking-tight uppercase">
-                OTHER PROJECTS
+              <h2 className="font-syne text-2xl sm:text-4xl font-extrabold tracking-tight">
+                Other Projects
               </h2>
             </div>
 
             <span className="font-mono-tech text-[11px] text-white/50">
-              {OTHER_CREATIVE_PROJECTS.length}{' '}
-              {OTHER_CREATIVE_PROJECTS.length > 1 ? 'ARCHIVED ITEMS' : 'ARCHIVED ITEM'}{' '}
-              · CLICK TO INSPECT
+              Click any piece to zoom
             </span>
           </div>
 
@@ -5328,9 +5331,7 @@ const CreativePortfolioView = ({
               OTHER_CREATIVE_PROJECTS.length > 1 ? 'md:grid-cols-2' : ''
             } gap-6`}
           >
-            {OTHER_CREATIVE_PROJECTS.map((item, idx) => {
-              const isSingle = OTHER_CREATIVE_PROJECTS.length === 1;
-
+            {OTHER_CREATIVE_PROJECTS.map((item) => {
               const handleOpenOther = () => {
                 if (item.type === 'pdf') {
                   setOtherPdfState({ asset: item, initialPage: 1 });
@@ -5343,7 +5344,7 @@ const CreativePortfolioView = ({
               };
 
               return (
-                <article
+                <figure
                   key={item.id}
                   role="button"
                   tabIndex={0}
@@ -5355,89 +5356,36 @@ const CreativePortfolioView = ({
                       handleOpenOther();
                     }
                   }}
-                  className={`perf-card group relative rounded-[28px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_64px_rgba(0,0,0,0.7)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81] ${
-                    isSingle
-                      ? 'grid grid-cols-1 lg:grid-cols-12 items-stretch'
-                      : 'flex flex-col justify-between'
-                  }`}
+                  className="perf-card group relative rounded-[24px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_64px_rgba(0,0,0,0.7)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81]"
                 >
-                  {/* Preview Visual */}
-                  <div
-                    className={`relative overflow-hidden bg-black ${
-                      isSingle
-                        ? 'lg:col-span-7 aspect-[16/9] lg:aspect-auto lg:min-h-[280px]'
-                        : 'aspect-[16/9] w-full'
-                    }`}
-                  >
-                    <div className="w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105">
+                  {/* Full Uncropped Natural Aspect Image */}
+                  <div className="relative w-full overflow-hidden bg-black">
+                    <div className="w-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]">
                       <DesignAssetImage
                         src={item.src}
                         alt={item.title}
                         projectId={item.id}
                         accent={item.accent}
                         accentSecondary={item.accentSecondary}
-                        fit={item.fit || 'cover'}
+                        fit="natural"
                         bg={item.bg || '#0A0A0F'}
                       />
                     </div>
 
-                    <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
-                      <span
-                        className="px-2.5 py-1 rounded-full font-mono-tech text-[11px] font-bold text-[#08080A]"
-                        style={{ backgroundColor: item.accentSecondary }}
-                      >
-                        {formatIndex(idx)}
-                      </span>
-                      <span className="px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
-                        {item.orgBadge}
-                      </span>
-                    </div>
-
-                    <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#09090E]/82 border border-white/20 font-mono-tech text-[11px] font-semibold text-white transition-all duration-300 group-hover:bg-white group-hover:text-[#08080A]">
-                      <Maximize2 className="w-3.5 h-3.5" />
-                      <span>{item.type === 'pdf' ? 'OPEN PDF' : 'INSPECT'}</span>
-                    </div>
+                    <span className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#09090E]/82 border border-white/20 font-mono-tech text-[10px] font-semibold text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                      <Maximize2 className="w-3 h-3" />
+                      <span>{item.type === 'pdf' ? 'Open PDF' : 'Zoom'}</span>
+                    </span>
                   </div>
 
-                  {/* Metadata Side / Bottom */}
-                  <div
-                    className={`p-6 sm:p-7 flex flex-col justify-between gap-4 ${
-                      isSingle ? 'lg:col-span-5' : 'flex-1'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 font-mono-tech text-[11px] text-white/50 mb-2">
-                        <span>{item.category}</span>
-                        <span>{item.year}</span>
-                      </div>
-
-                      <h3 className="font-syne text-xl sm:text-2xl font-extrabold tracking-tight text-white group-hover:text-[#F4EF81] transition-colors">
-                        {item.title}
-                      </h3>
-
-                      <p className="text-xs font-medium text-white/55 mt-1">
-                        {item.subtitle}
-                      </p>
-
-                      <p className="mt-3 text-xs sm:text-sm text-white/70 leading-relaxed">
-                        {item.caption}
-                      </p>
-                    </div>
-
-                    {item.deliverables?.length > 0 && (
-                      <div className="pt-4 border-t border-white/10 flex flex-wrap gap-1.5">
-                        {item.deliverables.map((tag) => (
-                          <span
-                            key={tag}
-                            className="px-2.5 py-1 rounded-full bg-white/[0.06] text-[10px] font-mono-tech text-white/75"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </article>
+                  {/* Single Clean Line Caption */}
+                  <figcaption className="px-5 py-3.5 border-t border-white/10 bg-[#101015] flex items-center justify-between gap-4">
+                    <p className="text-xs sm:text-sm text-white/85 truncate">
+                      {item.oneLiner || item.title}
+                    </p>
+                    <ArrowUpRight className="w-4 h-4 text-white/45 group-hover:text-[#F4EF81] shrink-0 transition-colors" />
+                  </figcaption>
+                </figure>
               );
             })}
           </div>
@@ -5454,17 +5402,17 @@ const CreativePortfolioView = ({
                   <Palette className="w-5 h-5" />
                 </span>
                 <div>
-                  <p className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#F4EF81]">
-                    04 // TOOLS &amp; PRODUCTION STACK
+                  <p className="font-mono-tech text-[11px] tracking-wide text-[#F4EF81]">
+                    04 · Daily toolkit
                   </p>
                   <h3 className="font-syne text-xl sm:text-2xl font-bold tracking-tight">
-                    HOW THESE WORLDS GET BUILT
+                    Tools of the trade
                   </h3>
                 </div>
               </div>
 
               <p className="font-mono-tech text-[11px] text-white/50">
-                FROM VECTOR KEY VISUALS TO PRINT POSM &amp; MOTION
+                Vector, print, motion, and occasional 3D experiments
               </p>
             </div>
 
@@ -5481,8 +5429,8 @@ const CreativePortfolioView = ({
                     >
                       {tool.code}
                     </span>
-                    <span className="font-mono-tech text-[10px] uppercase tracking-wider text-white/40">
-                      PRIMARY
+                    <span className="font-mono-tech text-[10px] tracking-wide text-white/40">
+                      Core tool
                     </span>
                   </div>
 
@@ -5507,13 +5455,13 @@ const CreativePortfolioView = ({
           <div className="rounded-[32px] bg-gradient-to-br from-[#14141B] via-[#0E0E14] to-[#09090D] border border-white/15 p-7 sm:p-12 overflow-hidden relative">
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
               <div>
-                <p className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[#F4EF81] mb-3">
-                  05 // LET&apos;S COLLABORATE
+                <p className="font-mono-tech text-xs tracking-wide text-[#F4EF81] mb-3">
+                  05 · Say hello
                 </p>
-                <h2 className="font-syne text-3xl sm:text-5xl font-extrabold tracking-tight uppercase leading-[1.02]">
-                  IDEAS THAT ARE
+                <h2 className="font-syne text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08]">
+                  Always up for ideas that are
                   <span className="block text-stroke-white">
-                    ANYTHING BUT BORING.
+                    anything but boring.
                   </span>
                 </h2>
               </div>
@@ -5539,9 +5487,9 @@ const CreativePortfolioView = ({
                   type="button"
                   disabled={isSwitching}
                   onClick={onSwitchMode}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-mono-tech text-xs font-bold tracking-wider uppercase transition-all cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-mono-tech text-xs font-bold tracking-wide transition-all cursor-pointer"
                 >
-                  <span>SWITCH TO BUSINESS</span>
+                  <span>Switch to Business</span>
                   <ArrowRight className="w-4 h-4 text-[#F4EF81]" />
                 </button>
               </div>
@@ -5549,10 +5497,9 @@ const CreativePortfolioView = ({
 
             <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono-tech text-[11px] text-white/45">
               <span>
-                &copy; {new Date().getFullYear()} {PROFILE.upperName} // DESIGN
-                ARCHIVE
+                &copy; {new Date().getFullYear()} {PROFILE.name} · Design Archive
               </span>
-              <span>HANOI, VIETNAM · {PROFILE.contact.linkedinLabel}</span>
+              <span>Hanoi, Vietnam</span>
             </div>
           </div>
         </footer>
@@ -5573,7 +5520,7 @@ const CreativePortfolioView = ({
         currentIndex={otherLightboxIndex}
         project={{
           id: 'other-projects',
-          title: 'OTHER PROJECTS',
+          title: 'Other Projects',
           accent: '#EE0033',
           accentSecondary: '#FDA4AF',
         }}
@@ -5585,7 +5532,7 @@ const CreativePortfolioView = ({
         docState={otherPdfState}
         project={{
           id: 'other-projects',
-          title: 'OTHER PROJECTS',
+          title: 'Other Projects',
           accent: '#EE0033',
           accentSecondary: '#FDA4AF',
         }}
@@ -5595,7 +5542,7 @@ const CreativePortfolioView = ({
       <VideoCinemaModal
         videos={CREATIVE_VIDEOS}
         currentIndex={activeVideoIndex}
-        contextLabel="VIDEO PRODUCTION"
+        contextLabel="Video Production"
         onClose={() => setActiveVideoIndex(null)}
         onNavigate={navigateCreativeVideo}
       />
