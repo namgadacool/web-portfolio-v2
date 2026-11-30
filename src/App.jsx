@@ -35,6 +35,10 @@ import {
   BookOpen,
   Play,
   Film,
+  Lock,
+  ZoomIn,
+  ZoomOut,
+  Loader2,
 } from 'lucide-react';
 
 // ============================================================================
@@ -1465,11 +1469,23 @@ const AppleStyleSystem = () => (
     .animate-marquee {
       display: flex;
       width: max-content;
+      will-change: transform;
       animation: marqueeTrack 22s linear infinite;
     }
 
-    .animate-marquee:hover {
+    .animate-marquee:hover,
+    .marquee-paused {
       animation-play-state: paused;
+    }
+
+    .perf-card {
+      contain: layout style paint;
+    }
+
+    .modal-scroll-area {
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      will-change: scroll-position;
     }
 
     @keyframes portalClipExpand {
@@ -2217,17 +2233,46 @@ const CaseStudyModal = ({
   onNavigate,
 }) => {
   const scrollRef = useRef(null);
+  const contentRef = useRef(null);
   const progressBarRef = useRef(null);
+  const maxScrollRef = useRef(0);
   const rafIdRef = useRef(null);
+
+  const syncScrollMetrics = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    maxScrollRef.current = Math.max(0, el.scrollHeight - el.clientHeight);
+    if (progressBarRef.current) {
+      const ratio =
+        maxScrollRef.current > 0
+          ? Math.min(1, Math.max(0, el.scrollTop / maxScrollRef.current))
+          : 1;
+      progressBarRef.current.style.transform = `translate3d(0,0,0) scaleX(${ratio})`;
+    }
+  }, []);
 
   // Reset scroll & GPU progress bar ONLY when switching experience
   useEffect(() => {
     if (!experience) return;
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
     if (progressBarRef.current) {
-      progressBarRef.current.style.transform = 'scaleX(0)';
+      progressBarRef.current.style.transform = 'translate3d(0,0,0) scaleX(0)';
     }
-  }, [experience?.id]);
+    const id = window.requestAnimationFrame(syncScrollMetrics);
+    return () => window.cancelAnimationFrame(id);
+  }, [experience?.id, syncScrollMetrics]);
+
+  // Cache scrollable height via ResizeObserver so scroll never triggers layout reflow
+  useEffect(() => {
+    if (!experience) return;
+    const scroller = scrollRef.current;
+    const inner = contentRef.current;
+    if (!scroller || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(syncScrollMetrics);
+    ro.observe(scroller);
+    if (inner) ro.observe(inner);
+    return () => ro.disconnect();
+  }, [experience?.id, syncScrollMetrics]);
 
   // Lock body scroll & keyboard navigation while modal is open
   useEffect(() => {
@@ -2263,9 +2308,9 @@ const CaseStudyModal = ({
       const el = scrollRef.current;
       const bar = progressBarRef.current;
       if (!el || !bar) return;
-      const max = el.scrollHeight - el.clientHeight;
+      const max = maxScrollRef.current || Math.max(0, el.scrollHeight - el.clientHeight);
       const ratio = max > 0 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 1;
-      bar.style.transform = `scaleX(${ratio})`;
+      bar.style.transform = `translate3d(0,0,0) scaleX(${ratio})`;
     });
   }, []);
 
@@ -2278,25 +2323,25 @@ const CaseStudyModal = ({
       aria-modal="true"
       aria-label={`${experience.role} at ${experience.company}`}
     >
-      {/* Frosted Dark Backdrop */}
+      {/* Clean GPU-friendly Dark Scrim (avoids per-frame backdrop invalidation during scroll) */}
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-black/45 backdrop-blur-md transition-opacity"
+        className="fixed inset-0 bg-black/55 transition-opacity"
       />
 
       {/* Apple Sheet Container */}
-      <div className="relative z-10 w-full max-w-3xl max-h-[90vh] flex flex-col rounded-[30px] bg-white/95 backdrop-blur-2xl border border-white shadow-[0_32px_90px_rgba(15,23,42,0.28)] overflow-hidden animate-modal-in">
+      <div className="relative z-10 w-full max-w-3xl max-h-[90vh] flex flex-col rounded-[30px] bg-white border border-white shadow-[0_32px_90px_rgba(15,23,42,0.28)] overflow-hidden animate-modal-in">
         {/* 120fps GPU-Accelerated Reading Progress Bar */}
         <div className="h-[3px] w-full bg-black/[0.06] shrink-0 overflow-hidden">
           <div
             ref={progressBarRef}
             className="h-full w-full origin-left will-change-transform bg-gradient-to-r from-[#4F46E5] to-[#0EA5E9]"
-            style={{ transform: 'scaleX(0)' }}
+            style={{ transform: 'translate3d(0,0,0) scaleX(0)' }}
           />
         </div>
 
         {/* Sticky Modal Header */}
-        <div className="flex items-center justify-between gap-4 px-6 sm:px-8 py-4 border-b border-black/[0.06] bg-white/85 backdrop-blur-xl shrink-0">
+        <div className="flex items-center justify-between gap-4 px-6 sm:px-8 py-4 border-b border-black/[0.06] bg-white shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <span className="px-2.5 py-1 rounded-full bg-[#1D1D1F] text-white font-mono-tech text-[11px] font-semibold">
               {formatIndex(currentIndex)} / {formatIndex(Math.max(total - 1, 0))}
@@ -2325,8 +2370,9 @@ const CaseStudyModal = ({
         <div
           ref={scrollRef}
           onScroll={handleScroll}
-          className="overflow-y-auto px-6 sm:px-8 py-7 space-y-8"
+          className="modal-scroll-area overflow-y-auto px-6 sm:px-8 py-7"
         >
+          <div ref={contentRef} className="space-y-8">
           {/* Role Banner */}
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#4F46E5] mb-2">
@@ -2435,6 +2481,7 @@ const CaseStudyModal = ({
               {experience.whatIsMyImpact.qualitative}
             </p>
           </section>
+          </div>
         </div>
 
         {/* Footer Navigation Between Filtered Roles */}
@@ -2852,6 +2899,7 @@ const DesignAssetImage = ({
           src={activeSrc}
           alt={alt}
           loading="lazy"
+          decoding="async"
           onError={() => setCandidateIdx((prev) => prev + 1)}
           className={`w-full h-full ${
             fit === 'contain' ? 'object-contain p-3 sm:p-5' : 'object-cover'
@@ -3016,8 +3064,13 @@ const DesignLightbox = ({
   onClose,
   onNavigate,
 }) => {
+  const asset =
+    currentIndex !== null && assets && assets[currentIndex]
+      ? assets[currentIndex]
+      : null;
+
   useEffect(() => {
-    if (currentIndex === null || !assets?.length) return;
+    if (!asset) return;
 
     const handleKey = (e) => {
       if (e.key === 'Escape') onClose();
@@ -3033,15 +3086,13 @@ const DesignLightbox = ({
       window.removeEventListener('keydown', handleKey);
       document.body.style.overflow = prevOverflow;
     };
-  }, [currentIndex, assets?.length, onClose, onNavigate]);
+  }, [Boolean(asset), assets?.length, onClose, onNavigate]);
 
-  if (currentIndex === null || !assets || !assets[currentIndex]) return null;
-
-  const asset = assets[currentIndex];
+  if (!asset) return null;
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex flex-col bg-black/95 backdrop-blur-xl text-white animate-modal-in"
+      className="fixed inset-0 z-[80] flex flex-col bg-black/95 text-white animate-modal-in"
       role="dialog"
       aria-modal="true"
       aria-label={asset.title}
@@ -3120,17 +3171,124 @@ const DesignLightbox = ({
 };
 
 // ============================================================================
-// 5D-2. MULTI-PAGE PDF SLIDE DECK & HANDBOOK READER (ZERO-LAG UX)
+// 5D-2. VIEW-ONLY MULTI-PAGE PDF SLIDE DECK & HANDBOOK READER (PDF.JS CANVAS)
 // ============================================================================
+
+let pdfJsLoaderPromise = null;
+const pdfDocumentCache = new Map();
+
+/**
+ * Loads PDF.js UMD runtime once on demand so decks render onto a protected
+ * view-only <canvas> without browser PDF download/print toolbars or iframe flicker.
+ */
+function loadPdfJsRuntime() {
+  if (typeof window === 'undefined') {
+    return Promise.reject(new Error('Window unavailable'));
+  }
+  if (window.pdfjsLib) {
+    return Promise.resolve(window.pdfjsLib);
+  }
+  if (pdfJsLoaderPromise) {
+    return pdfJsLoaderPromise;
+  }
+
+  const sources = [
+    {
+      script:
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+      worker:
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+    },
+    {
+      script: 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js',
+      worker: 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
+    },
+  ];
+
+  const loadScript = (idx) =>
+    new Promise((resolve, reject) => {
+      if (idx >= sources.length) {
+        reject(new Error('Failed to load PDF renderer'));
+        return;
+      }
+      const { script, worker } = sources[idx];
+      const tag = document.createElement('script');
+      tag.src = script;
+      tag.async = true;
+      tag.onload = () => {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = worker;
+          resolve(window.pdfjsLib);
+        } else {
+          loadScript(idx + 1).then(resolve).catch(reject);
+        }
+      };
+      tag.onerror = () => {
+        tag.remove();
+        loadScript(idx + 1).then(resolve).catch(reject);
+      };
+      document.head.appendChild(tag);
+    });
+
+  pdfJsLoaderPromise = loadScript(0).catch((err) => {
+    pdfJsLoaderPromise = null;
+    throw err;
+  });
+
+  return pdfJsLoaderPromise;
+}
+
+/**
+ * Fetches and validates a PDF binary once (verifying %PDF magic bytes so Vite
+ * SPA HTML fallbacks never crash the viewer), then caches the parsed PDF doc.
+ */
+async function getCachedPdfDocument(src) {
+  if (pdfDocumentCache.has(src)) {
+    return pdfDocumentCache.get(src);
+  }
+
+  const [pdfjsLib, response] = await Promise.all([
+    loadPdfJsRuntime(),
+    fetch(src, { cache: 'force-cache' }),
+  ]);
+
+  if (!response.ok) {
+    throw new Error('ASSET_NOT_FOUND');
+  }
+
+  const buffer = await response.arrayBuffer();
+  const header = new Uint8Array(buffer.slice(0, 4));
+  // Verify "%PDF" magic header bytes (0x25 0x50 0x44 0x46)
+  if (
+    header.length < 4 ||
+    header[0] !== 0x25 ||
+    header[1] !== 0x50 ||
+    header[2] !== 0x44 ||
+    header[3] !== 0x46
+  ) {
+    throw new Error('ASSET_NOT_PDF');
+  }
+
+  const loadingTask = pdfjsLib.getDocument({
+    data: new Uint8Array(buffer),
+    cMapUrl: 'https://unpkg.com/pdfjs-dist@3.11.174/cmaps/',
+    cMapPacked: true,
+  });
+
+  const doc = await loadingTask.promise;
+  pdfDocumentCache.set(src, doc);
+  return doc;
+}
 
 const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
   const isHandbook = (asset.pageCount || 0) >= 10;
 
   return (
     <div
+      onContextMenu={(e) => e.preventDefault()}
       className={`${
         asset.span || 'sm:col-span-2'
-      } rounded-2xl overflow-hidden bg-[#0E0E14] border border-white/12 hover:border-white/28 transition-all duration-300 flex flex-col`}
+      } perf-card rounded-2xl overflow-hidden bg-[#0E0E14] border border-white/12 hover:border-white/28 transition-colors duration-200 flex flex-col select-none`}
     >
       {/* Top Preview Banner */}
       <div
@@ -3166,6 +3324,11 @@ const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
             <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
               {asset.pageCount} {isHandbook ? 'PAGES' : 'SLIDES'}
             </span>
+
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/12 font-mono-tech text-[10px] font-medium text-white/70">
+              <Lock className="w-2.5 h-2.5 text-[#F4EF81]" />
+              <span>VIEW ONLY</span>
+            </span>
           </div>
 
           <h4 className="font-syne text-lg sm:text-2xl font-extrabold text-white tracking-tight">
@@ -3177,8 +3340,8 @@ const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
           </p>
         </div>
 
-        {/* Primary Action Buttons */}
-        <div className="relative z-10 flex flex-wrap sm:flex-col items-stretch gap-2.5 shrink-0">
+        {/* View-Only Primary Trigger (Downloads Intentionally Disabled) */}
+        <div className="relative z-10 flex flex-col items-stretch gap-2 shrink-0">
           <button
             type="button"
             onClick={() => onOpenReader(asset, 1)}
@@ -3192,14 +3355,9 @@ const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
             <span>{isHandbook ? 'OPEN BOOKLET READER' : 'OPEN SLIDE DECK'}</span>
           </button>
 
-          <a
-            href={asset.src}
-            download
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-white/[0.08] hover:bg-white/15 border border-white/15 text-white font-mono-tech text-[11px] font-semibold tracking-wider uppercase transition-all"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>DOWNLOAD PDF</span>
-          </a>
+          <span className="text-center font-mono-tech text-[10px] text-white/45">
+            PROTECTED PREVIEW · NO DOWNLOAD
+          </span>
         </div>
       </div>
 
@@ -3216,7 +3374,7 @@ const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
                 type="button"
                 onClick={() => onOpenReader(asset, bm.page)}
                 title={bm.note}
-                className="group inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/15 border border-white/10 hover:border-white/30 text-xs text-white/85 transition-all cursor-pointer"
+                className="group inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/15 border border-white/10 hover:border-white/30 text-xs text-white/85 transition-colors cursor-pointer"
               >
                 <span
                   className="font-mono-tech text-[10px] font-bold"
@@ -3236,13 +3394,165 @@ const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
 
 const PdfDocumentModal = ({ docState, project, onClose }) => {
   const asset = docState?.asset || null;
-  const totalPages = asset?.pageCount || 1;
   const [page, setPage] = useState(docState?.initialPage || 1);
+  const [numPages, setNumPages] = useState(asset?.pageCount || 1);
+  const [zoom, setZoom] = useState(1);
+  const [docStatus, setDocStatus] = useState('idle'); // 'idle' | 'loading' | 'ready' | 'missing' | 'error'
+  const [pageRendering, setPageRendering] = useState(false);
+  const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
 
+  const pdfDocRef = useRef(null);
+  const renderTaskRef = useRef(null);
+  const canvasRef = useRef(null);
+  const stageRef = useRef(null);
+  const touchStartXRef = useRef(null);
+
+  // Sync page & zoom whenever a new deck/bookmark is opened
   useEffect(() => {
-    if (!docState) return;
+    if (!docState?.asset) return;
     setPage(docState.initialPage || 1);
+    setNumPages(docState.asset.pageCount || 1);
+    setZoom(1);
   }, [docState]);
+
+  // Load & parse PDF document once per asset.src
+  useEffect(() => {
+    if (!asset?.src) {
+      pdfDocRef.current = null;
+      setDocStatus('idle');
+      return;
+    }
+
+    let cancelled = false;
+    setDocStatus('loading');
+
+    getCachedPdfDocument(asset.src)
+      .then((doc) => {
+        if (cancelled) return;
+        pdfDocRef.current = doc;
+        setNumPages(doc.numPages || asset.pageCount || 1);
+        setPage((prev) => Math.min(doc.numPages || 1, Math.max(1, prev)));
+        setDocStatus('ready');
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        pdfDocRef.current = null;
+        if (
+          err?.message === 'ASSET_NOT_FOUND' ||
+          err?.message === 'ASSET_NOT_PDF'
+        ) {
+          setDocStatus('missing');
+        } else {
+          setDocStatus('error');
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [asset?.src, asset?.pageCount]);
+
+  // Track stage container size so pages always fit crisply at Retina DPI
+  useEffect(() => {
+    if (!asset) return;
+    const node = stageRef.current;
+    if (!node) return;
+
+    const updateSize = () => {
+      setStageSize({
+        width: Math.max(240, node.clientWidth - 32),
+        height: Math.max(200, node.clientHeight - 32),
+      });
+    };
+
+    updateSize();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', updateSize);
+      return () => window.removeEventListener('resize', updateSize);
+    }
+
+    const ro = new ResizeObserver(updateSize);
+    ro.observe(node);
+    return () => ro.disconnect();
+  }, [Boolean(asset)]);
+
+  // Render active page cleanly onto view-only <canvas> (cancels prior render tasks)
+  useEffect(() => {
+    if (docStatus !== 'ready' || !pdfDocRef.current || !canvasRef.current) {
+      return;
+    }
+    if (!stageSize.width || !stageSize.height) return;
+
+    let cancelled = false;
+    setPageRendering(true);
+
+    const renderPage = async () => {
+      try {
+        if (renderTaskRef.current) {
+          try {
+            renderTaskRef.current.cancel();
+          } catch {
+            // Ignore already-completed task cancellation
+          }
+          renderTaskRef.current = null;
+        }
+
+        const pdfPage = await pdfDocRef.current.getPage(page);
+        if (cancelled || !canvasRef.current) return;
+
+        const baseViewport = pdfPage.getViewport({ scale: 1 });
+        const fitScale = Math.min(
+          stageSize.width / baseViewport.width,
+          stageSize.height / baseViewport.height
+        );
+        const cssScale = Math.max(0.25, fitScale * zoom);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const cssViewport = pdfPage.getViewport({ scale: cssScale });
+        const renderViewport = pdfPage.getViewport({ scale: cssScale * dpr });
+
+        const canvas = canvasRef.current;
+        const ctx = canvas.getContext('2d', { alpha: false });
+        if (!ctx) return;
+
+        canvas.width = Math.floor(renderViewport.width);
+        canvas.height = Math.floor(renderViewport.height);
+        canvas.style.width = `${Math.floor(cssViewport.width)}px`;
+        canvas.style.height = `${Math.floor(cssViewport.height)}px`;
+
+        const task = pdfPage.render({
+          canvasContext: ctx,
+          viewport: renderViewport,
+        });
+        renderTaskRef.current = task;
+        await task.promise;
+
+        if (!cancelled) {
+          setPageRendering(false);
+        }
+      } catch (err) {
+        if (err?.name !== 'RenderingCancelledException' && !cancelled) {
+          setPageRendering(false);
+        }
+      }
+    };
+
+    renderPage();
+
+    return () => {
+      cancelled = true;
+      if (renderTaskRef.current) {
+        try {
+          renderTaskRef.current.cancel();
+        } catch {
+          // Safe cleanup
+        }
+        renderTaskRef.current = null;
+      }
+    };
+  }, [docStatus, page, zoom, stageSize.width, stageSize.height]);
+
+  const totalPages = numPages || asset?.pageCount || 1;
 
   const changePage = useCallback(
     (delta) => {
@@ -3251,10 +3561,25 @@ const PdfDocumentModal = ({ docState, project, onClose }) => {
     [totalPages]
   );
 
+  // Declared strictly before early return (satisfies React Rules of Hooks!)
+  const activeBookmark = useMemo(() => {
+    if (!asset?.bookmarks?.length) return null;
+    let current = asset.bookmarks[0];
+    for (const bm of asset.bookmarks) {
+      if (bm.page <= page) current = bm;
+    }
+    return current;
+  }, [asset, page]);
+
+  // Keyboard navigation + prevent Cmd/Ctrl+S or Cmd/Ctrl+P while viewing protected deck
   useEffect(() => {
     if (!asset) return;
 
     const handleKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && (e.key.toLowerCase() === 's' || e.key.toLowerCase() === 'p')) {
+        e.preventDefault();
+        return;
+      }
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowRight') changePage(1);
       if (e.key === 'ArrowLeft') changePage(-1);
@@ -3272,32 +3597,38 @@ const PdfDocumentModal = ({ docState, project, onClose }) => {
 
   if (!asset) return null;
 
-  const activeBookmark = useMemo(() => {
-    if (!asset.bookmarks?.length) return null;
-    let current = asset.bookmarks[0];
-    for (const bm of asset.bookmarks) {
-      if (bm.page <= page) current = bm;
-    }
-    return current;
-  }, [asset.bookmarks, page]);
+  const handleTouchStart = (e) => {
+    touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+  };
 
-  const pdfViewerUrl = `${asset.src}#page=${page}&view=FitH&toolbar=1&navpanes=0`;
+  const handleTouchEnd = (e) => {
+    if (touchStartXRef.current === null || zoom > 1.05) return;
+    const endX = e.changedTouches?.[0]?.clientX ?? touchStartXRef.current;
+    const diff = endX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (Math.abs(diff) > 45) {
+      changePage(diff < 0 ? 1 : -1);
+    }
+  };
+
+  const fileName = asset.src ? asset.src.split('/').pop() : '';
 
   return (
     <div
-      className="fixed inset-0 z-[85] flex flex-col bg-[#06060A]/96 backdrop-blur-xl text-white animate-modal-in"
+      onContextMenu={(e) => e.preventDefault()}
+      className="fixed inset-0 z-[85] flex flex-col bg-[#06060A]/96 text-white select-none animate-modal-in"
       role="dialog"
       aria-modal="true"
       aria-label={asset.title}
     >
-      {/* Top Studio Reader Toolbar */}
+      {/* Top Studio Reader Toolbar (View-Only — No Download or Raw File Links) */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-7 py-3.5 border-b border-white/10 bg-[#0D0D13] shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <span
             className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold uppercase text-[#08080A] shrink-0"
             style={{ backgroundColor: project?.accentSecondary || '#F4EF81' }}
           >
-            {asset.docKind || 'PDF READER'}
+            {asset.docKind || 'SLIDE READER'}
           </span>
           <div className="truncate">
             <p className="text-xs sm:text-sm font-semibold text-white truncate">
@@ -3335,29 +3666,45 @@ const PdfDocumentModal = ({ docState, project, onClose }) => {
             </button>
           </div>
 
-          <a
-            href={`${asset.src}#page=${page}`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 font-mono-tech text-[11px] font-semibold text-white transition-colors"
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">FULL TAB</span>
-          </a>
+          {/* Zoom Controls */}
+          <div className="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/[0.08] border border-white/12 p-1">
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.25).toFixed(2)))}
+              disabled={zoom <= 0.75}
+              aria-label="Zoom out"
+              className="w-7 h-7 rounded-full hover:bg-white/15 disabled:opacity-35 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <ZoomOut className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoom(1)}
+              className="px-2 font-mono-tech text-[10px] font-semibold text-white/80 hover:text-white cursor-pointer"
+              title="Reset zoom to Fit"
+            >
+              {Math.round(zoom * 100)}%
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.min(2.25, +(z + 0.25).toFixed(2)))}
+              disabled={zoom >= 2.25}
+              aria-label="Zoom in"
+              className="w-7 h-7 rounded-full hover:bg-white/15 disabled:opacity-35 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <ZoomIn className="w-3.5 h-3.5" />
+            </button>
+          </div>
 
-          <a
-            href={asset.src}
-            download
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F4EF81] hover:bg-[#FAF6A2] font-mono-tech text-[11px] font-bold text-[#08080A] transition-colors"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">PDF</span>
-          </a>
+          <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/12 font-mono-tech text-[10px] font-semibold text-white/75">
+            <Lock className="w-3 h-3 text-[#F4EF81]" />
+            <span>VIEW ONLY</span>
+          </span>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close PDF reader"
+            aria-label="Close slide reader"
             className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -3381,7 +3728,7 @@ const PdfDocumentModal = ({ docState, project, onClose }) => {
                     key={`reader-bm-${bm.page}`}
                     type="button"
                     onClick={() => setPage(bm.page)}
-                    className={`shrink-0 lg:shrink text-left px-3 py-2.5 rounded-xl border transition-all cursor-pointer ${
+                    className={`shrink-0 lg:shrink text-left px-3 py-2.5 rounded-xl border transition-colors cursor-pointer ${
                       isCurrent
                         ? 'bg-white/12 border-white/30 text-white'
                         : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/[0.07] text-white/70'
@@ -3414,15 +3761,103 @@ const PdfDocumentModal = ({ docState, project, onClose }) => {
           </aside>
         )}
 
-        {/* Right Interactive PDF Viewport */}
-        <div className="flex-1 flex flex-col bg-[#14141B] p-3 sm:p-5 min-h-0">
-          <div className="relative flex-1 rounded-2xl overflow-hidden border border-white/12 bg-[#09090D] shadow-2xl">
-            <iframe
-              key={pdfViewerUrl}
-              src={pdfViewerUrl}
-              title={`${asset.title} — Page ${page}`}
-              className="w-full h-full border-0 bg-white"
-            />
+        {/* Right Protected Canvas Stage */}
+        <div className="flex-1 flex flex-col bg-[#111118] p-3 sm:p-5 min-h-0">
+          <div
+            ref={stageRef}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            className="relative flex-1 rounded-2xl overflow-auto border border-white/12 bg-[#09090D] shadow-2xl flex items-center justify-center p-4"
+          >
+            {/* Floating Prev / Next Arrows */}
+            {totalPages > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => changePage(-1)}
+                  disabled={page <= 1}
+                  aria-label="Previous slide"
+                  className="fixed sm:absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/75 hover:bg-black border border-white/15 disabled:opacity-25 flex items-center justify-center text-white transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => changePage(1)}
+                  disabled={page >= totalPages}
+                  aria-label="Next slide"
+                  className="fixed sm:absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/75 hover:bg-black border border-white/15 disabled:opacity-25 flex items-center justify-center text-white transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </>
+            )}
+
+            {/* Loading State */}
+            {docStatus === 'loading' && (
+              <div className="flex flex-col items-center gap-3 text-center px-6">
+                <Loader2 className="w-7 h-7 text-[#F4EF81] animate-spin" />
+                <p className="font-mono-tech text-xs text-white/70 uppercase tracking-wider">
+                  LOADING PROTECTED DECK...
+                </p>
+              </div>
+            )}
+
+            {/* Rendered Canvas Page (View-Only, Zero Browser Download UI) */}
+            {docStatus === 'ready' && (
+              <div className="relative flex items-center justify-center">
+                <canvas
+                  ref={canvasRef}
+                  onContextMenu={(e) => e.preventDefault()}
+                  draggable={false}
+                  className="block rounded-lg shadow-[0_20px_60px_rgba(0,0,0,0.75)] bg-white pointer-events-none"
+                />
+                {pageRendering && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/35 rounded-lg">
+                    <Loader2 className="w-6 h-6 text-[#F4EF81] animate-spin" />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Graceful Preview State When Local PDF Isn't Mounted in Sandbox */}
+            {(docStatus === 'missing' || docStatus === 'error') && (
+              <div
+                className="w-full max-w-2xl rounded-2xl border border-white/12 p-7 sm:p-10 text-center space-y-4"
+                style={{
+                  backgroundImage: `radial-gradient(circle at 80% 20%, ${
+                    project?.accent || '#EE0033'
+                  }28 0%, transparent 65%)`,
+                }}
+              >
+                <span
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono-tech text-[10px] font-bold uppercase text-[#08080A]"
+                  style={{
+                    backgroundColor: project?.accentSecondary || '#F4EF81',
+                  }}
+                >
+                  <Lock className="w-3 h-3" />
+                  <span>
+                    PAGE {String(page).padStart(2, '0')} /{' '}
+                    {String(totalPages).padStart(2, '0')} · VIEW-ONLY PREVIEW
+                  </span>
+                </span>
+
+                <h4 className="font-syne text-xl sm:text-2xl font-extrabold text-white">
+                  {activeBookmark?.label || asset.title}
+                </h4>
+
+                <p className="text-xs sm:text-sm text-white/70 leading-relaxed max-w-lg mx-auto">
+                  {activeBookmark?.note || asset.caption}
+                </p>
+
+                <p className="pt-2 font-mono-tech text-[11px] text-white/45">
+                  {docStatus === 'missing'
+                    ? `Drop ${fileName} into public/viettel/ to render live canvas slides.`
+                    : 'Unable to initialize PDF canvas renderer right now. Please refresh and try again.'}
+                </p>
+              </div>
+            )}
           </div>
 
           {activeBookmark?.note && (
@@ -3435,7 +3870,7 @@ const PdfDocumentModal = ({ docState, project, onClose }) => {
                 {activeBookmark.note}
               </span>
               <span className="font-mono-tech text-[10px] text-white/40">
-                ON MOBILE SAFARI, TAP &ldquo;FULL TAB&rdquo; FOR NATIVE PINCH-ZOOM
+                USE ← → ARROWS OR SWIPE · PROTECTED VIEW-ONLY DECK
               </span>
             </div>
           )}
@@ -3481,6 +3916,7 @@ const YouTubeThumbnail = ({
         src={activeSrc}
         alt={alt}
         loading="lazy"
+        decoding="async"
         onError={() => setCandidateIdx((prev) => prev + 1)}
         onLoad={(e) => {
           // YouTube sometimes returns a 120x90 gray placeholder with HTTP 200 for maxresdefault
@@ -3532,7 +3968,7 @@ const DesignVideoCard = ({
           onPlay();
         }
       }}
-      className={`group relative rounded-[26px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_64px_rgba(0,0,0,0.75)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81] ${
+      className={`perf-card group relative rounded-[26px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_64px_rgba(0,0,0,0.75)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81] ${
         video.span || ''
       }`}
     >
@@ -3569,14 +4005,14 @@ const DesignVideoCard = ({
               </span>
             )}
             {video.orgBadge && (
-              <span className="px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
+              <span className="px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
                 {video.orgBadge}
               </span>
             )}
           </div>
 
           {video.ownershipBadge && (
-            <span className="px-2.5 py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/20 font-mono-tech text-[10px] font-semibold text-[#F4EF81]">
+            <span className="px-2.5 py-1 rounded-full bg-[#09090E]/85 border border-white/20 font-mono-tech text-[10px] font-semibold text-[#F4EF81]">
               {video.ownershipBadge}
             </span>
           )}
@@ -3591,12 +4027,12 @@ const DesignVideoCard = ({
 
         {/* Bottom Watch Pill */}
         <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 font-mono-tech text-[10px] text-white/90">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/15 font-mono-tech text-[10px] text-white/90">
             <Film className="w-3 h-3 text-[#F4EF81]" />
             <span>{isVertical ? '9:16 REEL' : '16:9 FILM'}</span>
           </span>
 
-          <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-white/85 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md">
+          <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-white/85 px-2.5 py-1 rounded-full bg-[#09090E]/80">
             PLAY FILM ↗
           </span>
         </div>
@@ -3830,8 +4266,6 @@ const VideoCinemaModal = ({
 // ============================================================================
 // 5E. AGENCY-GRADE DESIGN CASE STUDY MODAL (VIEWPORT CENTERED — NEVER SINKS)
 // ============================================================================
-// 5E. AGENCY-GRADE DESIGN CASE STUDY MODAL (PORTAL CENTERED — NEVER SINKS)
-// ============================================================================
 
 const CreativeProjectModal = ({
   project,
@@ -3842,7 +4276,9 @@ const CreativeProjectModal = ({
   onCopyColor,
 }) => {
   const scrollRef = useRef(null);
+  const contentRef = useRef(null);
   const progressBarRef = useRef(null);
+  const maxScrollRef = useRef(0);
   const rafIdRef = useRef(null);
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [activePdfState, setActivePdfState] = useState(null);
@@ -3885,6 +4321,19 @@ const CreativeProjectModal = ({
     return project.chapters.reduce((sum, ch) => sum + ch.assets.length, 0);
   }, [project]);
 
+  const syncScrollMetrics = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    maxScrollRef.current = Math.max(0, el.scrollHeight - el.clientHeight);
+    if (progressBarRef.current) {
+      const ratio =
+        maxScrollRef.current > 0
+          ? Math.min(1, Math.max(0, el.scrollTop / maxScrollRef.current))
+          : 1;
+      progressBarRef.current.style.transform = `translate3d(0,0,0) scaleX(${ratio})`;
+    }
+  }, []);
+
   // 1. Reset scroll position, GPU bar & overlays ONLY when switching to a different project
   //    (NEVER resets scroll when opening/closing Lightbox, PDF Reader, or Video Player!)
   useEffect(() => {
@@ -3894,9 +4343,23 @@ const CreativeProjectModal = ({
     setActiveVideoIndex(null);
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
     if (progressBarRef.current) {
-      progressBarRef.current.style.transform = 'scaleX(0)';
+      progressBarRef.current.style.transform = 'translate3d(0,0,0) scaleX(0)';
     }
-  }, [project?.id]);
+    const id = window.requestAnimationFrame(syncScrollMetrics);
+    return () => window.cancelAnimationFrame(id);
+  }, [project?.id, syncScrollMetrics]);
+
+  // 1b. Cache scrollHeight via ResizeObserver so scrolling NEVER forces synchronous reflow
+  useEffect(() => {
+    if (!project) return;
+    const scroller = scrollRef.current;
+    const inner = contentRef.current;
+    if (!scroller || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(syncScrollMetrics);
+    ro.observe(scroller);
+    if (inner) ro.observe(inner);
+    return () => ro.disconnect();
+  }, [project?.id, syncScrollMetrics]);
 
   // 2. Lock background page scroll while modal is open
   useEffect(() => {
@@ -3938,7 +4401,7 @@ const CreativeProjectModal = ({
     };
   }, []);
 
-  // 4. Zero-lag, zero-rerender GPU scroll progress tracking
+  // 4. Zero-lag, zero-reflow GPU scroll progress tracking
   const handleScroll = useCallback(() => {
     if (rafIdRef.current !== null) return;
     rafIdRef.current = window.requestAnimationFrame(() => {
@@ -3946,9 +4409,9 @@ const CreativeProjectModal = ({
       const el = scrollRef.current;
       const bar = progressBarRef.current;
       if (!el || !bar) return;
-      const max = el.scrollHeight - el.clientHeight;
+      const max = maxScrollRef.current || Math.max(0, el.scrollHeight - el.clientHeight);
       const ratio = max > 0 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 1;
-      bar.style.transform = `scaleX(${ratio})`;
+      bar.style.transform = `translate3d(0,0,0) scaleX(${ratio})`;
     });
   }, []);
 
@@ -3986,10 +4449,7 @@ const CreativeProjectModal = ({
         aria-modal="true"
         aria-label={project.title}
       >
-        <div
-          onClick={onClose}
-          className="fixed inset-0 bg-black/85 backdrop-blur-md"
-        />
+        <div onClick={onClose} className="fixed inset-0 bg-black/84" />
 
         <div className="relative z-10 w-full max-w-5xl max-h-[88vh] flex flex-col rounded-[28px] bg-[#0B0B0F] border border-white/15 text-white shadow-[0_32px_100px_rgba(0,0,0,0.8)] overflow-hidden animate-modal-in">
           {/* 120fps GPU-Accelerated Accent Reading Progress Bar */}
@@ -3998,14 +4458,14 @@ const CreativeProjectModal = ({
               ref={progressBarRef}
               className="h-full w-full origin-left will-change-transform"
               style={{
-                transform: 'scaleX(0)',
+                transform: 'translate3d(0,0,0) scaleX(0)',
                 background: `linear-gradient(90deg, ${project.accent}, ${project.accentSecondary})`,
               }}
             />
           </div>
 
           {/* Sticky Top Bar */}
-          <div className="flex items-center justify-between gap-3 px-5 sm:px-7 py-4 border-b border-white/10 bg-[#0F0F14]/95 backdrop-blur-xl shrink-0">
+          <div className="flex items-center justify-between gap-3 px-5 sm:px-7 py-4 border-b border-white/10 bg-[#0F0F14] shrink-0">
             <div className="flex items-center gap-3 min-w-0">
               <span
                 className="px-2.5 py-1 rounded-full font-mono-tech text-[11px] font-bold text-[#08080A] shrink-0"
@@ -4037,8 +4497,9 @@ const CreativeProjectModal = ({
           <div
             ref={scrollRef}
             onScroll={handleScroll}
-            className="overflow-y-auto px-5 sm:px-8 py-7 sm:py-9 space-y-10"
+            className="modal-scroll-area overflow-y-auto px-5 sm:px-8 py-7 sm:py-9"
           >
+            <div ref={contentRef} className="space-y-10">
             {/* Hero Intro + Specs */}
             <div className="space-y-6">
               <div>
@@ -4177,7 +4638,7 @@ const CreativeProjectModal = ({
                           key={asset.src}
                           className={`${
                             asset.span || ''
-                          } group rounded-2xl overflow-hidden bg-[#060609] border border-white/10 hover:border-white/30 transition-all duration-300 flex flex-col`}
+                          } perf-card group rounded-2xl overflow-hidden bg-[#060609] border border-white/10 hover:border-white/30 transition-colors duration-200 flex flex-col`}
                         >
                           <button
                             type="button"
@@ -4198,7 +4659,7 @@ const CreativeProjectModal = ({
                               />
                             </div>
 
-                            <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/20 font-mono-tech text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                            <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/20 font-mono-tech text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                               <Maximize2 className="w-3 h-3" />
                               <span>INSPECT</span>
                             </span>
@@ -4218,6 +4679,7 @@ const CreativeProjectModal = ({
                   </div>
                 </section>
               ))}
+            </div>
             </div>
           </div>
 
@@ -4288,10 +4750,22 @@ const CreativePortfolioView = ({
 }) => {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [activeProjectId, setActiveProjectId] = useState(null);
-  const [hoveredAccent, setHoveredAccent] = useState('#EE0033');
   const [activeVideoIndex, setActiveVideoIndex] = useState(null);
   const [otherLightboxIndex, setOtherLightboxIndex] = useState(null);
   const [otherPdfState, setOtherPdfState] = useState(null);
+  const ambientGlowRef = useRef(null);
+
+  // Direct DOM ambient tint update on hover — ZERO React tree re-renders during scroll!
+  const handleHoverAccent = useCallback((accent) => {
+    if (!ambientGlowRef.current || !accent) return;
+    ambientGlowRef.current.style.background = `radial-gradient(circle, ${accent}38 0%, ${accent}14 38%, transparent 70%)`;
+  }, []);
+
+  const hasAnyModalOpen =
+    activeProjectId !== null ||
+    activeVideoIndex !== null ||
+    otherLightboxIndex !== null ||
+    otherPdfState !== null;
 
   const landscapeVideos = useMemo(
     () => CREATIVE_VIDEOS.filter((v) => v.orientation !== 'vertical'),
@@ -4383,16 +4857,23 @@ const CreativePortfolioView = ({
       className="relative min-h-screen bg-[#08080A] creative-grid-bg text-white selection:bg-[#F4EF81] selection:text-[#08080A] overflow-x-clip flex flex-col justify-between"
     >
       <div className="animate-mode-in flex-1 flex flex-col justify-between">
-      {/* Dynamic Ambient Glow Shifting With Hovered Project DNA */}
+      {/* Zero-Blur GPU-Friendly Ambient Radial Glows (eliminates 150px CSS blur scroll lag) */}
       <div
+        ref={ambientGlowRef}
         aria-hidden="true"
-        className="pointer-events-none fixed -top-36 right-[-10%] w-[560px] h-[560px] rounded-full blur-[145px] opacity-25 transition-colors duration-700"
-        style={{ background: hoveredAccent }}
+        className="pointer-events-none fixed -top-44 right-[-14%] w-[760px] h-[760px] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, #EE003338 0%, #EE003314 38%, transparent 70%)',
+        }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed bottom-[-180px] left-[-10%] w-[480px] h-[480px] rounded-full blur-[150px] opacity-15"
-        style={{ background: '#38BDF8' }}
+        className="pointer-events-none fixed bottom-[-220px] left-[-12%] w-[680px] h-[680px] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(56,189,248,0.16) 0%, rgba(56,189,248,0.05) 40%, transparent 70%)',
+        }}
       />
 
       {/* FLOATING CREATIVE STUDIO NAVBAR */}
@@ -4553,9 +5034,11 @@ const CreativePortfolioView = ({
         </section>
       </main>
 
-      {/* KINETIC DISCIPLINES MARQUEE */}
+      {/* KINETIC DISCIPLINES MARQUEE (auto-pauses when any modal is open to save GPU) */}
       <div className="relative z-10 my-3 border-y border-white/12 bg-[#111116] text-white py-3.5 overflow-hidden">
-        <div className="animate-marquee">
+        <div
+          className={`animate-marquee ${hasAnyModalOpen ? 'marquee-paused' : ''}`}
+        >
           {[0, 1].map((dup) => (
             <div key={dup} className="flex items-center gap-8 pr-8">
               {CREATIVE_DISCIPLINES.map((item) => (
@@ -4652,7 +5135,7 @@ const CreativePortfolioView = ({
                   key={project.id}
                   role="button"
                   tabIndex={0}
-                  onMouseEnter={() => setHoveredAccent(project.accent)}
+                  onMouseEnter={() => handleHoverAccent(project.accent)}
                   onClick={() => setActiveProjectId(project.id)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -4660,7 +5143,7 @@ const CreativePortfolioView = ({
                       setActiveProjectId(project.id);
                     }
                   }}
-                  className={`${gridSpan} group relative rounded-[28px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_70px_rgba(0,0,0,0.75)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81]`}
+                  className={`${gridSpan} perf-card group relative rounded-[28px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_70px_rgba(0,0,0,0.75)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81]`}
                 >
                   {/* Uniform 16:9 Full-Bleed Cover Pedestal */}
                   <div className="relative aspect-[16/9] w-full overflow-hidden bg-black">
@@ -4685,16 +5168,16 @@ const CreativePortfolioView = ({
                         {formatIndex(idx)}
                       </span>
                       {project.orgBadge && (
-                        <span className="px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
+                        <span className="px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
                           {project.orgBadge}
                         </span>
                       )}
-                      <span className="px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 font-mono-tech text-[10px] text-white/85">
+                      <span className="px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/15 font-mono-tech text-[10px] text-white/85">
                         {assetBadgeText}
                       </span>
                     </div>
 
-                    <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/20 font-mono-tech text-[11px] font-semibold text-white transition-all duration-300 group-hover:bg-white group-hover:text-[#08080A]">
+                    <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#09090E]/82 border border-white/20 font-mono-tech text-[11px] font-semibold text-white transition-all duration-300 group-hover:bg-white group-hover:text-[#08080A]">
                       <span>OPEN CASE</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </div>
@@ -4787,7 +5270,7 @@ const CreativePortfolioView = ({
                   key={video.id}
                   video={video}
                   indexLabel={formatIndex(idx)}
-                  onHover={setHoveredAccent}
+                  onHover={handleHoverAccent}
                   onPlay={() => openVideoById(video.id)}
                 />
               ))}
@@ -4806,7 +5289,7 @@ const CreativePortfolioView = ({
                     key={video.id}
                     video={video}
                     indexLabel={formatIndex(landscapeVideos.length + idx)}
-                    onHover={setHoveredAccent}
+                    onHover={handleHoverAccent}
                     onPlay={() => openVideoById(video.id)}
                     compact
                   />
@@ -4864,7 +5347,7 @@ const CreativePortfolioView = ({
                   key={item.id}
                   role="button"
                   tabIndex={0}
-                  onMouseEnter={() => setHoveredAccent(item.accent)}
+                  onMouseEnter={() => handleHoverAccent(item.accent)}
                   onClick={handleOpenOther}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -4872,7 +5355,7 @@ const CreativePortfolioView = ({
                       handleOpenOther();
                     }
                   }}
-                  className={`group relative rounded-[28px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_64px_rgba(0,0,0,0.7)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81] ${
+                  className={`perf-card group relative rounded-[28px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_64px_rgba(0,0,0,0.7)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81] ${
                     isSingle
                       ? 'grid grid-cols-1 lg:grid-cols-12 items-stretch'
                       : 'flex flex-col justify-between'
@@ -4905,12 +5388,12 @@ const CreativePortfolioView = ({
                       >
                         {formatIndex(idx)}
                       </span>
-                      <span className="px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
+                      <span className="px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
                         {item.orgBadge}
                       </span>
                     </div>
 
-                    <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/20 font-mono-tech text-[11px] font-semibold text-white transition-all duration-300 group-hover:bg-white group-hover:text-[#08080A]">
+                    <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#09090E]/82 border border-white/20 font-mono-tech text-[11px] font-semibold text-white transition-all duration-300 group-hover:bg-white group-hover:text-[#08080A]">
                       <Maximize2 className="w-3.5 h-3.5" />
                       <span>{item.type === 'pdf' ? 'OPEN PDF' : 'INSPECT'}</span>
                     </div>
