@@ -39,6 +39,8 @@ import {
   ZoomIn,
   ZoomOut,
   Loader2,
+  Star,
+  Link2,
 } from 'lucide-react';
 
 // ============================================================================
@@ -303,24 +305,28 @@ const DESIGN_PROFILE = {
     {
       code: 'Ai',
       name: 'Illustrator',
+      rating: 4.5,
       role: 'Vector key visuals, custom type, and print layouts',
       accent: '#FF9A00',
     },
     {
       code: 'Ps',
       name: 'Photoshop',
+      rating: 4,
       role: 'Photo compositing, lighting polish, and mockups',
       accent: '#31A8FF',
     },
     {
-      code: 'Ae',
-      name: 'After Effects',
-      role: 'Motion graphics, social edits, and event recaps',
+      code: 'Pr',
+      name: 'Premiere Pro',
+      rating: 3,
+      role: 'Event recaps, narrative pacing, and video editing',
       accent: '#9999FF',
     },
     {
       code: '3D',
       name: 'Blender',
+      rating: 2.5,
       role: 'Experimental 3D visuals and spatial graphics',
       accent: '#F5792A',
     },
@@ -695,10 +701,63 @@ const CREATIVE_PROJECTS = [
     chapters: [
       {
         index: '01',
-        title: 'Collab Key Visual & My Character / Dart Craft',
+        title: 'Live KV Narrative - The Breakthrough Throw',
         description:
-          'Final collaborative visuals alongside my hero vector contributions (the mecha character and missile dart) and the campaign wordmark.',
-        layout: 'showcase',
+          'Hover over any layer in the live scene to inspect my craft and role, replay the throw impact, or click any element to zoom in.',
+        layout: 'narrative',
+        sceneType: 'bullseye-throw',
+        assets: [
+          {
+            slot: 'mecha',
+            src: '/forum/bullseye-kv-nhanvat.png',
+            title: 'Mecha Mascot Character',
+            caption:
+              'My vector illustration inspired by the 1979 Gundam RX-78, customized with subtle FTU Forum emblem cues and posed mid-throw.',
+            creditBadge: 'My craft · Character',
+            creditHighlight: true,
+          },
+          {
+            slot: 'dart',
+            src: '/forum/bullseye-kv-phitieu.png',
+            title: 'Missile-Style Dart',
+            caption:
+              'My projectile illustration blending dart geometry with mecha missile thrusters and motion streaks for velocity.',
+            creditBadge: 'My craft · Dart',
+            creditHighlight: true,
+          },
+          {
+            slot: 'dartboard',
+            src: '/forum/bullseye-kv-dartboard.png',
+            title: 'Shattered Dartboard',
+            caption:
+              'Fractured target board absorbing the direct hit - anchoring the breakthrough spirit of Gen 19 recruitment.',
+            creditBadge: 'Collab KV',
+          },
+          {
+            slot: 'title',
+            src: '/forum/bullseye-kv-text.png',
+            title: 'Event Wordmark - Gaoranger Vibe',
+            caption:
+              'Super Sentai Gaoranger-inspired title lockup with a stylized dart replacing the apostrophe.',
+            creditBadge: 'Collab KV · Type',
+          },
+          {
+            slot: 'emblem',
+            src: '/forum/bullseye-kv-robothead.png',
+            title: 'Mecha Head Emblem',
+            caption:
+              'Simplified geometric crest derived from my mascot character so it stays sharp on stickers and booth merch.',
+            creditBadge: 'My craft · Character',
+            creditHighlight: true,
+          },
+        ],
+      },
+      {
+        index: '02',
+        title: 'Final Key Visual Composites',
+        description:
+          'Hover each final composite for format notes or click to inspect full-screen.',
+        layout: 'hover-bleed',
         assets: [
           {
             src: '/forum/bullseye-kv-back.jpg',
@@ -708,46 +767,8 @@ const CREATIVE_PROJECTS = [
             creditBadge: 'Collab KV',
             fit: 'cover',
             bg: '#08080C',
-            span: 'sm:col-span-2',
+            span: 'sm:col-span-2 lg:col-span-8',
             aspect: 'aspect-[16/9]',
-          },
-          {
-            src: '/forum/bullseye-kv-nhanvat.png',
-            title: 'Mecha Mascot Character',
-            caption:
-              'My vector illustration inspired by the 1979 Gundam RX-78, customized with subtle FTU Forum emblem details.',
-            creditBadge: 'My craft · Character',
-            creditHighlight: true,
-            fit: 'stage',
-            stageBg:
-              'radial-gradient(circle at 50% 35%, rgba(231,16,36,0.42) 0%, rgba(29,53,87,0.52) 55%, #090C14 100%)',
-            floatMotion: true,
-            aspect: 'aspect-[4/5]',
-          },
-          {
-            src: '/forum/bullseye-kv-phitieu.png',
-            title: 'Missile-Style Dart',
-            caption:
-              'My dart illustration blending dart geometry with mecha missile cues and motion blur for visual speed.',
-            creditBadge: 'My craft · Dart',
-            creditHighlight: true,
-            fit: 'stage',
-            stageBg:
-              'radial-gradient(circle at 55% 45%, rgba(244,239,129,0.28) 0%, rgba(231,16,36,0.45) 48%, #0B0910 100%)',
-            floatMotion: true,
-            aspect: 'aspect-[4/5]',
-          },
-          {
-            src: '/forum/bullseye-kv-text.png',
-            title: 'Event Wordmark - Gaoranger Vibe',
-            caption:
-              'Super Sentai Gaoranger-inspired title lockup with a stylized dart replacing the apostrophe.',
-            creditBadge: 'Collab KV · Type',
-            fit: 'typo',
-            stageBg:
-              'radial-gradient(ellipse at 50% 50%, rgba(231,16,36,0.42) 0%, rgba(238,186,76,0.18) 45%, #0B080C 85%)',
-            span: 'sm:col-span-2',
-            aspect: 'aspect-[16/7]',
           },
           {
             src: '/forum/bullseye-kv-avt.jpg',
@@ -757,40 +778,17 @@ const CREATIVE_PROJECTS = [
             creditBadge: 'Collab KV',
             fit: 'cover',
             bg: '#08080C',
-            aspect: 'aspect-square',
-          },
-          {
-            src: '/forum/bullseye-kv-robothead.png',
-            title: 'Mecha Head Emblem',
-            caption:
-              'Simplified geometric badge derived from the mascot to stay sharp on stickers and merch.',
-            creditBadge: 'My craft · Character',
-            creditHighlight: true,
-            fit: 'stage',
-            stageBg:
-              'radial-gradient(circle at 50% 50%, rgba(244,239,129,0.25) 0%, rgba(231,16,36,0.34) 48%, #0E1118 100%)',
-            floatMotion: true,
-            aspect: 'aspect-square',
-          },
-          {
-            src: '/forum/bullseye-kv-dartboard.png',
-            title: 'Shattered Dartboard',
-            caption:
-              'Fractured target board anchoring the breakthrough concept behind the key visual.',
-            creditBadge: 'Collab KV',
-            fit: 'cover',
-            bg: '#08080C',
-            span: 'sm:col-span-2',
-            aspect: 'aspect-[16/8]',
+            span: 'sm:col-span-2 lg:col-span-4',
+            aspect: 'aspect-square lg:aspect-auto lg:h-full',
           },
         ],
       },
       {
-        index: '02',
-        title: 'Print POSM & Merch (Solo Rollout)',
+        index: '03',
+        title: 'Print POSM, Merch & Campus Rollout (Solo)',
         description:
-          'Physical pieces I designed to bring the digital energy onto campus booths.',
-        layout: 'showcase',
+          'Full-bleed showcase of physical merch and social rollout I designed solo. Hover any frame for details.',
+        layout: 'hover-bleed',
         assets: [
           {
             src: '/forum/bullseye-flyer.png',
@@ -800,8 +798,8 @@ const CREATIVE_PROJECTS = [
             creditBadge: 'Solo design',
             fit: 'stage',
             stageBg:
-              'radial-gradient(circle at 30% 25%, rgba(56,189,248,0.24) 0%, rgba(29,53,87,0.45) 45%, #090C13 100%)',
-            span: 'sm:col-span-2',
+              'radial-gradient(circle at 30% 25%, rgba(56,189,248,0.28) 0%, rgba(29,53,87,0.52) 48%, #090C13 100%)',
+            span: 'sm:col-span-2 lg:col-span-7',
             aspect: 'aspect-[16/10]',
           },
           {
@@ -812,41 +810,32 @@ const CREATIVE_PROJECTS = [
             creditBadge: 'Solo design',
             fit: 'stage',
             stageBg:
-              'radial-gradient(circle at 60% 35%, rgba(231,16,36,0.36) 0%, rgba(24,24,32,0.85) 65%, #09090D 100%)',
-            floatMotion: true,
-            aspect: 'aspect-[4/5]',
+              'radial-gradient(circle at 60% 35%, rgba(231,16,36,0.4) 0%, rgba(24,24,32,0.88) 65%, #09090D 100%)',
+            span: 'sm:col-span-1 lg:col-span-5',
+            aspect: 'aspect-[4/4.2] lg:aspect-auto lg:h-full',
           },
           {
             src: '/forum/bullseye-keychain.png',
             title: 'Acrylic Dart Keychains',
             caption:
-              'Two colorways (orange and crimson) turned into booth giveaway charms from my dart asset.',
+              'Two colorways (orange and crimson) turned into booth giveaway charms directly from my dart asset.',
             creditBadge: 'Solo design',
             fit: 'stage',
             stageBg:
-              'radial-gradient(circle at 50% 45%, rgba(244,239,129,0.26) 0%, rgba(231,16,36,0.34) 50%, #121018 100%)',
-            floatMotion: true,
-            aspect: 'aspect-[4/5]',
+              'radial-gradient(circle at 50% 45%, rgba(244,239,129,0.28) 0%, rgba(231,16,36,0.38) 52%, #121018 100%)',
+            span: 'sm:col-span-1 lg:col-span-4',
+            aspect: 'aspect-[4/4.2] lg:aspect-auto lg:h-full',
           },
-        ],
-      },
-      {
-        index: '03',
-        title: 'Social Rollout & Campus Booth',
-        description:
-          'Instagram posts, deadline reminders, and live campus booth visuals designed for recruitment week.',
-        layout: 'showcase',
-        assets: [
           {
             src: '/forum/bullseye-socialpost.png',
-            title: 'Social Media & On-Ground Highlights',
+            title: 'Social Media & Campus Booth Highlights',
             caption:
-              'Instagram feed visuals, interview schedule cards, application reminders, and booth snapshots on campus.',
+              'Instagram feed visuals, interview schedule cards, application reminders, and live campus booth snapshots.',
             creditBadge: 'Solo design',
             fit: 'stage',
             stageBg:
-              'radial-gradient(circle at 50% 20%, rgba(29,53,87,0.5) 0%, rgba(231,16,36,0.22) 55%, #08090D 100%)',
-            span: 'sm:col-span-2',
+              'radial-gradient(circle at 50% 20%, rgba(29,53,87,0.55) 0%, rgba(231,16,36,0.24) 55%, #08090D 100%)',
+            span: 'sm:col-span-2 lg:col-span-8',
             aspect: 'aspect-[16/9]',
           },
         ],
@@ -884,60 +873,71 @@ const CREATIVE_PROJECTS = [
     chapters: [
       {
         index: '01',
-        title: 'Key Visual, Animated Type & Vessel Craft',
+        title: 'Live KV Narrative - Voyage\u00A0to\u00A0the\u00A0Open\u00A0Sea',
         description:
-          'Full-bleed campaign banners paired with lively showcases of the custom 3D title lockup and vector container ship.',
-        layout: 'showcase',
+          'Interactive ocean stage where the container ship cuts forward through moving waves beneath the rising 3D title. Hover each layer for notes or click to inspect.',
+        layout: 'narrative',
+        sceneType: 'nhts-voyage',
+        assets: [
+          {
+            slot: 'ship',
+            src: '/forum/nhts2025-kv-ship.png',
+            title: 'Container Ship Vector Illustration',
+            caption:
+              'Solo vector illustration of the crimson ocean vessel carrying colorful cargo blocks representing FTU’s diverse majors and core values.',
+            creditBadge: 'Solo KV · Vessel',
+            creditHighlight: true,
+          },
+          {
+            slot: 'title',
+            src: '/forum/nhts2025-kv-text.png',
+            title: '3D Crystal Ring Typography',
+            caption:
+              'Gotham Black title lockup energized with coral-to-orange gradients and iridescent semi-circular crystal rings.',
+            creditBadge: 'Solo KV · Type',
+            creditHighlight: true,
+          },
+        ],
+      },
+      {
+        index: '02',
+        title: 'Key Visual Formats & Venue Touchpoints',
+        description:
+          'How the sailing identity adapts across widescreen banners, square avatars, check-in walls, and digital portals. Hover any piece for specs.',
+        layout: 'hover-bleed',
         assets: [
           {
             src: '/forum/nhts2025-kv-back.jpg',
             title: 'Widescreen Event Key Visual',
             caption:
               'Full event banner combining the crimson container ship, bridge skyline, and 30/03/2025 schedule lockup.',
+            creditBadge: 'Solo KV',
             fit: 'cover',
             bg: '#080B12',
-            span: 'sm:col-span-2',
+            span: 'sm:col-span-2 lg:col-span-8',
             aspect: 'aspect-[16/9]',
-          },
-          {
-            src: '/forum/nhts2025-kv-text.png',
-            title: '3D Crystal Ring Typography',
-            caption:
-              'Gotham Black title lockup energized with coral-to-orange gradients and iridescent semi-circular rings.',
-            fit: 'typo',
-            stageBg:
-              'radial-gradient(ellipse at 50% 50%, rgba(56,189,248,0.38) 0%, rgba(249,115,22,0.22) 48%, #091326 88%)',
-            span: 'sm:col-span-2',
-            aspect: 'aspect-[16/8]',
           },
           {
             src: '/forum/nhts2025-kv-avt.jpg',
             title: 'Square Key Visual & Event Avatar',
             caption:
               'Centered square crop with official FTU crests for event announcements and social profiles.',
+            creditBadge: 'Solo KV',
             fit: 'cover',
             bg: '#080B12',
-            aspect: 'aspect-square',
-          },
-          {
-            src: '/forum/nhts2025-kv-ship.png',
-            title: 'Container Ship Vector Illustration',
-            caption:
-              'Custom-illustrated crimson hull carrying multi-colored cargo blocks representing FTU’s diverse faculties.',
-            fit: 'stage',
-            stageBg:
-              'radial-gradient(circle at 50% 55%, rgba(56,189,248,0.42) 0%, rgba(30,58,138,0.5) 55%, #07101F 100%)',
-            floatMotion: true,
-            aspect: 'aspect-square',
+            span: 'sm:col-span-2 lg:col-span-4',
+            aspect: 'aspect-square lg:aspect-auto lg:h-full',
           },
           {
             src: '/forum/nhts2025-backdrop.png',
             title: 'L-Shaped Check-In Backdrop',
             caption:
               'Two-wall photo backdrop separating the ship artwork from check-in times so photos stay clean and readable.',
+            creditBadge: 'Venue POSM',
             fit: 'stage',
             stageBg:
               'linear-gradient(135deg, #0D1B35 0%, #16325C 50%, #091322 100%)',
+            span: 'sm:col-span-1 lg:col-span-6',
             aspect: 'aspect-[16/10]',
           },
           {
@@ -945,80 +945,99 @@ const CREATIVE_PROJECTS = [
             title: 'Digital Widescreen Adaptation',
             caption:
               'Clean screen format used across online registration portals and event previews.',
+            creditBadge: 'Digital rollout',
             fit: 'stage',
             stageBg:
-              'radial-gradient(circle at 60% 30%, rgba(56,189,248,0.3) 0%, rgba(15,23,42,0.85) 65%, #070B14 100%)',
-            aspect: 'aspect-[16/10]',
-          },
-        ],
-      },
-      {
-        index: '02',
-        title: 'Admissions Handbook 2025 (Print Layout)',
-        description:
-          'Cover design and interior editorial spreads for FTU’s printed undergraduate admissions guidebook.',
-        layout: 'showcase',
-        assets: [
-          {
-            src: '/forum/nhts2025-brochure_front.png',
-            title: 'Handbook Front Cover',
-            caption:
-              'Institutional header framing the ship illustration with crisp print typography.',
-            fit: 'stage',
-            stageBg:
-              'radial-gradient(circle at 50% 35%, rgba(56,189,248,0.34) 0%, rgba(30,64,175,0.32) 55%, #0A1120 100%)',
-            floatMotion: true,
-            aspect: 'aspect-[4/5]',
-          },
-          {
-            src: '/forum/nhts2025-brochure_back.png',
-            title: 'Handbook Back Cover',
-            caption:
-              'Continuation of the bridge horizon paired with editorial credits and a playful FTU mark.',
-            fit: 'stage',
-            stageBg:
-              'radial-gradient(circle at 50% 35%, rgba(59,130,246,0.32) 0%, rgba(15,23,42,0.75) 60%, #0A1120 100%)',
-            floatMotion: true,
-            aspect: 'aspect-[4/5]',
-          },
-          {
-            src: '/forum/nhts2025-brochure_open.png',
-            title: 'Interior Editorial Spread',
-            caption:
-              'Two-column reading grid with campus aerial photography and clean blue section dividers.',
-            fit: 'stage',
-            stageBg:
-              'linear-gradient(135deg, #0E1B33 0%, #1B3B6F 48%, #0A1120 100%)',
-            span: 'sm:col-span-2',
+              'radial-gradient(circle at 60% 30%, rgba(56,189,248,0.34) 0%, rgba(15,23,42,0.88) 65%, #070B14 100%)',
+            span: 'sm:col-span-1 lg:col-span-6',
             aspect: 'aspect-[16/10]',
           },
         ],
       },
       {
         index: '03',
-        title: 'Event Space, Signage & Merch',
+        title: 'Admissions Handbook 2025 (Print Layout)',
         description:
-          'Extending the visual system across campus structures, gift bags, stationery, and social avatar frames.',
-        layout: 'showcase',
+          'Cover design and interior editorial spreads for FTU’s printed undergraduate admissions guidebook. Hover any spread for details.',
+        layout: 'hover-bleed',
+        assets: [
+          {
+            src: '/forum/nhts2025-brochure_front.png',
+            title: 'Handbook Front Cover',
+            caption:
+              'Institutional header framing the ship illustration with crisp print typography.',
+            creditBadge: 'Editorial · Cover',
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 50% 35%, rgba(56,189,248,0.36) 0%, rgba(30,64,175,0.36) 55%, #0A1120 100%)',
+            span: 'sm:col-span-1 lg:col-span-3',
+            aspect: 'aspect-[3/4]',
+          },
+          {
+            src: '/forum/nhts2025-brochure_open.png',
+            title: 'Interior Editorial Spread',
+            caption:
+              'Two-column reading grid with campus aerial photography and clean blue section dividers.',
+            creditBadge: 'Editorial · Spread',
+            fit: 'stage',
+            stageBg:
+              'linear-gradient(135deg, #0E1B33 0%, #1B3B6F 48%, #0A1120 100%)',
+            span: 'sm:col-span-2 lg:col-span-6',
+            aspect: 'aspect-[16/10] lg:aspect-auto lg:h-full',
+          },
+          {
+            src: '/forum/nhts2025-brochure_back.png',
+            title: 'Handbook Back Cover',
+            caption:
+              'Continuation of the bridge horizon paired with editorial credits and a playful FTU mark.',
+            creditBadge: 'Editorial · Back',
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 50% 35%, rgba(59,130,246,0.36) 0%, rgba(15,23,42,0.78) 60%, #0A1120 100%)',
+            span: 'sm:col-span-1 lg:col-span-3',
+            aspect: 'aspect-[3/4]',
+          },
+        ],
+      },
+      {
+        index: '04',
+        title: 'Event Space, Signage & Merch Ecosystem',
+        description:
+          'Extending the visual system across campus structures, gift bags, stationery, and social avatar frames. Hover to inspect.',
+        layout: 'hover-bleed',
         assets: [
           {
             src: '/forum/nhts2025-stationeryset.png',
             title: 'POSM & Stationery Flatlay',
             caption:
               'Campus map, stamp cards, printed handbook, event flyer, custom NHTS tape, and mascot keychain.',
+            creditBadge: 'Full stationery set',
             fit: 'cover',
             bg: '#E5E7EB',
-            span: 'sm:col-span-2',
+            span: 'sm:col-span-2 lg:col-span-7',
             aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/nhts2025-avatarframe.png',
+            title: 'Event Avatar Frame',
+            caption:
+              'Iridescent geometric frame used by organizers and volunteers ahead of event day.',
+            creditBadge: 'Social activation',
+            fit: 'cover',
+            bg: '#0A0A0D',
+            span: 'sm:col-span-2 lg:col-span-5',
+            aspect: 'aspect-[16/10] lg:aspect-auto lg:h-full',
           },
           {
             src: '/forum/nhts2025-banner.png',
             title: 'Overhead Venue Banner',
             caption:
               'Panoramic hanging banner balancing artwork, event hours, and partner logos.',
+            creditBadge: 'Venue signage',
             fit: 'stage',
             stageBg:
-              'radial-gradient(circle at 50% 45%, rgba(56,189,248,0.28) 0%, rgba(15,23,42,0.85) 65%, #070B14 100%)',
+              'radial-gradient(circle at 50% 45%, rgba(56,189,248,0.3) 0%, rgba(15,23,42,0.88) 65%, #070B14 100%)',
+            span: 'sm:col-span-1 lg:col-span-6',
             aspect: 'aspect-[16/10]',
           },
           {
@@ -1026,9 +1045,11 @@ const CREATIVE_PROJECTS = [
             title: 'Street Pole Flags',
             caption:
               'Double-sided vertical flags highlighting FTU values: Integrity, Resilience, Innovation, and Excellence.',
+            creditBadge: 'Campus flags',
             fit: 'stage',
             stageBg:
-              'radial-gradient(circle at 50% 45%, rgba(139,92,246,0.28) 0%, rgba(30,41,59,0.75) 60%, #090C14 100%)',
+              'radial-gradient(circle at 50% 45%, rgba(139,92,246,0.32) 0%, rgba(30,41,59,0.78) 60%, #090C14 100%)',
+            span: 'sm:col-span-1 lg:col-span-6',
             aspect: 'aspect-[16/10]',
           },
           {
@@ -1036,32 +1057,24 @@ const CREATIVE_PROJECTS = [
             title: 'Paper Gift Bag - Front',
             caption:
               'Key visual layout adapted cleanly around the rope handles.',
+            creditBadge: 'Merch · Front',
             fit: 'stage',
             stageBg:
-              'radial-gradient(circle at 50% 40%, rgba(56,189,248,0.32) 0%, rgba(249,115,22,0.16) 55%, #0A101D 100%)',
-            floatMotion: true,
-            aspect: 'aspect-[4/5]',
+              'radial-gradient(circle at 50% 40%, rgba(56,189,248,0.34) 0%, rgba(249,115,22,0.18) 55%, #0A101D 100%)',
+            span: 'sm:col-span-1 lg:col-span-6',
+            aspect: 'aspect-[4/4.2]',
           },
           {
             src: '/forum/nhts2025-bag_back.png',
             title: 'Paper Gift Bag - Back',
             caption:
               'Clean horizon artwork anchored by the Foreign Trade University logo.',
+            creditBadge: 'Merch · Back',
             fit: 'stage',
             stageBg:
-              'radial-gradient(circle at 50% 40%, rgba(59,130,246,0.32) 0%, rgba(15,23,42,0.75) 60%, #0A101D 100%)',
-            floatMotion: true,
-            aspect: 'aspect-[4/5]',
-          },
-          {
-            src: '/forum/nhts2025-avatarframe.png',
-            title: 'Event Avatar Frame',
-            caption:
-              'Iridescent geometric frame used by organizers and volunteers ahead of event day.',
-            fit: 'cover',
-            bg: '#0A0A0D',
-            span: 'sm:col-span-2',
-            aspect: 'aspect-[16/10]',
+              'radial-gradient(circle at 50% 40%, rgba(59,130,246,0.34) 0%, rgba(15,23,42,0.78) 60%, #0A101D 100%)',
+            span: 'sm:col-span-1 lg:col-span-6',
+            aspect: 'aspect-[4/4.2]',
           },
         ],
       },
@@ -1098,29 +1111,28 @@ const CREATIVE_PROJECTS = [
     chapters: [
       {
         index: '01',
-        title: 'Brand Type & Visual Expressions',
+        title: 'Live Brand Expression - Street to Pop-Art',
         description:
-          'Bold red typographic pieces exploring FTU’s identity across outdoor signage and pop-art stickers.',
-        layout: 'showcase',
+          'Interactive layered stage pairing the outdoor crimson billboard with the kinetic 3D pop-art wordmark burst. Hover either element to inspect.',
+        layout: 'narrative',
+        sceneType: 'ftu-brand-burst',
         assets: [
           {
+            slot: 'billboard',
             src: '/forum/ftu-branding1.png',
             title: 'Outdoor Billboard Mockup',
             caption:
-              'Layered outlined and italic type set against FTU’s signature crimson gradient.',
-            fit: 'cover',
-            bg: '#0B0606',
-            aspect: 'aspect-[16/10]',
+              'Layered outlined and italic display type set against FTU’s signature crimson gradient in real architectural light.',
+            creditBadge: 'OOH expression',
           },
           {
+            slot: 'popwordmark',
             src: '/forum/ftu-branding2.png',
             title: '3D Pop-Art Wordmark',
             caption:
-              'Comic-style extruded FTU badge built for energetic student outreach posts.',
-            fit: 'typo',
-            stageBg:
-              'radial-gradient(circle at 50% 50%, rgba(239,68,68,0.48) 0%, rgba(127,29,29,0.52) 50%, #14070A 100%)',
-            aspect: 'aspect-[16/10]',
+              'Comic-style extruded FTU badge built to inject upbeat energy into student outreach touchpoints.',
+            creditBadge: 'Custom 3D type',
+            creditHighlight: true,
           },
         ],
       },
@@ -1128,7 +1140,7 @@ const CREATIVE_PROJECTS = [
         index: '02',
         title: '2025 Enrollment Social Posts',
         description:
-          'Six full-bleed campaign posts covering formal admissions disclosures, portal countdowns, webinars, and the K64 freshman group launch.',
+          'Six full-bleed campaign posts covering formal admissions disclosures, portal countdowns, webinars, and the K64 freshman group launch. Hover any card for context.',
         layout: 'social-bleed',
         assets: [
           {
@@ -1226,32 +1238,28 @@ const CREATIVE_PROJECTS = [
     chapters: [
       {
         index: '01',
-        title: 'Key Visual & Format Adaptations',
+        title: 'Live Pit-Lane Stage - Lights Out at Station\u00A063',
         description:
-          'Built in Adobe Illustrator with final texture polish in Photoshop, adapted full-bleed across event banners and square avatars.',
-        layout: 'showcase',
+          'Interactive pit-stop sequence with F1 start lights and speed telemetry framing both format adaptations. Hover either visual to inspect or click to zoom.',
+        layout: 'narrative',
+        sceneType: 'station63-pitstop',
         assets: [
           {
+            slot: 'cover',
             src: '/forum/kv-ctv_back.png',
             title: 'Widescreen Event Cover',
             caption:
               'Track-inspired banner pairing the Station\u00A063 pit scene with application and interview dates.',
-            fit: 'cover',
-            imgClassName: 'scale-[1.22]',
-            bg: '#08080D',
-            span: 'sm:col-span-2',
-            aspect: 'aspect-[16/9]',
+            creditBadge: 'Solo KV · 16:9',
+            creditHighlight: true,
           },
           {
+            slot: 'avatar',
             src: '/forum/kv-ctv_avt.png',
-            title: 'Square Event Avatar',
+            title: 'Square Pit-Box Avatar',
             caption:
-              'Centered pit-box crop accented with checkered flags so the illustration holds up in square feeds.',
-            fit: 'cover',
-            imgClassName: 'scale-[1.28]',
-            bg: '#08080D',
-            span: 'sm:col-span-2 sm:max-w-xl sm:mx-auto sm:w-full',
-            aspect: 'aspect-square',
+              'Centered overhead pit-box crop accented with checkered flags so the illustration holds up in square feeds.',
+            creditBadge: 'Solo KV · 1:1',
           },
         ],
       },
@@ -1356,13 +1364,19 @@ const extractYouTubeId = (urlOrId) => {
 };
 
 // Maps URL paths (/business vs /portfolio) to active portfolio mode
-const getModeFromPath = (pathname = '', hash = '') => {
-  const cleanPath = String(pathname || '').toLowerCase();
+const getModeFromPath = (pathname = '', hash = '', search = '') => {
+  const cleanPath = String(pathname || '').toLowerCase().replace(/\/+$/, '');
   const cleanHash = String(hash || '').toLowerCase();
+  const cleanSearch = String(search || '').toLowerCase();
   if (
-    cleanPath.startsWith('/portfolio') ||
-    cleanPath.startsWith('/design') ||
-    cleanHash === '#portfolio'
+    cleanPath === '/portfolio' ||
+    cleanPath.startsWith('/portfolio/') ||
+    cleanPath === '/design' ||
+    cleanPath.startsWith('/design/') ||
+    cleanHash === '#portfolio' ||
+    cleanHash === '#/portfolio' ||
+    cleanSearch.includes('mode=portfolio') ||
+    cleanSearch.includes('view=portfolio')
   ) {
     return 'creative';
   }
@@ -1374,15 +1388,59 @@ const syncBrowserUrl = (mode, method = 'push') => {
   if (typeof window === 'undefined') return;
   const targetPath = mode === 'creative' ? '/portfolio' : '/business';
   try {
-    if (window.location.pathname === targetPath) return;
+    const currentClean = window.location.pathname.replace(/\/+$/, '');
+    if (currentClean === targetPath) return;
     if (method === 'replace') {
       window.history.replaceState({ mode }, '', targetPath);
     } else {
       window.history.pushState({ mode }, '', targetPath);
     }
   } catch {
-    // Sandboxed preview environments may disallow pushState
+    // Sandboxed preview environments may disallow pushState; fall back to hash
+    try {
+      window.location.hash = targetPath;
+    } catch {
+      // Ignore restricted frame errors
+    }
   }
+};
+
+// Precision Half-Star Rating Display (renders exact 4.5, 4.0, 3.0, 2.5 stars)
+const StarRating = ({ rating = 5, accent = '#F4EF81' }) => {
+  const stars = [1, 2, 3, 4, 5];
+  return (
+    <div
+      className="inline-flex items-center gap-1"
+      aria-label={`${rating} out of 5 stars`}
+    >
+      {stars.map((idx) => {
+        const fillPercent =
+          rating >= idx ? 100 : rating >= idx - 0.5 ? 50 : 0;
+        return (
+          <span
+            key={idx}
+            className="relative inline-block w-3.5 h-3.5 shrink-0"
+          >
+            <Star className="w-3.5 h-3.5 text-white/15 fill-white/10" />
+            {fillPercent > 0 && (
+              <span
+                className="absolute inset-y-0 left-0 overflow-hidden"
+                style={{ width: `${fillPercent}%` }}
+              >
+                <Star
+                  className="w-3.5 h-3.5"
+                  style={{ color: accent, fill: accent }}
+                />
+              </span>
+            )}
+          </span>
+        );
+      })}
+      <span className="ml-1.5 font-mono-tech text-[11px] font-semibold text-white/75">
+        {Number(rating).toFixed(1)}
+      </span>
+    </div>
+  );
 };
 
 // Personal Brand Logo (loads /public/logo.svg with crisp monogram fallback)
@@ -1614,6 +1672,214 @@ const AppleStyleSystem = () => (
       }
     }
 
+    /* ======================================================================
+       NARRATIVE KEY VISUAL CHOREOGRAPHY (BULLSEYE / NHTS VOYAGE / FTU / F1)
+    ====================================================================== */
+    @keyframes mechaThrowStance {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+      }
+      18% {
+        transform: translate3d(12px, -8px, 0) rotate(5deg) scale(1.03);
+      }
+      32% {
+        transform: translate3d(-14px, 4px, 0) rotate(-4deg) scale(1.05);
+      }
+      60% {
+        transform: translate3d(-4px, -4px, 0) rotate(-1deg) scale(1.01);
+      }
+    }
+
+    @keyframes dartLaunchArc {
+      0%, 12% {
+        opacity: 0;
+        transform: translate3d(150px, -95px, 0) rotate(12deg) scale(0.55);
+      }
+      22% {
+        opacity: 1;
+        transform: translate3d(95px, -58px, 0) rotate(4deg) scale(0.85);
+      }
+      40% {
+        opacity: 1;
+        transform: translate3d(-55px, 34px, 0) rotate(-6deg) scale(1.1);
+      }
+      46% {
+        opacity: 1;
+        transform: translate3d(-68px, 42px, 0) rotate(-8deg) scale(1.04);
+      }
+      82% {
+        opacity: 1;
+        transform: translate3d(-66px, 40px, 0) rotate(-7deg) scale(1.04);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(-66px, 40px, 0) rotate(-7deg) scale(0.95);
+      }
+    }
+
+    @keyframes dartboardImpactRecoil {
+      0%, 38% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      43% {
+        transform: translate3d(-8px, 6px, 0) scale(1.045) rotate(-1.5deg);
+      }
+      50% {
+        transform: translate3d(4px, -2px, 0) scale(0.99) rotate(0.6deg);
+      }
+      62%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes impactShockRing {
+      0%, 38% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.2);
+      }
+      43% {
+        opacity: 0.95;
+        transform: translate(-50%, -50%) scale(0.65);
+      }
+      65% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(2.4);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(2.4);
+      }
+    }
+
+    @keyframes shipSailVoyage {
+      0%, 100% {
+        transform: translate3d(-12px, 4px, 0) rotate(-1.4deg) scale(1);
+      }
+      30% {
+        transform: translate3d(6px, -7px, 0) rotate(1.1deg) scale(1.025);
+      }
+      65% {
+        transform: translate3d(16px, 2px, 0) rotate(-0.8deg) scale(1.04);
+      }
+    }
+
+    @keyframes oceanWaveScroll {
+      0% {
+        transform: translate3d(0, 0, 0);
+      }
+      100% {
+        transform: translate3d(-50%, 0, 0);
+      }
+    }
+
+    @keyframes sunRayDrift {
+      0%, 100% {
+        opacity: 0.35;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      50% {
+        opacity: 0.65;
+        transform: translate3d(10px, -6px, 0) scale(1.06);
+      }
+    }
+
+    @keyframes popBurstBounce {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) rotate(-3deg) scale(1);
+      }
+      50% {
+        transform: translate3d(0, -9px, 0) rotate(1deg) scale(1.05);
+      }
+    }
+
+    @keyframes f1LightPulse {
+      0%, 40% {
+        background-color: #EF4444;
+        box-shadow: 0 0 14px rgba(239, 68, 68, 0.9);
+      }
+      55%, 100% {
+        background-color: #22C55E;
+        box-shadow: 0 0 16px rgba(34, 197, 94, 0.9);
+      }
+    }
+
+    @keyframes trackSpeedStreak {
+      0% {
+        transform: translate3d(120%, 0, 0);
+        opacity: 0;
+      }
+      20% {
+        opacity: 0.65;
+      }
+      100% {
+        transform: translate3d(-120%, 0, 0);
+        opacity: 0;
+      }
+    }
+
+    .anim-mecha-throw {
+      will-change: transform;
+      animation: mechaThrowStance 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    .anim-dart-launch {
+      will-change: transform, opacity;
+      animation: dartLaunchArc 4.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+
+    .anim-board-recoil {
+      will-change: transform;
+      animation: dartboardImpactRecoil 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    .anim-impact-ring {
+      will-change: transform, opacity;
+      animation: impactShockRing 4.6s ease-out infinite;
+    }
+
+    .anim-ship-sail {
+      will-change: transform;
+      animation: shipSailVoyage 7.2s ease-in-out infinite;
+    }
+
+    .anim-wave-slow {
+      will-change: transform;
+      animation: oceanWaveScroll 15s linear infinite;
+    }
+
+    .anim-wave-fast {
+      will-change: transform;
+      animation: oceanWaveScroll 9.5s linear infinite;
+    }
+
+    .anim-sun-rays {
+      will-change: transform, opacity;
+      animation: sunRayDrift 8s ease-in-out infinite;
+    }
+
+    .anim-pop-burst {
+      will-change: transform;
+      animation: popBurstBounce 4.4s ease-in-out infinite;
+    }
+
+    .anim-f1-light {
+      animation: f1LightPulse 3.6s ease-in-out infinite;
+    }
+
+    .anim-track-streak {
+      will-change: transform, opacity;
+      animation: trackSpeedStreak 2.8s linear infinite;
+    }
+
+    .narrative-paused .anim-mecha-throw,
+    .narrative-paused .anim-dart-launch,
+    .narrative-paused .anim-board-recoil,
+    .narrative-paused .anim-impact-ring,
+    .narrative-paused .anim-ship-sail,
+    .narrative-paused .anim-pop-burst {
+      animation-play-state: paused;
+    }
+
     .animate-typo-float {
       will-change: transform;
       animation: typoFloat 4.8s ease-in-out infinite;
@@ -1639,7 +1905,18 @@ const AppleStyleSystem = () => (
       .animate-stage-sheen,
       .animate-kinetic-rays,
       .animate-gradient-flow,
-      .animate-marquee {
+      .animate-marquee,
+      .anim-mecha-throw,
+      .anim-dart-launch,
+      .anim-board-recoil,
+      .anim-impact-ring,
+      .anim-ship-sail,
+      .anim-wave-slow,
+      .anim-wave-fast,
+      .anim-sun-rays,
+      .anim-pop-burst,
+      .anim-f1-light,
+      .anim-track-streak {
         animation: none !important;
       }
     }
@@ -2486,7 +2763,7 @@ const CaseStudyModal = ({
       />
 
       {/* Apple Sheet Container */}
-      <div className="relative z-10 w-full max-w-3xl max-h-[90vh] flex flex-col rounded-[30px] bg-white border border-white shadow-[0_32px_90px_rgba(15,23,42,0.28)] overflow-hidden animate-modal-in">
+      <div className="relative z-10 w-full max-w-4xl max-h-[92vh] flex flex-col rounded-[30px] bg-white border border-white shadow-[0_32px_90px_rgba(15,23,42,0.28)] overflow-hidden animate-modal-in">
         {/* 120fps GPU-Accelerated Reading Progress Bar */}
         <div className="h-[3px] w-full bg-black/[0.06] shrink-0 overflow-hidden">
           <div
@@ -2672,7 +2949,7 @@ const CaseStudyModal = ({
 // ============================================================================
 
 const ResumePreviewModal = ({ isOpen, onClose, tags, onNotify }) => {
-  const [downloadState, setDownloadState] = useState('idle'); // 'idle' | 'generating' | 'done'
+  const [downloadState, setDownloadState] = useState('idle');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -2681,11 +2958,10 @@ const ResumePreviewModal = ({ isOpen, onClose, tags, onNotify }) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onEsc);
-    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       window.removeEventListener('keydown', onEsc);
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = '';
     };
   }, [isOpen, onClose]);
 
@@ -2699,7 +2975,6 @@ const ResumePreviewModal = ({ isOpen, onClose, tags, onNotify }) => {
       const fileName = PROFILE.resumeFileName || 'Resume_HoangNamLe.pdf';
       let usedStaticPdf = false;
 
-      // Download original static PDF from public/Resume_HoangNamLe.pdf when deployed
       if (PROFILE.resumePdfUrl) {
         try {
           const res = await fetch(PROFILE.resumePdfUrl, { method: 'HEAD' });
@@ -2714,7 +2989,7 @@ const ResumePreviewModal = ({ isOpen, onClose, tags, onNotify }) => {
             usedStaticPdf = true;
           }
         } catch {
-          // Fall back cleanly to generated A4 PDF when previewed outside local/Vercel host
+          // Fall back to generated A4 PDF when previewed outside deployed host
         }
       }
 
@@ -2746,10 +3021,7 @@ const ResumePreviewModal = ({ isOpen, onClose, tags, onNotify }) => {
       aria-modal="true"
       aria-label="Resume Preview"
     >
-      <div
-        onClick={onClose}
-        className="fixed inset-0 bg-black/50 backdrop-blur-md"
-      />
+      <div onClick={onClose} className="fixed inset-0 bg-black/60" />
 
       <div className="relative z-10 w-full max-w-3xl max-h-[90vh] flex flex-col rounded-[28px] bg-white border border-black/10 shadow-2xl overflow-hidden animate-modal-in">
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-black/[0.06] bg-[#FAFAFC]">
@@ -2805,7 +3077,7 @@ const ResumePreviewModal = ({ isOpen, onClose, tags, onNotify }) => {
 
         <div
           id="printable-resume"
-          className="overflow-y-auto p-6 sm:p-10 text-[#1D1D1F] space-y-6 bg-white"
+          className="modal-scroll-area overflow-y-auto p-6 sm:p-10 text-[#1D1D1F] space-y-6 bg-white"
         >
           <div className="border-b border-black/15 pb-4">
             <h1 className="text-2xl font-bold tracking-tight">
@@ -2913,7 +3185,6 @@ const SwitchPortalOverlay = ({ transition }) => {
         '--oy': `${transition.originY}px`,
       }}
     >
-      {/* Expanding Shockwave Ring originating from the clicked SWITCH button */}
       <div
         className="portal-shockwave fixed w-28 h-28 rounded-full border-2"
         style={{
@@ -2926,7 +3197,6 @@ const SwitchPortalOverlay = ({ transition }) => {
         }}
       />
 
-      {/* Fullscreen Clip-Path Wipe Curtain */}
       <div
         className={`fixed inset-0 flex items-center justify-center ${
           isOut ? 'portal-curtain-out' : 'portal-curtain-in'
@@ -2957,7 +3227,7 @@ const SwitchPortalOverlay = ({ transition }) => {
 
         <div className="relative z-10 flex flex-col items-center text-center px-6 portal-label-in">
           <div
-            className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-mono-tech font-semibold tracking-[0.12em] mb-4 ${
+            className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-mono-tech font-semibold tracking-wider mb-4 ${
               isToCreative
                 ? 'bg-[#F4EF81] text-[#08080A] shadow-[0_0_32px_rgba(244,239,129,0.45)]'
                 : 'bg-[#1D1D1F] text-white shadow-[0_10px_30px_rgba(0,0,0,0.16)]'
@@ -2968,7 +3238,7 @@ const SwitchPortalOverlay = ({ transition }) => {
             ) : (
               <Sparkles className="w-3.5 h-3.5" />
             )}
-            <span>{isToCreative ? 'Mode 02' : 'Mode 01'}</span>
+            <span>{isToCreative ? 'Mode 02 · /portfolio' : 'Mode 01 · /business'}</span>
           </div>
 
           <p
@@ -2976,17 +3246,17 @@ const SwitchPortalOverlay = ({ transition }) => {
               isToCreative ? 'font-syne text-white' : 'text-[#1D1D1F]'
             }`}
           >
-            {isToCreative ? 'Nam Hoang · Design' : 'Business Minimal'}
+            {isToCreative ? 'Nam Hoang - Design' : 'Business Minimal'}
           </p>
 
           <p
-            className={`mt-2 text-xs font-mono-tech tracking-[0.12em] ${
+            className={`mt-2 text-xs font-mono-tech tracking-wider ${
               isToCreative ? 'text-white/60' : 'text-[#6E6E73]'
             }`}
           >
             {isToCreative
-              ? 'Creative but intentional · 24-26 archive'
-              : 'Restoring executive view...'}
+              ? 'Creative but intentional · 2024-2026 archive'
+              : 'Restoring executive editorial view...'}
           </p>
 
           <div
@@ -3009,7 +3279,7 @@ const SwitchPortalOverlay = ({ transition }) => {
 };
 
 // ============================================================================
-// 5C. SMART DESIGN ASSET DISPLAY (REAL IMAGE + BESPOKE PROJECT FALLBACK)
+// 5C. SMART DESIGN ASSET DISPLAY (COVER / NATURAL / STUDIO STAGE / TYPO)
 // ============================================================================
 
 const DesignAssetImage = ({
@@ -3022,12 +3292,11 @@ const DesignAssetImage = ({
   bg = '#07070A',
   stageBg = '',
   floatMotion = false,
-  className = '',
   imgClassName = '',
+  className = '',
 }) => {
   const [candidateIdx, setCandidateIdx] = useState(0);
 
-  // Automatically try .png -> .jpg -> .webp so mixed file extensions never break
   const candidates = useMemo(() => {
     if (!src) return [];
     const list = [src];
@@ -3048,6 +3317,7 @@ const DesignAssetImage = ({
   const activeSrc = candidates[candidateIdx];
 
   if (activeSrc) {
+    // Uncropped natural aspect ratio (e.g., VES horizontal banner)
     if (fit === 'natural') {
       return (
         <div
@@ -3066,98 +3336,55 @@ const DesignAssetImage = ({
       );
     }
 
-    // Vibrant Animated Typography Showcase Stage
-    if (fit === 'typo') {
+    // Vibrant Studio Cutout Stage or Kinetic Typography Stage
+    if (fit === 'stage' || fit === 'typo') {
       return (
         <div
           className={`relative w-full h-full overflow-hidden flex items-center justify-center ${className}`}
           style={{
-            backgroundColor: '#0A090F',
-            backgroundImage:
+            background:
               stageBg ||
-              `radial-gradient(ellipse at 50% 50%, ${accent}45 0%, ${accentSecondary}18 48%, #09080E 90%)`,
+              `radial-gradient(circle at 50% 45%, ${accent}38 0%, ${accentSecondary}16 48%, #09090E 100%)`,
           }}
         >
-          {/* Subtle Kinetic Grid & Radial Burst */}
+          {/* Subtle Architectural Grid Backdrop */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-30"
+            className="pointer-events-none absolute inset-0 opacity-25"
             style={{
               backgroundImage:
-                'linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)',
-              backgroundSize: '28px 28px',
+                'linear-gradient(to right, rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.07) 1px, transparent 1px)',
+              backgroundSize: '30px 30px',
             }}
           />
-          <div
-            aria-hidden="true"
-            className="animate-kinetic-rays pointer-events-none absolute inset-[-20%]"
-            style={{
-              background: `conic-gradient(from 0deg at 50% 50%, transparent 0deg, ${accentSecondary}24 22deg, transparent 44deg, transparent 120deg, ${accent}28 145deg, transparent 175deg, transparent 260deg, ${accentSecondary}20 285deg, transparent 320deg)`,
-            }}
-          />
-          {/* Animated Diagonal Sheen */}
-          <div
-            aria-hidden="true"
-            className="animate-stage-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/15 to-transparent"
-          />
-          <div className="relative z-10 w-full h-full flex items-center justify-center p-3 sm:p-5 animate-typo-float">
-            <img
-              src={activeSrc}
-              alt={alt}
-              loading="lazy"
-              decoding="async"
-              onError={() => setCandidateIdx((prev) => prev + 1)}
-              className={`max-w-[94%] max-h-[88%] object-contain drop-shadow-[0_14px_34px_rgba(0,0,0,0.65)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06] ${imgClassName}`}
-            />
-          </div>
-        </div>
-      );
-    }
 
-    // Vibrant Full-Presence Studio Stage for Cutouts, Characters & 3D Mockups
-    if (fit === 'stage') {
-      return (
-        <div
-          className={`relative w-full h-full overflow-hidden flex items-center justify-center ${className}`}
-          style={{
-            backgroundColor: '#0A0B10',
-            backgroundImage:
-              stageBg ||
-              `radial-gradient(circle at 50% 42%, ${accent}38 0%, ${accentSecondary}14 52%, #090A0F 100%)`,
-          }}
-        >
-          {/* Subtle Architectural Dot/Grid Texture */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-22"
-            style={{
-              backgroundImage:
-                'radial-gradient(rgba(255,255,255,0.22) 1px, transparent 1px)',
-              backgroundSize: '20px 20px',
-            }}
+          {/* Animated Kinetic Rays & Sweeping Light Sheen for Typography */}
+          {fit === 'typo' && (
+            <>
+              <div
+                aria-hidden="true"
+                className="animate-kinetic-rays pointer-events-none absolute inset-[-20%] opacity-40"
+                style={{
+                  background: `conic-gradient(from 0deg at 50% 50%, transparent 0deg, ${accent}38 35deg, transparent 70deg, ${accentSecondary}30 140deg, transparent 180deg, ${accent}32 250deg, transparent 320deg)`,
+                }}
+              />
+              <div
+                aria-hidden="true"
+                className="animate-stage-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/15 to-transparent"
+              />
+            </>
+          )}
+
+          <img
+            src={activeSrc}
+            alt={alt}
+            loading="lazy"
+            decoding="async"
+            onError={() => setCandidateIdx((prev) => prev + 1)}
+            className={`relative z-10 max-w-[92%] max-h-[90%] w-auto h-auto object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)] ${
+              fit === 'typo' || floatMotion ? 'animate-typo-float' : ''
+            } ${imgClassName}`}
           />
-          {/* Soft Center Backlight */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute w-[72%] h-[72%] rounded-full opacity-45"
-            style={{
-              background: `radial-gradient(circle, ${accentSecondary}30 0%, transparent 70%)`,
-            }}
-          />
-          <div
-            className={`relative z-10 w-full h-full flex items-center justify-center p-2 sm:p-3 ${
-              floatMotion ? 'animate-typo-float' : ''
-            }`}
-          >
-            <img
-              src={activeSrc}
-              alt={alt}
-              loading="lazy"
-              decoding="async"
-              onError={() => setCandidateIdx((prev) => prev + 1)}
-              className={`w-full h-full object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05] group-hover:-translate-y-1 ${imgClassName}`}
-            />
-          </div>
         </div>
       );
     }
@@ -3181,14 +3408,13 @@ const DesignAssetImage = ({
     );
   }
 
-  // Bespoke art-directed fallback shown ONLY when local /public/* hasn't been mounted yet
-  const cleanPath = src ? src.replace(/^\//, '') : '';
+  // Bespoke art-directed fallback shown ONLY when local public assets are not mounted
   const fileName = src ? src.split('/').pop() : '';
 
   return (
     <div
       className={`relative w-full ${
-        fit === 'natural' ? 'min-h-[200px] sm:min-h-[240px]' : 'h-full'
+        fit === 'natural' ? 'min-h-[240px]' : 'h-full'
       } overflow-hidden select-none flex flex-col justify-between p-5 sm:p-6 ${className}`}
       style={{
         backgroundColor: '#0A0A0E',
@@ -3205,122 +3431,24 @@ const DesignAssetImage = ({
         }}
       />
 
-      <svg
-        viewBox="0 0 400 260"
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 w-full h-full opacity-35"
-        preserveAspectRatio="xMidYMid slice"
-      >
-        {(projectId === 'viettel-ai-race-2026' ||
-          projectId === 'viettel-talent-ecosystem' ||
-          projectId === 'ves-scholarship') && (
-          <g fill="none" stroke={accent} strokeWidth="1.6">
-            <circle cx="305" cy="130" r="88" strokeDasharray="6 6" opacity="0.7" />
-            <circle cx="305" cy="130" r="56" stroke={accentSecondary} strokeWidth="2" />
-            <circle cx="305" cy="130" r="24" fill={accent} opacity="0.65" />
-            <text
-              x="305"
-              y="137"
-              textAnchor="middle"
-              fill="#FFFFFF"
-              fontFamily="Syne, sans-serif"
-              fontWeight="800"
-              fontSize="16"
-            >
-              VT
-            </text>
-          </g>
-        )}
-        {projectId === 'bullseye-in-s19ht' && (
-          <g fill="none" stroke={accentSecondary} strokeWidth="1.5">
-            <circle cx="300" cy="130" r="88" strokeDasharray="8 6" />
-            <circle cx="300" cy="130" r="54" stroke={accent} strokeWidth="2.5" />
-            <circle cx="300" cy="130" r="18" fill={accent} />
-            <line x1="185" y1="130" x2="400" y2="130" opacity="0.5" />
-            <line x1="300" y1="20" x2="300" y2="240" opacity="0.5" />
-          </g>
-        )}
-        {projectId === 'nhts-ftu-2025' && (
-          <g fill="none" stroke={accent} strokeWidth="1.6">
-            <path d="M0 190 Q90 155 180 190 T360 185 T420 175" />
-            <path
-              d="M0 218 Q105 180 210 215 T420 205"
-              stroke={accentSecondary}
-              opacity="0.7"
-            />
-            <polygon
-              points="210,165 345,165 365,120 225,120"
-              stroke="#FFFFFF"
-              opacity="0.5"
-            />
-          </g>
-        )}
-        {projectId === 'ftu-admissions-social' && (
-          <g>
-            <rect
-              x="220"
-              y="32"
-              width="148"
-              height="196"
-              rx="18"
-              fill="none"
-              stroke={accent}
-              strokeWidth="2"
-            />
-            <text
-              x="294"
-              y="142"
-              textAnchor="middle"
-              fill={accent}
-              fontFamily="Syne, sans-serif"
-              fontWeight="800"
-              fontSize="52"
-              opacity="0.55"
-            >
-              FTU
-            </text>
-          </g>
-        )}
-        {projectId === 'ctv-nhts-station-63' && (
-          <g fill="none" stroke={accent} strokeWidth="2">
-            <rect x="235" y="42" width="110" height="176" strokeDasharray="10 6" />
-            <line x1="195" y1="0" x2="195" y2="260" stroke="#EF4444" strokeWidth="4" />
-            <text
-              x="290"
-              y="144"
-              textAnchor="middle"
-              fill={accent}
-              fontFamily="Syne, sans-serif"
-              fontWeight="800"
-              fontSize="48"
-              opacity="0.65"
-            >
-              63
-            </text>
-          </g>
-        )}
-      </svg>
-
       <div className="relative z-10 flex items-center justify-between gap-2">
         <span
           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono-tech font-semibold tracking-wide text-[#08080A]"
           style={{ backgroundColor: accentSecondary }}
         >
-          Local asset ready
+          Local asset preview
         </span>
-        <span className="font-mono-tech text-[10px] text-white/55 truncate max-w-[190px]">
-          /public/{cleanPath}
+        <span className="font-mono-tech text-[10px] text-white/55 truncate max-w-[200px]">
+          {src}
         </span>
       </div>
 
       <div className="relative z-10 mt-auto pt-6">
-        <p className="font-syne text-base sm:text-lg font-bold text-white leading-snug max-w-md">
+        <p className="font-syne text-base sm:text-lg font-bold text-white leading-snug max-w-md text-balance">
           {alt}
         </p>
         <p className="mt-1 font-mono-tech text-[11px] text-white/50">
-          Drop <span className="text-white/80">{fileName}</span> into{' '}
-          <span className="text-white/80">public/{cleanPath.split('/')[0]}/</span>{' '}
-          to render HD artwork
+          Asset file: <span className="text-white/80">{fileName}</span>
         </p>
       </div>
     </div>
@@ -3338,13 +3466,8 @@ const DesignLightbox = ({
   onClose,
   onNavigate,
 }) => {
-  const asset =
-    currentIndex !== null && assets && assets[currentIndex]
-      ? assets[currentIndex]
-      : null;
-
   useEffect(() => {
-    if (!asset) return;
+    if (currentIndex === null || !assets?.length) return;
 
     const handleKey = (e) => {
       if (e.key === 'Escape') onClose();
@@ -3353,16 +3476,12 @@ const DesignLightbox = ({
     };
 
     window.addEventListener('keydown', handleKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [currentIndex, assets, onClose, onNavigate]);
 
-    return () => {
-      window.removeEventListener('keydown', handleKey);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [Boolean(asset), assets?.length, onClose, onNavigate]);
+  if (currentIndex === null || !assets || !assets[currentIndex]) return null;
 
-  if (!asset) return null;
+  const asset = assets[currentIndex];
 
   return (
     <div
@@ -3371,7 +3490,6 @@ const DesignLightbox = ({
       aria-modal="true"
       aria-label={asset.title}
     >
-      {/* Top Bar */}
       <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-4 border-b border-white/10 shrink-0">
         <div className="min-w-0">
           <p className="font-mono-tech text-[11px] tracking-wide text-white/55 truncate">
@@ -3397,8 +3515,7 @@ const DesignLightbox = ({
         </div>
       </div>
 
-      {/* Center Stage */}
-      <div className="relative flex-1 flex items-center justify-center p-4 sm:p-10 min-h-0">
+      <div className="relative flex-1 flex items-center justify-center p-4 sm:p-8 min-h-0">
         {assets.length > 1 && (
           <button
             type="button"
@@ -3410,7 +3527,7 @@ const DesignLightbox = ({
           </button>
         )}
 
-        <div className="w-full max-w-5xl h-full max-h-[74vh] rounded-2xl overflow-hidden border border-white/10 bg-black flex items-center justify-center">
+        <div className="w-full max-w-6xl h-full max-h-[78vh] rounded-2xl overflow-hidden border border-white/10 bg-[#050507] flex items-center justify-center">
           <DesignAssetImage
             src={asset.src}
             alt={asset.title}
@@ -3418,7 +3535,7 @@ const DesignLightbox = ({
             accent={project?.accent}
             accentSecondary={project?.accentSecondary}
             fit="contain"
-            bg="#000000"
+            bg="#050507"
           />
         </div>
 
@@ -3434,9 +3551,8 @@ const DesignLightbox = ({
         )}
       </div>
 
-      {/* Bottom Caption Bar */}
       <div className="px-5 sm:px-8 py-4 border-t border-white/10 bg-black/80 text-center shrink-0">
-        <p className="text-xs sm:text-sm text-white/75 max-w-2xl mx-auto">
+        <p className="text-xs sm:text-sm text-white/75 max-w-3xl mx-auto text-pretty">
           {asset.caption}
         </p>
       </div>
@@ -3445,320 +3561,224 @@ const DesignLightbox = ({
 };
 
 // ============================================================================
-// 5D-2. VIEW-ONLY MULTI-PAGE PDF SLIDE DECK & HANDBOOK READER (PDF.JS CANVAS)
+// 5D-2. VIEW-ONLY PDF.JS CANVAS DECK & HANDBOOK READER (NO DOWNLOAD ALLOWED)
 // ============================================================================
+
+const PDFJS_CDN_SCRIPT =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+const PDFJS_CDN_WORKER =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
 let pdfJsLoaderPromise = null;
 const pdfDocumentCache = new Map();
 
-/**
- * Loads PDF.js UMD runtime once on demand so decks render onto a protected
- * view-only <canvas> without browser PDF download/print toolbars or iframe flicker.
- */
-function loadPdfJsRuntime() {
+function loadPdfJsLib() {
   if (typeof window === 'undefined') {
     return Promise.reject(new Error('Window unavailable'));
   }
   if (window.pdfjsLib) {
+    if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_CDN_WORKER;
+    }
     return Promise.resolve(window.pdfjsLib);
   }
-  if (pdfJsLoaderPromise) {
-    return pdfJsLoaderPromise;
-  }
-
-  const sources = [
-    {
-      script:
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
-      worker:
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
-    },
-    {
-      script: 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js',
-      worker: 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
-    },
-  ];
-
-  const loadScript = (idx) =>
-    new Promise((resolve, reject) => {
-      if (idx >= sources.length) {
-        reject(new Error('Failed to load PDF renderer'));
-        return;
-      }
-      const { script, worker } = sources[idx];
-      const tag = document.createElement('script');
-      tag.src = script;
-      tag.async = true;
-      tag.onload = () => {
+  if (!pdfJsLoaderPromise) {
+    pdfJsLoaderPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = PDFJS_CDN_SCRIPT;
+      script.async = true;
+      script.onload = () => {
         if (window.pdfjsLib) {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc = worker;
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_CDN_WORKER;
           resolve(window.pdfjsLib);
         } else {
-          loadScript(idx + 1).then(resolve).catch(reject);
+          reject(new Error('PDF.js failed to initialize'));
         }
       };
-      tag.onerror = () => {
-        tag.remove();
-        loadScript(idx + 1).then(resolve).catch(reject);
-      };
-      document.head.appendChild(tag);
+      script.onerror = () => reject(new Error('Failed to load PDF.js CDN'));
+      document.head.appendChild(script);
     });
-
-  pdfJsLoaderPromise = loadScript(0).catch((err) => {
-    pdfJsLoaderPromise = null;
-    throw err;
-  });
-
+  }
   return pdfJsLoaderPromise;
 }
 
-/**
- * Fetches and validates a PDF binary once (verifying %PDF magic bytes so Vite
- * SPA HTML fallbacks never crash the viewer), then caches the parsed PDF doc.
- */
-async function getCachedPdfDocument(src) {
-  if (pdfDocumentCache.has(src)) {
-    return pdfDocumentCache.get(src);
-  }
-
-  const [pdfjsLib, response] = await Promise.all([
-    loadPdfJsRuntime(),
-    fetch(src, { cache: 'force-cache' }),
-  ]);
-
-  if (!response.ok) {
-    throw new Error('ASSET_NOT_FOUND');
-  }
-
-  const buffer = await response.arrayBuffer();
-  const header = new Uint8Array(buffer.slice(0, 4));
-  // Verify "%PDF" magic header bytes (0x25 0x50 0x44 0x46)
-  if (
-    header.length < 4 ||
-    header[0] !== 0x25 ||
-    header[1] !== 0x50 ||
-    header[2] !== 0x44 ||
-    header[3] !== 0x46
-  ) {
-    throw new Error('ASSET_NOT_PDF');
-  }
-
+async function getCachedPdfDoc(src) {
+  if (pdfDocumentCache.has(src)) return pdfDocumentCache.get(src);
+  const pdfjsLib = await loadPdfJsLib();
   const loadingTask = pdfjsLib.getDocument({
-    data: new Uint8Array(buffer),
-    cMapUrl: 'https://unpkg.com/pdfjs-dist@3.11.174/cmaps/',
-    cMapPacked: true,
+    url: src,
+    disableAutoFetch: false,
+    disableStream: false,
   });
-
   const doc = await loadingTask.promise;
   pdfDocumentCache.set(src, doc);
   return doc;
 }
 
-/**
- * Renders live Page 1 of a PDF onto a protected view-only <canvas> directly
- * inside the deck card so visitors immediately see the real slide/booklet cover.
- */
-const PdfCoverPreview = ({ asset, project }) => {
+// Live Page-1 Canvas Cover Thumbnail rendered right on the Deck/Handbook card
+const PdfCoverPreview = ({ src, accent, accentSecondary, pageCount, docKind }) => {
   const canvasRef = useRef(null);
-  const boxRef = useRef(null);
-  const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'fallback'
+  const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
 
   useEffect(() => {
-    if (!asset?.src) {
-      setStatus('fallback');
-      return;
-    }
-
     let cancelled = false;
-    let activeTask = null;
-    setStatus('loading');
+    let renderTask = null;
 
-    const renderCover = async () => {
+    async function renderCover() {
+      if (!src) {
+        setStatus('error');
+        return;
+      }
+      setStatus('loading');
       try {
-        const doc = await getCachedPdfDocument(asset.src);
+        const doc = await getCachedPdfDoc(src);
         if (cancelled) return;
-        const firstPage = await doc.getPage(1);
-        if (cancelled || !canvasRef.current || !boxRef.current) return;
-
-        const targetW = Math.max(320, boxRef.current.clientWidth || 480);
-        const baseViewport = firstPage.getViewport({ scale: 1 });
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const scale = (targetW / baseViewport.width) * dpr;
-        const viewport = firstPage.getViewport({ scale });
+        const page = await doc.getPage(1);
+        if (cancelled) return;
 
         const canvas = canvasRef.current;
-        const ctx = canvas.getContext('2d', { alpha: false });
-        if (!ctx) {
-          setStatus('fallback');
-          return;
-        }
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const baseViewport = page.getViewport({ scale: 1 });
+        const targetWidth = 520;
+        const scale = targetWidth / baseViewport.width;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const viewport = page.getViewport({ scale: scale * dpr });
 
         canvas.width = Math.floor(viewport.width);
         canvas.height = Math.floor(viewport.height);
 
-        activeTask = firstPage.render({
-          canvasContext: ctx,
-          viewport,
-        });
-        await activeTask.promise;
-
+        renderTask = page.render({ canvasContext: ctx, viewport });
+        await renderTask.promise;
         if (!cancelled) setStatus('ready');
-      } catch (err) {
-        if (err?.name !== 'RenderingCancelledException' && !cancelled) {
-          setStatus('fallback');
-        }
+      } catch {
+        if (!cancelled) setStatus('error');
       }
-    };
+    }
 
     renderCover();
-
     return () => {
       cancelled = true;
-      if (activeTask) {
+      if (renderTask && renderTask.cancel) {
         try {
-          activeTask.cancel();
+          renderTask.cancel();
         } catch {
-          // Ignore already completed render
+          // Ignore cancel race
         }
       }
     };
-  }, [asset?.src]);
-
-  const isHandbook = (asset.pageCount || 0) >= 10;
+  }, [src]);
 
   return (
     <div
-      ref={boxRef}
-      className="relative w-full aspect-[16/10] rounded-xl overflow-hidden border border-white/15 bg-[#09090F] flex items-center justify-center"
+      onContextMenu={(e) => e.preventDefault()}
+      className="relative w-full h-full min-h-[210px] rounded-xl overflow-hidden border border-white/12 bg-[#09090F] flex items-center justify-center select-none"
+      style={{
+        backgroundImage: `radial-gradient(circle at 75% 25%, ${accent}32 0%, ${accentSecondary}14 48%, #09090F 90%)`,
+      }}
     >
       <canvas
         ref={canvasRef}
-        onContextMenu={(e) => e.preventDefault()}
-        draggable={false}
-        className={`w-full h-full object-cover pointer-events-none transition-opacity duration-300 ${
-          status === 'ready' ? 'opacity-100' : 'opacity-0'
+        className={`max-w-full max-h-full w-auto h-auto object-contain transition-opacity duration-300 ${
+          status === 'ready' ? 'opacity-100' : 'opacity-0 absolute'
         }`}
       />
 
       {status === 'loading' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#0D0D14]">
-          <Loader2 className="w-5 h-5 text-[#F4EF81] animate-spin" />
-          <span className="font-mono-tech text-[10px] text-white/55">
-            Rendering cover preview...
-          </span>
+        <div className="flex flex-col items-center gap-2 text-white/60">
+          <Loader2 className="w-5 h-5 animate-spin" style={{ color: accentSecondary }} />
+          <span className="font-mono-tech text-[10px]">Rendering cover...</span>
         </div>
       )}
 
-      {status === 'fallback' && (
-        <div
-          className="absolute inset-0 p-5 flex flex-col justify-between text-left"
-          style={{
-            backgroundImage: `radial-gradient(circle at 82% 22%, ${project.accent}42 0%, ${project.accentSecondary}16 48%, #0B0A10 100%)`,
-          }}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span
-              className="px-2.5 py-0.5 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
-              style={{ backgroundColor: project.accentSecondary }}
-            >
-              P.01 Cover
-            </span>
-            <span className="font-mono-tech text-[10px] text-white/55">
-              {asset.pageCount} {isHandbook ? 'pages' : 'slides'}
-            </span>
-          </div>
-          <div>
-            <p className="font-syne text-base sm:text-lg font-extrabold text-white leading-snug text-balance">
-              {asset.title}
-            </p>
-            {asset.bookmarks?.[0]?.note && (
-              <p className="mt-1 text-[11px] text-white/65 line-clamp-2 text-pretty">
-                {asset.bookmarks[0].note}
-              </p>
+      {status === 'error' && (
+        <div className="p-5 text-center space-y-2">
+          <div
+            className="w-11 h-11 rounded-2xl mx-auto flex items-center justify-center text-[#08080A]"
+            style={{ backgroundColor: accentSecondary }}
+          >
+            {pageCount > 10 ? (
+              <BookOpen className="w-5 h-5" />
+            ) : (
+              <FileText className="w-5 h-5" />
             )}
           </div>
+          <p className="font-mono-tech text-[11px] font-semibold text-white">
+            {docKind || 'Document'} · {pageCount}{' '}
+            {pageCount > 10 ? 'pages' : 'slides'}
+          </p>
+          <p className="font-mono-tech text-[10px] text-white/45">
+            Preview loads when hosted with public PDF
+          </p>
         </div>
       )}
 
-      {/* Subtle Hover Action Pill Over Live Cover */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/25 opacity-80 group-hover/deck:opacity-100 transition-opacity" />
-      <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#09090E]/85 border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
-          <Lock className="w-2.5 h-2.5 text-[#F4EF81]" />
-          <span>Cover preview · P.01</span>
-        </span>
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-[#08080A] font-mono-tech text-[10px] font-bold transition-transform duration-200 group-hover/deck:scale-105">
-          <Maximize2 className="w-2.5 h-2.5" />
-          <span>Read</span>
-        </span>
-      </div>
+      <span className="pointer-events-none absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/75 border border-white/15 font-mono-tech text-[10px] text-white/85">
+        <Lock className="w-2.5 h-2.5" />
+        <span>Page 1 preview</span>
+      </span>
     </div>
   );
 };
 
 const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
-  const isHandbook = (asset.pageCount || 0) >= 10;
+  const accent = project?.accent || '#EE0033';
+  const accentSecondary = project?.accentSecondary || '#FDA4AF';
+  const isBooklet = (asset.pageCount || 0) > 10;
 
   return (
-    <div
-      onContextMenu={(e) => e.preventDefault()}
+    <article
       className={`${
         asset.span || 'sm:col-span-2'
-      } perf-card group/deck rounded-2xl overflow-hidden bg-[#0E0E14] border border-white/12 hover:border-white/28 transition-colors duration-200 flex flex-col select-none`}
+      } rounded-2xl bg-[#111117] border border-white/12 hover:border-white/30 overflow-hidden transition-all duration-300`}
     >
-      {/* Split Top Preview: Live Page 1 Cover + Editorial Summary & CTA */}
-      <div
-        className="relative p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 items-center overflow-hidden"
-        style={{
-          backgroundImage: `radial-gradient(circle at 86% 18%, ${project.accent}32 0%, ${project.accentSecondary}12 42%, transparent 72%)`,
-        }}
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-20"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)',
-            backgroundSize: '32px 32px',
-          }}
-        />
-
-        {/* Live View-Only Page 1 Cover Thumbnail */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 p-4 sm:p-5 items-stretch">
+        {/* Left: Live Rendered Page-1 Cover Preview */}
         <button
           type="button"
           onClick={() => onOpenReader(asset, 1)}
-          className="relative z-10 md:col-span-6 w-full text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81] rounded-xl transition-transform duration-300 group-hover/deck:scale-[1.015]"
+          aria-label={`Open ${asset.title}`}
+          className="md:col-span-5 group relative cursor-pointer focus:outline-none text-left"
         >
-          <PdfCoverPreview asset={asset} project={project} />
+          <PdfCoverPreview
+            src={asset.src}
+            accent={accent}
+            accentSecondary={accentSecondary}
+            pageCount={asset.pageCount}
+            docKind={asset.docKind}
+          />
+          <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/80 border border-white/20 font-mono-tech text-[10px] font-semibold text-white opacity-0 group-hover:opacity-100 transition-opacity">
+            <Maximize2 className="w-3 h-3" />
+            <span>Open viewer</span>
+          </span>
         </button>
 
-        {/* Right Info & Reader Trigger */}
-        <div className="relative z-10 md:col-span-6 flex flex-col justify-between space-y-4">
+        {/* Right: Metadata, Quick-Jump Chapter Bookmarks & View-Only CTA */}
+        <div className="md:col-span-7 flex flex-col justify-between gap-4">
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold tracking-wide text-[#08080A]"
-                style={{ backgroundColor: project.accentSecondary }}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
+                style={{ backgroundColor: accentSecondary }}
               >
-                {isHandbook ? (
+                {isBooklet ? (
                   <BookOpen className="w-3 h-3" />
                 ) : (
                   <FileText className="w-3 h-3" />
                 )}
-                <span>{asset.docKind || 'PDF Publication'}</span>
+                <span>
+                  {asset.pageCount} {isBooklet ? 'pages' : 'slides'}
+                </span>
               </span>
-
-              <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
-                {asset.pageCount} {isHandbook ? 'pages' : 'slides'}
-              </span>
-
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/12 font-mono-tech text-[10px] font-medium text-white/70">
-                <Lock className="w-2.5 h-2.5 text-[#F4EF81]" />
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/12 font-mono-tech text-[10px] text-white/75">
+                <Lock className="w-3 h-3 text-white/55" />
                 <span>View only</span>
               </span>
             </div>
 
-            <h4 className="font-syne text-lg sm:text-2xl font-extrabold text-white tracking-tight text-balance">
+            <h4 className="font-syne text-lg sm:text-xl font-bold text-white text-balance">
               {asset.title}
             </h4>
 
@@ -3767,371 +3787,224 @@ const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          {asset.bookmarks && asset.bookmarks.length > 0 && (
+            <div className="space-y-2">
+              <p className="font-mono-tech text-[10px] tracking-wide text-white/45">
+                Jump straight to a section
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {asset.bookmarks.map((bm) => (
+                  <button
+                    key={`${bm.page}-${bm.label}`}
+                    type="button"
+                    onClick={() => onOpenReader(asset, bm.page)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/15 border border-white/10 text-[11px] font-mono-tech text-white/85 transition-colors cursor-pointer"
+                  >
+                    <span style={{ color: accentSecondary }}>
+                      P.{String(bm.page).padStart(2, '0')}
+                    </span>
+                    <span>{bm.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="pt-2 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => onOpenReader(asset, 1)}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-[#F4EF81] text-[#08080A] font-mono-tech text-xs font-bold tracking-wide shadow-[0_10px_28px_rgba(0,0,0,0.45)] transition-all active:scale-[0.97] cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-mono-tech text-xs font-bold text-[#08080A] transition-all hover:brightness-110 active:scale-[0.98] cursor-pointer"
+              style={{ backgroundColor: accentSecondary }}
             >
-              {isHandbook ? (
-                <BookOpen className="w-4 h-4" />
+              {isBooklet ? (
+                <BookOpen className="w-3.5 h-3.5" />
               ) : (
-                <Maximize2 className="w-4 h-4" />
+                <FileText className="w-3.5 h-3.5" />
               )}
-              <span>{isHandbook ? 'Open booklet reader' : 'Open slide deck'}</span>
+              <span>
+                {isBooklet ? 'Open booklet reader' : 'Open slide deck'}
+              </span>
             </button>
-
-            <span className="font-mono-tech text-[10px] text-white/45">
-              Protected preview · no download
-            </span>
           </div>
         </div>
       </div>
-
-      {/* Quick-Jump Section Bookmarks */}
-      {asset.bookmarks?.length > 0 && (
-        <div className="px-5 sm:px-6 py-4 bg-[#0A0A0F] border-t border-white/10 space-y-2.5">
-          <p className="font-mono-tech text-[10px] font-semibold tracking-[0.12em] text-white/45">
-            Quick jump to section
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {asset.bookmarks.map((bm) => (
-              <button
-                key={`${asset.src}-p${bm.page}`}
-                type="button"
-                onClick={() => onOpenReader(asset, bm.page)}
-                title={bm.note}
-                className="group inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/15 border border-white/10 hover:border-white/30 text-xs text-white/85 transition-colors cursor-pointer"
-              >
-                <span
-                  className="font-mono-tech text-[10px] font-bold"
-                  style={{ color: project.accentSecondary }}
-                >
-                  P.{String(bm.page).padStart(2, '0')}
-                </span>
-                <span className="text-[11px] font-medium">{bm.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
+    </article>
   );
 };
 
+// Fullscreen View-Only PDF Canvas Reader (blocks download, print, and right-click)
 const PdfDocumentModal = ({ docState, project, onClose }) => {
   const asset = docState?.asset || null;
-  const [page, setPage] = useState(docState?.initialPage || 1);
-  const [numPages, setNumPages] = useState(asset?.pageCount || 1);
+  const initialPage = docState?.initialPage || 1;
+  const [currentPage, setCurrentPage] = useState(initialPage);
+  const [totalPages, setTotalPages] = useState(asset?.pageCount || 1);
   const [zoom, setZoom] = useState(1);
-  const [docStatus, setDocStatus] = useState('idle'); // 'idle' | 'loading' | 'ready' | 'missing' | 'error'
-  const [pageRendering, setPageRendering] = useState(false);
-  const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
-
-  const pdfDocRef = useRef(null);
-  const renderTaskRef = useRef(null);
+  const [renderStatus, setRenderStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
   const canvasRef = useRef(null);
-  const stageRef = useRef(null);
   const touchStartXRef = useRef(null);
 
-  // Sync page & zoom whenever a new deck/bookmark is opened
-  useEffect(() => {
-    if (!docState?.asset) return;
-    setPage(docState.initialPage || 1);
-    setNumPages(docState.asset.pageCount || 1);
-    setZoom(1);
-  }, [docState]);
+  const bookmarks = useMemo(() => asset?.bookmarks || [], [asset]);
 
-  // Load & parse PDF document once per asset.src
-  useEffect(() => {
-    if (!asset?.src) {
-      pdfDocRef.current = null;
-      setDocStatus('idle');
-      return;
+  const activeBookmark = useMemo(() => {
+    if (!bookmarks.length) return null;
+    let found = bookmarks[0];
+    for (let i = 0; i < bookmarks.length; i += 1) {
+      if (bookmarks[i].page <= currentPage) found = bookmarks[i];
     }
+    return found;
+  }, [bookmarks, currentPage]);
 
-    let cancelled = false;
-    setDocStatus('loading');
-
-    getCachedPdfDocument(asset.src)
-      .then((doc) => {
-        if (cancelled) return;
-        pdfDocRef.current = doc;
-        setNumPages(doc.numPages || asset.pageCount || 1);
-        setPage((prev) => Math.min(doc.numPages || 1, Math.max(1, prev)));
-        setDocStatus('ready');
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        pdfDocRef.current = null;
-        if (
-          err?.message === 'ASSET_NOT_FOUND' ||
-          err?.message === 'ASSET_NOT_PDF'
-        ) {
-          setDocStatus('missing');
-        } else {
-          setDocStatus('error');
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [asset?.src, asset?.pageCount]);
-
-  // Track stage container size so pages always fit crisply at Retina DPI
   useEffect(() => {
     if (!asset) return;
-    const node = stageRef.current;
-    if (!node) return;
+    setCurrentPage(initialPage || 1);
+    setTotalPages(asset.pageCount || 1);
+    setZoom(1);
+  }, [asset, initialPage]);
 
-    const updateSize = () => {
-      setStageSize({
-        width: Math.max(240, node.clientWidth - 32),
-        height: Math.max(200, node.clientHeight - 32),
+  const goToPage = useCallback(
+    (next) => {
+      setCurrentPage((prev) => {
+        const target = typeof next === 'function' ? next(prev) : next;
+        return Math.max(1, Math.min(totalPages, target));
       });
-    };
-
-    updateSize();
-    if (typeof ResizeObserver === 'undefined') {
-      window.addEventListener('resize', updateSize);
-      return () => window.removeEventListener('resize', updateSize);
-    }
-
-    const ro = new ResizeObserver(updateSize);
-    ro.observe(node);
-    return () => ro.disconnect();
-  }, [Boolean(asset)]);
-
-  // Render active page cleanly onto view-only <canvas> (cancels prior render tasks)
-  useEffect(() => {
-    if (docStatus !== 'ready' || !pdfDocRef.current || !canvasRef.current) {
-      return;
-    }
-    if (!stageSize.width || !stageSize.height) return;
-
-    let cancelled = false;
-    setPageRendering(true);
-
-    const renderPage = async () => {
-      try {
-        if (renderTaskRef.current) {
-          try {
-            renderTaskRef.current.cancel();
-          } catch {
-            // Ignore already-completed task cancellation
-          }
-          renderTaskRef.current = null;
-        }
-
-        const pdfPage = await pdfDocRef.current.getPage(page);
-        if (cancelled || !canvasRef.current) return;
-
-        const baseViewport = pdfPage.getViewport({ scale: 1 });
-        const fitScale = Math.min(
-          stageSize.width / baseViewport.width,
-          stageSize.height / baseViewport.height
-        );
-        const cssScale = Math.max(0.25, fitScale * zoom);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-        const cssViewport = pdfPage.getViewport({ scale: cssScale });
-        const renderViewport = pdfPage.getViewport({ scale: cssScale * dpr });
-
-        const canvas = canvasRef.current;
-        const ctx = canvas.getContext('2d', { alpha: false });
-        if (!ctx) return;
-
-        canvas.width = Math.floor(renderViewport.width);
-        canvas.height = Math.floor(renderViewport.height);
-        canvas.style.width = `${Math.floor(cssViewport.width)}px`;
-        canvas.style.height = `${Math.floor(cssViewport.height)}px`;
-
-        const task = pdfPage.render({
-          canvasContext: ctx,
-          viewport: renderViewport,
-        });
-        renderTaskRef.current = task;
-        await task.promise;
-
-        if (!cancelled) {
-          setPageRendering(false);
-        }
-      } catch (err) {
-        if (err?.name !== 'RenderingCancelledException' && !cancelled) {
-          setPageRendering(false);
-        }
-      }
-    };
-
-    renderPage();
-
-    return () => {
-      cancelled = true;
-      if (renderTaskRef.current) {
-        try {
-          renderTaskRef.current.cancel();
-        } catch {
-          // Safe cleanup
-        }
-        renderTaskRef.current = null;
-      }
-    };
-  }, [docStatus, page, zoom, stageSize.width, stageSize.height]);
-
-  const totalPages = numPages || asset?.pageCount || 1;
-
-  const changePage = useCallback(
-    (delta) => {
-      setPage((prev) => Math.min(totalPages, Math.max(1, prev + delta)));
     },
     [totalPages]
   );
 
-  // Declared strictly before early return (satisfies React Rules of Hooks!)
-  const activeBookmark = useMemo(() => {
-    if (!asset?.bookmarks?.length) return null;
-    let current = asset.bookmarks[0];
-    for (const bm of asset.bookmarks) {
-      if (bm.page <= page) current = bm;
-    }
-    return current;
-  }, [asset, page]);
-
-  // Keyboard navigation + prevent Cmd/Ctrl+S or Cmd/Ctrl+P while viewing protected deck
+  // Keyboard navigation + block Cmd/Ctrl+S and Cmd/Ctrl+P while view-only deck is open
   useEffect(() => {
     if (!asset) return;
-
     const handleKey = (e) => {
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
       if ((e.metaKey || e.ctrlKey) && (e.key.toLowerCase() === 's' || e.key.toLowerCase() === 'p')) {
         e.preventDefault();
         return;
       }
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowRight') changePage(1);
-      if (e.key === 'ArrowLeft') changePage(-1);
+      if (e.key === 'ArrowRight') goToPage((p) => p + 1);
+      if (e.key === 'ArrowLeft') goToPage((p) => p - 1);
     };
-
     window.addEventListener('keydown', handleKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [asset, onClose, goToPage]);
 
+  // Render active page onto Retina Canvas
+  useEffect(() => {
+    if (!asset?.src) return;
+    let cancelled = false;
+    let renderTask = null;
+
+    async function drawPage() {
+      setRenderStatus('loading');
+      try {
+        const doc = await getCachedPdfDoc(asset.src);
+        if (cancelled) return;
+        setTotalPages(doc.numPages || asset.pageCount || 1);
+
+        const safePage = Math.max(1, Math.min(doc.numPages, currentPage));
+        const page = await doc.getPage(safePage);
+        if (cancelled) return;
+
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const baseVp = page.getViewport({ scale: 1 });
+        const targetCssWidth = Math.min(window.innerWidth - 64, 1040) * zoom;
+        const scale = targetCssWidth / baseVp.width;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const viewport = page.getViewport({ scale: scale * dpr });
+
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+        canvas.style.width = `${Math.floor(viewport.width / dpr)}px`;
+        canvas.style.height = `${Math.floor(viewport.height / dpr)}px`;
+
+        renderTask = page.render({ canvasContext: ctx, viewport });
+        await renderTask.promise;
+        if (!cancelled) setRenderStatus('ready');
+      } catch {
+        if (!cancelled) setRenderStatus('error');
+      }
+    }
+
+    drawPage();
     return () => {
-      window.removeEventListener('keydown', handleKey);
-      document.body.style.overflow = prevOverflow;
+      cancelled = true;
+      if (renderTask && renderTask.cancel) {
+        try {
+          renderTask.cancel();
+        } catch {
+          // Ignore cancel race
+        }
+      }
     };
-  }, [Boolean(asset), changePage, onClose]);
+  }, [asset, currentPage, zoom]);
 
   if (!asset) return null;
 
-  const handleTouchStart = (e) => {
-    touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
-  };
-
-  const handleTouchEnd = (e) => {
-    if (touchStartXRef.current === null || zoom > 1.05) return;
-    const endX = e.changedTouches?.[0]?.clientX ?? touchStartXRef.current;
-    const diff = endX - touchStartXRef.current;
-    touchStartXRef.current = null;
-    if (Math.abs(diff) > 45) {
-      changePage(diff < 0 ? 1 : -1);
-    }
-  };
-
-  const fileName = asset.src ? asset.src.split('/').pop() : '';
+  const accentSecondary = project?.accentSecondary || '#FDA4AF';
 
   return (
     <div
       onContextMenu={(e) => e.preventDefault()}
-      className="fixed inset-0 z-[85] flex flex-col bg-[#06060A]/96 text-white select-none animate-modal-in"
+      className="fixed inset-0 z-[85] flex flex-col bg-[#07070A] text-white select-none animate-modal-in"
       role="dialog"
       aria-modal="true"
       aria-label={asset.title}
     >
-      {/* Top Studio Reader Toolbar (View-Only - No Download or Raw File Links) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-7 py-3.5 border-b border-white/10 bg-[#0D0D13] shrink-0">
+      {/* Top Toolbar (View-Only: No download / no print) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-white/10 bg-[#0D0D12] shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <span
-            className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A] shrink-0"
-            style={{ backgroundColor: project?.accentSecondary || '#F4EF81' }}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A] shrink-0"
+            style={{ backgroundColor: accentSecondary }}
           >
-            {asset.docKind || 'Slide Reader'}
+            <Lock className="w-3 h-3" />
+            <span>View only</span>
           </span>
-          <div className="truncate">
-            <p className="text-xs sm:text-sm font-semibold text-white truncate">
+          <div className="min-w-0">
+            <p className="font-syne text-sm sm:text-base font-bold text-white truncate">
               {asset.title}
             </p>
             <p className="font-mono-tech text-[10px] text-white/50 truncate">
-              {project?.title} · Page {page} of {totalPages}
+              Page {currentPage} of {totalPages}
+              {activeBookmark ? ` · ${activeBookmark.label}` : ''}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          {/* Page Stepper */}
-          <div className="inline-flex items-center gap-1 rounded-full bg-white/[0.08] border border-white/12 p-1">
-            <button
-              type="button"
-              onClick={() => changePage(-1)}
-              disabled={page <= 1}
-              aria-label="Previous page"
-              className="w-7 h-7 rounded-full hover:bg-white/15 disabled:opacity-35 flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span className="px-2 font-mono-tech text-[11px] font-semibold">
-              {page} / {totalPages}
-            </span>
-            <button
-              type="button"
-              onClick={() => changePage(1)}
-              disabled={page >= totalPages}
-              aria-label="Next page"
-              className="w-7 h-7 rounded-full hover:bg-white/15 disabled:opacity-35 flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Zoom Controls */}
-          <div className="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/[0.08] border border-white/12 p-1">
+          <div className="inline-flex items-center rounded-full bg-white/[0.07] border border-white/12 p-0.5">
             <button
               type="button"
               onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.25).toFixed(2)))}
-              disabled={zoom <= 0.75}
               aria-label="Zoom out"
-              className="w-7 h-7 rounded-full hover:bg-white/15 disabled:opacity-35 flex items-center justify-center transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center transition-colors cursor-pointer"
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
-            <button
-              type="button"
-              onClick={() => setZoom(1)}
-              className="px-2 font-mono-tech text-[10px] font-semibold text-white/80 hover:text-white cursor-pointer"
-              title="Reset zoom to Fit"
-            >
+            <span className="px-2 font-mono-tech text-[11px] text-white/80">
               {Math.round(zoom * 100)}%
-            </button>
+            </span>
             <button
               type="button"
-              onClick={() => setZoom((z) => Math.min(2.25, +(z + 0.25).toFixed(2)))}
-              disabled={zoom >= 2.25}
+              onClick={() => setZoom((z) => Math.min(2, +(z + 0.25).toFixed(2)))}
               aria-label="Zoom in"
-              className="w-7 h-7 rounded-full hover:bg-white/15 disabled:opacity-35 flex items-center justify-center transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center transition-colors cursor-pointer"
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/12 font-mono-tech text-[10px] font-semibold text-white/75">
-            <Lock className="w-3 h-3 text-[#F4EF81]" />
-            <span>View only</span>
-          </span>
-
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close slide reader"
+            aria-label="Close document viewer"
             className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -4139,255 +4012,178 @@ const PdfDocumentModal = ({ docState, project, onClose }) => {
         </div>
       </div>
 
-      {/* Main Split Reader Body */}
-      <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
-        {/* Left Bookmark Table of Contents */}
-        {asset.bookmarks?.length > 0 && (
-          <aside className="lg:w-72 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0A0A10] p-3 sm:p-4 overflow-x-auto lg:overflow-y-auto shrink-0">
-            <p className="font-mono-tech text-[10px] font-semibold tracking-[0.12em] text-white/45 mb-2.5 hidden lg:block">
-              Sections &amp; chapters
+      {/* Main Reader Split: Bookmark Rail + Canvas Stage */}
+      <div className="flex-1 flex min-h-0 overflow-hidden">
+        {bookmarks.length > 0 && (
+          <aside className="hidden lg:flex flex-col w-64 border-r border-white/10 bg-[#0B0B10] p-4 overflow-y-auto shrink-0 space-y-2">
+            <p className="font-mono-tech text-[10px] tracking-wide text-white/45 px-2 pb-1">
+              Contents
             </p>
-            <div className="flex lg:flex-col gap-2">
-              {asset.bookmarks.map((bm) => {
-                const isCurrent = activeBookmark?.page === bm.page;
-                return (
-                  <button
-                    key={`reader-bm-${bm.page}`}
-                    type="button"
-                    onClick={() => setPage(bm.page)}
-                    className={`shrink-0 lg:shrink text-left px-3 py-2.5 rounded-xl border transition-colors cursor-pointer ${
-                      isCurrent
-                        ? 'bg-white/12 border-white/30 text-white'
-                        : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/[0.07] text-white/70'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="font-mono-tech text-[10px] font-bold"
-                        style={{
-                          color: isCurrent
-                            ? project?.accentSecondary || '#F4EF81'
-                            : 'rgba(255,255,255,0.45)',
-                        }}
-                      >
-                        P.{String(bm.page).padStart(2, '0')}
-                      </span>
-                      <span className="text-xs font-semibold truncate">
-                        {bm.label}
-                      </span>
-                    </div>
-                    {bm.note && (
-                      <p className="mt-1 text-[11px] text-white/50 leading-snug hidden lg:block">
-                        {bm.note}
-                      </p>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+            {bookmarks.map((bm) => {
+              const isCurrent = activeBookmark?.page === bm.page;
+              return (
+                <button
+                  key={`${bm.page}-${bm.label}`}
+                  type="button"
+                  onClick={() => goToPage(bm.page)}
+                  className={`w-full text-left px-3 py-2.5 rounded-xl border transition-colors cursor-pointer ${
+                    isCurrent
+                      ? 'bg-white/12 border-white/25 text-white'
+                      : 'bg-transparent hover:bg-white/[0.05] border-transparent text-white/65'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold truncate">
+                      {bm.label}
+                    </span>
+                    <span
+                      className="font-mono-tech text-[10px] shrink-0"
+                      style={{ color: accentSecondary }}
+                    >
+                      P.{String(bm.page).padStart(2, '0')}
+                    </span>
+                  </div>
+                  {bm.note && (
+                    <p className="mt-1 text-[11px] text-white/45 line-clamp-2 leading-snug">
+                      {bm.note}
+                    </p>
+                  )}
+                </button>
+              );
+            })}
           </aside>
         )}
 
-        {/* Right Protected Canvas Stage */}
-        <div className="flex-1 flex flex-col bg-[#111118] p-3 sm:p-5 min-h-0">
-          <div
-            ref={stageRef}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-            className="relative flex-1 rounded-2xl overflow-auto border border-white/12 bg-[#09090D] shadow-2xl flex items-center justify-center p-4"
-          >
-            {/* Floating Prev / Next Arrows */}
-            {totalPages > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => changePage(-1)}
-                  disabled={page <= 1}
-                  aria-label="Previous slide"
-                  className="fixed sm:absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/75 hover:bg-black border border-white/15 disabled:opacity-25 flex items-center justify-center text-white transition-colors cursor-pointer"
-                >
-                  <ChevronLeft className="w-5 h-5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => changePage(1)}
-                  disabled={page >= totalPages}
-                  aria-label="Next slide"
-                  className="fixed sm:absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/75 hover:bg-black border border-white/15 disabled:opacity-25 flex items-center justify-center text-white transition-colors cursor-pointer"
-                >
-                  <ChevronRight className="w-5 h-5" />
-                </button>
-              </>
-            )}
-
-            {/* Loading State */}
-            {docStatus === 'loading' && (
-              <div className="flex flex-col items-center gap-3 text-center px-6">
-                <Loader2 className="w-7 h-7 text-[#F4EF81] animate-spin" />
-                <p className="font-mono-tech text-xs text-white/70 tracking-wide">
-                  Loading protected deck...
-                </p>
-              </div>
-            )}
-
-            {/* Rendered Canvas Page (View-Only, Zero Browser Download UI) */}
-            {docStatus === 'ready' && (
-              <div className="relative flex items-center justify-center">
-                <canvas
-                  ref={canvasRef}
-                  onContextMenu={(e) => e.preventDefault()}
-                  draggable={false}
-                  className="block rounded-lg shadow-[0_20px_60px_rgba(0,0,0,0.75)] bg-white pointer-events-none"
-                />
-                {pageRendering && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/35 rounded-lg">
-                    <Loader2 className="w-6 h-6 text-[#F4EF81] animate-spin" />
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Graceful Preview State When Local PDF Isn't Mounted in Sandbox */}
-            {(docStatus === 'missing' || docStatus === 'error') && (
-              <div
-                className="w-full max-w-2xl rounded-2xl border border-white/12 p-7 sm:p-10 text-center space-y-4"
-                style={{
-                  backgroundImage: `radial-gradient(circle at 80% 20%, ${
-                    project?.accent || '#EE0033'
-                  }28 0%, transparent 65%)`,
-                }}
-              >
-                <span
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
-                  style={{
-                    backgroundColor: project?.accentSecondary || '#F4EF81',
-                  }}
-                >
-                  <Lock className="w-3 h-3" />
-                  <span>
-                    Page {String(page).padStart(2, '0')} /{' '}
-                    {String(totalPages).padStart(2, '0')} · View-only preview
-                  </span>
-                </span>
-
-                <h4 className="font-syne text-xl sm:text-2xl font-extrabold text-white">
-                  {activeBookmark?.label || asset.title}
-                </h4>
-
-                <p className="text-xs sm:text-sm text-white/70 leading-relaxed max-w-lg mx-auto">
-                  {activeBookmark?.note || asset.caption}
-                </p>
-
-                <p className="pt-2 font-mono-tech text-[11px] text-white/45">
-                  {docStatus === 'missing'
-                    ? `Drop ${fileName} into public/viettel/ to render live canvas slides.`
-                    : 'Unable to initialize PDF canvas renderer right now. Please refresh and try again.'}
-                </p>
-              </div>
-            )}
-          </div>
-
-          {activeBookmark?.note && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-white/65">
-              <span>
-                <strong className="text-white">
-                  P.{String(activeBookmark.page).padStart(2, '0')} ·{' '}
-                  {activeBookmark.label}:
-                </strong>{' '}
-                {activeBookmark.note}
-              </span>
-              <span className="font-mono-tech text-[10px] text-white/40">
-                Use arrow keys or swipe · View only
+        {/* Canvas Viewport */}
+        <div
+          onTouchStart={(e) => {
+            touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartXRef.current === null) return;
+            const endX = e.changedTouches?.[0]?.clientX ?? touchStartXRef.current;
+            const delta = endX - touchStartXRef.current;
+            touchStartXRef.current = null;
+            if (Math.abs(delta) > 50) {
+              goToPage((p) => (delta < 0 ? p + 1 : p - 1));
+            }
+          }}
+          className="relative flex-1 overflow-auto flex items-center justify-center p-4 sm:p-8 bg-[#050507]"
+        >
+          {renderStatus === 'loading' && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 z-10 pointer-events-none">
+              <Loader2
+                className="w-7 h-7 animate-spin"
+                style={{ color: accentSecondary }}
+              />
+              <span className="font-mono-tech text-xs text-white/65">
+                Loading page {currentPage}...
               </span>
             </div>
           )}
+
+          {renderStatus === 'error' ? (
+            <div className="max-w-md text-center rounded-2xl bg-[#111117] border border-white/12 p-7 space-y-3">
+              <p className="font-syne text-lg font-bold text-white">
+                {asset.title}
+              </p>
+              <p className="text-xs sm:text-sm text-white/65 leading-relaxed">
+                This protected view-only reader renders directly from{' '}
+                <span className="font-mono-tech text-white/90">{asset.src}</span>{' '}
+                when running on your local Vite server or deployed Vercel site.
+              </p>
+              {activeBookmark && (
+                <div className="rounded-xl bg-white/[0.05] border border-white/10 p-3.5 text-left">
+                  <p
+                    className="font-mono-tech text-[10px] font-bold"
+                    style={{ color: accentSecondary }}
+                  >
+                    Page {currentPage} · {activeBookmark.label}
+                  </p>
+                  <p className="mt-1 text-xs text-white/75">
+                    {activeBookmark.note}
+                  </p>
+                </div>
+              )}
+            </div>
+          ) : (
+            <canvas
+              ref={canvasRef}
+              className={`rounded-lg shadow-[0_24px_80px_rgba(0,0,0,0.85)] transition-opacity duration-200 ${
+                renderStatus === 'ready' ? 'opacity-100' : 'opacity-20'
+              }`}
+            />
+          )}
         </div>
+      </div>
+
+      {/* Bottom Page Scrubber & Navigation */}
+      <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-t border-white/10 bg-[#0D0D12] shrink-0">
+        <button
+          type="button"
+          disabled={currentPage <= 1}
+          onClick={() => goToPage((p) => p - 1)}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.07] hover:bg-white/15 disabled:opacity-35 border border-white/12 text-xs font-mono-tech text-white transition-colors cursor-pointer"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          <span>Prev</span>
+        </button>
+
+        <div className="flex items-center gap-2 font-mono-tech text-xs text-white/75">
+          <span>
+            {String(currentPage).padStart(2, '0')} /{' '}
+            {String(totalPages).padStart(2, '0')}
+          </span>
+          {activeBookmark?.note && (
+            <span className="hidden md:inline text-white/45 max-w-md truncate">
+              · {activeBookmark.note}
+            </span>
+          )}
+        </div>
+
+        <button
+          type="button"
+          disabled={currentPage >= totalPages}
+          onClick={() => goToPage((p) => p + 1)}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full disabled:opacity-35 text-xs font-mono-tech font-bold text-[#08080A] transition-all hover:brightness-110 cursor-pointer"
+          style={{ backgroundColor: accentSecondary }}
+        >
+          <span>Next</span>
+          <ChevronRight className="w-4 h-4" />
+        </button>
       </div>
     </div>
   );
 };
 
 // ============================================================================
-// 5D-3. ZERO-LAG YOUTUBE THUMBNAIL, VIDEO CARD & CINEMA PLAYER MODAL
+// 5D-3. ZERO-LAG YOUTUBE VIDEO CARD & CINEMA PLAYER MODAL
 // ============================================================================
 
-const YouTubeThumbnail = ({
-  url,
-  alt,
-  accent = '#EE0033',
-  accentSecondary = '#F4EF81',
-  className = '',
-}) => {
-  const videoId = useMemo(() => extractYouTubeId(url), [url]);
-  const [candidateIdx, setCandidateIdx] = useState(0);
-
-  // Cascade maxres -> sd -> hq so YouTube's missing 120px gray placeholder is never shown
-  const candidates = useMemo(() => {
-    if (!videoId) return [];
-    return [
-      `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`,
-      `https://i.ytimg.com/vi/${videoId}/sddefault.jpg`,
-      `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
-    ];
-  }, [videoId]);
+const DesignVideoCard = ({ video, indexLabel, compact = false, onHover, onPlay }) => {
+  const videoId = useMemo(() => extractYouTubeId(video.url), [video.url]);
+  const [thumbStage, setThumbStage] = useState(0); // 0: maxres, 1: hqdefault, 2: fallback
 
   useEffect(() => {
-    setCandidateIdx(0);
+    setThumbStage(0);
   }, [videoId]);
 
-  const activeSrc = candidates[candidateIdx];
+  const thumbUrl =
+    thumbStage === 0 && videoId
+      ? `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`
+      : thumbStage === 1 && videoId
+      ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
+      : '';
 
-  if (activeSrc) {
-    return (
-      <img
-        src={activeSrc}
-        alt={alt}
-        loading="lazy"
-        decoding="async"
-        onError={() => setCandidateIdx((prev) => prev + 1)}
-        onLoad={(e) => {
-          // YouTube sometimes returns a 120x90 gray placeholder with HTTP 200 for maxresdefault
-          if (e.currentTarget.naturalWidth <= 120) {
-            setCandidateIdx((prev) => prev + 1);
-          }
-        }}
-        className={`w-full h-full object-cover ${className}`}
-      />
-    );
-  }
-
-  return (
-    <div
-      className="relative w-full h-full flex flex-col justify-between p-5 select-none"
-      style={{
-        backgroundColor: '#0B0A0F',
-        backgroundImage: `radial-gradient(circle at 78% 24%, ${accent}42 0%, ${accentSecondary}18 44%, transparent 74%)`,
-      }}
-    >
-      <span className="font-mono-tech text-[10px] uppercase tracking-wider text-white/50">
-        YOUTUBE CINEMA READY
-      </span>
-      <p className="font-syne text-lg font-extrabold text-white leading-snug">
-        {alt}
-      </p>
-    </div>
-  );
-};
-
-const DesignVideoCard = ({
-  video,
-  indexLabel,
-  onPlay,
-  onHover,
-  compact = false,
-}) => {
   const isVertical = video.orientation === 'vertical';
+  const accent = video.accent || '#EE0033';
+  const accentSecondary = video.accentSecondary || '#FDA4AF';
 
   return (
     <article
       role="button"
       tabIndex={0}
-      onMouseEnter={() => onHover && onHover(video.accent)}
+      onMouseEnter={() => onHover && onHover(accent)}
       onClick={onPlay}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -4395,113 +4191,90 @@ const DesignVideoCard = ({
           onPlay();
         }
       }}
-      className={`perf-card group relative rounded-[26px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_64px_rgba(0,0,0,0.75)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81] ${
-        video.span || ''
-      }`}
+      className="perf-card group relative rounded-[24px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_64px_rgba(0,0,0,0.72)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81]"
     >
-      {/* Thumbnail Stage + Center Play Trigger */}
       <div
-        className={`relative w-full overflow-hidden bg-black ${
+        className={`relative w-full ${
           isVertical ? 'aspect-[9/16]' : 'aspect-[16/9]'
-        }`}
+        } overflow-hidden bg-[#08080C]`}
       >
-        <div className="w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105">
-          <YouTubeThumbnail
-            url={video.url}
+        {thumbUrl ? (
+          <img
+            src={thumbUrl}
             alt={video.title}
-            accent={video.accent}
-            accentSecondary={video.accentSecondary}
+            loading="lazy"
+            decoding="async"
+            onError={() => setThumbStage((s) => s + 1)}
+            className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
           />
-        </div>
+        ) : (
+          <div
+            className="w-full h-full flex items-center justify-center"
+            style={{
+              background: `radial-gradient(circle at 60% 35%, ${accent}45 0%, #09090E 78%)`,
+            }}
+          >
+            <Film className="w-10 h-10 text-white/35" />
+          </div>
+        )}
 
-        {/* Cinematic Gradient Vignette */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/45 transition-opacity duration-300 group-hover:via-black/30"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/35"
         />
 
-        {/* Top Badges */}
-        <div className="absolute top-3.5 left-3.5 right-3.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {indexLabel && (
-              <span
-                className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
-                style={{ backgroundColor: video.accentSecondary || '#F4EF81' }}
-              >
-                {indexLabel}
-              </span>
-            )}
-            {video.orgBadge && (
-              <span className="px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
-                {video.orgBadge}
-              </span>
-            )}
-          </div>
-
+        {/* Top Left Badges */}
+        <div className="absolute top-3.5 left-3.5 flex flex-wrap items-center gap-1.5">
+          {indexLabel && (
+            <span
+              className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
+              style={{ backgroundColor: accentSecondary }}
+            >
+              {indexLabel}
+            </span>
+          )}
           {video.ownershipBadge && (
-            <span className="px-2.5 py-1 rounded-full bg-[#09090E]/85 border border-white/20 font-mono-tech text-[10px] font-semibold text-[#F4EF81]">
+            <span
+              className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
+              style={{ backgroundColor: accentSecondary }}
+            >
               {video.ownershipBadge}
             </span>
           )}
         </div>
 
-        {/* Center Cinema Play Button */}
+        {/* Center Play Trigger */}
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/95 group-hover:bg-[#F4EF81] text-[#08080A] flex items-center justify-center shadow-[0_14px_40px_rgba(0,0,0,0.55)] transition-all duration-300 group-hover:scale-110">
-            <Play className="w-6 h-6 sm:w-7 sm:h-7 fill-current ml-0.5" />
-          </div>
-        </div>
-
-        {/* Bottom Watch Pill */}
-        <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/15 font-mono-tech text-[10px] text-white/90">
-            <Film className="w-3 h-3 text-[#F4EF81]" />
-            <span>{isVertical ? '9:16 reel' : '16:9 film'}</span>
-          </span>
-
-          <span className="font-mono-tech text-[10px] font-semibold tracking-wide text-white/85 px-2.5 py-1 rounded-full bg-[#09090E]/80">
-            Watch film ↗
+          <span className="w-14 h-14 rounded-full bg-black/70 group-hover:bg-[#F4EF81] border border-white/25 group-hover:border-[#F4EF81] text-white group-hover:text-[#08080A] flex items-center justify-center shadow-[0_14px_34px_rgba(0,0,0,0.65)] transition-all duration-300 group-hover:scale-110">
+            <Play className="w-5 h-5 fill-current translate-x-0.5" />
           </span>
         </div>
       </div>
 
-      {/* Video Metadata Body */}
-      <div
-        className={`${
-          compact ? 'p-4 sm:p-5' : 'p-5 sm:p-6'
-        } flex flex-col justify-between gap-3.5 flex-1`}
-      >
-        <div>
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] text-white/50 mb-1.5">
-            <span className="truncate">{video.role}</span>
-            <span className="shrink-0">{video.year}</span>
-          </div>
-
-          <h3
-            className={`font-syne ${
-              compact ? 'text-base sm:text-lg' : 'text-lg sm:text-xl'
-            } font-extrabold tracking-tight text-white group-hover:text-[#F4EF81] transition-colors leading-snug`}
-          >
-            {video.title}
-          </h3>
-
-          {(video.subtitle || video.program) && (
-            <p className="text-xs font-medium text-white/55 mt-0.5">
-              {video.subtitle || video.program}
-            </p>
-          )}
-
-          <p className="mt-2.5 text-xs sm:text-[13px] text-white/70 leading-relaxed">
-            {video.caption}
-          </p>
+      <div className={`${compact ? 'p-4' : 'p-5 sm:p-6'} flex flex-col gap-2.5 flex-1`}>
+        <div className="flex items-center justify-between gap-2 font-mono-tech text-[10px] sm:text-[11px] text-white/50">
+          <span className="truncate">{video.program || video.role}</span>
+          <span className="shrink-0">{video.year}</span>
         </div>
 
-        {video.deliverables?.length > 0 && (
-          <div className="pt-3.5 border-t border-white/10 flex flex-wrap gap-1.5">
+        <h3
+          className={`font-syne ${
+            compact ? 'text-base sm:text-lg' : 'text-lg sm:text-xl'
+          } font-bold text-white group-hover:text-[#F4EF81] transition-colors text-balance`}
+        >
+          {video.title}
+        </h3>
+
+        <p className="text-xs sm:text-sm text-white/70 leading-relaxed text-pretty line-clamp-2">
+          {video.caption}
+        </p>
+
+        {video.deliverables && video.deliverables.length > 0 && (
+          <div className="pt-2 mt-auto flex flex-wrap gap-1.5">
             {video.deliverables.map((tag) => (
               <span
                 key={tag}
-                className="px-2.5 py-1 rounded-full bg-white/[0.06] text-[10px] font-mono-tech text-white/75"
+                className="px-2.5 py-1 rounded-full bg-white/[0.06] font-mono-tech text-[10px] text-white/75"
               >
                 {tag}
               </span>
@@ -4516,83 +4289,56 @@ const DesignVideoCard = ({
 const VideoCinemaModal = ({
   videos,
   currentIndex,
-  contextLabel = 'Video Production',
+  contextLabel,
   onClose,
   onNavigate,
 }) => {
-  const video =
-    currentIndex !== null && videos && videos[currentIndex]
-      ? videos[currentIndex]
-      : null;
-
   useEffect(() => {
-    if (!video) return;
-
+    if (currentIndex === null || !videos?.length) return;
     const handleKey = (e) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowRight' && videos.length > 1) onNavigate(1);
       if (e.key === 'ArrowLeft' && videos.length > 1) onNavigate(-1);
     };
-
     window.addEventListener('keydown', handleKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [currentIndex, videos, onClose, onNavigate]);
 
-    return () => {
-      window.removeEventListener('keydown', handleKey);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [Boolean(video), videos?.length, onClose, onNavigate]);
+  if (currentIndex === null || !videos || !videos[currentIndex]) return null;
 
-  if (!video) return null;
-
+  const video = videos[currentIndex];
   const videoId = extractYouTubeId(video.url);
   const isVertical = video.orientation === 'vertical';
-  const embedSrc = videoId
-    ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`
-    : '';
 
   return (
     <div
-      className="fixed inset-0 z-[85] flex flex-col bg-[#050508]/96 backdrop-blur-xl text-white animate-modal-in"
+      className="fixed inset-0 z-[85] flex flex-col bg-black/95 text-white animate-modal-in"
       role="dialog"
       aria-modal="true"
       aria-label={video.title}
     >
-      {/* Top Cinema Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-8 py-3.5 border-b border-white/10 bg-[#0B0B10] shrink-0">
-        <div className="flex items-center gap-3 min-w-0">
-          <span
-            className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A] shrink-0"
-            style={{ backgroundColor: video.accentSecondary || '#F4EF81' }}
-          >
-            {video.ownershipBadge || 'Video'}
-          </span>
-          <div className="truncate">
-            <p className="font-mono-tech text-[10px] tracking-wide text-white/50 truncate">
-              {contextLabel} · {video.program || video.subtitle}
-            </p>
-            <p className="text-xs sm:text-sm font-semibold text-white truncate">
-              {video.title}
-            </p>
-          </div>
+      <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-4 border-b border-white/10 shrink-0">
+        <div className="min-w-0">
+          <p className="font-mono-tech text-[11px] tracking-wide text-white/55 truncate">
+            {contextLabel} · {video.ownershipBadge || video.role}
+          </p>
+          <p className="font-syne text-sm sm:text-base font-bold text-white truncate">
+            {video.title}
+          </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="px-3 py-1 rounded-full bg-white/10 font-mono-tech text-xs text-white/85">
-            {currentIndex + 1} / {videos.length}
-          </span>
-
-          <a
-            href={video.url}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 font-mono-tech text-[11px] font-semibold text-white transition-colors"
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">YouTube</span>
-          </a>
-
+        <div className="flex items-center gap-2.5 shrink-0">
+          {video.url && (
+            <a
+              href={video.url}
+              target="_blank"
+              rel="noreferrer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 font-mono-tech text-[11px] text-white transition-colors"
+            >
+              <span>YouTube</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          )}
           <button
             type="button"
             onClick={onClose}
@@ -4604,7 +4350,6 @@ const VideoCinemaModal = ({
         </div>
       </div>
 
-      {/* Center Cinema Stage */}
       <div className="relative flex-1 flex items-center justify-center p-4 sm:p-8 min-h-0">
         {videos.length > 1 && (
           <button
@@ -4618,24 +4363,24 @@ const VideoCinemaModal = ({
         )}
 
         <div
-          className={`relative rounded-2xl overflow-hidden border border-white/15 bg-black shadow-[0_28px_90px_rgba(0,0,0,0.85)] ${
+          className={`w-full ${
             isVertical
-              ? 'h-full max-h-[76vh] aspect-[9/16]'
-              : 'w-full max-w-5xl aspect-[16/9] max-h-[74vh]'
-          }`}
+              ? 'max-w-[380px] aspect-[9/16] max-h-[76vh]'
+              : 'max-w-5xl aspect-[16/9] max-h-[76vh]'
+          } rounded-2xl overflow-hidden border border-white/15 bg-black shadow-[0_24px_90px_rgba(0,0,0,0.9)]`}
         >
-          {embedSrc ? (
+          {videoId ? (
             <iframe
               key={videoId}
-              src={embedSrc}
+              src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`}
               title={video.title}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
               className="w-full h-full border-0"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center font-mono-tech text-xs text-white/60">
-              Invalid YouTube URL
+            <div className="w-full h-full flex items-center justify-center text-sm text-white/60">
+              Invalid YouTube link
             </div>
           )}
         </div>
@@ -4652,46 +4397,601 @@ const VideoCinemaModal = ({
         )}
       </div>
 
-      {/* Bottom Production Credit Bar */}
-      <div className="px-5 sm:px-8 py-4 border-t border-white/10 bg-[#0B0B10] shrink-0">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="font-mono-tech text-[11px] text-[#F4EF81] tracking-wide">
-              Role: {video.role} · {video.year}
-            </p>
-            <p className="mt-1 text-xs sm:text-sm text-white/75 leading-relaxed">
-              {video.caption}
-            </p>
-          </div>
-
-          {videos.length > 1 && (
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => onNavigate(-1)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/15 border border-white/12 font-mono-tech text-[11px] text-white cursor-pointer"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-                <span>Prev</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate(1)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F4EF81] hover:bg-[#FAF6A2] font-mono-tech text-[11px] font-bold text-[#08080A] cursor-pointer"
-              >
-                <span>Next</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
-        </div>
+      <div className="px-5 sm:px-8 py-4 border-t border-white/10 bg-black/80 text-center shrink-0">
+        <p className="text-xs sm:text-sm text-white/75 max-w-3xl mx-auto text-pretty">
+          {video.caption}
+        </p>
       </div>
     </div>
   );
 };
 
 // ============================================================================
-// 5E. AGENCY-GRADE DESIGN CASE STUDY MODAL (VIEWPORT CENTERED — NEVER SINKS)
+// 5D-4. INTERACTIVE NARRATIVE KEY VISUAL STAGES (CHOREOGRAPHED + HOVER HUD)
+// ============================================================================
+
+const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
+  const [hoveredSlot, setHoveredSlot] = useState(null);
+  const [replayTick, setReplayTick] = useState(0);
+
+  const bySlot = useMemo(() => {
+    const map = {};
+    (chapter.assets || []).forEach((item) => {
+      if (item.slot) map[item.slot] = item;
+    });
+    return map;
+  }, [chapter.assets]);
+
+  const activeAsset = hoveredSlot ? bySlot[hoveredSlot] : null;
+  const sceneType = chapter.sceneType;
+
+  // Helper to render crisp interactive asset element with hover glow & click-to-zoom
+  const interactiveWrapProps = (slot) => ({
+    onMouseEnter: () => setHoveredSlot(slot),
+    onMouseLeave: () => setHoveredSlot((prev) => (prev === slot ? null : prev)),
+    onFocus: () => setHoveredSlot(slot),
+    onBlur: () => setHoveredSlot((prev) => (prev === slot ? null : prev)),
+    onClick: () => {
+      const target = bySlot[slot];
+      if (target) onInspectAsset(target.src);
+    },
+    'aria-label': bySlot[slot]?.title || slot,
+  });
+
+  // Shared Live Hover Info Dock (always anchored cleanly at bottom of the stage)
+  const renderHoverInfoHud = (defaultHint) => (
+    <div className="relative z-30 mt-auto px-4 sm:px-6 py-3.5 bg-[#09090F]/88 border-t border-white/12 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="min-w-0 flex-1">
+        {activeAsset ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {activeAsset.creditBadge && (
+              <span
+                className={`px-2 py-0.5 rounded-full font-mono-tech text-[10px] font-bold shrink-0 ${
+                  activeAsset.creditHighlight
+                    ? 'text-[#08080A]'
+                    : 'bg-white/12 text-white/90'
+                }`}
+                style={
+                  activeAsset.creditHighlight
+                    ? { backgroundColor: project.accentSecondary || '#F4EF81' }
+                    : undefined
+                }
+              >
+                {activeAsset.creditBadge}
+              </span>
+            )}
+            <span className="font-syne text-xs sm:text-sm font-bold text-white">
+              {activeAsset.title}
+            </span>
+            <span className="text-xs text-white/70 text-pretty">
+              - {activeAsset.caption}
+            </span>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2 text-xs text-white/65">
+            <span
+              className="w-2 h-2 rounded-full shrink-0"
+              style={{ backgroundColor: project.accentSecondary || '#F4EF81' }}
+            />
+            <span>{defaultHint}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Quick Layer Selector Pills (also lets touch/mobile users inspect every layer) */}
+      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+        {(chapter.assets || []).map((item) => {
+          const isFocused = hoveredSlot === item.slot;
+          return (
+            <button
+              key={item.slot}
+              type="button"
+              onMouseEnter={() => setHoveredSlot(item.slot)}
+              onMouseLeave={() => setHoveredSlot(null)}
+              onClick={() => onInspectAsset(item.src)}
+              className={`px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-semibold transition-all cursor-pointer ${
+                isFocused
+                  ? 'bg-[#F4EF81] text-[#08080A]'
+                  : 'bg-white/[0.07] hover:bg-white/16 text-white/80 border border-white/10'
+              }`}
+            >
+              {item.title.split(' - ')[0].split(' ')[0]}
+            </button>
+          );
+        })}
+
+        {sceneType === 'bullseye-throw' && (
+          <button
+            type="button"
+            onClick={() => setReplayTick((t) => t + 1)}
+            title="Replay dart throw animation"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E71024] hover:bg-[#ff283c] text-white font-mono-tech text-[10px] font-bold transition-colors cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>Replay</span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+
+  // --------------------------------------------------------------------------
+  // SCENE 1: BULLSEYE IN S19HT - MECHA LAUNCHING DART INTO SHATTERING DARTBOARD
+  // --------------------------------------------------------------------------
+  if (sceneType === 'bullseye-throw') {
+    return (
+      <div
+        className={`relative rounded-[24px] overflow-hidden border border-white/15 bg-[#090B12] flex flex-col shadow-[0_24px_70px_rgba(0,0,0,0.65)] ${
+          hoveredSlot ? 'narrative-paused' : ''
+        }`}
+      >
+        <div
+          key={replayTick}
+          className="relative w-full aspect-[16/10] sm:aspect-[16/9] min-h-[340px] sm:min-h-[460px] overflow-hidden select-none"
+          style={{
+            background:
+              'radial-gradient(circle at 72% 38%, rgba(231,16,36,0.34) 0%, rgba(29,53,87,0.52) 45%, #070910 88%)',
+          }}
+        >
+          {/* Cyber Grid + Diagonal Launch Trajectory Guide */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-25"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)',
+              backgroundSize: '36px 36px',
+            }}
+          />
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 960 540"
+            className="pointer-events-none absolute inset-0 w-full h-full opacity-50"
+            preserveAspectRatio="none"
+          >
+            <line
+              x1="675"
+              y1="220"
+              x2="255"
+              y2="415"
+              stroke="#F4EF81"
+              strokeWidth="2"
+              strokeDasharray="10 10"
+              opacity="0.55"
+            />
+            <circle
+              cx="255"
+              cy="415"
+              r="72"
+              fill="none"
+              stroke="#E71024"
+              strokeWidth="1.5"
+              strokeDasharray="6 6"
+              opacity="0.55"
+            />
+          </svg>
+
+          {/* 1. TOP-LEFT: GAORANGER EVENT WORDMARK */}
+          {bySlot.title && (
+            <button
+              type="button"
+              {...interactiveWrapProps('title')}
+              className={`absolute top-[6%] left-[4%] z-20 w-[44%] sm:w-[40%] max-w-[390px] cursor-zoom-in transition-all duration-300 focus:outline-none ${
+                hoveredSlot && hoveredSlot !== 'title'
+                  ? 'opacity-45 scale-95'
+                  : 'opacity-100 hover:scale-105'
+              }`}
+            >
+              <div className="relative animate-typo-float">
+                <img
+                  src={bySlot.title.src}
+                  alt={bySlot.title.title}
+                  className="w-full h-auto object-contain drop-shadow-[0_14px_30px_rgba(0,0,0,0.75)]"
+                />
+              </div>
+            </button>
+          )}
+
+          {/* 2. TOP-RIGHT: MECHA HEAD HOLOGRAPHIC EMBLEM */}
+          {bySlot.emblem && (
+            <button
+              type="button"
+              {...interactiveWrapProps('emblem')}
+              className={`absolute top-[6%] right-[4%] z-20 w-[13%] sm:w-[11%] min-w-[64px] max-w-[105px] rounded-2xl p-2 bg-black/45 border border-white/15 cursor-zoom-in transition-all duration-300 focus:outline-none ${
+                hoveredSlot && hoveredSlot !== 'emblem'
+                  ? 'opacity-45 scale-95'
+                  : 'opacity-100 hover:scale-110 hover:border-[#F4EF81]'
+              }`}
+            >
+              <img
+                src={bySlot.emblem.src}
+                alt={bySlot.emblem.title}
+                className="w-full h-auto object-contain drop-shadow-[0_6px_14px_rgba(231,16,36,0.5)]"
+              />
+            </button>
+          )}
+
+          {/* 3. BOTTOM-LEFT: SHATTERED DARTBOARD (RECOILS ON DART IMPACT) */}
+          {bySlot.dartboard && (
+            <button
+              type="button"
+              {...interactiveWrapProps('dartboard')}
+              className={`absolute bottom-[-6%] left-[-3%] z-10 w-[58%] sm:w-[54%] cursor-zoom-in transition-opacity duration-300 focus:outline-none ${
+                hoveredSlot && hoveredSlot !== 'dartboard'
+                  ? 'opacity-45'
+                  : 'opacity-100'
+              }`}
+            >
+              <div className="relative anim-board-recoil">
+                <img
+                  src={bySlot.dartboard.src}
+                  alt={bySlot.dartboard.title}
+                  className="w-full h-auto object-contain drop-shadow-[0_18px_40px_rgba(0,0,0,0.8)]"
+                />
+                {/* Synchronized Impact Shockwave Ring */}
+                <span
+                  aria-hidden="true"
+                  className="anim-impact-ring pointer-events-none absolute left-[46%] top-[52%] w-24 h-24 rounded-full border-[3px] border-[#F4EF81] shadow-[0_0_32px_rgba(231,16,36,0.9)]"
+                />
+              </div>
+            </button>
+          )}
+
+          {/* 4. RIGHT HERO: MECHA MASCOT IN THROWING STANCE (MY CRAFT) */}
+          {bySlot.mecha && (
+            <button
+              type="button"
+              {...interactiveWrapProps('mecha')}
+              className={`absolute right-[6%] sm:right-[10%] bottom-[-2%] z-20 h-[84%] sm:h-[88%] cursor-zoom-in transition-all duration-300 focus:outline-none ${
+                hoveredSlot && hoveredSlot !== 'mecha'
+                  ? 'opacity-45'
+                  : 'opacity-100 hover:brightness-110'
+              }`}
+            >
+              <div className="relative h-full anim-mecha-throw">
+                <img
+                  src={bySlot.mecha.src}
+                  alt={bySlot.mecha.title}
+                  className="h-full w-auto object-contain drop-shadow-[0_24px_45px_rgba(0,0,0,0.85)]"
+                />
+              </div>
+            </button>
+          )}
+
+          {/* 5. CENTER PROJECTILE: MISSILE DART FLYING FROM MECHA TO BULLSEYE (MY CRAFT) */}
+          {bySlot.dart && (
+            <button
+              type="button"
+              {...interactiveWrapProps('dart')}
+              className={`absolute left-[34%] top-[44%] z-30 w-[26%] sm:w-[24%] max-w-[230px] cursor-zoom-in transition-opacity duration-300 focus:outline-none ${
+                hoveredSlot && hoveredSlot !== 'dart'
+                  ? 'opacity-45'
+                  : 'opacity-100'
+              }`}
+            >
+              <div className="relative anim-dart-launch">
+                <img
+                  src={bySlot.dart.src}
+                  alt={bySlot.dart.title}
+                  className="w-full h-auto object-contain drop-shadow-[0_14px_28px_rgba(231,16,36,0.85)]"
+                />
+              </div>
+            </button>
+          )}
+
+          {/* Top-Left Live Choreography Pill */}
+          <div className="pointer-events-none absolute bottom-3.5 left-4 z-30 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/70 border border-white/15 font-mono-tech text-[10px] text-white/85">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#F4EF81] animate-pulse" />
+            <span>Interactive KV choreography</span>
+          </div>
+        </div>
+
+        {renderHoverInfoHud(
+          'Hover over the mecha, dart, dartboard, or title to pause & inspect each layer - click to zoom.'
+        )}
+      </div>
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // SCENE 2: NHTS 2025 - CONTAINER SHIP SAILING ACROSS LIVE OCEAN WAVES
+  // --------------------------------------------------------------------------
+  if (sceneType === 'nhts-voyage') {
+    return (
+      <div
+        className={`relative rounded-[24px] overflow-hidden border border-white/15 bg-[#071122] flex flex-col shadow-[0_24px_70px_rgba(0,0,0,0.65)] ${
+          hoveredSlot ? 'narrative-paused' : ''
+        }`}
+      >
+        <div
+          className="relative w-full aspect-[16/10] sm:aspect-[16/9] min-h-[340px] sm:min-h-[460px] overflow-hidden select-none"
+          style={{
+            background:
+              'linear-gradient(180deg, #0D234A 0%, #194A8D 42%, #2B7BD6 68%, #0E2B57 100%)',
+          }}
+        >
+          {/* Radiant Sunrise Horizon & Light Rays */}
+          <div
+            aria-hidden="true"
+            className="anim-sun-rays pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[90%] h-[75%] rounded-full"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(254,240,138,0.42) 0%, rgba(56,189,248,0.34) 42%, transparent 72%)',
+            }}
+          />
+
+          {/* Distant Horizon Bridge & Skyline Silhouette */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1200 400"
+            className="pointer-events-none absolute inset-x-0 bottom-[26%] w-full h-auto opacity-30"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M0 320 Q300 260 600 285 T1200 270 L1200 400 L0 400 Z"
+              fill="#93C5FD"
+              opacity="0.25"
+            />
+            <path
+              d="M0 295 L1200 295"
+              stroke="#E0F2FE"
+              strokeWidth="3"
+              opacity="0.6"
+            />
+            <path
+              d="M280 295 L280 125 L110 295 M280 125 L450 295 M280 155 L170 295 M280 155 L390 295"
+              stroke="#E0F2FE"
+              strokeWidth="2"
+              fill="none"
+              opacity="0.7"
+            />
+          </svg>
+
+          {/* Back Ocean Wave Layer */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-[14%] h-[28%] overflow-hidden opacity-55"
+          >
+            <div className="anim-wave-slow flex w-[200%] h-full">
+              {[0, 1].map((dup) => (
+                <svg
+                  key={dup}
+                  viewBox="0 0 1200 180"
+                  className="w-1/2 h-full"
+                  preserveAspectRatio="none"
+                >
+                  <path
+                    d="M0 70 Q150 25 300 68 T600 66 T900 72 T1200 66 L1200 180 L0 180 Z"
+                    fill="#38BDF8"
+                    opacity="0.45"
+                  />
+                </svg>
+              ))}
+            </div>
+          </div>
+
+          {/* 1. RIGHT / TOP RISING 3D CRYSTAL RING TITLE */}
+          {bySlot.title && (
+            <button
+              type="button"
+              {...interactiveWrapProps('title')}
+              className={`absolute top-[7%] right-[4%] sm:right-[6%] z-20 w-[48%] sm:w-[44%] max-w-[440px] cursor-zoom-in transition-all duration-300 focus:outline-none ${
+                hoveredSlot && hoveredSlot !== 'title'
+                  ? 'opacity-45 scale-95'
+                  : 'opacity-100 hover:scale-105'
+              }`}
+            >
+              <div className="relative animate-typo-float">
+                <img
+                  src={bySlot.title.src}
+                  alt={bySlot.title.title}
+                  className="w-full h-auto object-contain drop-shadow-[0_18px_36px_rgba(7,17,34,0.65)]"
+                />
+              </div>
+            </button>
+          )}
+
+          {/* 2. LEFT-CENTER SAILING CONTAINER SHIP CUTTING THROUGH WAVES */}
+          {bySlot.ship && (
+            <button
+              type="button"
+              {...interactiveWrapProps('ship')}
+              className={`absolute left-[3%] sm:left-[6%] bottom-[10%] z-20 w-[56%] sm:w-[50%] max-w-[500px] cursor-zoom-in transition-all duration-300 focus:outline-none ${
+                hoveredSlot && hoveredSlot !== 'ship'
+                  ? 'opacity-50'
+                  : 'opacity-100 hover:brightness-105'
+              }`}
+            >
+              <div className="relative anim-ship-sail">
+                <img
+                  src={bySlot.ship.src}
+                  alt={bySlot.ship.title}
+                  className="w-full h-auto object-contain drop-shadow-[0_24px_40px_rgba(7,17,34,0.75)]"
+                />
+              </div>
+            </button>
+          )}
+
+          {/* Foreground Cresting Ocean Waves (Creates Real 3D Depth In Front of Ship Hull) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[22%] z-20 overflow-hidden"
+          >
+            <div className="anim-wave-fast flex w-[200%] h-full">
+              {[0, 1].map((dup) => (
+                <svg
+                  key={dup}
+                  viewBox="0 0 1200 150"
+                  className="w-1/2 h-full"
+                  preserveAspectRatio="none"
+                >
+                  <path
+                    d="M0 58 Q120 18 240 56 T480 54 T720 60 T960 52 T1200 58 L1200 150 L0 150 Z"
+                    fill="#0B2247"
+                    opacity="0.82"
+                  />
+                  <path
+                    d="M0 58 Q120 18 240 56 T480 54 T720 60 T960 52 T1200 58"
+                    fill="none"
+                    stroke="#E0F2FE"
+                    strokeWidth="3"
+                    opacity="0.65"
+                  />
+                </svg>
+              ))}
+            </div>
+          </div>
+
+          <div className="pointer-events-none absolute bottom-3.5 left-4 z-30 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#071122]/80 border border-white/15 font-mono-tech text-[10px] text-white/90">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] animate-pulse" />
+            <span>Live voyage scene · Solo KV</span>
+          </div>
+        </div>
+
+        {renderHoverInfoHud(
+          'Hover the container ship or 3D crystal title to pause the voyage & read design notes - click to zoom.'
+        )}
+      </div>
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // SCENE 3: FTU BRAND EXPRESSION - STREET BILLBOARD + BURSTING 3D POP TYPE
+  // --------------------------------------------------------------------------
+  if (sceneType === 'ftu-brand-burst') {
+    return (
+      <div
+        className={`relative rounded-[24px] overflow-hidden border border-white/15 bg-[#120608] flex flex-col shadow-[0_24px_70px_rgba(0,0,0,0.65)] ${
+          hoveredSlot ? 'narrative-paused' : ''
+        }`}
+      >
+        <div className="relative w-full aspect-[16/9] min-h-[320px] sm:min-h-[440px] overflow-hidden select-none">
+          {/* Full-Bleed Architectural Billboard Stage */}
+          {bySlot.billboard && (
+            <button
+              type="button"
+              {...interactiveWrapProps('billboard')}
+              className={`absolute inset-0 w-full h-full cursor-zoom-in transition-all duration-500 focus:outline-none ${
+                hoveredSlot === 'popwordmark'
+                  ? 'scale-100 brightness-50'
+                  : 'hover:scale-[1.03] brightness-95'
+              }`}
+            >
+              <img
+                src={bySlot.billboard.src}
+                alt={bySlot.billboard.title}
+                className="w-full h-full object-cover"
+              />
+            </button>
+          )}
+
+          {/* Bursting Foreground 3D Pop Wordmark */}
+          {bySlot.popwordmark && (
+            <button
+              type="button"
+              {...interactiveWrapProps('popwordmark')}
+              className={`absolute right-[4%] bottom-[8%] z-20 w-[44%] sm:w-[38%] max-w-[380px] cursor-zoom-in transition-all duration-300 focus:outline-none ${
+                hoveredSlot === 'billboard'
+                  ? 'opacity-40 scale-95'
+                  : 'opacity-100 hover:scale-105'
+              }`}
+            >
+              <div className="relative anim-pop-burst">
+                <img
+                  src={bySlot.popwordmark.src}
+                  alt={bySlot.popwordmark.title}
+                  className="w-full h-auto object-contain drop-shadow-[0_22px_40px_rgba(0,0,0,0.85)]"
+                />
+              </div>
+            </button>
+          )}
+
+          <div className="pointer-events-none absolute top-4 left-4 z-20 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/75 border border-white/15 font-mono-tech text-[10px] text-white/90">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#EF4444] animate-pulse" />
+            <span>OOH billboard + 3D pop-art overlay</span>
+          </div>
+        </div>
+
+        {renderHoverInfoHud(
+          'Hover the street billboard or foreground 3D pop wordmark to inspect - click either to zoom.'
+        )}
+      </div>
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // SCENE 4: STATION 63 - F1 PIT-STOP TELEMETRY & RACE LIGHTS
+  // --------------------------------------------------------------------------
+  if (sceneType === 'station63-pitstop') {
+    return (
+      <div className="relative rounded-[24px] overflow-hidden border border-white/15 bg-[#0C0A14] flex flex-col shadow-[0_24px_70px_rgba(0,0,0,0.65)]">
+        {/* Top F1 Pit-Lane Telemetry Bar */}
+        <div className="px-4 sm:px-6 py-2.5 bg-[#12101C] border-b border-white/10 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            {[0, 1, 2, 3, 4].map((lightIdx) => (
+              <span
+                key={lightIdx}
+                className="anim-f1-light w-2.5 h-2.5 rounded-full bg-red-500"
+                style={{ animationDelay: `${lightIdx * 160}ms` }}
+              />
+            ))}
+            <span className="ml-2 font-mono-tech text-[10px] font-bold tracking-wider text-[#FACC15]">
+              STATION 63 · PIT LANE LIVE
+            </span>
+          </div>
+          <span className="font-mono-tech text-[10px] text-white/50 hidden sm:inline">
+            SECTOR 01 · CREW RECRUITMENT
+          </span>
+        </div>
+
+        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 sm:p-4 bg-[#09080F] overflow-hidden">
+          {/* Speed Streak Accent */}
+          <div
+            aria-hidden="true"
+            className="anim-track-streak pointer-events-none absolute top-1/3 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#FACC15] to-transparent z-20"
+          />
+
+          {bySlot.cover && (
+            <button
+              type="button"
+              {...interactiveWrapProps('cover')}
+              className="group relative lg:col-span-8 aspect-[16/9] rounded-xl overflow-hidden bg-black cursor-zoom-in focus:outline-none border border-white/10 hover:border-[#FACC15]/70 transition-all"
+            >
+              <img
+                src={bySlot.cover.src}
+                alt={bySlot.cover.title}
+                className="w-full h-full object-cover scale-[1.22] transition-transform duration-500 group-hover:scale-[1.27]"
+              />
+            </button>
+          )}
+
+          {bySlot.avatar && (
+            <button
+              type="button"
+              {...interactiveWrapProps('avatar')}
+              className="group relative lg:col-span-4 aspect-square lg:aspect-auto rounded-xl overflow-hidden bg-black cursor-zoom-in focus:outline-none border border-white/10 hover:border-[#FACC15]/70 transition-all"
+            >
+              <img
+                src={bySlot.avatar.src}
+                alt={bySlot.avatar.title}
+                className="w-full h-full object-cover scale-[1.28] transition-transform duration-500 group-hover:scale-[1.34]"
+              />
+            </button>
+          )}
+        </div>
+
+        {renderHoverInfoHud(
+          'Hover either track format (16:9 cover or 1:1 pit-box avatar) for notes - click to inspect full-size.'
+        )}
+      </div>
+    );
+  }
+
+  return null;
+};
+
+// ============================================================================
+// 5E. AGENCY-GRADE DESIGN CASE STUDY MODAL (WIDESCREEN EXPANDED VIEWPORT)
 // ============================================================================
 
 const CreativeProjectModal = ({
@@ -4871,14 +5171,14 @@ const CreativeProjectModal = ({
   return (
     <>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+        className="fixed inset-0 z-50 flex items-center justify-center p-1.5 sm:p-3 lg:p-4"
         role="dialog"
         aria-modal="true"
         aria-label={project.title}
       >
-        <div onClick={onClose} className="fixed inset-0 bg-black/84" />
+        <div onClick={onClose} className="fixed inset-0 bg-black/86" />
 
-        <div className="relative z-10 w-full max-w-5xl max-h-[88vh] flex flex-col rounded-[28px] bg-[#0B0B0F] border border-white/15 text-white shadow-[0_32px_100px_rgba(0,0,0,0.8)] overflow-hidden animate-modal-in">
+        <div className="relative z-10 w-full max-w-[1440px] max-h-[95vh] flex flex-col rounded-[22px] sm:rounded-[28px] bg-[#0B0B0F] border border-white/15 text-white shadow-[0_32px_100px_rgba(0,0,0,0.85)] overflow-hidden animate-modal-in">
           {/* 120fps GPU-Accelerated Accent Reading Progress Bar */}
           <div className="h-[3px] w-full bg-white/10 shrink-0 overflow-hidden">
             <div
@@ -4891,8 +5191,8 @@ const CreativeProjectModal = ({
             />
           </div>
 
-          {/* Sticky Top Bar */}
-          <div className="flex items-center justify-between gap-3 px-5 sm:px-7 py-4 border-b border-white/10 bg-[#0F0F14] shrink-0">
+          {/* Sleek Compact Sticky Top Bar */}
+          <div className="flex items-center justify-between gap-3 px-4 sm:px-7 py-3 border-b border-white/10 bg-[#0F0F14] shrink-0">
             <div className="flex items-center gap-3 min-w-0">
               <span
                 className="px-2.5 py-1 rounded-full font-mono-tech text-[11px] font-bold text-[#08080A] shrink-0"
@@ -4920,11 +5220,11 @@ const CreativeProjectModal = ({
             </button>
           </div>
 
-          {/* Scrollable Editorial Case Study Body */}
+          {/* Scrollable Widescreen Case Study Body */}
           <div
             ref={scrollRef}
             onScroll={handleScroll}
-            className="modal-scroll-area overflow-y-auto px-5 sm:px-8 py-7 sm:py-9"
+            className="modal-scroll-area overflow-y-auto px-4 sm:px-8 lg:px-10 py-6 sm:py-8"
           >
             <div ref={contentRef} className="space-y-10">
             {/* Hero Intro + Specs */}
@@ -5021,9 +5321,13 @@ const CreativeProjectModal = ({
             {/* Curated Visual Chapters */}
             <div className="space-y-12">
               {project.chapters.map((chapter) => {
+                const isNarrative = chapter.layout === 'narrative';
+                const isHoverBleed = chapter.layout === 'hover-bleed';
                 const isSocialBleed = chapter.layout === 'social-bleed';
                 const gridColsClass = isSocialBleed
                   ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5'
+                  : isHoverBleed
+                  ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4'
                   : 'grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5';
 
                 return (
@@ -5045,106 +5349,117 @@ const CreativeProjectModal = ({
                       </p>
                     </div>
 
-                    <div className={`grid ${gridColsClass}`}>
-                      {chapter.assets.map((asset) =>
-                        asset.type === 'pdf' ? (
-                          <DesignPdfDeckCard
-                            key={asset.src}
-                            asset={asset}
-                            project={project}
-                            onOpenReader={(pdfAsset, page) =>
-                              setActivePdfState({
-                                asset: pdfAsset,
-                                initialPage: page || 1,
-                              })
-                            }
-                          />
-                        ) : asset.type === 'video' ? (
-                          <DesignVideoCard
-                            key={asset.id || asset.url}
-                            video={asset}
-                            compact
-                            onPlay={() => openVideoInCinema(asset.id)}
-                          />
-                        ) : (
-                          <figure
-                            key={asset.src}
-                            className={`${
-                              asset.span || ''
-                            } perf-card group relative rounded-2xl overflow-hidden bg-[#060609] border border-white/10 hover:border-white/35 transition-all duration-300 flex flex-col`}
-                          >
-                            <button
-                              type="button"
-                              onClick={() => openAssetInLightbox(asset.src)}
-                              className={`relative w-full ${
-                                asset.aspect || 'aspect-[16/10]'
-                              } overflow-hidden cursor-zoom-in text-left focus:outline-none`}
+                    {isNarrative ? (
+                      <NarrativeKVStage
+                        chapter={chapter}
+                        project={project}
+                        onInspectAsset={openAssetInLightbox}
+                      />
+                    ) : (
+                      <div className={`grid ${gridColsClass}`}>
+                        {chapter.assets.map((asset) =>
+                          asset.type === 'pdf' ? (
+                            <DesignPdfDeckCard
+                              key={asset.src}
+                              asset={asset}
+                              project={project}
+                              onOpenReader={(pdfAsset, page) =>
+                                setActivePdfState({
+                                  asset: pdfAsset,
+                                  initialPage: page || 1,
+                                })
+                              }
+                            />
+                          ) : asset.type === 'video' ? (
+                            <DesignVideoCard
+                              key={asset.id || asset.url}
+                              video={asset}
+                              compact
+                              onPlay={() => openVideoInCinema(asset.id)}
+                            />
+                          ) : (
+                            <figure
+                              key={asset.src}
+                              className={`${
+                                asset.span || ''
+                              } perf-card group relative rounded-2xl overflow-hidden bg-[#060609] border border-white/10 hover:border-white/35 transition-all duration-300 flex flex-col`}
                             >
-                              <div className="w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]">
-                                <DesignAssetImage
-                                  src={asset.src}
-                                  alt={asset.title}
-                                  projectId={project.id}
-                                  accent={project.accent}
-                                  accentSecondary={project.accentSecondary}
-                                  fit={asset.fit || 'cover'}
-                                  bg={asset.bg || '#000000'}
-                                  stageBg={asset.stageBg || ''}
-                                  floatMotion={Boolean(asset.floatMotion)}
-                                  imgClassName={asset.imgClassName || ''}
-                                />
-                              </div>
+                              <button
+                                type="button"
+                                onClick={() => openAssetInLightbox(asset.src)}
+                                className={`relative w-full ${
+                                  asset.aspect || 'aspect-[16/10]'
+                                } overflow-hidden cursor-zoom-in text-left focus:outline-none flex-1`}
+                              >
+                                <div className="w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]">
+                                  <DesignAssetImage
+                                    src={asset.src}
+                                    alt={asset.title}
+                                    projectId={project.id}
+                                    accent={project.accent}
+                                    accentSecondary={project.accentSecondary}
+                                    fit={asset.fit || 'cover'}
+                                    bg={asset.bg || '#000000'}
+                                    stageBg={asset.stageBg || ''}
+                                    floatMotion={Boolean(asset.floatMotion)}
+                                    imgClassName={asset.imgClassName || ''}
+                                  />
+                                </div>
 
-                              {/* Optional Role / Contribution Pill (e.g. My craft · Character) */}
-                              {asset.creditBadge && (
-                                <span
-                                  className={`absolute top-3 left-3 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold tracking-wide shadow-lg ${
-                                    asset.creditHighlight
-                                      ? 'text-[#08080A]'
-                                      : 'bg-[#09090E]/82 border border-white/20 text-white/90'
-                                  }`}
-                                  style={
-                                    asset.creditHighlight
-                                      ? {
-                                          backgroundColor:
-                                            project.accentSecondary || '#F4EF81',
-                                        }
-                                      : undefined
-                                  }
-                                >
-                                  {asset.creditBadge}
+                                {/* Optional Role / Contribution Pill */}
+                                {asset.creditBadge && (
+                                  <span
+                                    className={`absolute top-3 left-3 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold tracking-wide shadow-lg ${
+                                      asset.creditHighlight
+                                        ? 'text-[#08080A]'
+                                        : 'bg-[#09090E]/82 border border-white/20 text-white/90'
+                                    }`}
+                                    style={
+                                      asset.creditHighlight
+                                        ? {
+                                            backgroundColor:
+                                              project.accentSecondary || '#F4EF81',
+                                          }
+                                        : undefined
+                                    }
+                                  >
+                                    {asset.creditBadge}
+                                  </span>
+                                )}
+
+                                <span className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/20 font-mono-tech text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                  <Maximize2 className="w-3 h-3" />
+                                  <span>Zoom</span>
                                 </span>
-                              )}
 
-                              <span className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/20 font-mono-tech text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                                <Maximize2 className="w-3 h-3" />
-                                <span>Zoom</span>
-                              </span>
+                                {/* Hover-Reveal Info Overlay (Full-Bleed & Social Bleed Grids) */}
+                                {(isHoverBleed || isSocialBleed) && (
+                                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-4 bg-gradient-to-t from-black/92 via-black/72 to-transparent translate-y-2 opacity-90 sm:opacity-0 sm:translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
+                                    <p className="text-xs sm:text-sm font-semibold text-white leading-snug text-balance">
+                                      {asset.title}
+                                    </p>
+                                    <p className="mt-1 text-[11px] sm:text-xs text-white/75 leading-relaxed text-pretty line-clamp-2">
+                                      {asset.caption}
+                                    </p>
+                                  </div>
+                                )}
+                              </button>
 
-                              {/* Sleek Full-Bleed Overlay Caption on Social Bleed Grids */}
-                              {isSocialBleed && (
-                                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-3.5 bg-gradient-to-t from-black/85 via-black/45 to-transparent">
-                                  <p className="text-xs font-semibold text-white leading-snug text-balance">
+                              {!isHoverBleed && !isSocialBleed && (
+                                <figcaption className="px-4 py-3.5 bg-[#101015] border-t border-white/[0.07]">
+                                  <p className="text-xs sm:text-sm font-semibold text-white text-balance">
                                     {asset.title}
                                   </p>
-                                </div>
+                                  <p className="mt-1 text-xs text-white/60 leading-relaxed text-pretty">
+                                    {asset.caption}
+                                  </p>
+                                </figcaption>
                               )}
-                            </button>
-
-                            {!isSocialBleed && (
-                              <figcaption className="px-4 py-3.5 bg-[#101015] border-t border-white/[0.07]">
-                                <p className="text-xs sm:text-sm font-semibold text-white text-balance">
-                                  {asset.title}
-                                </p>
-                                <p className="mt-1 text-xs text-white/60 leading-relaxed text-pretty">
-                                  {asset.caption}
-                                </p>
-                              </figcaption>
-                            )}
-                          </figure>
-                        )
-                      )}
-                    </div>
+                            </figure>
+                          )
+                        )}
+                      </div>
+                    )}
                   </section>
                 );
               })}
@@ -5153,7 +5468,7 @@ const CreativeProjectModal = ({
           </div>
 
           {/* Sticky Footer Project Switcher */}
-          <div className="flex items-center justify-between gap-3 px-5 sm:px-7 py-3.5 border-t border-white/10 bg-[#0F0F14] shrink-0">
+          <div className="flex items-center justify-between gap-3 px-4 sm:px-7 py-3 border-t border-white/10 bg-[#0F0F14] shrink-0">
             <button
               type="button"
               onClick={() => onNavigateProject(-1)}
@@ -5398,16 +5713,21 @@ const CreativePortfolioView = ({
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button
-              type="button"
-              disabled={isSwitching}
-              onClick={onSwitchMode}
-              title="Switch back to Business Minimal Portfolio"
-              className="switch-sheen group relative overflow-hidden inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#F4EF81] hover:bg-[#FAF6A2] active:scale-[0.96] text-[#08080A] font-mono-tech text-[11px] sm:text-xs font-bold tracking-wider shadow-[0_0_24px_rgba(244,239,129,0.35)] transition-all cursor-pointer"
+            <a
+              href="/business"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                if (!isSwitching) onSwitchMode(e);
+              }}
+              title="Switch back to Business Minimal Portfolio (/business)"
+              className={`switch-sheen group relative overflow-hidden inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#F4EF81] hover:bg-[#FAF6A2] active:scale-[0.96] text-[#08080A] font-mono-tech text-[11px] sm:text-xs font-bold tracking-wider shadow-[0_0_24px_rgba(244,239,129,0.35)] transition-all cursor-pointer ${
+                isSwitching ? 'pointer-events-none opacity-75' : ''
+              }`}
             >
               <Zap className="w-3.5 h-3.5 fill-current transition-transform duration-300 group-hover:rotate-12" />
               <span>SWITCH</span>
-            </button>
+            </a>
 
             <button
               type="button"
@@ -5872,7 +6192,7 @@ const CreativePortfolioView = ({
               </div>
 
               <p className="font-mono-tech text-[11px] text-white/50">
-                Vector, print, motion, and occasional 3D experiments
+                Vector, photo polish, video editing, and 3D experiments
               </p>
             </div>
 
@@ -5882,16 +6202,14 @@ const CreativePortfolioView = ({
                   key={tool.code}
                   className="rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 p-5 flex flex-col justify-between gap-4 transition-colors"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span
-                      className="w-11 h-11 rounded-xl flex items-center justify-center font-syne text-lg font-extrabold text-[#08080A]"
+                      className="w-11 h-11 rounded-xl flex items-center justify-center font-syne text-lg font-extrabold text-[#08080A] shrink-0"
                       style={{ backgroundColor: tool.accent }}
                     >
                       {tool.code}
                     </span>
-                    <span className="font-mono-tech text-[10px] tracking-wide text-white/40">
-                      Core tool
-                    </span>
+                    <StarRating rating={tool.rating} accent={tool.accent} />
                   </div>
 
                   <div>
@@ -5943,23 +6261,53 @@ const CreativePortfolioView = ({
                   )}
                 </button>
 
-                <button
-                  type="button"
-                  disabled={isSwitching}
-                  onClick={onSwitchMode}
+                <a
+                  href="/business"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    if (!isSwitching) onSwitchMode(e);
+                  }}
                   className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-mono-tech text-xs font-bold tracking-wide transition-all cursor-pointer"
                 >
                   <span>Switch to Business</span>
                   <ArrowRight className="w-4 h-4 text-[#F4EF81]" />
-                </button>
+                </a>
               </div>
             </div>
 
-            <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono-tech text-[11px] text-white/45">
+            <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono-tech text-[11px] text-white/45">
               <span>
                 &copy; {new Date().getFullYear()} {PROFILE.name} · Design Archive
               </span>
-              <span>Hanoi, Vietnam</span>
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href="/business"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    if (!isSwitching) onSwitchMode(e);
+                  }}
+                  className="hover:text-white transition-colors"
+                >
+                  /business
+                </a>
+                <span className="text-white/25">·</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onCopy(
+                      `${window.location.origin}/portfolio`,
+                      'Portfolio link',
+                      'copy-portfolio-url'
+                    )
+                  }
+                  className="inline-flex items-center gap-1 text-[#F4EF81] hover:underline cursor-pointer"
+                >
+                  <Link2 className="w-3 h-3" />
+                  <span>/portfolio</span>
+                </button>
+              </div>
             </div>
           </div>
         </footer>
@@ -6017,7 +6365,11 @@ const CreativePortfolioView = ({
 export default function App() {
   const [portfolioMode, setPortfolioMode] = useState(() =>
     typeof window !== 'undefined'
-      ? getModeFromPath(window.location.pathname, window.location.hash)
+      ? getModeFromPath(
+          window.location.pathname,
+          window.location.hash,
+          window.location.search
+        )
       : 'business'
   ); // 'business' (/business) | 'creative' (/portfolio)
   const [switchTransition, setSwitchTransition] = useState(null);
@@ -6060,16 +6412,21 @@ export default function App() {
     }
   }, [portfolioMode]);
 
-  // Normalize root URL (/) to /business and handle browser Back/Forward navigation
+  // Normalize root URL (/) to /business and handle browser Back/Forward & hash navigation
   useEffect(() => {
-    if (window.location.pathname === '/' || window.location.pathname === '') {
+    const cleanPath = window.location.pathname.replace(/\/+$/, '');
+    if (
+      cleanPath === '' ||
+      (cleanPath !== '/business' && cleanPath !== '/portfolio')
+    ) {
       syncBrowserUrl(portfolioMode, 'replace');
     }
 
-    const handlePopState = () => {
+    const handleRouteChange = () => {
       const nextMode = getModeFromPath(
         window.location.pathname,
-        window.location.hash
+        window.location.hash,
+        window.location.search
       );
       setModalExpId(null);
       setCvOpen(false);
@@ -6078,8 +6435,12 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'auto' });
     };
 
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    window.addEventListener('popstate', handleRouteChange);
+    window.addEventListener('hashchange', handleRouteChange);
+    return () => {
+      window.removeEventListener('popstate', handleRouteChange);
+      window.removeEventListener('hashchange', handleRouteChange);
+    };
   }, []);
 
   const scrollToSection = useCallback((id) => {
@@ -6307,16 +6668,21 @@ export default function App() {
               </nav>
 
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button
-                  type="button"
-                  disabled={Boolean(switchTransition)}
-                  onClick={handleSwitchMode}
-                  title="Switch to Energetic Design Portfolio"
-                  className="switch-sheen group relative overflow-hidden inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#4F46E5] via-[#6366F1] to-[#0EA5E9] hover:brightness-110 active:scale-[0.96] text-white text-[11px] sm:text-xs font-semibold tracking-wide shadow-[0_6px_18px_rgba(79,70,229,0.32)] transition-all cursor-pointer"
+                <a
+                  href="/portfolio"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    if (!switchTransition) handleSwitchMode(e);
+                  }}
+                  title="Switch to Design Portfolio (/portfolio)"
+                  className={`switch-sheen group relative overflow-hidden inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#4F46E5] via-[#6366F1] to-[#0EA5E9] hover:brightness-110 active:scale-[0.96] text-white text-[11px] sm:text-xs font-semibold tracking-wide shadow-[0_6px_18px_rgba(79,70,229,0.32)] transition-all cursor-pointer ${
+                    switchTransition ? 'pointer-events-none opacity-75' : ''
+                  }`}
                 >
                   <Zap className="w-3.5 h-3.5 fill-current transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" />
                   <span>SWITCH</span>
-                </button>
+                </a>
 
                 <button
                   type="button"
@@ -6673,7 +7039,35 @@ export default function App() {
                   <span>
                     &copy; {new Date().getFullYear()} {PROFILE.name}
                   </span>
-                  <span>Designed for clarity &amp; speed</span>
+                  <div className="flex items-center gap-3 font-mono-tech text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleCopy(
+                          `${window.location.origin}/business`,
+                          'Business link',
+                          'copy-business-url'
+                        )
+                      }
+                      className="inline-flex items-center gap-1 text-[#4F46E5] hover:underline cursor-pointer"
+                    >
+                      <Link2 className="w-3 h-3" />
+                      <span>/business</span>
+                    </button>
+                    <span>·</span>
+                    <a
+                      href="/portfolio"
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+                          return;
+                        e.preventDefault();
+                        if (!switchTransition) handleSwitchMode(e);
+                      }}
+                      className="hover:text-[#1D1D1F] transition-colors"
+                    >
+                      /portfolio
+                    </a>
+                  </div>
                 </div>
               </div>
             </footer>
