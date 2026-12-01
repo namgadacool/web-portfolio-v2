@@ -693,51 +693,20 @@ const CREATIVE_PROJECTS = [
         index: '02',
         title: 'Press Conference Slide Deck (6\u00A0Slides)',
         description:
-          'Widescreen briefing deck I designed for the Viettel AI Race 2026 press launch. Preview slide\u00A01 or jump directly to any section.',
+          'Widescreen briefing deck I designed for the Viettel AI Race 2026 press launch.',
         layout: 'single',
         assets: [
           {
             type: 'pdf',
-            docKind: 'Press Slide Deck',
+            renderMode: 'led-deck',
+            docKind: 'Stage LED Deck',
             pageCount: 6,
             src: '/viettel/viettelairace2026-slides_show_hopbao.pdf',
             title: 'Viettel AI Race 2026 - Press Conference Deck',
             caption:
-              '6-slide media briefing covering eligibility, 3\u00A0AI competition tracks, event timeline, 780M\u00A0VND prize breakdown, and registration QR.',
+              '6-slide widescreen presentation deck crafted for the Viettel AI Race 2026 press conference.',
             span: 'sm:col-span-2',
             aspect: 'aspect-[16/9]',
-            bookmarks: [
-              {
-                page: 1,
-                label: 'Cover',
-                note: 'Opening Viettel AI Race 2026 title slide ("Together\u00A0we\u00A0can\u00A0change").',
-              },
-              {
-                page: 2,
-                label: 'Eligibility',
-                note: 'Open to individuals, research groups, and organizations worldwide.',
-              },
-              {
-                page: 3,
-                label: '3 AI Tracks',
-                note: '3D Digital Twin (BTS), Medical Knowledge Retrieval, and LLM Serving Optimization.',
-              },
-              {
-                page: 4,
-                label: 'Timeline',
-                note: 'Five milestones from 26/06 registration open through 11/09 awards ceremony.',
-              },
-              {
-                page: 5,
-                label: 'Prize Pool',
-                note: '780M\u00A0VND total: 3\u00A0First Prizes (200M\u00A0VND each) and 9\u00A0Consolation Prizes (20M\u00A0VND each).',
-              },
-              {
-                page: 6,
-                label: 'Registration',
-                note: 'Two-step registration flow, max 3\u00A0members per team, and official QR code.',
-              },
-            ],
           },
         ],
       },
@@ -774,71 +743,20 @@ const CREATIVE_PROJECTS = [
         index: '01',
         title: 'Official Program Handbook (30\u00A0Pages)',
         description:
-          'Full multi-section publication I designed to introduce both VDT and VFC. Preview page\u00A01 or use the bookmarks to jump directly to a chapter.',
+          'Interactive 30-page printed publication introducing Viettel Digital Talent and Viettel Future Changemakers.',
         layout: 'single',
         assets: [
           {
             type: 'pdf',
-            docKind: 'Program Handbook',
+            renderMode: 'handbook',
+            docKind: '30-Page Handbook',
             pageCount: 30,
             src: '/viettel/vietteltalent-handbook.pdf',
             title: 'Viettel Talent 2026 - Official Program Handbook',
             caption:
-              '30-page publication covering leadership messages, 8\u00A0VDT technology tracks, 3\u00A0VFC management tracks, speaker rosters, 2021-2025 tech initiatives, and alumni stories.',
+              '30-page editorial handbook covering Viettel Digital Talent and Viettel Future Changemakers curricula, mentors, and initiatives.',
             span: 'sm:col-span-2',
             aspect: 'aspect-[16/10]',
-            bookmarks: [
-              {
-                page: 1,
-                label: 'Cover & Intro',
-                note: 'Overview of the dual-pathway Viettel Talent 2026 ecosystem.',
-              },
-              {
-                page: 4,
-                label: "Chairman's Note",
-                note: 'Message from Viettel Chairman & CEO Lt. Gen. Tao Duc Thang.',
-              },
-              {
-                page: 6,
-                label: 'Digital Talent',
-                note: 'Section\u00A01 introduction covering 8 core technology domains.',
-              },
-              {
-                page: 9,
-                label: 'VDT Syllabus',
-                note: 'Training curriculum matrix across AI, Cloud, 5G, Semiconductor, and Aerospace.',
-              },
-              {
-                page: 11,
-                label: 'VDT Speakers',
-                note: 'Guest professors and engineers from international universities and tech firms.',
-              },
-              {
-                page: 14,
-                label: 'Tech Initiatives',
-                note: '2021-2025 archive of awarded VDT student projects.',
-              },
-              {
-                page: 20,
-                label: 'VDT Highlights',
-                note: '~21,000 applications across 6\u00A0years, 19+ countries, and ~2,000 trained students.',
-              },
-              {
-                page: 21,
-                label: 'Changemakers',
-                note: 'Section\u00A02 introduction to the VFC management trainee track.',
-              },
-              {
-                page: 26,
-                label: 'VFC Mentors',
-                note: 'Product and strategy speakers from Viettel, Amazon, Adobe, and Microsoft.',
-              },
-              {
-                page: 29,
-                label: 'VFC Results',
-                note: '~6,000 applications over 3\u00A0years, 70+ trainees, and closing page.',
-              },
-            ],
           },
         ],
       },
@@ -846,36 +764,20 @@ const CREATIVE_PROJECTS = [
         index: '02',
         title: 'VFC 2024 Closing Ceremony Slides (3\u00A0Slides)',
         description:
-          'Widescreen stage slides I designed for the Viettel Future Changemakers Closing Ceremony ("Shape\u00A0the\u00A0Future").',
+          'Widescreen stage slides designed for the Viettel Future Changemakers Closing Ceremony.',
         layout: 'single',
         assets: [
           {
             type: 'pdf',
-            docKind: 'Stage Slide Deck',
+            renderMode: 'led-deck',
+            docKind: 'Stage LED Deck',
             pageCount: 3,
             src: '/viettel/begiangvfc2024-slides_show.pdf',
             title: 'Viettel Future Changemakers - Closing Ceremony Slides',
             caption:
-              '3-slide LED visual deck pairing sliced trainee portraits, a typographic collage, and product metrics across TV360, Virtual Assistant, and Viettel Money.',
+              '3-slide widescreen LED stage deck created for the Viettel Future Changemakers Closing Ceremony.',
             span: 'sm:col-span-2',
             aspect: 'aspect-[16/9]',
-            bookmarks: [
-              {
-                page: 1,
-                label: 'Opening Visual',
-                note: '"Shape\u00A0the\u00A0Future" title lockup paired with a 6-panel trainee portrait strip.',
-              },
-              {
-                page: 2,
-                label: 'Word Collage',
-                note: 'Typographic backdrop highlighting Viettel digital transformation themes.',
-              },
-              {
-                page: 3,
-                label: 'Product Metrics',
-                note: 'Key figures across TV360 (400K\u00A0users/mo), Virtual Assistant (4M\u00A0interactions), and Viettel Money.',
-              },
-            ],
           },
         ],
       },
@@ -1037,7 +939,7 @@ const CREATIVE_PROJECTS = [
             stageBg:
               'radial-gradient(circle at 50% 20%, rgba(29,53,87,0.52) 0%, rgba(231,16,36,0.22) 55%, #08090D 100%)',
             span: 'sm:col-span-2 lg:col-span-12',
-            aspect: 'aspect-[21/9.5]',
+            aspect: 'aspect-[16/8.2]',
           },
         ],
       },
@@ -2634,6 +2536,100 @@ const AppleStyleSystem = () => (
     .anim-collectible-b {
       will-change: transform;
       animation: collectibleFloatB 6.1s ease-in-out infinite;
+    }
+
+    /* Realistic 3D Book Page-Turn Keyframes */
+    @keyframes bookFlipForward {
+      0% {
+        transform: rotateY(0deg);
+      }
+      100% {
+        transform: rotateY(-180deg);
+      }
+    }
+
+    @keyframes bookFlipBackward {
+      0% {
+        transform: rotateY(0deg);
+      }
+      100% {
+        transform: rotateY(180deg);
+      }
+    }
+
+    @keyframes bookOpenReveal {
+      0% {
+        opacity: 0;
+        transform: perspective(1800px) scale(0.92) translateY(10px);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(1800px) scale(1) translateY(0);
+      }
+    }
+
+    @keyframes ledSlideEnterNext {
+      0% {
+        opacity: 0.25;
+        transform: translate3d(2.5%, 0, 0) scale(1.01);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes ledSlideEnterPrev {
+      0% {
+        opacity: 0.25;
+        transform: translate3d(-2.5%, 0, 0) scale(1.01);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .book-stage-perspective {
+      perspective: 2400px;
+    }
+
+    .book-leaf-3d {
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .book-face-front {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .book-face-back {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform: rotateY(180deg);
+    }
+
+    .anim-book-flip-next {
+      transform-origin: left center;
+      animation: bookFlipForward 640ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .anim-book-flip-prev {
+      transform-origin: right center;
+      animation: bookFlipBackward 640ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .anim-book-open {
+      animation: bookOpenReveal 440ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .anim-led-next {
+      animation: ledSlideEnterNext 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .anim-led-prev {
+      animation: ledSlideEnterPrev 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -4245,7 +4241,7 @@ const DesignAssetImage = ({
             decoding="async"
             onLoad={handleImgLoad}
             onError={() => setCandidateIdx((prev) => prev + 1)}
-            className={`relative z-10 max-w-[92%] max-h-[90%] w-auto h-auto object-contain ${
+            className={`relative z-10 max-w-[96%] max-h-[95%] w-auto h-auto object-contain ${
               fit === 'typo' || floatMotion ? 'animate-typo-float' : ''
             } ${fadeClass} ${imgClassName}`}
           />
@@ -4511,117 +4507,582 @@ const getCachedPdfDocument = (src) => {
   return promise;
 };
 
-const PdfCoverPreview = ({
-  src,
-  title,
-  docKind = 'Document',
-  pageCount,
-  accent = '#EE0033',
-  accentSecondary = '#FDA4AF',
-}) => {
-  const canvasRef = useRef(null);
-  const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'fallback'
+// Offscreen PDF page texture cache so 3D flipbooks & LED screens never collide on a single canvas
+const pdfPageImageCache = new Map();
+const pdfPageRenderQueue = new Map();
 
-  useEffect(() => {
-    let cancelled = false;
-    let renderTask = null;
-    setStatus('loading');
+const renderPdfPageToImage = (src, pageNum, targetWidth = 960) => {
+  if (!src || !pageNum || pageNum < 1) return Promise.resolve(null);
+  const key = `${src}::${pageNum}::${targetWidth}`;
+  if (pdfPageImageCache.has(key)) {
+    return Promise.resolve(pdfPageImageCache.get(key));
+  }
+  if (pdfPageRenderQueue.has(key)) {
+    return pdfPageRenderQueue.get(key);
+  }
 
-    getCachedPdfDocument(src)
-      .then((pdfDoc) => {
-        if (cancelled) return null;
-        return pdfDoc.getPage(1);
-      })
-      .then((page) => {
-        if (cancelled || !page || !canvasRef.current) return null;
-        const canvas = canvasRef.current;
-        const ctx = canvas.getContext('2d', { alpha: false });
-        if (!ctx) return null;
+  const job = getCachedPdfDocument(src)
+    .then((pdfDoc) => {
+      const total = pdfDoc.numPages || 1;
+      if (pageNum > total) return null;
+      return pdfDoc.getPage(pageNum);
+    })
+    .then((page) => {
+      if (!page) return null;
+      const baseVp = page.getViewport({ scale: 1 });
+      const dpr = Math.min(
+        typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
+        1.75
+      );
+      const scale = (targetWidth / Math.max(baseVp.width, 1)) * dpr;
+      const viewport = page.getViewport({ scale });
 
-        const baseViewport = page.getViewport({ scale: 1 });
-        const targetWidth = 640;
-        const scale = Math.min(2, targetWidth / Math.max(baseViewport.width, 1));
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        const viewport = page.getViewport({ scale: scale * dpr });
+      const offscreen = document.createElement('canvas');
+      offscreen.width = Math.max(1, Math.floor(viewport.width));
+      offscreen.height = Math.max(1, Math.floor(viewport.height));
+      const ctx = offscreen.getContext('2d', { alpha: false });
+      if (!ctx) return null;
 
-        canvas.width = Math.floor(viewport.width);
-        canvas.height = Math.floor(viewport.height);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, offscreen.width, offscreen.height);
 
-        renderTask = page.render({
+      return page
+        .render({
           canvasContext: ctx,
           viewport,
+        })
+        .promise.then(() => {
+          const dataUrl = offscreen.toDataURL('image/jpeg', 0.92);
+          const result = {
+            url: dataUrl,
+            width: baseVp.width,
+            height: baseVp.height,
+            aspectRatio: baseVp.width / Math.max(baseVp.height, 1),
+          };
+          pdfPageImageCache.set(key, result);
+          pdfPageRenderQueue.delete(key);
+          return result;
         });
-        return renderTask.promise;
-      })
-      .then(() => {
-        if (!cancelled) setStatus('ready');
-      })
-      .catch(() => {
-        if (!cancelled) setStatus('fallback');
+    })
+    .catch((err) => {
+      pdfPageRenderQueue.delete(key);
+      throw err;
+    });
+
+  pdfPageRenderQueue.set(key, job);
+  return job;
+};
+
+// ============================================================================
+// 5D-2A. INTERACTIVE 3D FLIPBOOK HANDBOOK SHOWCASE
+// Starts closed like a real physical booklet (hover shows info like other items),
+// opens into a 2-page spread with realistic 3D page-turn animation & idle auto-flip
+// ============================================================================
+
+const InteractiveHandbookShowcase = ({ asset, project }) => {
+  const totalPages = asset.pageCount || 30;
+  const totalSpreads = Math.max(1, Math.ceil(totalPages / 2));
+
+  const [isBookOpen, setIsBookOpen] = useState(false);
+  const [isCoverHovered, setIsCoverHovered] = useState(false);
+  const [currentSpread, setCurrentSpread] = useState(0);
+  const [flipState, setFlipState] = useState(null); // { direction: 'next' | 'prev', fromSpread, toSpread }
+  const [pageTextures, setPageTextures] = useState({});
+  const [pageAspect, setPageAspect] = useState(0.707); // A4 portrait default
+  const [isInView, setIsInView] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  const containerRef = useRef(null);
+  const hoverIntentRef = useRef(null);
+  const isHoveringBookRef = useRef(false);
+  const lastManualRef = useRef(0);
+  const lastAutoFlipRef = useRef(Date.now());
+  const flipTimerRef = useRef(null);
+  const touchStartXRef = useRef(null);
+
+  const accentSecondary = project?.accentSecondary || '#FDA4AF';
+
+  // Reset closed state when switching projects
+  useEffect(() => {
+    setIsBookOpen(false);
+    setIsCoverHovered(false);
+    setCurrentSpread(0);
+    setFlipState(null);
+    setLoadFailed(false);
+    if (flipTimerRef.current) clearTimeout(flipTimerRef.current);
+  }, [asset?.src]);
+
+  // Track viewport visibility so offscreen animations pause cleanly
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { threshold: 0.1 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Dismiss closed-cover hover tooltip immediately while scrolling modal
+  useEffect(() => {
+    const el = containerRef.current;
+    const scroller = el?.closest('.modal-scroll-area');
+    if (!scroller) return;
+    const onModalScroll = () => {
+      if (hoverIntentRef.current) {
+        clearTimeout(hoverIntentRef.current);
+        hoverIntentRef.current = null;
+      }
+      setIsCoverHovered(false);
+    };
+    scroller.addEventListener('scroll', onModalScroll, { passive: true });
+    return () => {
+      scroller.removeEventListener('scroll', onModalScroll);
+      if (hoverIntentRef.current) clearTimeout(hoverIntentRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (flipTimerRef.current) clearTimeout(flipTimerRef.current);
+    };
+  }, []);
+
+  // Helper to fetch & store page textures in state
+  const ensurePagesLoaded = useCallback(
+    (pages, width = 920) => {
+      if (!asset?.src) return;
+      pages.forEach((p) => {
+        if (p < 1 || p > totalPages) return;
+        renderPdfPageToImage(asset.src, p, width)
+          .then((res) => {
+            if (!res) return;
+            if (p === 1 && res.aspectRatio) {
+              setPageAspect(res.aspectRatio);
+            }
+            setPageTextures((prev) =>
+              prev[p] === res.url ? prev : { ...prev, [p]: res.url }
+            );
+          })
+          .catch(() => {
+            if (p === 1) setLoadFailed(true);
+          });
+      });
+    },
+    [asset?.src, totalPages]
+  );
+
+  // Always preload cover (Page 1 & 2) immediately
+  useEffect(() => {
+    ensurePagesLoaded([1, 2], 920);
+  }, [ensurePagesLoaded]);
+
+  // When open, preload current spread + adjacent spreads so 3D page turns never flicker
+  useEffect(() => {
+    if (!isBookOpen) return;
+    const nextSp = (currentSpread + 1) % totalSpreads;
+    const prevSp = (currentSpread - 1 + totalSpreads) % totalSpreads;
+    const pagesToFetch = [
+      currentSpread * 2 + 1,
+      currentSpread * 2 + 2,
+      nextSp * 2 + 1,
+      nextSp * 2 + 2,
+      prevSp * 2 + 1,
+      prevSp * 2 + 2,
+    ];
+    ensurePagesLoaded(pagesToFetch, 920);
+  }, [isBookOpen, currentSpread, totalSpreads, ensurePagesLoaded]);
+
+  const triggerFlip = useCallback(
+    (direction, isAuto = false) => {
+      if (flipState || totalSpreads <= 1) return;
+      if (!isAuto) {
+        lastManualRef.current = Date.now();
+      }
+      const targetSpread =
+        direction === 'next'
+          ? (currentSpread + 1) % totalSpreads
+          : (currentSpread - 1 + totalSpreads) % totalSpreads;
+
+      ensurePagesLoaded([targetSpread * 2 + 1, targetSpread * 2 + 2], 920);
+
+      setFlipState({
+        direction,
+        fromSpread: currentSpread,
+        toSpread: targetSpread,
       });
 
-    return () => {
-      cancelled = true;
-      if (renderTask && typeof renderTask.cancel === 'function') {
-        try {
-          renderTask.cancel();
-        } catch {
-          // Ignore cancellation error
-        }
-      }
-    };
-  }, [src]);
+      if (flipTimerRef.current) clearTimeout(flipTimerRef.current);
+      flipTimerRef.current = setTimeout(() => {
+        setCurrentSpread(targetSpread);
+        setFlipState(null);
+      }, 640);
+    },
+    [flipState, totalSpreads, currentSpread, ensurePagesLoaded]
+  );
+
+  // Auto-flip pages smoothly when handbook is open and user is not interacting
+  useEffect(() => {
+    if (!isBookOpen || !isInView || totalSpreads <= 1) return;
+    const interval = setInterval(() => {
+      const now = Date.now();
+      if (isHoveringBookRef.current || flipState) return;
+      if (now - lastManualRef.current < 6000) return;
+      if (now - lastAutoFlipRef.current < 4200) return;
+
+      lastAutoFlipRef.current = now;
+      triggerFlip('next', true);
+    }, 450);
+
+    return () => clearInterval(interval);
+  }, [isBookOpen, isInView, totalSpreads, flipState, triggerFlip]);
+
+  const handleOpenBook = () => {
+    setIsCoverHovered(false);
+    setCurrentSpread(0);
+    lastManualRef.current = Date.now() - 2500; // Gentle auto-flip begins ~3.5s after opening if untouched
+    lastAutoFlipRef.current = Date.now();
+    setIsBookOpen(true);
+  };
+
+  // Compute pages visible during static or mid-3D-flip states
+  const isFlippingNext = flipState?.direction === 'next';
+  const isFlippingPrev = flipState?.direction === 'prev';
+
+  const baseLeftPage = isFlippingPrev
+    ? flipState.toSpread * 2 + 1
+    : currentSpread * 2 + 1;
+  const baseRightPage = isFlippingNext
+    ? flipState.toSpread * 2 + 2
+    : currentSpread * 2 + 2;
+
+  const flipFrontPage = isFlippingNext
+    ? flipState.fromSpread * 2 + 2
+    : isFlippingPrev
+    ? flipState.fromSpread * 2 + 1
+    : null;
+  const flipBackPage = isFlippingNext
+    ? flipState.toSpread * 2 + 1
+    : isFlippingPrev
+    ? flipState.toSpread * 2 + 2
+    : null;
+
+  const displaySpread = flipState ? flipState.toSpread : currentSpread;
+  const startPageLabel = String(displaySpread * 2 + 1).padStart(2, '0');
+  const endPageLabel = String(
+    Math.min(totalPages, displaySpread * 2 + 2)
+  ).padStart(2, '0');
+
+  const renderSheetFace = (pageNum, side) => {
+    const tex = pageNum && pageNum <= totalPages ? pageTextures[pageNum] : null;
+    const isLeft = side === 'left';
+
+    return (
+      <div className="relative w-full h-full bg-[#F8F8FA] overflow-hidden select-none">
+        {tex ? (
+          <img
+            src={tex}
+            alt={`Page ${pageNum}`}
+            draggable={false}
+            className="w-full h-full object-contain bg-white"
+          />
+        ) : loadFailed ? (
+          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#121218] text-white/75">
+            <BookOpen className="w-7 h-7 mb-2 text-[#FDA4AF]" />
+            <p className="font-syne text-sm font-bold">{asset.title}</p>
+            <p className="font-mono-tech text-[10px] text-white/50 mt-1">
+              Page {pageNum} / {totalPages}
+            </p>
+          </div>
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-[#F3F4F6] text-[#6B7280]">
+            <Loader2 className="w-5 h-5 animate-spin" />
+          </div>
+        )}
+
+        {/* Realistic Book Spine Crease & Paper Shading */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: isLeft
+              ? 'linear-gradient(270deg, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.06) 4%, transparent 14%)'
+              : 'linear-gradient(90deg, rgba(0,0,0,0.24) 0%, rgba(255,255,255,0.25) 3.5%, rgba(0,0,0,0.06) 7%, transparent 16%)',
+          }}
+        />
+      </div>
+    );
+  };
 
   return (
     <div
-      className="relative w-full h-full overflow-hidden flex items-center justify-center bg-[#09090D]"
+      ref={containerRef}
       onContextMenu={(e) => e.preventDefault()}
+      className="relative rounded-[26px] border border-white/12 bg-[#08090E] px-5 sm:px-10 py-9 sm:py-12 shadow-[0_24px_64px_rgba(0,0,0,0.65)] select-none"
       style={{
-        backgroundImage:
-          status !== 'ready'
-            ? `radial-gradient(circle at 75% 25%, ${accent}38 0%, ${accentSecondary}14 44%, #09090D 100%)`
-            : undefined,
+        backgroundImage: `
+          radial-gradient(ellipse 62% 52% at 50% 48%, rgba(225,29,72,0.18) 0%, transparent 68%),
+          radial-gradient(ellipse 80% 26% at 50% 94%, rgba(255,255,255,0.05) 0%, transparent 72%)
+        `,
       }}
     >
-      <canvas
-        ref={canvasRef}
-        className={`w-full h-full object-contain transition-opacity duration-300 ${
-          status === 'ready' ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
-
-      {status === 'loading' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/65">
-          <Loader2 className="w-5 h-5 animate-spin text-[#F4EF81]" />
-          <span className="font-mono-tech text-[10px] tracking-wide">
-            Rendering cover preview...
-          </span>
-        </div>
-      )}
-
-      {status === 'fallback' && (
-        <div className="absolute inset-0 p-5 flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-2">
-            <span
-              className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
-              style={{ backgroundColor: accentSecondary }}
-            >
-              {docKind}
-            </span>
-            {pageCount && (
-              <span className="font-mono-tech text-[10px] text-white/65">
-                {pageCount} pages
-              </span>
+      {!isBookOpen ? (
+        /* ==================================================================
+           CLOSED HANDBOOK STATE (Compact Bound Booklet + Hover Info Tooltip)
+        ================================================================== */
+        <div className="flex flex-col items-center justify-center min-h-[340px] sm:min-h-[410px]">
+          <button
+            type="button"
+            onMouseEnter={() => {
+              if (hoverIntentRef.current) clearTimeout(hoverIntentRef.current);
+              hoverIntentRef.current = setTimeout(() => {
+                setIsCoverHovered(true);
+              }, 95);
+            }}
+            onMouseLeave={() => {
+              if (hoverIntentRef.current) {
+                clearTimeout(hoverIntentRef.current);
+                hoverIntentRef.current = null;
+              }
+              setIsCoverHovered(false);
+            }}
+            onFocus={() => setIsCoverHovered(true)}
+            onBlur={() => setIsCoverHovered(false)}
+            onClick={handleOpenBook}
+            aria-label={`Open ${asset.title}`}
+            className="group relative flex flex-col items-center bg-transparent border-0 p-2 cursor-pointer focus:outline-none"
+          >
+            {/* Hover Info Tooltip (Matches ItemShowcaseStage) */}
+            {isCoverHovered && (
+              <div
+                role="status"
+                className="pointer-events-none absolute bottom-full mb-3 z-40 w-[250px] sm:w-[290px] rounded-xl bg-[#090A10]/96 border border-white/20 p-3.5 text-left shadow-[0_18px_42px_rgba(0,0,0,0.85)] anim-tooltip-in left-1/2 -translate-x-1/2"
+              >
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <span
+                    className="px-2 py-0.5 rounded-full font-mono-tech text-[9.5px] font-bold text-[#08080A] shrink-0"
+                    style={{ backgroundColor: accentSecondary }}
+                  >
+                    {totalPages} pages · View only
+                  </span>
+                  <span className="font-mono-tech text-[9px] text-white/55 shrink-0">
+                    Click to open
+                  </span>
+                </div>
+                <p className="font-syne text-xs sm:text-[13px] font-bold text-white leading-snug text-balance">
+                  {asset.title}
+                </p>
+                <p className="mt-1 text-[11px] text-white/72 leading-relaxed text-pretty">
+                  {asset.caption}
+                </p>
+              </div>
             )}
+
+            {/* Physical Closed Handbook with Spine & Stacked Page Edges */}
+            <div className="relative transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-2 group-hover:scale-[1.03]">
+              {/* Stacked Paper Page Leaves on Right Edge */}
+              <div
+                aria-hidden="true"
+                className="absolute top-[4px] bottom-[4px] -right-[7px] w-[8px] rounded-r-[4px] border-y border-r border-black/25"
+                style={{
+                  background:
+                    'repeating-linear-gradient(90deg, #F3F4F6 0px, #F3F4F6 1.5px, #D1D5DB 1.5px, #D1D5DB 3px)',
+                }}
+              />
+
+              {/* Front Cover Board */}
+              <div
+                style={{ aspectRatio: `${pageAspect}` }}
+                className="relative w-[225px] sm:w-[275px] rounded-r-[12px] rounded-l-[4px] overflow-hidden bg-white shadow-[0_26px_60px_rgba(0,0,0,0.82)] ring-1 ring-white/20"
+              >
+                {pageTextures[1] ? (
+                  <img
+                    src={pageTextures[1]}
+                    alt={asset.title}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center p-6 bg-[#13131A] text-white">
+                    <Loader2 className="w-6 h-6 animate-spin text-[#FDA4AF] mb-2" />
+                    <span className="font-mono-tech text-[10px] text-white/60">
+                      Loading handbook...
+                    </span>
+                  </div>
+                )}
+
+                {/* Tactile Spine Groove & Lighting */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      'linear-gradient(90deg, rgba(0,0,0,0.45) 0%, rgba(255,255,255,0.28) 4%, rgba(0,0,0,0.22) 7.5%, rgba(255,255,255,0.08) 10%, transparent 18%)',
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Subtle Click Prompt Under Closed Book */}
+            <span className="mt-5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.07] group-hover:bg-white group-hover:text-[#08080A] border border-white/15 font-mono-tech text-[11px] font-semibold text-white/85 transition-colors">
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>Open handbook ({totalPages} pages)</span>
+            </span>
+          </button>
+        </div>
+      ) : (
+        /* ==================================================================
+           OPEN 2-PAGE SPREAD 3D FLIPBOOK (AUTO-FLIP WHEN IDLE + MANUAL TURN)
+        ================================================================== */
+        <div
+          onMouseEnter={() => {
+            isHoveringBookRef.current = true;
+          }}
+          onMouseLeave={() => {
+            isHoveringBookRef.current = false;
+            lastAutoFlipRef.current = Date.now() - 1800;
+          }}
+          className="flex flex-col items-center anim-book-open"
+        >
+          {/* Open Two-Page Book Spread */}
+          <div
+            onTouchStart={(e) => {
+              touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartXRef.current === null) return;
+              const endX =
+                e.changedTouches?.[0]?.clientX ?? touchStartXRef.current;
+              const dx = endX - touchStartXRef.current;
+              touchStartXRef.current = null;
+              if (Math.abs(dx) > 40) {
+                triggerFlip(dx < 0 ? 'next' : 'prev', false);
+              }
+            }}
+            style={{ aspectRatio: `${pageAspect * 2}` }}
+            className="book-stage-perspective relative w-full max-w-[1040px] rounded-[14px] bg-[#16171E] p-[5px] sm:p-[7px] shadow-[0_32px_85px_rgba(0,0,0,0.88)] ring-1 ring-white/15"
+          >
+            {/* Layered Paper Stack Edges Left & Right */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-[9px] bottom-[9px] left-[2px] w-[4px] rounded-l-sm bg-gradient-to-r from-[#9CA3AF] to-[#F3F4F6]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-[9px] bottom-[9px] right-[2px] w-[4px] rounded-r-sm bg-gradient-to-l from-[#9CA3AF] to-[#F3F4F6]"
+            />
+
+            {/* Inner Dual-Page Spread Canvas */}
+            <div className="relative w-full h-full grid grid-cols-2 rounded-[10px] overflow-hidden bg-white">
+              {/* Left Static Base Page (Click to Flip Backward) */}
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => triggerFlip('prev', false)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    triggerFlip('prev', false);
+                  }
+                }}
+                aria-label="Turn to previous pages"
+                className="relative w-full h-full cursor-pointer group/left"
+              >
+                {renderSheetFace(baseLeftPage, 'left')}
+                <span className="pointer-events-none absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-black/65 text-white font-mono-tech text-[10px] opacity-0 group-hover/left:opacity-100 transition-opacity">
+                  ← Prev
+                </span>
+              </div>
+
+              {/* Right Static Base Page (Click to Flip Forward) */}
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => triggerFlip('next', false)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    triggerFlip('next', false);
+                  }
+                }}
+                aria-label="Turn to next pages"
+                className="relative w-full h-full cursor-pointer group/right"
+              >
+                {renderSheetFace(baseRightPage, 'right')}
+                <span className="pointer-events-none absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/65 text-white font-mono-tech text-[10px] opacity-0 group-hover/right:opacity-100 transition-opacity">
+                  Next →
+                </span>
+              </div>
+
+              {/* Center Binding Fold Line */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-black/25 z-20"
+              />
+
+              {/* 3D Animated Turning Paper Sheet */}
+              {flipState && (
+                <div
+                  className={`book-leaf-3d pointer-events-none absolute inset-y-0 w-1/2 z-30 shadow-[0_12px_32px_rgba(0,0,0,0.45)] ${
+                    isFlippingNext
+                      ? 'left-1/2 anim-book-flip-next'
+                      : 'left-0 anim-book-flip-prev'
+                  }`}
+                >
+                  <div className="book-face-front absolute inset-0">
+                    {renderSheetFace(
+                      flipFrontPage,
+                      isFlippingNext ? 'right' : 'left'
+                    )}
+                  </div>
+                  <div className="book-face-back absolute inset-0">
+                    {renderSheetFace(
+                      flipBackPage,
+                      isFlippingNext ? 'left' : 'right'
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
-          <div className="mt-auto">
-            <FileText className="w-7 h-7 text-white/75 mb-2" />
-            <p className="font-syne text-sm sm:text-base font-bold text-white leading-snug">
-              {title}
-            </p>
-            <p className="mt-1 font-mono-tech text-[10px] text-white/50 truncate">
-              {src}
-            </p>
+
+          {/* Minimal Tactile Controls Bar (Zero Per-Page Explanations) */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => triggerFlip('prev', false)}
+              aria-label="Previous spread"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/18 border border-white/12 font-mono-tech text-xs text-white transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+              <span>Prev</span>
+            </button>
+
+            <span className="px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 font-mono-tech text-xs text-white/85">
+              Pages {startPageLabel}-{endPageLabel} / {totalPages}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => triggerFlip('next', false)}
+              aria-label="Next spread"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/18 border border-white/12 font-mono-tech text-xs text-white transition-colors cursor-pointer"
+            >
+              <span>Next</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsBookOpen(false);
+                setFlipState(null);
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/12 border border-white/10 font-mono-tech text-[11px] text-white/65 hover:text-white transition-colors cursor-pointer"
+            >
+              <X className="w-3 h-3" />
+              <span>Close book</span>
+            </button>
           </div>
         </div>
       )}
@@ -4629,124 +5090,297 @@ const PdfCoverPreview = ({
   );
 };
 
-const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
-  const isBooklet = (asset.pageCount || 0) >= 10;
+// ============================================================================
+// 5D-2B. STAGE LED SCREEN PRESENTATION DECK SHOWCASE
+// Realistic stage LED display frame, auto-advances slides + manual swipe/arrows
+// ============================================================================
+
+const LedStageDeckShowcase = ({ asset, project }) => {
+  const totalSlides = asset.pageCount || 6;
+  const [currentSlide, setCurrentSlide] = useState(1);
+  const [slideDir, setSlideDir] = useState('next');
+  const [slideTextures, setSlideTextures] = useState({});
+  const [isInView, setIsInView] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  const stageRef = useRef(null);
+  const isHoveringRef = useRef(false);
+  const lastManualRef = useRef(0);
+  const lastAutoStepRef = useRef(Date.now());
+  const touchStartXRef = useRef(null);
+
+  const accent = project?.accent || '#EE0033';
+  const accentSecondary = project?.accentSecondary || '#FDA4AF';
+
+  useEffect(() => {
+    setCurrentSlide(1);
+    setSlideDir('next');
+    setLoadFailed(false);
+  }, [asset?.src]);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { threshold: 0.1 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const ensureSlidesLoaded = useCallback(
+    (slides) => {
+      if (!asset?.src) return;
+      slides.forEach((s) => {
+        if (s < 1 || s > totalSlides) return;
+        renderPdfPageToImage(asset.src, s, 1280)
+          .then((res) => {
+            if (!res) return;
+            setSlideTextures((prev) =>
+              prev[s] === res.url ? prev : { ...prev, [s]: res.url }
+            );
+          })
+          .catch(() => {
+            if (s === 1) setLoadFailed(true);
+          });
+      });
+    },
+    [asset?.src, totalSlides]
+  );
+
+  // Preload active slide + adjacent slides for instant transitions
+  useEffect(() => {
+    const nextSlide = (currentSlide % totalSlides) + 1;
+    const prevSlide = ((currentSlide - 2 + totalSlides) % totalSlides) + 1;
+    ensureSlidesLoaded([1, currentSlide, nextSlide, prevSlide]);
+  }, [currentSlide, totalSlides, ensureSlidesLoaded]);
+
+  const goSlide = useCallback(
+    (delta, isAuto = false) => {
+      if (totalSlides <= 1) return;
+      if (!isAuto) {
+        lastManualRef.current = Date.now();
+      }
+      setSlideDir(delta >= 0 ? 'next' : 'prev');
+      setCurrentSlide((prev) => ((prev - 1 + delta + totalSlides) % totalSlides) + 1);
+    },
+    [totalSlides]
+  );
+
+  const jumpToSlide = useCallback(
+    (target) => {
+      if (target === currentSlide) return;
+      lastManualRef.current = Date.now();
+      setSlideDir(target > currentSlide ? 'next' : 'prev');
+      setCurrentSlide(target);
+    },
+    [currentSlide]
+  );
+
+  // Auto-advance slides when on screen and idle
+  useEffect(() => {
+    if (!isInView || totalSlides <= 1) return;
+    const timer = setInterval(() => {
+      const now = Date.now();
+      if (isHoveringRef.current) return;
+      if (now - lastManualRef.current < 6000) return;
+      if (now - lastAutoStepRef.current < 3800) return;
+
+      lastAutoStepRef.current = now;
+      goSlide(1, true);
+    }, 450);
+
+    return () => clearInterval(timer);
+  }, [isInView, totalSlides, goSlide]);
+
+  const activeTex = slideTextures[currentSlide];
 
   return (
     <div
-      className={`${
-        asset.span || 'sm:col-span-2'
-      } perf-card rounded-2xl overflow-hidden bg-[#101016] border border-white/12 hover:border-white/30 transition-all duration-300`}
+      ref={stageRef}
+      onContextMenu={(e) => e.preventDefault()}
+      onMouseEnter={() => {
+        isHoveringRef.current = true;
+      }}
+      onMouseLeave={() => {
+        isHoveringRef.current = false;
+        lastAutoStepRef.current = Date.now() - 1600;
+      }}
+      className="relative rounded-[26px] border border-white/12 bg-[#07070B] px-4 sm:px-8 pt-7 pb-6 sm:pt-9 sm:pb-8 shadow-[0_24px_64px_rgba(0,0,0,0.7)] select-none overflow-hidden"
+      style={{
+        backgroundImage: `
+          radial-gradient(ellipse 72% 42% at 50% 6%, ${accent}2E 0%, transparent 66%),
+          radial-gradient(ellipse 84% 28% at 50% 96%, ${accent}22 0%, transparent 72%)
+        `,
+      }}
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12">
-        {/* Live Page-1 Cover Preview */}
-        <button
-          type="button"
-          onClick={() => onOpenReader(asset, 1)}
-          className="lg:col-span-5 relative aspect-[16/10] lg:aspect-auto lg:min-h-[260px] w-full overflow-hidden group cursor-pointer text-left focus:outline-none border-b lg:border-b-0 lg:border-r border-white/10"
+      {/* Stage LED Screen Assembly */}
+      <div className="relative w-full max-w-[1120px] mx-auto">
+        {/* Overhead Stage Truss Rigging Mounts */}
+        <div
+          aria-hidden="true"
+          className="flex items-center justify-between px-12 sm:px-24"
         >
-          <PdfCoverPreview
-            src={asset.src}
-            title={asset.title}
-            docKind={asset.docKind}
-            pageCount={asset.pageCount}
-            accent={project?.accent}
-            accentSecondary={project?.accentSecondary}
-          />
+          <span className="w-8 sm:w-12 h-2.5 rounded-t-md bg-gradient-to-b from-[#2A2C36] to-[#14151B] border-x border-t border-white/15" />
+          <span className="w-8 sm:w-12 h-2.5 rounded-t-md bg-gradient-to-b from-[#2A2C36] to-[#14151B] border-x border-t border-white/15" />
+        </div>
 
-          <div className="absolute top-3 left-3 flex items-center gap-1.5">
-            <span
-              className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
-              style={{ backgroundColor: project?.accentSecondary || '#F4EF81' }}
-            >
-              {asset.pageCount} {isBooklet ? 'pages' : 'slides'}
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/15 font-mono-tech text-[10px] text-white/85">
-              <Lock className="w-2.5 h-2.5" />
-              <span>View only</span>
-            </span>
-          </div>
-
-          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#09090E]/85 border border-white/20 font-mono-tech text-[10px] font-semibold text-white group-hover:bg-white group-hover:text-[#08080A] transition-colors">
-            {isBooklet ? (
-              <BookOpen className="w-3 h-3" />
-            ) : (
-              <FileText className="w-3 h-3" />
-            )}
-            <span>Open reader</span>
-          </span>
-        </button>
-
-        {/* Specs + Quick-Jump Section Bookmarks */}
-        <div className="lg:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-5">
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <span
-                className="font-mono-tech text-[11px] font-semibold tracking-wide"
-                style={{ color: project?.accentSecondary || '#F4EF81' }}
-              >
-                {asset.docKind || 'Slide Deck'}
-              </span>
-              <span className="inline-flex items-center gap-1 font-mono-tech text-[10px] text-white/45">
-                <Lock className="w-3 h-3" />
-                <span>Protected preview</span>
-              </span>
-            </div>
-
-            <h4 className="font-syne text-lg sm:text-xl font-bold text-white text-balance">
-              {asset.title}
-            </h4>
-            <p className="mt-2 text-xs sm:text-sm text-white/70 leading-relaxed text-pretty">
-              {asset.caption}
-            </p>
-          </div>
-
-          {/* Quick Jump Section Pills */}
-          {asset.bookmarks && asset.bookmarks.length > 0 && (
-            <div className="space-y-2.5">
-              <p className="font-mono-tech text-[10px] tracking-wide text-white/45">
-                Quick jump to page
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {asset.bookmarks.map((bm) => (
-                  <button
-                    key={`${bm.page}-${bm.label}`}
-                    type="button"
-                    onClick={() => onOpenReader(asset, bm.page)}
-                    title={bm.note}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/15 border border-white/10 text-[11px] font-mono-tech text-white/85 transition-colors cursor-pointer"
-                  >
-                    <span className="text-white/45">
-                      P.{String(bm.page).padStart(2, '0')}
-                    </span>
-                    <span>{bm.label}</span>
-                  </button>
-                ))}
+        {/* Heavy-Duty Anodized LED Cabinet Bezel */}
+        <div
+          className="rounded-[18px] p-[6px] sm:p-[10px] bg-gradient-to-b from-[#272933] via-[#13141A] to-[#0B0C10] border border-white/15"
+          style={{
+            boxShadow: `0 24px 72px rgba(0,0,0,0.85), 0 0 48px ${accent}24`,
+          }}
+        >
+          {/* Illuminated 16:9 LED Screen Viewport */}
+          <div
+            onTouchStart={(e) => {
+              touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartXRef.current === null) return;
+              const endX =
+                e.changedTouches?.[0]?.clientX ?? touchStartXRef.current;
+              const dx = endX - touchStartXRef.current;
+              touchStartXRef.current = null;
+              if (Math.abs(dx) > 40) {
+                goSlide(dx < 0 ? 1 : -1, false);
+              }
+            }}
+            className="group/led relative aspect-[16/9] w-full rounded-[10px] overflow-hidden bg-black ring-1 ring-white/10"
+          >
+            {activeTex ? (
+              <img
+                key={`${asset.src}-${currentSlide}`}
+                src={activeTex}
+                alt={`${asset.title} - Slide ${currentSlide}`}
+                draggable={false}
+                className={`w-full h-full object-contain bg-black ${
+                  slideDir === 'next' ? 'anim-led-next' : 'anim-led-prev'
+                }`}
+              />
+            ) : loadFailed ? (
+              <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-white/75">
+                <FileText className="w-8 h-8 mb-2 text-[#FDA4AF]" />
+                <p className="font-syne text-base font-bold">{asset.title}</p>
+                <p className="font-mono-tech text-xs text-white/50 mt-1">
+                  Slide {currentSlide} / {totalSlides}
+                </p>
               </div>
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-white/65">
+                <Loader2 className="w-6 h-6 animate-spin text-[#F4EF81]" />
+                <span className="font-mono-tech text-[11px]">
+                  Loading stage screen...
+                </span>
+              </div>
+            )}
+
+            {/* Subtle LED Diode Pixel-Grid Texture Sheen */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-20"
+              style={{
+                backgroundImage:
+                  'radial-gradient(rgba(255,255,255,0.22) 0.6px, transparent 0.6px)',
+                backgroundSize: '4px 4px',
+              }}
+            />
+
+            {/* Top Stage Status Pills */}
+            <div className="pointer-events-none absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span
+                className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
+                style={{ backgroundColor: accentSecondary }}
+              >
+                Slide {String(currentSlide).padStart(2, '0')} /{' '}
+                {String(totalSlides).padStart(2, '0')}
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 border border-white/15 font-mono-tech text-[10px] text-white/80">
+                <Lock className="w-2.5 h-2.5" />
+                <span>View only</span>
+              </span>
             </div>
-          )}
 
-          <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => onOpenReader(asset, 1)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-mono-tech text-xs font-bold text-[#08080A] transition-all hover:brightness-110 active:scale-[0.98] cursor-pointer"
-              style={{ backgroundColor: project?.accentSecondary || '#F4EF81' }}
-            >
-              {isBooklet ? (
-                <BookOpen className="w-3.5 h-3.5" />
-              ) : (
-                <FileText className="w-3.5 h-3.5" />
-              )}
-              <span>{isBooklet ? 'Open booklet reader' : 'Open slide deck'}</span>
-            </button>
-
-            <span className="font-mono-tech text-[10px] text-white/45">
-              Use ← → keys or swipe to flip pages
-            </span>
+            {/* Manual Prev / Next Stage Controls */}
+            {totalSlides > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => goSlide(-1, false)}
+                  aria-label="Previous slide"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/70 hover:bg-white hover:text-[#08080A] border border-white/20 text-white flex items-center justify-center opacity-85 sm:opacity-0 group-hover/led:opacity-100 transition-all cursor-pointer"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => goSlide(1, false)}
+                  aria-label="Next slide"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/70 hover:bg-white hover:text-[#08080A] border border-white/20 text-white flex items-center justify-center opacity-85 sm:opacity-0 group-hover/led:opacity-100 transition-all cursor-pointer"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </>
+            )}
           </div>
         </div>
+
+        {/* Stage Floor Reflection Glow */}
+        <div
+          aria-hidden="true"
+          className="mx-auto w-[86%] h-3 rounded-b-full opacity-55 blur-sm"
+          style={{
+            background: `linear-gradient(90deg, transparent 0%, ${accent} 50%, transparent 100%)`,
+          }}
+        />
       </div>
+
+      {/* Stage Deck Slide Selector Strip */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 max-w-[1120px] mx-auto px-1">
+        <p className="font-syne text-xs sm:text-sm font-bold text-white/85 truncate">
+          {asset.title}
+        </p>
+
+        {totalSlides > 1 && (
+          <div className="flex items-center gap-1.5">
+            {Array.from({ length: totalSlides }, (_, idx) => {
+              const sNum = idx + 1;
+              const isActive = currentSlide === sNum;
+              return (
+                <button
+                  key={sNum}
+                  type="button"
+                  onClick={() => jumpToSlide(sNum)}
+                  aria-label={`Slide ${sNum}`}
+                  className={`h-2 rounded-full transition-all cursor-pointer ${
+                    isActive
+                      ? 'w-7 bg-white'
+                      : 'w-2 bg-white/25 hover:bg-white/55'
+                  }`}
+                />
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Dispatcher choosing between 3D Flipbook Handbook vs Stage LED Deck
+const DesignPdfDeckCard = ({ asset, project }) => {
+  if (asset.renderMode === 'handbook') {
+    return (
+      <div className={asset.span || 'sm:col-span-2'}>
+        <InteractiveHandbookShowcase asset={asset} project={project} />
+      </div>
+    );
+  }
+  return (
+    <div className={asset.span || 'sm:col-span-2'}>
+      <LedStageDeckShowcase asset={asset} project={project} />
     </div>
   );
 };
@@ -6963,12 +7597,12 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
           }}
         >
           {/* Single Grounded Display Floor */}
-          <div className="relative z-20 flex flex-col md:flex-row items-center md:items-end justify-center gap-10 lg:gap-16 min-h-[280px]">
+          <div className="relative z-20 flex flex-col md:flex-row items-center md:items-end justify-center gap-8 sm:gap-12 lg:gap-16 min-h-[340px] sm:min-h-[400px]">
             {/* 1. Tri-Fold Flyer — Largest Real-World Print Piece */}
             {renderCollectibleItem({
               slot: 'flyer',
-              wrapperClass: 'min-w-[172px]',
-              imgSizeClass: 'h-[200px] sm:h-[245px] max-w-[380px]',
+              wrapperClass: 'min-w-[210px]',
+              imgSizeClass: 'h-[260px] sm:h-[350px] max-w-[520px]',
               floatVariant: 'a',
               floatDelay: '0s',
               floorWidth: 'w-[78%]',
@@ -6978,8 +7612,8 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
             {/* 2. Die-Cut Sticker Pack — Medium Pouch Scale */}
             {renderCollectibleItem({
               slot: 'sticker',
-              wrapperClass: 'min-w-[160px]',
-              imgSizeClass: 'h-[145px] sm:h-[172px] max-w-[210px]',
+              wrapperClass: 'min-w-[185px]',
+              imgSizeClass: 'h-[195px] sm:h-[255px] max-w-[300px]',
               floatVariant: 'b',
               floatDelay: '0.7s',
               floorWidth: 'w-[62%]',
@@ -6988,8 +7622,8 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
             {/* 3. Acrylic Dart Keychains — Realistic Compact 5cm Scale */}
             {renderCollectibleItem({
               slot: 'keychain',
-              wrapperClass: 'min-w-[152px]',
-              imgSizeClass: 'h-[95px] sm:h-[115px] max-w-[140px]',
+              wrapperClass: 'min-w-[165px]',
+              imgSizeClass: 'h-[130px] sm:h-[168px] max-w-[205px]',
               floatVariant: 'a',
               floatDelay: '1.4s',
               floorWidth: 'w-[56%]',
@@ -7018,7 +7652,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
         }`}
       >
         <div
-          className="relative rounded-[26px] px-5 sm:px-9 pt-9 pb-8 sm:pt-11 sm:pb-10 space-y-10"
+          className="relative rounded-[26px] px-5 sm:px-9 pt-9 pb-8 sm:pt-11 sm:pb-10 space-y-12"
           style={{
             backgroundImage: `
               radial-gradient(ellipse 75% 38% at 50% 8%, rgba(56,189,248,0.2) 0%, transparent 66%),
@@ -7028,14 +7662,14 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
           }}
         >
           {/* TIER 1: LARGE-FORMAT VENUE SIGNAGE (METERS SCALE) */}
-          <div className="relative z-20 space-y-8">
+          <div className="relative z-20 space-y-10">
             {/* Suspended Overhead Venue Banner — Bold Full-Span Scale */}
             <div className="flex justify-center">
               {renderCollectibleItem({
                 slot: 'banner',
                 fullWidth: true,
-                wrapperClass: 'w-full max-w-[1160px]',
-                imgSizeClass: 'max-h-[260px] sm:max-h-[360px]',
+                wrapperClass: 'w-full max-w-[1260px]',
+                imgSizeClass: 'max-h-[300px] sm:max-h-[430px]',
                 floatVariant: 'a',
                 floatDelay: '0s',
                 floorWidth: 'w-[80%]',
@@ -7043,11 +7677,11 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
             </div>
 
             {/* Grounded Campus Structures: Check-In Backdrop + Tall Street Pole Flags */}
-            <div className="flex flex-col md:flex-row items-center md:items-end justify-center gap-8 lg:gap-16">
+            <div className="flex flex-col md:flex-row items-center md:items-end justify-center gap-8 lg:gap-14">
               {renderCollectibleItem({
                 slot: 'backdrop',
-                wrapperClass: 'min-w-[180px]',
-                imgSizeClass: 'h-[205px] sm:h-[250px] max-w-[460px]',
+                wrapperClass: 'min-w-[210px]',
+                imgSizeClass: 'h-[260px] sm:h-[335px] max-w-[600px]',
                 floatVariant: 'b',
                 floatDelay: '0.6s',
                 floorWidth: 'w-[76%]',
@@ -7057,8 +7691,8 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
 
               {renderCollectibleItem({
                 slot: 'flagbanner',
-                wrapperClass: 'min-w-[180px]',
-                imgSizeClass: 'h-[220px] sm:h-[270px] max-w-[340px]',
+                wrapperClass: 'min-w-[200px]',
+                imgSizeClass: 'h-[280px] sm:h-[365px] max-w-[450px]',
                 floatVariant: 'a',
                 floatDelay: '1.1s',
                 floorWidth: 'w-[58%]',
@@ -7075,11 +7709,11 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
           />
 
           {/* TIER 2: PRINTED HANDBOOK & HANDHELD GIFT BAGS (CENTIMETERS SCALE) */}
-          <div className="relative z-20 flex flex-wrap items-end justify-center gap-6 sm:gap-9 lg:gap-11">
+          <div className="relative z-20 flex flex-wrap items-end justify-center gap-6 sm:gap-9 lg:gap-10">
             {renderCollectibleItem({
               slot: 'brochure_front',
-              wrapperClass: 'min-w-[144px]',
-              imgSizeClass: 'h-[118px] sm:h-[138px] max-w-[140px]',
+              wrapperClass: 'min-w-[165px]',
+              imgSizeClass: 'h-[175px] sm:h-[225px] max-w-[215px]',
               floatVariant: 'a',
               floatDelay: '0.2s',
               floorWidth: 'w-[66%]',
@@ -7089,8 +7723,8 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
 
             {renderCollectibleItem({
               slot: 'brochure_open',
-              wrapperClass: 'min-w-[164px]',
-              imgSizeClass: 'h-[124px] sm:h-[146px] max-w-[270px]',
+              wrapperClass: 'min-w-[210px]',
+              imgSizeClass: 'h-[185px] sm:h-[240px] max-w-[420px]',
               floatVariant: 'b',
               floatDelay: '0.8s',
               floorWidth: 'w-[76%]',
@@ -7098,8 +7732,8 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
 
             {renderCollectibleItem({
               slot: 'brochure_back',
-              wrapperClass: 'min-w-[144px]',
-              imgSizeClass: 'h-[118px] sm:h-[138px] max-w-[140px]',
+              wrapperClass: 'min-w-[165px]',
+              imgSizeClass: 'h-[175px] sm:h-[225px] max-w-[215px]',
               floatVariant: 'a',
               floatDelay: '1.3s',
               floorWidth: 'w-[66%]',
@@ -7107,8 +7741,8 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
 
             {renderCollectibleItem({
               slot: 'bag_front',
-              wrapperClass: 'min-w-[144px]',
-              imgSizeClass: 'h-[134px] sm:h-[156px] max-w-[145px]',
+              wrapperClass: 'min-w-[165px]',
+              imgSizeClass: 'h-[200px] sm:h-[255px] max-w-[225px]',
               floatVariant: 'b',
               floatDelay: '0.5s',
               floorWidth: 'w-[60%]',
@@ -7116,8 +7750,8 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
 
             {renderCollectibleItem({
               slot: 'bag_back',
-              wrapperClass: 'min-w-[144px]',
-              imgSizeClass: 'h-[134px] sm:h-[156px] max-w-[145px]',
+              wrapperClass: 'min-w-[165px]',
+              imgSizeClass: 'h-[200px] sm:h-[255px] max-w-[225px]',
               floatVariant: 'a',
               floatDelay: '1.1s',
               floorWidth: 'w-[60%]',
@@ -7132,7 +7766,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
               <button
                 type="button"
                 onClick={() => onInspectAsset(bySlot.stationery.src)}
-                className="group relative block w-full max-w-[920px] mx-auto rounded-2xl overflow-hidden border border-white/12 hover:border-white/30 bg-[#0A0C12] cursor-zoom-in text-left focus:outline-none transition-colors"
+                className="group relative block w-full max-w-[1140px] mx-auto rounded-2xl overflow-hidden border border-white/12 hover:border-white/30 bg-[#0A0C12] cursor-zoom-in text-left focus:outline-none transition-colors"
               >
                 <div className="aspect-[16/9] w-full overflow-hidden">
                   <DesignAssetImage
@@ -7554,12 +8188,6 @@ const CreativeProjectModal = ({
                               key={asset.src}
                               asset={asset}
                               project={project}
-                              onOpenReader={(pdfAsset, page) =>
-                                setActivePdfState({
-                                  asset: pdfAsset,
-                                  initialPage: page || 1,
-                                })
-                              }
                             />
                           ) : asset.type === 'video' ? (
                             <DesignVideoCard
