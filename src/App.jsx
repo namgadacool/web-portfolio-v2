@@ -5073,6 +5073,861 @@ const PdfDocumentModal = ({ docState, project, onClose }) => {
 };
 
 // ============================================================================
+// 5D-3. VIDEO PRODUCTION CARD & CINEMA MODAL (ZERO-LAG YOUTUBE EMBED)
+// ============================================================================
+
+const DesignVideoCard = ({ video, indexLabel, compact = false, onPlay }) => {
+  const ytId = useMemo(() => extractYouTubeId(video?.url), [video?.url]);
+  const thumbCandidates = useMemo(
+    () =>
+      ytId
+        ? [
+            `https://i.ytimg.com/vi/${ytId}/maxresdefault.jpg`,
+            `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+            `https://i.ytimg.com/vi/${ytId}/mqdefault.jpg`,
+          ]
+        : [],
+    [ytId]
+  );
+
+  const [thumbIdx, setThumbIdx] = useState(0);
+  const activeThumb = thumbCandidates[thumbIdx];
+  const isVertical = video?.orientation === 'vertical';
+
+  useEffect(() => {
+    setThumbIdx(0);
+  }, [ytId]);
+
+  if (!video) return null;
+
+  return (
+    <article
+      role="button"
+      tabIndex={0}
+      onClick={onPlay}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onPlay();
+        }
+      }}
+      className="perf-card group relative rounded-[24px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden flex flex-col justify-between transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_22px_56px_rgba(0,0,0,0.68)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81]"
+    >
+      <div
+        className={`${
+          compact ? '' : 'design-shine-surface'
+        } relative w-full overflow-hidden bg-black ${
+          isVertical ? 'aspect-[9/16]' : 'aspect-[16/9]'
+        }`}
+      >
+        {activeThumb ? (
+          <img
+            src={activeThumb}
+            alt={video.title}
+            loading="lazy"
+            decoding="async"
+            onError={() => setThumbIdx((prev) => prev + 1)}
+            className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+          />
+        ) : (
+          <div
+            className="w-full h-full flex items-center justify-center"
+            style={{
+              background: `radial-gradient(circle at 50% 45%, ${
+                video.accent || '#EE0033'
+              }38 0%, #09090D 75%)`,
+            }}
+          >
+            <Film className="w-10 h-10 text-white/40" />
+          </div>
+        )}
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/35"
+        />
+
+        {/* Top Badges */}
+        <div className="absolute top-3.5 left-3.5 flex flex-wrap items-center gap-1.5">
+          {indexLabel && (
+            <span
+              className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
+              style={{ backgroundColor: video.accentSecondary || '#F4EF81' }}
+            >
+              {indexLabel}
+            </span>
+          )}
+          {video.ownershipBadge && (
+            <span className="px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
+              {video.ownershipBadge}
+            </span>
+          )}
+        </div>
+
+        {/* Center Play Trigger */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span
+            className="w-14 h-14 rounded-full flex items-center justify-center text-[#08080A] shadow-[0_12px_32px_rgba(0,0,0,0.6)] transition-transform duration-300 group-hover:scale-110"
+            style={{ backgroundColor: video.accentSecondary || '#F4EF81' }}
+          >
+            <Play className="w-5 h-5 fill-current translate-x-0.5" />
+          </span>
+        </div>
+
+        {video.year && (
+          <span className="absolute bottom-3 right-3.5 px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/15 font-mono-tech text-[10px] text-white/85">
+            {video.year}
+          </span>
+        )}
+      </div>
+
+      {/* Video Metadata */}
+      <div className="p-5 flex flex-col justify-between gap-3 flex-1">
+        <div>
+          <p className="font-mono-tech text-[10.5px] text-white/50 truncate">
+            {video.program || video.orgBadge} · {video.role}
+          </p>
+          <h3 className="mt-1 font-syne text-lg sm:text-xl font-bold tracking-tight text-white group-hover:text-[#F4EF81] transition-colors text-balance">
+            {video.title}
+          </h3>
+          <p className="mt-2 text-xs sm:text-sm text-white/70 leading-relaxed line-clamp-2 text-pretty">
+            {video.caption}
+          </p>
+        </div>
+
+        {video.deliverables && video.deliverables.length > 0 && (
+          <div className="pt-3 border-t border-white/10 flex flex-wrap gap-1.5">
+            {video.deliverables.map((tag) => (
+              <span
+                key={tag}
+                className="px-2.5 py-1 rounded-full bg-white/[0.06] text-[10px] font-mono-tech text-white/75"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </article>
+  );
+};
+
+const VideoCinemaModal = ({
+  videos,
+  currentIndex,
+  contextLabel = 'Video Production',
+  onClose,
+  onNavigate,
+}) => {
+  const isOpen =
+    currentIndex !== null && Boolean(videos && videos[currentIndex]);
+  const video = isOpen ? videos[currentIndex] : null;
+  const ytId = useMemo(() => extractYouTubeId(video?.url), [video?.url]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight' && videos.length > 1) onNavigate(1);
+      if (e.key === 'ArrowLeft' && videos.length > 1) onNavigate(-1);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, videos?.length, onClose, onNavigate]);
+
+  if (!isOpen || !video) return null;
+
+  const isVertical = video.orientation === 'vertical';
+  const embedUrl = ytId
+    ? `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1`
+    : '';
+
+  return (
+    <div
+      className="fixed inset-0 z-[85] flex flex-col bg-black/96 text-white animate-modal-in"
+      role="dialog"
+      aria-modal="true"
+      aria-label={video.title}
+    >
+      {/* Top Bar */}
+      <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-4 border-b border-white/10 shrink-0">
+        <div className="min-w-0">
+          <p className="font-mono-tech text-[11px] text-white/55 truncate">
+            {contextLabel} · {video.ownershipBadge || video.role}
+          </p>
+          <p className="font-syne text-sm sm:text-base font-bold text-white truncate">
+            {video.title}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5 shrink-0">
+          {video.url && (
+            <a
+              href={video.url}
+              target="_blank"
+              rel="noreferrer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 font-mono-tech text-[11px] text-white transition-colors"
+            >
+              <span>YouTube</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close video player"
+            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Cinema Video Stage */}
+      <div className="relative flex-1 flex items-center justify-center p-4 sm:p-8 min-h-0">
+        {videos.length > 1 && (
+          <button
+            type="button"
+            onClick={() => onNavigate(-1)}
+            aria-label="Previous video"
+            className="absolute left-3 sm:left-6 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-all cursor-pointer"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+        )}
+
+        <div
+          className={`w-full rounded-2xl overflow-hidden border border-white/15 bg-black shadow-[0_24px_80px_rgba(0,0,0,0.85)] ${
+            isVertical
+              ? 'max-w-[380px] aspect-[9/16] max-h-[76vh]'
+              : 'max-w-5xl aspect-[16/9] max-h-[76vh]'
+          }`}
+        >
+          {embedUrl ? (
+            <iframe
+              key={ytId}
+              src={embedUrl}
+              title={video.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              className="w-full h-full border-0"
+            />
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-6 text-center">
+              <Film className="w-8 h-8 text-white/50" />
+              <p className="text-sm text-white/75">
+                Video link could not be embedded.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {videos.length > 1 && (
+          <button
+            type="button"
+            onClick={() => onNavigate(1)}
+            aria-label="Next video"
+            className="absolute right-3 sm:right-6 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-all cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        )}
+      </div>
+
+      {/* Bottom Caption */}
+      <div className="px-5 sm:px-8 py-4 border-t border-white/10 bg-black/80 text-center shrink-0">
+        <p className="text-xs sm:text-sm text-white/75 max-w-2xl mx-auto text-pretty">
+          {video.caption}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// 5D-4. INTERACTIVE NARRATIVE KV STAGE (NO FREEZE ON HOVER + INLINE TOOLTIPS)
+// ============================================================================
+
+const SelectedBeacon = ({ color = '#F4EF81', className = '' }) => (
+  <span
+    aria-hidden="true"
+    className={`pointer-events-none absolute z-30 flex h-3.5 w-3.5 items-center justify-center ${className}`}
+  >
+    <span
+      className="anim-beacon-ring absolute inline-flex h-full w-full rounded-full opacity-75"
+      style={{ backgroundColor: color }}
+    />
+    <span
+      className="relative inline-flex h-2 w-2 rounded-full ring-2 ring-[#08080A]"
+      style={{ backgroundColor: color }}
+    />
+  </span>
+);
+
+const SmartLayerImg = ({ src, alt, priority = false, className = '' }) => {
+  const candidates = useMemo(() => getImageCandidates(src), [src]);
+  const [candidateIdx, setCandidateIdx] = useState(0);
+  const activeSrc = candidates[candidateIdx];
+  const imgRef = useRef(null);
+  const [loaded, setLoaded] = useState(() =>
+    Boolean(activeSrc && loadedImageUrls.has(activeSrc))
+  );
+
+  useEffect(() => {
+    setCandidateIdx(0);
+  }, [src]);
+
+  useEffect(() => {
+    if (
+      activeSrc &&
+      (loadedImageUrls.has(activeSrc) || imgRef.current?.complete)
+    ) {
+      loadedImageUrls.add(activeSrc);
+      setLoaded(true);
+    } else {
+      setLoaded(false);
+    }
+  }, [activeSrc]);
+
+  useEffect(() => {
+    if (priority && imgRef.current) {
+      imgRef.current.setAttribute('fetchpriority', 'high');
+    }
+  }, [priority, activeSrc]);
+
+  if (!activeSrc) return null;
+
+  return (
+    <img
+      ref={imgRef}
+      src={activeSrc}
+      alt={alt}
+      loading="eager"
+      decoding="async"
+      onLoad={() => {
+        loadedImageUrls.add(activeSrc);
+        setLoaded(true);
+      }}
+      onError={() => setCandidateIdx((prev) => prev + 1)}
+      className={`${
+        loaded ? 'opacity-100' : 'opacity-0 transition-opacity duration-200'
+      } ${className}`}
+    />
+  );
+};
+
+const AdjacentLayerTooltip = ({
+  asset,
+  accentSecondary = '#F4EF81',
+  positionClass = 'top-4 left-4',
+}) => {
+  if (!asset) return null;
+  return (
+    <div
+      role="status"
+      className={`pointer-events-none absolute z-40 w-[230px] sm:w-[270px] rounded-xl bg-[#090A10]/94 border border-white/20 p-3.5 text-left shadow-[0_18px_42px_rgba(0,0,0,0.82)] anim-tooltip-in ${positionClass}`}
+    >
+      <div className="flex items-center justify-between gap-2 mb-1">
+        {asset.creditBadge && (
+          <span
+            className="px-2 py-0.5 rounded-full font-mono-tech text-[9.5px] font-bold text-[#08080A]"
+            style={{ backgroundColor: accentSecondary }}
+          >
+            {asset.creditBadge}
+          </span>
+        )}
+        <span className="font-mono-tech text-[9px] text-white/45 ml-auto">
+          Click to zoom
+        </span>
+      </div>
+      <p className="font-syne text-xs sm:text-[13px] font-bold text-white leading-snug">
+        {asset.title}
+      </p>
+      <p className="mt-1 text-[11px] text-white/72 leading-relaxed text-pretty">
+        {asset.caption}
+      </p>
+    </div>
+  );
+};
+
+const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
+  const [hoveredSlot, setHoveredSlot] = useState(null);
+  const [replayKey, setReplayKey] = useState(0);
+  const [isInView, setIsInView] = useState(true);
+  const stageRef = useRef(null);
+  const hoverIntentRef = useRef(null);
+
+  // Auto-pause offscreen animations to guarantee smooth scrolling
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { threshold: 0.08 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Dismiss any tooltip immediately while scrolling the modal
+  useEffect(() => {
+    const el = stageRef.current;
+    const scroller = el?.closest('.modal-scroll-area');
+    if (!scroller) return;
+    const onModalScroll = () => {
+      if (hoverIntentRef.current) {
+        clearTimeout(hoverIntentRef.current);
+        hoverIntentRef.current = null;
+      }
+      setHoveredSlot(null);
+    };
+    scroller.addEventListener('scroll', onModalScroll, { passive: true });
+    return () => {
+      scroller.removeEventListener('scroll', onModalScroll);
+      if (hoverIntentRef.current) clearTimeout(hoverIntentRef.current);
+    };
+  }, []);
+
+  const bySlot = useMemo(() => {
+    const map = {};
+    (chapter.assets || []).forEach((item) => {
+      if (item.slot) map[item.slot] = item;
+    });
+    return map;
+  }, [chapter.assets]);
+
+  const accentSecondary = project?.accentSecondary || '#F4EF81';
+
+  const getLayerProps = (slot) => ({
+    onMouseEnter: () => {
+      if (hoverIntentRef.current) clearTimeout(hoverIntentRef.current);
+      hoverIntentRef.current = setTimeout(() => {
+        setHoveredSlot(slot);
+      }, 120);
+    },
+    onMouseLeave: () => {
+      if (hoverIntentRef.current) {
+        clearTimeout(hoverIntentRef.current);
+        hoverIntentRef.current = null;
+      }
+      setHoveredSlot((prev) => (prev === slot ? null : prev));
+    },
+    onFocus: () => setHoveredSlot(slot),
+    onBlur: () => setHoveredSlot((prev) => (prev === slot ? null : prev)),
+    onClick: () => {
+      const target = bySlot[slot];
+      if (target) onInspectAsset(target.src);
+    },
+  });
+
+  // Never freeze animations on hover — only dim non-selected layers subtly
+  const dimClass = (slot) => {
+    if (!hoveredSlot) return 'opacity-100';
+    if (hoveredSlot === slot) return 'opacity-100 z-30';
+    return 'opacity-45 brightness-[0.78]';
+  };
+
+  // --------------------------------------------------------------------------
+  // SCENE 1: BULLSEYE IN S19HT — MECHA LAUNCHING MISSILE DART INTO DARTBOARD
+  // --------------------------------------------------------------------------
+  if (chapter.sceneType === 'bullseye-throw') {
+    const tooltipPositions = {
+      title: 'top-[32%] left-[8%]',
+      mecha: 'top-[14%] right-[44%]',
+      dart: 'bottom-[44%] left-[24%]',
+      dartboard: 'bottom-[38%] left-[44%]',
+    };
+
+    return (
+      <div
+        ref={stageRef}
+        className={`relative mx-auto w-full max-w-[920px] aspect-[16/9] max-h-[56vh] rounded-[24px] overflow-hidden border border-white/15 bg-[#090B11] shadow-[0_24px_64px_rgba(0,0,0,0.72)] select-none ${
+          isInView ? '' : 'stage-paused'
+        }`}
+      >
+        <div key={replayKey} className="relative w-full h-full">
+          {/* Authentic Brushed-Steel KV Backdrop */}
+          {chapter.bgSrc && (
+            <SmartLayerImg
+              src={chapter.bgSrc}
+              alt="Bullseye brushed-steel backdrop"
+              priority
+              className="pointer-events-none absolute inset-0 w-full h-full object-cover"
+            />
+          )}
+
+          {/* Subtle Metallic Gleam Sweep */}
+          <div
+            aria-hidden="true"
+            className="anim-steel-gleam pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/12 to-transparent"
+          />
+
+          {/* Bottom-Left Shattered Dartboard (Framed cleanly in corner) */}
+          {bySlot.dartboard && (
+            <button
+              type="button"
+              {...getLayerProps('dartboard')}
+              aria-label={bySlot.dartboard.title}
+              className={`absolute left-[-3%] bottom-[-8%] w-[52%] z-10 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+                'dartboard'
+              )}`}
+            >
+              <div className="anim-board-recoil relative w-full">
+                {hoveredSlot === 'dartboard' && (
+                  <SelectedBeacon
+                    color={accentSecondary}
+                    className="top-[24%] left-[48%]"
+                  />
+                )}
+                <SmartLayerImg
+                  src={bySlot.dartboard.src}
+                  alt={bySlot.dartboard.title}
+                  priority
+                  className="w-full h-auto block object-contain"
+                />
+              </div>
+            </button>
+          )}
+
+          {/* Bullseye Impact Shockwave Ring & Smoke Puff */}
+          <span
+            aria-hidden="true"
+            className="anim-impact-ring pointer-events-none absolute left-[22%] bottom-[16%] z-15 w-24 h-24 rounded-full border-2 border-[#F4EF81]"
+          />
+          <span
+            aria-hidden="true"
+            className="anim-impact-smoke pointer-events-none absolute left-[22%] bottom-[16%] z-15 w-32 h-32 rounded-full"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(255,255,255,0.45) 0%, rgba(231,16,36,0.22) 45%, transparent 72%)',
+            }}
+          />
+
+          {/* Centered-Left Event Wordmark */}
+          {bySlot.title && (
+            <button
+              type="button"
+              {...getLayerProps('title')}
+              aria-label={bySlot.title.title}
+              className={`absolute left-[9%] top-[7%] w-[49%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+                'title'
+              )}`}
+            >
+              <div className="animate-typo-float relative w-full">
+                {hoveredSlot === 'title' && (
+                  <SelectedBeacon
+                    color={accentSecondary}
+                    className="top-1 right-2"
+                  />
+                )}
+                <SmartLayerImg
+                  src={bySlot.title.src}
+                  alt={bySlot.title.title}
+                  priority
+                  className="w-full h-auto block object-contain"
+                />
+              </div>
+            </button>
+          )}
+
+          {/* Right Mecha Mascot Character (Clean cutout, no green/red aura) */}
+          {bySlot.mecha && (
+            <button
+              type="button"
+              {...getLayerProps('mecha')}
+              aria-label={bySlot.mecha.title}
+              className={`absolute right-[3%] bottom-[-2%] w-[43%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+                'mecha'
+              )}`}
+            >
+              <div className="anim-mecha-throw relative w-full">
+                {hoveredSlot === 'mecha' && (
+                  <SelectedBeacon
+                    color={accentSecondary}
+                    className="top-[14%] left-[22%]"
+                  />
+                )}
+                <SmartLayerImg
+                  src={bySlot.mecha.src}
+                  alt={bySlot.mecha.title}
+                  priority
+                  className="w-full h-auto block object-contain"
+                />
+              </div>
+            </button>
+          )}
+
+          {/* Large Foreground Missile Dart Launching Toward Bullseye */}
+          {bySlot.dart && (
+            <button
+              type="button"
+              {...getLayerProps('dart')}
+              aria-label={bySlot.dart.title}
+              className={`absolute left-[18%] bottom-[13%] w-[44%] z-25 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+                'dart'
+              )}`}
+            >
+              <div className="anim-dart-launch relative w-full">
+                {hoveredSlot === 'dart' && (
+                  <SelectedBeacon
+                    color={accentSecondary}
+                    className="top-[32%] left-[44%]"
+                  />
+                )}
+                <SmartLayerImg
+                  src={bySlot.dart.src}
+                  alt={bySlot.dart.title}
+                  priority
+                  className="w-full h-auto block object-contain"
+                />
+              </div>
+            </button>
+          )}
+
+          {/* Inline Adjacent Hover Tooltip */}
+          {hoveredSlot && bySlot[hoveredSlot] && (
+            <AdjacentLayerTooltip
+              asset={bySlot[hoveredSlot]}
+              accentSecondary={accentSecondary}
+              positionClass={tooltipPositions[hoveredSlot] || 'top-4 left-4'}
+            />
+          )}
+        </div>
+
+        {/* Minimal Replay Button */}
+        <button
+          type="button"
+          onClick={() => setReplayKey((k) => k + 1)}
+          aria-label="Replay animation"
+          className="absolute bottom-3 right-3 z-30 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#09090E]/82 hover:bg-white hover:text-[#08080A] border border-white/20 font-mono-tech text-[10px] text-white transition-colors cursor-pointer"
+        >
+          <RotateCcw className="w-3 h-3" />
+          <span>Replay</span>
+        </button>
+      </div>
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // SCENE 2: FTU OPEN DAY 2025 — MAJESTIC VOYAGE TO THE OPEN SEA
+  // --------------------------------------------------------------------------
+  if (chapter.sceneType === 'nhts-voyage') {
+    const tooltipPositions = {
+      ship: 'top-[14%] left-[46%]',
+      title: 'bottom-[14%] right-[8%]',
+    };
+
+    return (
+      <div
+        ref={stageRef}
+        className={`relative mx-auto w-full max-w-[920px] aspect-[16/9] max-h-[56vh] rounded-[24px] overflow-hidden border border-white/15 bg-[#9AD7FF] shadow-[0_24px_64px_rgba(0,0,0,0.65)] select-none ${
+          isInView ? '' : 'stage-paused'
+        }`}
+      >
+        <div key={replayKey} className="relative w-full h-full">
+          {/* Official Sunlit Bridge, City & Ocean Backdrop */}
+          {chapter.bgSrc && (
+            <SmartLayerImg
+              src={chapter.bgSrc}
+              alt="FTU Open Day 2025 ocean horizon backdrop"
+              priority
+              className="anim-nhts-sky pointer-events-none absolute inset-0 w-full h-full object-cover"
+            />
+          )}
+
+          {/* Prismatic Sunlight God-Rays */}
+          <div
+            aria-hidden="true"
+            className="anim-nhts-prism pointer-events-none absolute -top-12 left-[22%] w-[46%] h-[125%]"
+            style={{
+              background:
+                'linear-gradient(125deg, transparent 15%, rgba(255,255,255,0.42) 45%, rgba(253,224,71,0.18) 58%, transparent 82%)',
+            }}
+          />
+
+          {/* High-Altitude Sea Wind Ribbons */}
+          <span
+            aria-hidden="true"
+            className="anim-nhts-wind pointer-events-none absolute top-[24%] left-0 w-44 h-[2px] rounded-full bg-gradient-to-r from-transparent via-white/80 to-transparent"
+          />
+          <span
+            aria-hidden="true"
+            className="anim-nhts-wind pointer-events-none absolute top-[38%] left-0 w-32 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-white/65 to-transparent"
+            style={{ animationDelay: '2.4s' }}
+          />
+
+          {/* Illuminated Water Wake Beneath the Hull */}
+          <div
+            aria-hidden="true"
+            className="anim-water-wake pointer-events-none absolute left-[10%] bottom-[6%] w-[44%] h-[12%] rounded-full"
+            style={{
+              background:
+                'radial-gradient(ellipse at center, rgba(255,255,255,0.75) 0%, rgba(56,189,248,0.35) 55%, transparent 78%)',
+            }}
+          />
+
+          {/* Hero Crimson Container Ship Surging Forward */}
+          {bySlot.ship && (
+            <button
+              type="button"
+              {...getLayerProps('ship')}
+              aria-label={bySlot.ship.title}
+              className={`absolute left-[6%] bottom-[4%] w-[50%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+                'ship'
+              )}`}
+            >
+              <div className="anim-ship-sail relative w-full">
+                {hoveredSlot === 'ship' && (
+                  <SelectedBeacon
+                    color="#F97316"
+                    className="top-[20%] right-[22%]"
+                  />
+                )}
+                <SmartLayerImg
+                  src={bySlot.ship.src}
+                  alt={bySlot.ship.title}
+                  priority
+                  className="w-full h-auto block object-contain"
+                />
+                {/* Dynamic Bow Splash Sparkle */}
+                <span
+                  aria-hidden="true"
+                  className="anim-bow-spray pointer-events-none absolute left-[12%] bottom-[8%] w-[28%] h-[18%] rounded-full"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(255,255,255,0.85) 0%, rgba(186,230,253,0.4) 55%, transparent 78%)',
+                  }}
+                />
+              </div>
+            </button>
+          )}
+
+          {/* 3D Crystal Ring Typography Over Right Horizon */}
+          {bySlot.title && (
+            <button
+              type="button"
+              {...getLayerProps('title')}
+              aria-label={bySlot.title.title}
+              className={`absolute right-[5%] top-[16%] w-[44%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+                'title'
+              )}`}
+            >
+              <div className="animate-typo-float relative w-full">
+                {hoveredSlot === 'title' && (
+                  <SelectedBeacon
+                    color="#F97316"
+                    className="top-1 left-2"
+                  />
+                )}
+                <SmartLayerImg
+                  src={bySlot.title.src}
+                  alt={bySlot.title.title}
+                  priority
+                  className="w-full h-auto block object-contain"
+                />
+              </div>
+            </button>
+          )}
+
+          {hoveredSlot && bySlot[hoveredSlot] && (
+            <AdjacentLayerTooltip
+              asset={bySlot[hoveredSlot]}
+              accentSecondary={accentSecondary}
+              positionClass={tooltipPositions[hoveredSlot] || 'top-4 left-4'}
+            />
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setReplayKey((k) => k + 1)}
+          aria-label="Replay animation"
+          className="absolute bottom-3 right-3 z-30 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#09090E]/75 hover:bg-white hover:text-[#08080A] border border-white/25 font-mono-tech text-[10px] text-white transition-colors cursor-pointer"
+        >
+          <RotateCcw className="w-3 h-3" />
+          <span>Replay</span>
+        </button>
+      </div>
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // SCENE 3: FTU ADMISSIONS BRAND EXPRESSION — BILLBOARD + 3D POP-ART BURST
+  // --------------------------------------------------------------------------
+  if (chapter.sceneType === 'ftu-brand-burst') {
+    const tooltipPositions = {
+      billboard: 'top-4 left-4',
+      popwordmark: 'bottom-4 left-4',
+    };
+
+    return (
+      <div
+        ref={stageRef}
+        className={`relative mx-auto w-full max-w-[920px] aspect-[16/9] max-h-[56vh] rounded-[24px] overflow-hidden border border-white/15 bg-[#120607] shadow-[0_24px_64px_rgba(0,0,0,0.7)] select-none ${
+          isInView ? '' : 'stage-paused'
+        }`}
+      >
+        <div className="relative w-full h-full">
+          {bySlot.billboard && (
+            <button
+              type="button"
+              {...getLayerProps('billboard')}
+              aria-label={bySlot.billboard.title}
+              className={`absolute inset-0 w-full h-full z-10 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+                'billboard'
+              )}`}
+            >
+              <SmartLayerImg
+                src={bySlot.billboard.src}
+                alt={bySlot.billboard.title}
+                priority
+                className="w-full h-full object-cover"
+              />
+            </button>
+          )}
+
+          {bySlot.popwordmark && (
+            <button
+              type="button"
+              {...getLayerProps('popwordmark')}
+              aria-label={bySlot.popwordmark.title}
+              className={`absolute right-[5%] bottom-[8%] w-[36%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+                'popwordmark'
+              )}`}
+            >
+              <div className="anim-pop-burst relative w-full">
+                {hoveredSlot === 'popwordmark' && (
+                  <SelectedBeacon
+                    color={accentSecondary}
+                    className="top-1 right-2"
+                  />
+                )}
+                <SmartLayerImg
+                  src={bySlot.popwordmark.src}
+                  alt={bySlot.popwordmark.title}
+                  priority
+                  className="w-full h-auto block object-contain"
+                />
+              </div>
+            </button>
+          )}
+
+          {hoveredSlot && bySlot[hoveredSlot] && (
+            <AdjacentLayerTooltip
+              asset={bySlot[hoveredSlot]}
+              accentSecondary={accentSecondary}
+              positionClass={tooltipPositions[hoveredSlot] || 'top-4 left-4'}
+            />
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+};
+
+// ============================================================================
 // 5D-5. INTERACTIVE FACEBOOK FEED MOCKUPS (IPHONE + MACBOOK PRO SIMULATION)
 // Supports smooth auto-glide OR manual scrolling + click any post to inspect
 // ============================================================================
