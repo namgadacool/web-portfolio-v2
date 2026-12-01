@@ -2347,7 +2347,7 @@ const SwitchHintBubble = ({ text, mode = 'business', hidden = false }) => {
       className="pointer-events-none absolute top-full right-0 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 mt-2.5 z-50 transition-opacity duration-200 group-hover/switch:opacity-0"
     >
       <div
-        className={`switch-hint-cycle relative whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] font-medium shadow-md ${
+        className={`switch-hint-cycle relative whitespace-nowrap max-w-[calc(100vw-2rem)] truncate px-3 py-1.5 rounded-full text-[11px] font-medium shadow-md ${
           isCreative
             ? 'bg-[#1B1F2E] text-[#FFD147] border border-[#FFD147]/40 font-mono-tech'
             : 'bg-[#1D1D1F] text-white border border-white/15'
@@ -2431,9 +2431,16 @@ const AppleStyleSystem = React.memo(() => {
         inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
 
-    /* Dynamic Expanding Experience Card: lightweight on mobile/touch, 3D tilt on desktop hover */
+    /* Dynamic Expanding Experience Card: lightweight on mobile/touch, 3D tilt & flex-grow on desktop */
     .exp-card-shell {
       position: relative;
+    }
+
+    @media (min-width: 1024px) {
+      .exp-card-shell {
+        flex-grow: var(--exp-grow, 1);
+        flex-basis: 0%;
+      }
     }
 
     @media (min-width: 1024px) and (hover: hover) {
@@ -3323,6 +3330,44 @@ const AppleStyleSystem = React.memo(() => {
       background: transparent !important;
     }
 
+    /* Prevent stray focus rings after touch tap or returning from external apps/tabs (e.g. YouTube) */
+    a:focus:not(:focus-visible),
+    button:focus:not(:focus-visible) {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    /* Stretched Link Architecture:
+       Keeps native Apple Haptic Touch across 100% of every card while limiting iOS UIKit's
+       retraction snapshot to the compact title text (eliminates giant duplicate card ghosting). */
+    .stretched-card {
+      position: relative;
+    }
+
+    .stretched-link {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .stretched-link::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      border-radius: inherit;
+    }
+
+    /* Crisp, unclipped inset keyboard focus ring strictly on :focus-visible */
+    .stretched-card-dark:has(.stretched-link:focus-visible) {
+      outline: 2px solid #FFD147;
+      outline-offset: -2px;
+    }
+
+    .stretched-card-light:has(.stretched-link:focus-visible) {
+      outline: 2px solid #4F46E5;
+      outline-offset: -2px;
+    }
+
     .no-scrollbar {
       -ms-overflow-style: none;
       scrollbar-width: none;
@@ -3946,50 +3991,44 @@ const ExperienceCard = React.memo(({
     onMouseLeave();
   };
 
-  const flexStyle = isSingleResult
-    ? { flexGrow: 1, flexBasis: '0%' }
-    : {
-        flexGrow: isExpanded ? 2.25 : isCompressed ? 0.85 : 1,
-        flexBasis: '0%',
-      };
+  const expGrow = isSingleResult
+    ? 1
+    : isExpanded
+    ? 2.25
+    : isCompressed
+    ? 0.85
+    : 1;
 
   const expHref = `/business?exp=${encodeURIComponent(exp.id)}`;
 
   return (
-    <a
+    <article
       ref={cardRef}
-      href={expHref}
-      aria-label={`Open case study for ${exp.role} at ${exp.company}`}
       onPointerEnter={handleIntentEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       onBlur={handlePointerLeave}
-      onClick={(e) => {
-        if (!shouldInterceptLinkClick(e)) return;
-        e.preventDefault();
-        onOpen();
-      }}
       style={{
-        ...flexStyle,
+        '--exp-grow': expGrow,
         '--spot-color': exp.spotlightColor,
       }}
-      className={`exp-card-shell group min-w-0 rounded-[26px] sm:rounded-[28px] overflow-hidden cursor-pointer no-underline text-inherit focus:outline-none focus:ring-2 focus:ring-[#4F46E5] lg:h-[495px] flex flex-col p-5 sm:p-7 ${
+      className={`exp-card-shell stretched-card stretched-card-light isolate group min-w-0 rounded-[26px] sm:rounded-[28px] overflow-hidden cursor-pointer lg:h-[495px] flex flex-col p-5 sm:p-7 ${
         isExpanded
           ? 'border border-white/15 shadow-[0_28px_64px_rgba(15,23,42,0.28)]'
-          : 'apple-glass-card hover:border-white'
+          : 'apple-glass-card lg:hover:border-white'
       }`}
     >
-      {/* Cross-Fading Dark Liquid Glass Layer */}
+      {/* Cross-Fading Dark Liquid Glass Layer (behind static content via isolate + -z-10) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[28px] bg-[#161619] transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        className="pointer-events-none absolute inset-0 -z-10 rounded-[28px] bg-[#161619] transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{ opacity: isExpanded ? 1 : 0 }}
       />
 
       {/* Ambient Color Glow inside Dark Glass State */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[28px] transition-opacity duration-500"
+        className="pointer-events-none absolute inset-0 -z-10 rounded-[28px] transition-opacity duration-500"
         style={{
           background: exp.accentGlow,
           opacity: isExpanded ? 1 : 0,
@@ -3999,12 +4038,12 @@ const ExperienceCard = React.memo(({
       {/* Cursor-Tracking Frosted Spotlight */}
       <div
         aria-hidden="true"
-        className="exp-spotlight pointer-events-none absolute inset-0 rounded-[28px] transition-opacity duration-300"
+        className="exp-spotlight pointer-events-none absolute inset-0 -z-10 rounded-[28px] transition-opacity duration-300"
         style={{ opacity: isExpanded ? 1 : 0 }}
       />
 
       {/* Top Row: Auto-Numbering & Period */}
-      <div className="relative z-10 flex items-center justify-between gap-3 shrink-0">
+      <div className="flex items-center justify-between gap-3 shrink-0">
         <span
           className={`inline-flex items-center justify-center px-2.5 py-1 rounded-full text-[11px] font-mono-tech font-semibold tracking-wider transition-colors duration-300 ${
             isExpanded
@@ -4024,8 +4063,8 @@ const ExperienceCard = React.memo(({
         </span>
       </div>
 
-      {/* Top-Aligned Title Block (Strictly Aligned Top-to-Top Across All Panels) */}
-      <div className="relative z-10 mt-4 sm:mt-5 flex flex-col justify-start shrink-0 lg:min-h-[108px]">
+      {/* Top-Aligned Title Block (No position:relative so stretched-link::after covers full <article>) */}
+      <div className="mt-4 sm:mt-5 flex flex-col justify-start shrink-0 lg:min-h-[108px]">
         <p
           className={`text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] mb-1.5 transition-colors duration-300 ${
             isExpanded ? 'text-indigo-300' : 'text-[#4F46E5]'
@@ -4039,7 +4078,19 @@ const ExperienceCard = React.memo(({
             isExpanded ? 'text-white' : 'text-[#1D1D1F]'
           }`}
         >
-          {exp.role}
+          <a
+            href={expHref}
+            aria-label={`Open case study for ${exp.role} at ${exp.company}`}
+            onClick={(e) => {
+              if (!shouldInterceptLinkClick(e)) return;
+              e.preventDefault();
+              e.currentTarget.blur();
+              onOpen();
+            }}
+            className="stretched-link inline focus:outline-none"
+          >
+            {exp.role}
+          </a>
         </h3>
 
         <p
@@ -4054,7 +4105,7 @@ const ExperienceCard = React.memo(({
       {/* Workplace Photo Frame (Aligned Below Header Across All Cards) */}
       {exp.workplaceImage && (
         <div
-          className={`relative z-10 mt-4 w-full rounded-[18px] overflow-hidden border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0 ${
+          className={`relative mt-4 w-full rounded-[18px] overflow-hidden border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0 ${
             isExpanded
               ? 'h-32 sm:h-36 border-white/15 shadow-[0_12px_30px_rgba(0,0,0,0.45)]'
               : 'h-44 sm:h-48 lg:h-40 border-black/[0.06] shadow-[0_4px_14px_rgba(15,23,42,0.06)]'
@@ -4065,7 +4116,7 @@ const ExperienceCard = React.memo(({
             alt={exp.workplaceCaption || `${exp.company} workplace`}
             fallbackGradient={exp.accentGlow}
             className={`transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              isExpanded ? 'scale-[1.04]' : 'group-hover:scale-[1.03]'
+              isExpanded ? 'scale-[1.04]' : 'lg:group-hover:scale-[1.03]'
             }`}
           />
           <div
@@ -4076,7 +4127,7 @@ const ExperienceCard = React.memo(({
       )}
 
       {/* Middle Expandable Preview Drawer + Bottom Action Bar */}
-      <div className="relative z-10 flex flex-col justify-end flex-1 mt-4 lg:mt-3">
+      <div className="flex flex-col justify-end flex-1 mt-4 lg:mt-3">
         <div
           className={`transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             isExpanded || isSingleResult
@@ -4156,14 +4207,14 @@ const ExperienceCard = React.memo(({
             className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 ${
               isExpanded
                 ? 'bg-white text-[#1D1D1F] translate-x-0.5 -translate-y-0.5'
-                : 'bg-black/[0.05] text-[#1D1D1F] group-hover:bg-[#1D1D1F] group-hover:text-white'
+                : 'bg-black/[0.05] text-[#1D1D1F] lg:group-hover:bg-[#1D1D1F] lg:group-hover:text-white'
             }`}
           >
             <ArrowUpRight className="w-4 h-4" />
           </span>
         </div>
       </div>
-    </a>
+    </article>
   );
 });
 
@@ -4283,10 +4334,10 @@ const CaseStudyModal = ({
         {/* Sticky Modal Header */}
         <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-3 border-b border-black/[0.06] bg-white shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="px-2.5 py-1 rounded-full bg-[#1D1D1F] text-white font-mono-tech text-[11px] font-semibold">
+            <span className="shrink-0 px-2.5 py-1 rounded-full bg-[#1D1D1F] text-white font-mono-tech text-[11px] font-semibold">
               {formatIndex(currentIndex)} / {formatIndex(Math.max(total - 1, 0))}
             </span>
-            <div className="truncate">
+            <div className="min-w-0">
               <p className="text-xs font-semibold text-[#1D1D1F] truncate">
                 {experience.company}
               </p>
@@ -4597,22 +4648,22 @@ const ResumePreviewModal = ({ isOpen, instant = false, onClose, tags, onNotify }
       <div onClick={onClose} className="fixed inset-0 bg-black/60" />
 
       <div className={`relative z-10 w-full max-w-[1060px] h-[100dvh] sm:h-[96dvh] flex flex-col rounded-none sm:rounded-[24px] bg-white border border-black/10 shadow-2xl overflow-hidden ${instant ? '' : 'animate-modal-in'}`}>
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-3 border-b border-black/[0.06] bg-[#FAFAFC] shrink-0">
+        <div className="flex items-center justify-between gap-2.5 px-4 sm:px-6 py-3 border-b border-black/[0.06] bg-[#FAFAFC] shrink-0">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#1D1D1F] truncate">
+            <p className="text-xs sm:text-sm font-semibold text-[#1D1D1F] truncate">
               Resume — {PROFILE.name}
             </p>
-            <p className="text-[11px] text-[#6E6E73]">
+            <p className="text-[10.5px] sm:text-[11px] text-[#6E6E73] truncate">
               A4 Single-Page PDF Ready
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={handleDownloadPdf}
               disabled={downloadState === 'generating'}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1D1D1F] hover:bg-[#333336] active:scale-[0.97] disabled:opacity-60 text-white text-xs font-medium transition-all duration-150 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full bg-[#1D1D1F] hover:bg-[#333336] active:scale-[0.97] disabled:opacity-60 text-white text-xs font-medium transition-all duration-150 cursor-pointer whitespace-nowrap"
             >
               {downloadState === 'done' ? (
                 <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -4621,9 +4672,9 @@ const ResumePreviewModal = ({ isOpen, instant = false, onClose, tags, onNotify }
               )}
               <span>
                 {downloadState === 'generating'
-                  ? 'Creating PDF...'
+                  ? 'Creating...'
                   : downloadState === 'done'
-                  ? 'PDF Saved'
+                  ? 'Saved'
                   : 'Download PDF'}
               </span>
             </button>
@@ -4656,7 +4707,7 @@ const ResumePreviewModal = ({ isOpen, instant = false, onClose, tags, onNotify }
 
         <div
           id="printable-resume"
-          className="modal-scroll-area overflow-y-auto p-6 sm:p-10 text-[#1D1D1F] space-y-6 bg-white"
+          className="modal-scroll-area safe-bottom flex-1 overflow-y-auto p-5 sm:p-10 text-[#1D1D1F] space-y-6 bg-white"
         >
           <div className="border-b border-black/15 pb-4">
             <h1 className="text-2xl font-bold tracking-tight">
@@ -5140,7 +5191,7 @@ const DesignLightbox = ({
           </button>
         )}
 
-        <div className="w-full max-w-[96vw] h-full max-h-[86dvh] rounded-xl overflow-hidden border border-white/10 bg-black flex items-center justify-center">
+        <div className="w-full max-w-[96vw] h-full max-h-full rounded-xl overflow-hidden border border-white/10 bg-black flex items-center justify-center">
           <DesignAssetImage
             src={asset.src}
             alt={asset.title}
@@ -5166,11 +5217,13 @@ const DesignLightbox = ({
         )}
       </div>
 
-      <div className="safe-bottom px-4 sm:px-6 py-2.5 border-t border-white/10 bg-black/80 text-center shrink-0">
-        <p className="text-xs sm:text-sm text-white/75 max-w-2xl mx-auto text-pretty">
-          {asset.caption}
-        </p>
-      </div>
+      {asset.caption && (
+        <div className="safe-bottom px-4 sm:px-6 py-2.5 border-t border-white/10 bg-black/80 text-center shrink-0">
+          <p className="text-xs sm:text-sm text-white/75 max-w-2xl mx-auto text-pretty">
+            {asset.caption}
+          </p>
+        </div>
+      )}
     </div>
   );
 };
@@ -7035,36 +7088,8 @@ const DesignVideoCard = React.memo(({ video, indexLabel, compact = false, onPlay
     });
   };
 
-  const CardTag = safeYoutubeUrl ? 'a' : 'article';
-  const linkAttrs = safeYoutubeUrl
-    ? {
-        href: safeYoutubeUrl,
-        target: '_blank',
-        rel: 'noopener noreferrer',
-        onClick: trackVideoPlay,
-      }
-    : {
-        role: 'button',
-        tabIndex: 0,
-        onClick: () => {
-          trackVideoPlay();
-          if (onPlay) onPlay();
-        },
-        onKeyDown: (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            trackVideoPlay();
-            if (onPlay) onPlay();
-          }
-        },
-      };
-
   return (
-    <CardTag
-      {...linkAttrs}
-      aria-label={`Watch ${video.title} on YouTube`}
-      className="perf-card group relative rounded-[24px] bg-[#161924] border border-[#FAF8F5]/[0.09] hover:border-[#FF7A45]/50 overflow-hidden flex flex-col justify-between transition-[transform,border-color] duration-200 lg:hover:-translate-y-1 cursor-pointer no-underline text-inherit focus:outline-none focus:ring-2 focus:ring-[#FFD147]"
-    >
+    <article className="perf-card stretched-card stretched-card-dark group relative rounded-[24px] bg-[#161924] border border-[#FAF8F5]/[0.09] lg:hover:border-[#FF7A45]/50 overflow-hidden flex flex-col justify-between transition-[transform,border-color] duration-200 lg:hover:-translate-y-1 cursor-pointer">
       <div
         className={`${
           compact ? '' : 'design-shine-surface'
@@ -7079,7 +7104,7 @@ const DesignVideoCard = React.memo(({ video, indexLabel, compact = false, onPlay
             loading="lazy"
             decoding="async"
             onError={() => setThumbIdx((prev) => prev + 1)}
-            className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+            className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:group-hover:scale-105"
           />
         ) : (
           <div
@@ -7100,7 +7125,7 @@ const DesignVideoCard = React.memo(({ video, indexLabel, compact = false, onPlay
         />
 
         {/* Top Badges */}
-        <div className="absolute top-3.5 left-3.5 flex flex-wrap items-center gap-1.5">
+        <div className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 flex flex-wrap items-center gap-1.5">
           {indexLabel && (
             <span
               className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
@@ -7117,16 +7142,16 @@ const DesignVideoCard = React.memo(({ video, indexLabel, compact = false, onPlay
         </div>
 
         {/* Center Play Trigger */}
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <span
-            className="w-14 h-14 rounded-full flex items-center justify-center text-[#08080A] shadow-[0_12px_32px_rgba(0,0,0,0.6)] transition-transform duration-300 group-hover:scale-110"
+            className="w-14 h-14 rounded-full flex items-center justify-center text-[#08080A] shadow-[0_12px_32px_rgba(0,0,0,0.6)] transition-transform duration-300 lg:group-hover:scale-110"
             style={{ backgroundColor: video.accentSecondary || '#F4EF81' }}
           >
             <Play className="w-5 h-5 fill-current translate-x-0.5" />
           </span>
         </div>
 
-        <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2">
+        <div className="pointer-events-none absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#09090E]/85 border border-white/15 font-mono-tech text-[10px] font-semibold text-white/90">
             <span>YouTube</span>
             <ExternalLink className="w-2.5 h-2.5" />
@@ -7145,8 +7170,35 @@ const DesignVideoCard = React.memo(({ video, indexLabel, compact = false, onPlay
           <p className="font-mono-tech text-[11px] text-[#949BB2] truncate">
             {video.program || video.orgBadge} · {video.role}
           </p>
-          <h3 className="mt-1 font-syne text-lg sm:text-xl font-bold tracking-tight text-[#FAF8F5] group-hover:text-[#FFD147] transition-colors text-balance">
-            {video.title}
+          <h3 className="mt-1 font-syne text-lg sm:text-xl font-bold tracking-tight text-[#FAF8F5] lg:group-hover:text-[#FFD147] transition-colors text-balance">
+            {safeYoutubeUrl ? (
+              <a
+                href={safeYoutubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Watch ${video.title} on YouTube`}
+                onClick={(e) => {
+                  trackVideoPlay();
+                  e.currentTarget.blur();
+                }}
+                className="stretched-link inline focus:outline-none"
+              >
+                {video.title}
+              </a>
+            ) : (
+              <button
+                type="button"
+                aria-label={`Watch ${video.title}`}
+                onClick={(e) => {
+                  trackVideoPlay();
+                  e.currentTarget.blur();
+                  if (onPlay) onPlay();
+                }}
+                className="stretched-link inline text-left bg-transparent border-0 p-0 font-inherit text-inherit cursor-pointer focus:outline-none"
+              >
+                {video.title}
+              </button>
+            )}
           </h3>
           <p className="mt-2 text-xs sm:text-sm text-[#CBD0E0] leading-relaxed line-clamp-2 text-pretty">
             {video.caption}
@@ -7166,7 +7218,7 @@ const DesignVideoCard = React.memo(({ video, indexLabel, compact = false, onPlay
           </div>
         )}
       </div>
-    </CardTag>
+    </article>
   );
 });
 
@@ -9038,7 +9090,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
           } ${
             isSelected
               ? '-translate-y-2 scale-[1.04]'
-              : 'group-hover:-translate-y-1.5 group-hover:scale-[1.03]'
+              : 'lg:group-hover:-translate-y-1.5 lg:group-hover:scale-[1.03]'
           }`}
         >
           <div
@@ -9304,9 +9356,9 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
               <button
                 type="button"
                 onClick={() => onInspectAsset(bySlot.stationery.src)}
-                className="group relative block w-full max-w-[1140px] mx-auto rounded-2xl overflow-hidden border border-white/12 hover:border-white/30 bg-[#0A0C12] cursor-pointer text-left focus:outline-none transition-colors"
+                className="group relative block w-full max-w-[1140px] mx-auto rounded-2xl overflow-hidden border border-white/12 lg:hover:border-white/30 bg-[#0A0C12] cursor-pointer text-left focus:outline-none transition-colors"
               >
-                <div className="aspect-[16/9] w-full overflow-hidden">
+                <div className="relative aspect-[16/9] w-full overflow-hidden">
                   <DesignAssetImage
                     src={bySlot.stationery.src}
                     alt={bySlot.stationery.title}
@@ -9316,18 +9368,26 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
                     fit="cover"
                     bg="#E5E7EB"
                     eager
-                    className="transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]"
+                    className="transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:group-hover:scale-[1.02]"
                   />
+                  <span className="pointer-events-none absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/20 font-mono-tech text-[10px] text-white opacity-0 lg:group-hover:opacity-100 transition-opacity duration-200">
+                    <Maximize2 className="w-3 h-3" />
+                    <span>Zoom</span>
+                  </span>
+                  <div className="hidden lg:block pointer-events-none absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/90 via-black/65 to-transparent opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                    <p className="text-sm font-semibold text-white">
+                      {bySlot.stationery.title}
+                    </p>
+                    <p className="mt-0.5 text-xs text-white/75">
+                      {bySlot.stationery.caption}
+                    </p>
+                  </div>
                 </div>
-                <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/20 font-mono-tech text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                  <Maximize2 className="w-3 h-3" />
-                  <span>Zoom</span>
-                </span>
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/90 via-black/65 to-transparent opacity-90 sm:opacity-0 sm:translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
-                  <p className="text-xs sm:text-sm font-semibold text-white">
+                <div className="lg:hidden px-4 py-3 bg-[#101015] border-t border-white/[0.07]">
+                  <p className="text-xs font-semibold text-white">
                     {bySlot.stationery.title}
                   </p>
-                  <p className="mt-0.5 text-[11px] sm:text-xs text-white/75">
+                  <p className="mt-0.5 text-[11px] text-white/65 leading-relaxed">
                     {bySlot.stationery.caption}
                   </p>
                 </div>
@@ -9508,7 +9568,7 @@ const CreativeProjectModal = ({
     ro.observe(scroller);
     if (inner) ro.observe(inner);
     return () => ro.disconnect();
-  }, [project?.id, syncScrollMetrics]);
+  }, [project?.id, previewInteractive, syncScrollMetrics]);
 
   // 2. Lock background page scroll while modal is open
   useEffect(() => {
@@ -9625,7 +9685,7 @@ const CreativeProjectModal = ({
               >
                 Case {project.number}
               </span>
-              <div className="flex items-baseline gap-2.5 truncate">
+              <div className="flex items-baseline gap-2.5 min-w-0 flex-1">
                 <p className="font-syne text-sm sm:text-base font-bold text-[#FAF8F5] truncate">
                   {project.title}
                 </p>
@@ -9852,7 +9912,7 @@ const CreativeProjectModal = ({
                               key={asset.src}
                               className={`${
                                 asset.span || ''
-                              } perf-card group relative rounded-2xl overflow-hidden bg-[#060609] border border-white/10 hover:border-white/35 transition-all duration-300 flex flex-col`}
+                              } perf-card group relative rounded-2xl overflow-hidden bg-[#060609] border border-white/10 lg:hover:border-white/35 transition-all duration-300 flex flex-col`}
                             >
                               <button
                                 type="button"
@@ -9861,7 +9921,7 @@ const CreativeProjectModal = ({
                                   asset.aspect || 'aspect-[16/10]'
                                 } overflow-hidden cursor-pointer text-left focus:outline-none flex-1`}
                               >
-                                <div className="w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]">
+                                <div className="w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:group-hover:scale-[1.03]">
                                   <DesignAssetImage
                                     src={asset.src}
                                     alt={asset.title}
@@ -9898,7 +9958,7 @@ const CreativeProjectModal = ({
                                   </span>
                                 )}
 
-                                <span className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/20 font-mono-tech text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                <span className="pointer-events-none absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/20 font-mono-tech text-[10px] text-white opacity-0 lg:group-hover:opacity-100 transition-opacity duration-200">
                                   <Maximize2 className="w-3 h-3" />
                                   <span>Zoom</span>
                                 </span>
@@ -9949,31 +10009,33 @@ const CreativeProjectModal = ({
             </div>
           </div>
 
-          {/* Slim Sticky Footer Project Switcher */}
-          <div className="safe-bottom flex items-center justify-between gap-3 px-4 sm:px-6 py-2.5 border-t border-[#FAF8F5]/10 bg-[#151822] shrink-0">
-            <button
-              type="button"
-              onClick={() => onNavigateProject(-1)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/12 text-xs font-mono-tech text-white transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span>Prev project</span>
-            </button>
+          {/* Slim Sticky Footer Project Switcher (hidden when filtered to a single project) */}
+          {totalProjects > 1 && (
+            <div className="safe-bottom flex items-center justify-between gap-3 px-4 sm:px-6 py-2.5 border-t border-[#FAF8F5]/10 bg-[#151822] shrink-0">
+              <button
+                type="button"
+                onClick={() => onNavigateProject(-1)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/12 text-xs font-mono-tech text-white transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span>Prev project</span>
+              </button>
 
-            <span className="font-mono-tech text-[11px] text-white/45 hidden sm:inline">
-              {formatIndex(projectIndex)} / {formatIndex(totalProjects - 1)}
-            </span>
+              <span className="font-mono-tech text-[11px] text-white/45 hidden sm:inline">
+                {formatIndex(projectIndex)} / {formatIndex(totalProjects - 1)}
+              </span>
 
-            <button
-              type="button"
-              onClick={() => onNavigateProject(1)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-mono-tech font-bold text-[#08080A] transition-all hover:brightness-110 cursor-pointer"
-              style={{ backgroundColor: project.accentSecondary }}
-            >
-              <span>Next project</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => onNavigateProject(1)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-mono-tech font-bold text-[#08080A] transition-all hover:brightness-110 cursor-pointer"
+                style={{ backgroundColor: project.accentSecondary }}
+              >
+                <span>Next project</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -10658,27 +10720,23 @@ const CreativePortfolioView = ({
               const projectHref = `/portfolio?project=${encodeURIComponent(project.id)}`;
 
               return (
-                <a
+                <article
                   key={project.id}
-                  href={projectHref}
-                  onMouseEnter={() => scheduleProjectPreload(project)}
-                  onMouseLeave={() => {
+                  onPointerEnter={(e) => {
+                    if (e?.pointerType === 'touch') return;
+                    scheduleProjectPreload(project);
+                  }}
+                  onPointerLeave={() => {
                     if (preloadTimerRef.current) {
                       clearTimeout(preloadTimerRef.current);
                       preloadTimerRef.current = null;
                     }
                   }}
-                  onClick={(e) => {
-                    if (!shouldInterceptLinkClick(e)) return;
-                    e.preventDefault();
-                    openProjectModal(project.id);
-                  }}
-                  aria-label={`Open case study: ${project.title}`}
-                  className={`${gridSpan} perf-card group relative rounded-[26px] bg-[#161924] border border-[#FAF8F5]/[0.09] hover:border-[#FF7A45]/50 overflow-hidden flex flex-col justify-between transition-[transform,border-color] duration-200 lg:hover:-translate-y-1 cursor-pointer no-underline text-inherit focus:outline-none focus:ring-2 focus:ring-[#FFD147]`}
+                  className={`${gridSpan} perf-card stretched-card stretched-card-dark group relative rounded-[26px] bg-[#161924] border border-[#FAF8F5]/[0.09] lg:hover:border-[#FF7A45]/50 overflow-hidden flex flex-col justify-between transition-[transform,border-color] duration-200 lg:hover:-translate-y-1 cursor-pointer`}
                 >
                   {/* Uniform 16:9 Full-Bleed Cover Pedestal */}
                   <div className="design-shine-surface relative aspect-[16/9] w-full overflow-hidden bg-[#10131C]">
-                    <div className="w-full h-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]">
+                    <div className="w-full h-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover:scale-[1.03]">
                       <DesignAssetImage
                         src={project.coverSrc}
                         alt={project.coverLabel}
@@ -10693,41 +10751,56 @@ const CreativePortfolioView = ({
                       />
                     </div>
 
-                    <div className="absolute top-3.5 left-3.5 flex flex-wrap items-center gap-1.5">
-                      <span
-                        className="px-2.5 py-1 rounded-full font-mono-tech text-[11px] font-bold text-[#11131C]"
-                        style={{ backgroundColor: project.accentSecondary }}
-                      >
-                        {formatIndex(idx)}
-                      </span>
-                      {project.orgBadge && (
-                        <span className="px-2.5 py-1 rounded-full bg-[#11131C]/86 border border-white/15 font-mono-tech text-[10px] font-semibold text-[#FAF8F5]">
-                          {project.orgBadge}
+                    {/* Non-overlapping top badge row (safe on narrow 360px-390px screens) */}
+                    <div className="pointer-events-none absolute top-3 left-3 right-3 sm:top-3.5 sm:left-3.5 sm:right-3.5 flex items-start justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                        <span
+                          className="px-2.5 py-1 rounded-full font-mono-tech text-[10.5px] sm:text-[11px] font-bold text-[#11131C]"
+                          style={{ backgroundColor: project.accentSecondary }}
+                        >
+                          {formatIndex(idx)}
                         </span>
-                      )}
-                      <span className="px-2.5 py-1 rounded-full bg-[#11131C]/86 border border-white/15 font-mono-tech text-[10px] text-[#E2E6F3]">
-                        {assetBadgeText}
-                      </span>
-                    </div>
+                        {project.orgBadge && (
+                          <span className="px-2.5 py-1 rounded-full bg-[#11131C]/86 border border-white/15 font-mono-tech text-[10px] font-semibold text-[#FAF8F5]">
+                            {project.orgBadge}
+                          </span>
+                        )}
+                        <span className="hidden sm:inline-block px-2.5 py-1 rounded-full bg-[#11131C]/86 border border-white/15 font-mono-tech text-[10px] text-[#E2E6F3]">
+                          {assetBadgeText}
+                        </span>
+                      </div>
 
-                    <div className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#11131C]/86 border border-white/20 font-mono-tech text-[11px] font-semibold text-[#FAF8F5] transition-colors duration-200 group-hover:bg-[#FFD147] group-hover:text-[#11131C] group-hover:border-[#FFD147]">
-                      <span>Details</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
+                      <div className="shrink-0 inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-[#11131C]/86 border border-white/20 font-mono-tech text-[10.5px] sm:text-[11px] font-semibold text-[#FAF8F5] transition-colors duration-200 lg:group-hover:bg-[#FFD147] lg:group-hover:text-[#11131C] lg:group-hover:border-[#FFD147]">
+                        <span>Details</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </div>
                     </div>
                   </div>
 
                   {/* Card Details (High-Contrast Readable Hierarchy) */}
-                  <div className="p-6 flex flex-col justify-between gap-4 flex-1">
+                  <div className="p-5 sm:p-6 flex flex-col justify-between gap-4 flex-1">
                     <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] text-[#949BB2] mb-2">
-                        <span className="truncate">{project.role}</span>
+                      <div className="flex items-center justify-between gap-2 font-mono-tech text-[11px] text-[#949BB2] mb-2">
+                        <span className="truncate min-w-0">{project.role}</span>
                         <span className="shrink-0 text-[#FFD147]/90 font-semibold">
                           {project.year}
                         </span>
                       </div>
 
-                      <h3 className="font-syne text-xl sm:text-2xl font-extrabold tracking-tight text-[#FAF8F5] group-hover:text-[#FFD147] transition-colors text-balance">
-                        {project.title}
+                      <h3 className="font-syne text-xl sm:text-2xl font-extrabold tracking-tight text-[#FAF8F5] lg:group-hover:text-[#FFD147] transition-colors text-balance">
+                        <a
+                          href={projectHref}
+                          aria-label={`Open case study: ${project.title}`}
+                          onClick={(e) => {
+                            if (!shouldInterceptLinkClick(e)) return;
+                            e.preventDefault();
+                            e.currentTarget.blur();
+                            openProjectModal(project.id);
+                          }}
+                          className="stretched-link inline focus:outline-none"
+                        >
+                          {project.title}
+                        </a>
                       </h3>
 
                       <p className="text-xs font-medium text-[#A9B0C6] mt-0.5 text-balance">
@@ -10763,7 +10836,7 @@ const CreativePortfolioView = ({
                       </div>
                     </div>
                   </div>
-                </a>
+                </article>
               );
             })}
           </div>
@@ -10887,20 +10960,13 @@ const CreativePortfolioView = ({
               };
 
               return (
-                <a
+                <article
                   key={item.id}
-                  href={otherHref}
-                  onClick={(e) => {
-                    if (!shouldInterceptLinkClick(e)) return;
-                    e.preventDefault();
-                    handleOpenOther();
-                  }}
-                  aria-label={`View ${item.title}`}
-                  className="perf-card group relative block rounded-[24px] bg-[#161924] border border-[#FAF8F5]/[0.09] hover:border-[#34D399]/45 overflow-hidden transition-[transform,border-color] duration-200 lg:hover:-translate-y-1 cursor-pointer no-underline text-inherit focus:outline-none focus:ring-2 focus:ring-[#FFD147]"
+                  className="perf-card stretched-card stretched-card-dark group relative block rounded-[24px] bg-[#161924] border border-[#FAF8F5]/[0.09] lg:hover:border-[#34D399]/45 overflow-hidden transition-[transform,border-color] duration-200 lg:hover:-translate-y-1 cursor-pointer"
                 >
                   {/* Full Uncropped Natural Aspect Image */}
                   <div className="design-shine-surface relative w-full overflow-hidden bg-[#10131C]">
-                    <div className="w-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]">
+                    <div className="w-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover:scale-[1.02]">
                       <DesignAssetImage
                         src={item.src}
                         alt={item.title}
@@ -10912,20 +10978,32 @@ const CreativePortfolioView = ({
                       />
                     </div>
 
-                    <span className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#11131C]/86 border border-white/20 font-mono-tech text-[10px] font-semibold text-[#FAF8F5] opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                    <span className="pointer-events-none absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#11131C]/86 border border-white/20 font-mono-tech text-[10px] font-semibold text-[#FAF8F5] opacity-0 lg:group-hover:opacity-100 transition-opacity duration-200">
                       <Maximize2 className="w-3 h-3" />
                       <span>{item.type === 'pdf' ? 'Open PDF' : 'View'}</span>
                     </span>
                   </div>
 
-                  {/* Single Clean Line Caption */}
+                  {/* Single Clean Line Caption with Stretched Link */}
                   <div className="px-5 py-3.5 border-t border-[#FAF8F5]/[0.08] bg-[#161924] flex items-center justify-between gap-4">
-                    <p className="text-xs sm:text-sm text-[#E2E6F3] truncate">
-                      {item.oneLiner || item.title}
-                    </p>
-                    <ArrowUpRight className="w-4 h-4 text-[#949BB2] group-hover:text-[#FFD147] shrink-0 transition-colors" />
+                    <a
+                      href={otherHref}
+                      aria-label={`View ${item.title}`}
+                      onClick={(e) => {
+                        if (!shouldInterceptLinkClick(e)) return;
+                        e.preventDefault();
+                        e.currentTarget.blur();
+                        handleOpenOther();
+                      }}
+                      className="stretched-link min-w-0 flex-1 text-xs sm:text-sm text-[#E2E6F3] lg:group-hover:text-[#FFD147] transition-colors focus:outline-none"
+                    >
+                      <span className="block truncate">
+                        {item.oneLiner || item.title}
+                      </span>
+                    </a>
+                    <ArrowUpRight className="w-4 h-4 text-[#949BB2] lg:group-hover:text-[#FFD147] shrink-0 transition-colors" />
                   </div>
-                </a>
+                </article>
               );
             })}
           </div>
@@ -11594,12 +11672,12 @@ export default function App() {
           {/* ====================================================================
               1. FLOATING LIQUID GLASS NAVBAR
           ==================================================================== */}
-          <header className="sticky top-4 z-40 px-4 flex justify-center pointer-events-none">
-            <div className="pointer-events-auto inline-flex items-center justify-between gap-2.5 sm:gap-6 px-3 sm:px-4 py-2 rounded-full apple-glass max-w-full">
+          <header className="sticky top-4 z-40 px-3 sm:px-4 flex justify-center pointer-events-none">
+            <div className="pointer-events-auto inline-flex items-center justify-between gap-2 sm:gap-6 px-2.5 sm:px-4 py-2 rounded-full apple-glass max-w-full">
               <button
                 type="button"
                 onClick={() => scrollToSection('top')}
-                className="flex items-center gap-2.5 pl-1 shrink-0 cursor-pointer"
+                className="flex items-center gap-2.5 pl-0.5 sm:pl-1 shrink-0 cursor-pointer"
               >
                 <BrandLogo mode="business" />
                 <span className="text-xs sm:text-[13px] font-semibold tracking-tight text-[#1D1D1F] hidden sm:inline">
@@ -11607,7 +11685,7 @@ export default function App() {
                 </span>
               </button>
 
-              <nav className="flex items-center gap-3 sm:gap-5 text-[11px] sm:text-[13px] font-medium text-[#6E6E73]">
+              <nav className="flex items-center gap-2.5 sm:gap-5 text-[11px] sm:text-[13px] font-medium text-[#6E6E73]">
                 <button
                   type="button"
                   onClick={() => scrollToSection('work')}
@@ -11641,7 +11719,7 @@ export default function App() {
                       if (!switchTransition) handleSwitchMode(e);
                     }}
                     title="Switch to Design Portfolio (/portfolio)"
-                    className={`switch-sheen group relative overflow-hidden inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#4F46E5] via-[#6366F1] to-[#0EA5E9] hover:brightness-110 active:scale-[0.96] text-white text-[11px] sm:text-xs font-semibold tracking-wide shadow-[0_6px_18px_rgba(79,70,229,0.32)] transition-all cursor-pointer ${
+                    className={`switch-sheen group relative overflow-hidden inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#4F46E5] via-[#6366F1] to-[#0EA5E9] hover:brightness-110 active:scale-[0.96] text-white text-[11px] sm:text-xs font-semibold tracking-wide shadow-[0_6px_18px_rgba(79,70,229,0.32)] transition-all cursor-pointer ${
                       switchTransition ? 'pointer-events-none opacity-75' : ''
                     }`}
                   >
@@ -11664,7 +11742,7 @@ export default function App() {
                     openResumeModal();
                   }}
                   aria-label="Preview and Download PDF Resume"
-                  className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#1D1D1F] hover:bg-[#333336] active:scale-[0.97] text-white text-xs font-medium shadow-[0_4px_12px_rgba(0,0,0,0.12)] transition-all duration-150 cursor-pointer no-underline shrink-0"
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#1D1D1F] hover:bg-[#333336] active:scale-[0.97] text-white text-xs font-medium shadow-[0_4px_12px_rgba(0,0,0,0.12)] transition-all duration-150 cursor-pointer no-underline shrink-0"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Resume</span>
@@ -11814,7 +11892,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setSelectedTagIds([])}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-[#6E6E73] hover:text-[#1D1D1F] transition-colors cursor-pointer"
+                      className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-[#6E6E73] hover:text-[#1D1D1F] transition-colors cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                       <span>Clear</span>
@@ -11890,7 +11968,7 @@ export default function App() {
                 {PROFILE.education.map((edu) => (
                   <div
                     key={edu.school}
-                    className="md:col-span-5 rounded-[26px] apple-glass-card p-6 flex flex-col justify-between gap-4"
+                    className="md:col-span-6 lg:col-span-5 rounded-[26px] apple-glass-card p-6 flex flex-col justify-between gap-4"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-[#4F46E5] flex items-center justify-center shrink-0">
@@ -11922,15 +12000,15 @@ export default function App() {
                   </div>
                 ))}
 
-                <div className="md:col-span-2 rounded-[26px] bg-[#161619] text-white p-6 flex flex-col justify-between gap-4 shadow-[0_14px_34px_rgba(15,23,42,0.16)]">
-                  <div className="w-10 h-10 rounded-2xl bg-white/10 text-indigo-300 flex items-center justify-center">
+                <div className="md:col-span-12 lg:col-span-2 rounded-[26px] bg-[#161619] text-white p-6 flex flex-row lg:flex-col items-center lg:items-start justify-between gap-4 shadow-[0_14px_34px_rgba(15,23,42,0.16)]">
+                  <div className="w-10 h-10 rounded-2xl bg-white/10 text-indigo-300 flex items-center justify-center shrink-0">
                     <Award className="w-5 h-5" />
                   </div>
-                  <div>
+                  <div className="text-right lg:text-left">
                     <p className="text-[11px] uppercase tracking-wider text-white/60">
                       Language
                     </p>
-                    <p className="font-mono-tech text-2xl font-bold mt-1">
+                    <p className="font-mono-tech text-xl xl:text-2xl font-bold mt-1 whitespace-nowrap">
                       IELTS 8.0
                     </p>
                   </div>
@@ -12059,9 +12137,9 @@ export default function App() {
 
       {/* Copy Toast Feedback (Shared across both modes) */}
       {toast && (
-        <div className="fixed bottom-6 left-1/2 z-[60] px-4 py-2.5 rounded-full bg-[#1D1D1F] border border-white/15 text-white text-xs font-medium shadow-lg flex items-center gap-2 animate-toast">
-          <Check className="w-3.5 h-3.5 text-emerald-400" />
-          <span>{toast}</span>
+        <div className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[96] max-w-[calc(100vw-2rem)] px-4 py-2.5 rounded-full bg-[#1D1D1F] border border-white/15 text-white text-xs font-medium shadow-lg flex items-center gap-2 animate-toast">
+          <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+          <span className="truncate">{toast}</span>
         </div>
       )}
 
