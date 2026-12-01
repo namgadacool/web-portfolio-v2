@@ -2302,13 +2302,28 @@ const AppleStyleSystem = () => (
         transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
       }
       36% {
-        transform: translate3d(-7px, 5px, 0) scale(1.036) rotate(-1.3deg);
+        transform: translate3d(-6px, 5px, 0) scale(1.035) rotate(-1.2deg);
       }
       43% {
-        transform: translate3d(3px, -2px, 0) scale(0.992) rotate(0.45deg);
+        transform: translate3d(-1px, 1px, 0) scale(1.006) rotate(-0.25deg);
       }
       52%, 100% {
         transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+      }
+    }
+
+    @keyframes impactShockRing {
+      0%, 32% {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(-4deg) scaleX(0.22) scaleY(0.11);
+      }
+      36% {
+        opacity: 0.92;
+        transform: translate(-50%, -50%) rotate(-4deg) scaleX(0.78) scaleY(0.4);
+      }
+      58%, 100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(-4deg) scaleX(2.2) scaleY(1.1);
       }
     }
 
@@ -5567,206 +5582,36 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
             className="anim-steel-gleam pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/12 to-transparent"
           />
 
-          {/* Bottom-Left Shattered Dartboard (Height-Locked Inside 16:9 Canvas) */}
+          {/* Bottom-Left Shattered Dartboard (Trimmed & Anchored Past Corner to Hide Crop Edge) */}
           {bySlot.dartboard && (
             <button
               type="button"
               {...getLayerProps('dartboard')}
               aria-label={bySlot.dartboard.title}
-              className={`absolute left-[3%] bottom-[-6%] h-[50%] z-10 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+              className={`absolute left-[-3.5%] bottom-[-5%] h-[54%] z-10 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
                 'dartboard'
               )}`}
             >
-              <div className="anim-board-recoil relative h-full">
+              <div className="anim-board-recoil origin-bottom-left relative h-full">
                 {hoveredSlot === 'dartboard' && (
                   <SelectedBeacon
                     color={accentSecondary}
                     className="top-[24%] left-[48%]"
                   />
                 )}
-                <SmartLayerImg
+                <TrimmedLayerImg
                   src={bySlot.dartboard.src}
                   alt={bySlot.dartboard.title}
-                  priority
                   className="h-full w-auto block object-contain"
                 />
-              </div>
-            </button>
-          )}
-
-          {/* Bullseye Impact Shockwave Ring & Smoke Puff Centered on Dartboard Hit */}
-          <span
-            aria-hidden="true"
-            className="anim-impact-ring pointer-events-none absolute left-[21%] bottom-[16%] z-[15] w-20 h-20 rounded-full border-2 border-[#F4EF81]"
-          />
-          <span
-            aria-hidden="true"
-            className="anim-impact-smoke pointer-events-none absolute left-[21%] bottom-[16%] z-[15] w-28 h-28 rounded-full"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(255,255,255,0.45) 0%, rgba(231,16,36,0.22) 45%, transparent 72%)',
-            }}
-          />
-
-          {/* Upper-Left Event Wordmark (Height-Locked Clean Proportion) */}
-          {bySlot.title && (
-            <button
-              type="button"
-              {...getLayerProps('title')}
-              aria-label={bySlot.title.title}
-              className={`absolute left-[8%] top-[7%] h-[33%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
-                'title'
-              )}`}
-            >
-              <div className="animate-typo-float relative h-full">
-                {hoveredSlot === 'title' && (
-                  <SelectedBeacon
-                    color={accentSecondary}
-                    className="top-1 right-2"
-                  />
-                )}
-                <SmartLayerImg
-                  src={bySlot.title.src}
-                  alt={bySlot.title.title}
-                  priority
-                  className="h-full w-auto block object-contain"
-                />
-              </div>
-            </button>
-          )}
-
-          {/* Right Mecha Mascot Character (Height-Locked h-[86%] so Head Never Clips) */}
-          {bySlot.mecha && (
-            <button
-              type="button"
-              {...getLayerProps('mecha')}
-              aria-label={bySlot.mecha.title}
-              className={`absolute right-[6%] bottom-[3%] h-[86%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
-                'mecha'
-              )}`}
-            >
-              <div className="anim-mecha-throw relative h-full">
-                {hoveredSlot === 'mecha' && (
-                  <SelectedBeacon
-                    color={accentSecondary}
-                    className="top-[14%] left-[22%]"
-                  />
-                )}
-                <SmartLayerImg
-                  src={bySlot.mecha.src}
-                  alt={bySlot.mecha.title}
-                  priority
-                  className="h-full w-auto block object-contain"
-                />
-              </div>
-            </button>
-          )}
-
-          {/* Foreground Missile Dart Launching Directly Into Center Bullseye */}
-          {bySlot.dart && (
-            <button
-              type="button"
-              {...getLayerProps('dart')}
-              aria-label={bySlot.dart.title}
-              className={`absolute left-[18%] bottom-[13%] h-[35%] z-[25] bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
-                'dart'
-              )}`}
-            >
-              <div className="anim-dart-launch relative h-full">
-                {hoveredSlot === 'dart' && (
-                  <SelectedBeacon
-                    color={accentSecondary}
-                    className="top-[32%] left-[44%]"
-                  />
-                )}
-                <SmartLayerImg
-                  src={bySlot.dart.src}
-                  alt={bySlot.dart.title}
-                  priority
-                  className="h-full w-auto block object-contain"
-                />
-              </div>
-            </button>
-          )}
-
-          {/* Inline Adjacent Hover Tooltip */}
-          {hoveredSlot && bySlot[hoveredSlot] && (
-            <AdjacentLayerTooltip
-              asset={bySlot[hoveredSlot]}
-              accentSecondary={accentSecondary}
-              positionClass={tooltipPositions[hoveredSlot] || 'top-4 left-4'}
-            />
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  // --------------------------------------------------------------------------
-  // SCENE 2: FTU OPEN DAY 2025 — MAJESTIC VOYAGE TO THE OPEN SEA
-  // --------------------------------------------------------------------------
-  if (chapter.sceneType === 'nhts-voyage') {
-    const tooltipPositions = {
-      ship: 'top-[14%] left-[46%]',
-      title: 'bottom-[14%] right-[8%]',
-    };
-
-    return (
-      <div
-        ref={stageRef}
-        style={locked16x9Style}
-        className={`relative mx-auto aspect-[16/9] rounded-[24px] overflow-hidden border border-white/15 bg-[#9AD7FF] shadow-[0_24px_64px_rgba(0,0,0,0.65)] select-none ${
-          isInView ? '' : 'stage-paused'
-        }`}
-      >
-        <div className="relative w-full h-full">
-          {/* Authentic Brushed-Steel KV Backdrop */}
-          {chapter.bgSrc && (
-            <SmartLayerImg
-              src={chapter.bgSrc}
-              alt="Bullseye brushed-steel backdrop"
-              priority
-              className="pointer-events-none absolute inset-0 w-full h-full object-cover"
-            />
-          )}
-
-          {/* Subtle Metallic Gleam Sweep */}
-          <div
-            aria-hidden="true"
-            className="anim-steel-gleam pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/12 to-transparent"
-          />
-
-          {/* Bottom-Left Shattered Dartboard (Flush Past Left & Bottom Edges to Hide Cut Border) */}
-          {bySlot.dartboard && (
-            <button
-              type="button"
-              {...getLayerProps('dartboard')}
-              aria-label={bySlot.dartboard.title}
-              className={`absolute left-[-2%] bottom-[-6%] h-[52%] z-10 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
-                'dartboard'
-              )}`}
-            >
-              <div className="anim-board-recoil relative h-full">
-                {hoveredSlot === 'dartboard' && (
-                  <SelectedBeacon
-                    color={accentSecondary}
-                    className="top-[24%] left-[48%]"
-                  />
-                )}
-                <SmartLayerImg
-                  src={bySlot.dartboard.src}
-                  alt={bySlot.dartboard.title}
-                  priority
-                  className="h-full w-auto block object-contain"
-                />
-                {/* Perspective Shockwave Ring & Smoke Locked Dead-Center on the Bullseye */}
+                {/* Perspective Shockwave Ring & Smoke Locked Directly on Red Bullseye */}
                 <span
                   aria-hidden="true"
-                  className="anim-impact-ring pointer-events-none absolute left-[43%] top-[73%] z-20 w-24 h-24 rounded-full border-2 border-[#F4EF81]"
+                  className="anim-impact-ring pointer-events-none absolute left-[41.5%] top-[64%] z-20 w-24 h-24 rounded-full border-2 border-[#F4EF81]"
                 />
                 <span
                   aria-hidden="true"
-                  className="anim-impact-smoke pointer-events-none absolute left-[43%] top-[73%] z-20 w-28 h-28 rounded-full"
+                  className="anim-impact-smoke pointer-events-none absolute left-[41.5%] top-[64%] z-20 w-28 h-28 rounded-full"
                   style={{
                     background:
                       'radial-gradient(circle, rgba(255,255,255,0.48) 0%, rgba(231,16,36,0.24) 45%, transparent 72%)',
@@ -5836,7 +5681,7 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
               type="button"
               {...getLayerProps('dart')}
               aria-label={bySlot.dart.title}
-              className={`absolute left-[14.5%] bottom-[4.5%] h-[34%] z-[25] bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+              className={`absolute left-[12.5%] bottom-[9.5%] h-[36%] z-[25] bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
                 'dart'
               )}`}
             >
