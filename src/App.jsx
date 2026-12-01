@@ -5,8 +5,14 @@ import React, {
   useRef,
   useMemo,
   useCallback,
+  Suspense,
+  lazy,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { portfolioTracker } from './lib/analytics';
+
+// Code-split admin console so public visitors never download admin UI code
+const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
 
 // ============================================================================
 // 0. SELF-CONTAINED LUCIDE-STYLE SVG ICONS (IMMUNE TO REACT 18/19 MISMATCHES)
@@ -1957,6 +1963,18 @@ const extractYouTubeId = (urlOrId) => {
     /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{11})/
   );
   return match ? match[1] : '';
+};
+
+// Detects hidden direct-link /admin route (zero links from public pages)
+const isAdminPath = (pathname = '', hash = '') => {
+  const cleanPath = String(pathname || '').toLowerCase().replace(/\/+$/, '');
+  const cleanHash = String(hash || '').toLowerCase().replace(/\/+$/, '');
+  return (
+    cleanPath === '/admin' ||
+    cleanPath.startsWith('/admin/') ||
+    cleanHash === '#/admin' ||
+    cleanHash === '#admin'
+  );
 };
 
 // Maps URL paths (/business vs /portfolio) to active portfolio mode
@@ -4309,6 +4327,10 @@ const ResumePreviewModal = ({ isOpen, onClose, tags, onNotify }) => {
       }
 
       setDownloadState('done');
+      portfolioTracker.trackEvent('resume_download', {
+        targetId: 'resume-pdf',
+        targetLabel: fileName,
+      });
       if (onNotify) onNotify(`Downloaded ${fileName}`);
       setTimeout(() => setDownloadState('idle'), 2000);
     } catch {
@@ -4360,7 +4382,13 @@ const ResumePreviewModal = ({ isOpen, onClose, tags, onNotify }) => {
 
             <button
               type="button"
-              onClick={() => printCleanResumeDocument(tags)}
+              onClick={() => {
+                portfolioTracker.trackEvent('resume_print', {
+                  targetId: 'resume-print',
+                  targetLabel: 'Resume Print',
+                });
+                printCleanResumeDocument(tags);
+              }}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-black/[0.04] active:scale-[0.97] border border-black/[0.1] text-[#1D1D1F] text-xs font-medium transition-all duration-150 cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
@@ -8952,6 +8980,7 @@ const CreativePortfolioView = ({
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [activeProjectId, setActiveProjectId] = useState(null);
   const [activeVideoIndex, setActiveVideoIndex] = useState(null);
+  const projectOpenAtRef = useRef(null);
   const [otherLightboxIndex, setOtherLightboxIndex] = useState(null);
   const [otherPdfState, setOtherPdfState] = useState(null);
   const [marqueeInView, setMarqueeInView] = useState(true);
@@ -9058,9 +9087,36 @@ const CreativePortfolioView = ({
     [otherImageAssets.length]
   );
 
+  useEffect(() => {
+    if (!activeProject) return;
+    projectOpenAtRef.current = Date.now();
+    portfolioTracker.trackEvent('project_open', {
+      targetId: activeProject.id,
+      targetLabel: activeProject.title,
+    });
+    return () => {
+      const openedAt = projectOpenAtRef.current;
+      projectOpenAtRef.current = null;
+      if (openedAt) {
+        portfolioTracker.trackEvent('project_close', {
+          targetId: activeProject.id,
+          targetLabel: activeProject.title,
+          durationMs: Date.now() - openedAt,
+        });
+      }
+    };
+  }, [activeProject?.id]);
+
   const openVideoById = useCallback((id) => {
     const idx = CREATIVE_VIDEOS.findIndex((v) => v.id === id);
-    if (idx >= 0) setActiveVideoIndex(idx);
+    if (idx >= 0) {
+      const vid = CREATIVE_VIDEOS[idx];
+      portfolioTracker.trackEvent('video_play', {
+        targetId: vid.id,
+        targetLabel: vid.title,
+      });
+      setActiveVideoIndex(idx);
+    }
   }, []);
 
   const navigateCreativeVideo = useCallback((delta) => {
@@ -9231,7 +9287,7 @@ const CreativePortfolioView = ({
         {/* ====================================================================
             1. EDITORIAL CREATIVE HERO (ENERGETIC, FUN, HIGH-CONTRAST)
         ==================================================================== */}
-        <section className="pt-14 sm:pt-20 pb-12 sm:pb-16">
+        <section id="creative-hero" className="pt-14 sm:pt-20 pb-12 sm:pb-16">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#161924] border border-[#FF5E3A]/35 font-mono-tech text-[11px] tracking-wide text-[#FAF8F5]">
               <span className="w-2 h-2 rounded-full bg-[#FF5E3A]" />
@@ -9379,7 +9435,15 @@ const CreativePortfolioView = ({
                   <button
                     key={cat.id}
                     type="button"
-                    onClick={() => setSelectedCategory(cat.id)}
+                    onClick={() => {
+                      setSelectedCategory(cat.id);
+                      if (cat.id !== 'all') {
+                        portfolioTracker.trackEvent('category_filter', {
+                          targetId: cat.id,
+                          targetLabel: cat.label,
+                        });
+                      }
+                    }}
                     className={`px-3.5 py-2 rounded-full font-mono-tech text-[11px] font-semibold tracking-wide transition-colors active:scale-[0.97] cursor-pointer ${
                       isActive
                         ? 'bg-[#FFD147] text-[#11131C] shadow-[0_6px_18px_rgba(255,209,71,0.28)]'
@@ -9646,6 +9710,10 @@ const CreativePortfolioView = ({
           >
             {OTHER_CREATIVE_PROJECTS.map((item) => {
               const handleOpenOther = () => {
+                portfolioTracker.trackEvent('other_project_open', {
+                  targetId: item.id,
+                  targetLabel: item.title,
+                });
                 if (item.type === 'pdf') {
                   setOtherPdfState({ asset: item, initialPage: 1 });
                 } else {
@@ -9911,6 +9979,11 @@ const CreativePortfolioView = ({
 // ============================================================================
 
 export default function App() {
+  const [isAdminRoute, setIsAdminRoute] = useState(() =>
+    typeof window !== 'undefined'
+      ? isAdminPath(window.location.pathname, window.location.hash)
+      : false
+  );
   const [portfolioMode, setPortfolioMode] = useState(() =>
     typeof window !== 'undefined'
       ? getModeFromPath(
@@ -9925,6 +9998,7 @@ export default function App() {
 
   const [hoveredIndex, setHoveredIndex] = useState(null);
   const [modalExpId, setModalExpId] = useState(null);
+  const expOpenAtRef = useRef(null);
   const [cvOpen, setCvOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState('');
   const [toast, setToast] = useState('');
@@ -9940,20 +10014,23 @@ export default function App() {
 
   // Keep <html> and <body> background matched to active mode to eliminate bottom white strip
   useEffect(() => {
+    if (isAdminRoute) return;
     const bg = portfolioMode === 'creative' ? '#0E1017' : '#F5F5F7';
     document.documentElement.style.backgroundColor = bg;
     document.body.style.backgroundColor = bg;
-  }, [portfolioMode]);
+  }, [portfolioMode, isAdminRoute]);
 
   // Preload workplace photos on initial mount for instant Business Minimal cards
   useEffect(() => {
+    if (isAdminRoute) return;
     EXPERIENCES.forEach((exp) => {
       if (exp.workplaceImage) preloadImageUrl(exp.workplaceImage);
     });
-  }, []);
+  }, [isAdminRoute]);
 
   // Sync browser tab title & favicon (/public/logo.svg) with active mode
   useEffect(() => {
+    if (isAdminRoute) return;
     document.title =
       portfolioMode === 'creative'
         ? 'Nam Hoang - Design Portfolio'
@@ -9969,19 +10046,47 @@ export default function App() {
       link.type = 'image/svg+xml';
       link.href = PROFILE.logoUrl;
     }
-  }, [portfolioMode]);
+  }, [portfolioMode, isAdminRoute]);
 
-  // Normalize root URL (/) to /business and handle browser Back/Forward & hash navigation
+  // Start privacy-friendly visitor analytics on public routes (never tracks /admin)
+  useEffect(() => {
+    if (isAdminRoute) {
+      portfolioTracker.stop();
+      return;
+    }
+    const pageName = portfolioMode === 'creative' ? 'portfolio' : 'business';
+    portfolioTracker.setPage(pageName);
+  }, [portfolioMode, isAdminRoute]);
+
+  useEffect(() => {
+    return () => {
+      portfolioTracker.stop();
+    };
+  }, []);
+
+  // Normalize root URL (/) to /business (preserving /admin untouched) & handle Back/Forward
   useEffect(() => {
     const cleanPath = window.location.pathname.replace(/\/+$/, '');
     if (
-      cleanPath === '' ||
-      (cleanPath !== '/business' && cleanPath !== '/portfolio')
+      !isAdminPath(window.location.pathname, window.location.hash) &&
+      (cleanPath === '' ||
+        (cleanPath !== '/business' && cleanPath !== '/portfolio'))
     ) {
       syncBrowserUrl(portfolioMode, 'replace');
     }
 
     const handleRouteChange = () => {
+      const nextIsAdmin = isAdminPath(
+        window.location.pathname,
+        window.location.hash
+      );
+      setIsAdminRoute(nextIsAdmin);
+      if (nextIsAdmin) {
+        setModalExpId(null);
+        setCvOpen(false);
+        setHoveredIndex(null);
+        return;
+      }
       const nextMode = getModeFromPath(
         window.location.pathname,
         window.location.hash,
@@ -10022,6 +10127,10 @@ export default function App() {
     (value, label, key) => {
       const markCopied = () => {
         setCopiedKey(key);
+        portfolioTracker.trackEvent('contact_copy', {
+          targetId: key,
+          targetLabel: label,
+        });
         showToast(`${label} copied to clipboard`, 2200);
         if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
         copiedTimerRef.current = setTimeout(() => setCopiedKey(''), 1800);
@@ -10068,11 +10177,17 @@ export default function App() {
   }, []);
 
   const toggleSelectTag = (tagId) => {
-    setSelectedTagIds((prev) =>
-      prev.includes(tagId)
-        ? prev.filter((id) => id !== tagId)
-        : [...prev, tagId]
-    );
+    setSelectedTagIds((prev) => {
+      const isAdding = !prev.includes(tagId);
+      if (isAdding) {
+        const tag = COMPETENCY_TAGS.find((t) => t.id === tagId);
+        portfolioTracker.trackEvent('keyword_filter', {
+          targetId: tagId,
+          targetLabel: tag?.label || tagId,
+        });
+      }
+      return isAdding ? [...prev, tagId] : prev.filter((id) => id !== tagId);
+    });
   };
 
   // Filter experiences by selected highlighted competency keywords
@@ -10095,6 +10210,35 @@ export default function App() {
 
   const modalIndex = activeModalList.findIndex((e) => e.id === modalExpId);
   const modalExperience = modalIndex >= 0 ? activeModalList[modalIndex] : null;
+
+  useEffect(() => {
+    if (!modalExperience) return;
+    expOpenAtRef.current = Date.now();
+    portfolioTracker.trackEvent('experience_open', {
+      targetId: modalExperience.id,
+      targetLabel: `${modalExperience.company} — ${modalExperience.role}`,
+    });
+    return () => {
+      const openedAt = expOpenAtRef.current;
+      expOpenAtRef.current = null;
+      if (openedAt) {
+        portfolioTracker.trackEvent('experience_close', {
+          targetId: modalExperience.id,
+          targetLabel: `${modalExperience.company} — ${modalExperience.role}`,
+          durationMs: Date.now() - openedAt,
+        });
+      }
+    };
+  }, [modalExperience?.id]);
+
+  useEffect(() => {
+    if (cvOpen) {
+      portfolioTracker.trackEvent('resume_preview', {
+        targetId: 'resume-modal',
+        targetLabel: 'Resume Preview Modal',
+      });
+    }
+  }, [cvOpen]);
 
   const handleModalNavigate = useCallback(
     (delta) => {
@@ -10124,6 +10268,16 @@ export default function App() {
       }
 
       const targetMode = portfolioMode === 'business' ? 'creative' : 'business';
+      portfolioTracker.trackEvent('mode_switch', {
+        targetId:
+          targetMode === 'creative'
+            ? 'business_to_portfolio'
+            : 'portfolio_to_business',
+        targetLabel:
+          targetMode === 'creative'
+            ? '/business → /portfolio'
+            : '/portfolio → /business',
+      });
       setModalExpId(null);
       setCvOpen(false);
       setHoveredIndex(null);
@@ -10166,6 +10320,23 @@ export default function App() {
   }, []);
 
   const hasActiveFilters = selectedTagIds.length > 0;
+
+  if (isAdminRoute) {
+    return (
+      <>
+        <AppleStyleSystem />
+        <Suspense
+          fallback={
+            <div className="min-h-screen bg-[#F5F5F7] text-[#515154] flex items-center justify-center text-xs font-medium">
+              Loading admin console...
+            </div>
+          }
+        >
+          <AdminDashboard />
+        </Suspense>
+      </>
+    );
+  }
 
   return (
     <>
@@ -10281,7 +10452,7 @@ export default function App() {
             {/* ====================================================================
                 2. MINIMAL APPLE HERO SECTION
             ==================================================================== */}
-            <section className="pt-16 sm:pt-24 pb-12 sm:pb-16">
+            <section id="biz-hero" className="pt-16 sm:pt-24 pb-12 sm:pb-16">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full apple-glass text-xs font-medium text-[#424245] mb-6">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
                 <span>{PROFILE.title}</span>
