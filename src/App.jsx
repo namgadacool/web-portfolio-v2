@@ -2315,30 +2315,30 @@ const AppleStyleSystem = () => (
     @keyframes impactShockRing {
       0%, 32% {
         opacity: 0;
-        transform: translate(-50%, -50%) scale(0.18);
+        transform: translate(-50%, -50%) rotate(-6deg) scaleX(0.2) scaleY(0.11);
       }
       36% {
-        opacity: 0.95;
-        transform: translate(-50%, -50%) scale(0.68);
+        opacity: 0.92;
+        transform: translate(-50%, -50%) rotate(-6deg) scaleX(0.75) scaleY(0.42);
       }
       58%, 100% {
         opacity: 0;
-        transform: translate(-50%, -50%) scale(2.6);
+        transform: translate(-50%, -50%) rotate(-6deg) scaleX(2.35) scaleY(1.3);
       }
     }
 
     @keyframes impactSmokePuff {
       0%, 32% {
         opacity: 0;
-        transform: translate(-50%, -50%) scale(0.45);
+        transform: translate(-50%, -50%) scale(0.4);
       }
       40% {
-        opacity: 0.72;
-        transform: translate(-52%, -58%) scale(1.25);
+        opacity: 0.68;
+        transform: translate(-50%, -56%) scale(1.15);
       }
-      72%, 100% {
+      70%, 100% {
         opacity: 0;
-        transform: translate(-58%, -84%) scale(2.1);
+        transform: translate(-50%, -74%) scale(1.9);
       }
     }
 
@@ -5736,17 +5736,17 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
             className="anim-steel-gleam pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/12 to-transparent"
           />
 
-          {/* Bottom-Left Shattered Dartboard */}
+          {/* Bottom-Left Shattered Dartboard (Flush Past Left & Bottom Edges to Hide Cut Border) */}
           {bySlot.dartboard && (
             <button
               type="button"
               {...getLayerProps('dartboard')}
               aria-label={bySlot.dartboard.title}
-              className={`absolute left-[5%] bottom-[-10%] w-[44%] z-10 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+              className={`absolute left-[-2%] bottom-[-6%] h-[52%] z-10 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
                 'dartboard'
               )}`}
             >
-              <div className="anim-board-recoil relative w-full">
+              <div className="anim-board-recoil relative h-full">
                 {hoveredSlot === 'dartboard' && (
                   <SelectedBeacon
                     color={accentSecondary}
@@ -5757,37 +5757,36 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
                   src={bySlot.dartboard.src}
                   alt={bySlot.dartboard.title}
                   priority
-                  className="w-full h-auto block object-contain"
+                  className="h-full w-auto block object-contain"
+                />
+                {/* Perspective Shockwave Ring & Smoke Locked Dead-Center on the Bullseye */}
+                <span
+                  aria-hidden="true"
+                  className="anim-impact-ring pointer-events-none absolute left-[43%] top-[73%] z-20 w-24 h-24 rounded-full border-2 border-[#F4EF81]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="anim-impact-smoke pointer-events-none absolute left-[43%] top-[73%] z-20 w-28 h-28 rounded-full"
+                  style={{
+                    background:
+                      'radial-gradient(circle, rgba(255,255,255,0.48) 0%, rgba(231,16,36,0.24) 45%, transparent 72%)',
+                  }}
                 />
               </div>
             </button>
           )}
 
-          {/* Bullseye Impact Shockwave Ring & Smoke Puff */}
-          <span
-            aria-hidden="true"
-            className="anim-impact-ring pointer-events-none absolute left-[25%] bottom-[17%] z-[15] w-20 h-20 rounded-full border-2 border-[#F4EF81]"
-          />
-          <span
-            aria-hidden="true"
-            className="anim-impact-smoke pointer-events-none absolute left-[25%] bottom-[17%] z-[15] w-28 h-28 rounded-full"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(255,255,255,0.45) 0%, rgba(231,16,36,0.22) 45%, transparent 72%)',
-            }}
-          />
-
-          {/* Centered-Left Event Wordmark (Balanced KV Proportion) */}
+          {/* Upper-Left Event Wordmark (Height-Locked Clean Proportion) */}
           {bySlot.title && (
             <button
               type="button"
               {...getLayerProps('title')}
               aria-label={bySlot.title.title}
-              className={`absolute left-[11%] top-[7%] w-[36%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+              className={`absolute left-[8%] top-[7%] h-[33%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
                 'title'
               )}`}
             >
-              <div className="animate-typo-float relative w-full">
+              <div className="animate-typo-float relative h-full">
                 {hoveredSlot === 'title' && (
                   <SelectedBeacon
                     color={accentSecondary}
@@ -5798,23 +5797,23 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
                   src={bySlot.title.src}
                   alt={bySlot.title.title}
                   priority
-                  className="w-full h-auto block object-contain"
+                  className="h-full w-auto block object-contain"
                 />
               </div>
             </button>
           )}
 
-          {/* Right Mecha Mascot Character (Balanced KV Proportion) */}
+          {/* Right Mecha Mascot Character (Height-Locked h-[86%] so Head Never Clips) */}
           {bySlot.mecha && (
             <button
               type="button"
               {...getLayerProps('mecha')}
               aria-label={bySlot.mecha.title}
-              className={`absolute right-[7%] bottom-[1%] w-[31%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+              className={`absolute right-[6%] bottom-[3%] h-[86%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
                 'mecha'
               )}`}
             >
-              <div className="anim-mecha-throw relative w-full">
+              <div className="anim-mecha-throw relative h-full">
                 {hoveredSlot === 'mecha' && (
                   <SelectedBeacon
                     color={accentSecondary}
@@ -5825,23 +5824,23 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
                   src={bySlot.mecha.src}
                   alt={bySlot.mecha.title}
                   priority
-                  className="w-full h-auto block object-contain"
+                  className="h-full w-auto block object-contain"
                 />
               </div>
             </button>
           )}
 
-          {/* Foreground Missile Dart Launching Cleanly Into Bullseye */}
+          {/* Foreground Missile Dart Launching Directly Into Center Bullseye */}
           {bySlot.dart && (
             <button
               type="button"
               {...getLayerProps('dart')}
               aria-label={bySlot.dart.title}
-              className={`absolute left-[23%] bottom-[13%] w-[27%] z-[25] bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+              className={`absolute left-[14.5%] bottom-[4.5%] h-[34%] z-[25] bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
                 'dart'
               )}`}
             >
-              <div className="anim-dart-launch relative w-full">
+              <div className="anim-dart-launch relative h-full">
                 {hoveredSlot === 'dart' && (
                   <SelectedBeacon
                     color={accentSecondary}
@@ -5852,7 +5851,7 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
                   src={bySlot.dart.src}
                   alt={bySlot.dart.title}
                   priority
-                  className="w-full h-auto block object-contain"
+                  className="h-full w-auto block object-contain"
                 />
               </div>
             </button>
@@ -5883,7 +5882,8 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
     return (
       <div
         ref={stageRef}
-        className={`relative mx-auto w-full max-w-[920px] aspect-[16/9] max-h-[56vh] rounded-[24px] overflow-hidden border border-white/15 bg-[#9AD7FF] shadow-[0_24px_64px_rgba(0,0,0,0.65)] select-none ${
+        style={locked16x9Style}
+        className={`relative mx-auto aspect-[16/9] rounded-[24px] overflow-hidden border border-white/15 bg-[#9AD7FF] shadow-[0_24px_64px_rgba(0,0,0,0.65)] select-none ${
           isInView ? '' : 'stage-paused'
         }`}
       >
