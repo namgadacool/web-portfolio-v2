@@ -1,4 +1,3 @@
-cat << 'EOF' > vercel.json
 {
   "rewrites": [
     { "source": "/((?!api/).*)", "destination": "/index.html" }
@@ -25,4 +24,3 @@ cat << 'EOF' > vercel.json
     }
   ]
 }
-EOF
