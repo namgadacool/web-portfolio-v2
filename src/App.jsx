@@ -655,82 +655,53 @@ const CREATIVE_PROJECTS = [
       },
       {
         index: '02',
-        title: 'Final Key Visuals & Social Rollout',
+        title: 'Press Conference Slide Deck (6\u00A0Slides)',
         description:
-          'Completed campaign formats and live campus rollout. Hover any frame for notes or click to inspect full-screen.',
-        layout: 'hover-bleed',
+          'Widescreen briefing deck I designed for the Viettel AI Race 2026 press launch. Preview slide\u00A01 or jump directly to any section.',
+        layout: 'single',
         assets: [
           {
-            src: '/forum/bullseye-kv-back.jpg',
-            title: 'Widescreen Recruitment Cover',
+            type: 'pdf',
+            docKind: 'Press Slide Deck',
+            pageCount: 6,
+            src: '/viettel/viettelairace2026-slides_show_hopbao.pdf',
+            title: 'Viettel AI Race 2026 - Press Conference Deck',
             caption:
-              'Collaborative campaign banner uniting my mecha mascot and dart with the shattered dartboard and recruitment timeline.',
-            creditBadge: 'Collab KV',
-            fit: 'cover',
-            bg: '#08080C',
-            span: 'sm:col-span-2 lg:col-span-8',
+              '6-slide media briefing covering eligibility, 3\u00A0AI competition tracks, event timeline, 780M\u00A0VND prize breakdown, and registration QR.',
+            span: 'sm:col-span-2',
             aspect: 'aspect-[16/9]',
-          },
-          {
-            src: '/forum/bullseye-kv-avt.jpg',
-            title: 'Square Key Visual & Event Avatar',
-            caption:
-              'Compact square lockup tailored for social announcements and event profile thumbnails.',
-            creditBadge: 'Collab KV',
-            fit: 'cover',
-            bg: '#08080C',
-            span: 'sm:col-span-2 lg:col-span-4',
-            aspect: 'aspect-square lg:aspect-auto lg:h-full',
-          },
-          {
-            src: '/forum/bullseye-socialpost.png',
-            title: 'Social Media & Campus Booth Highlights',
-            caption:
-              'Instagram feed visuals, interview schedule cards, application reminders, and live campus booth snapshots I designed solo.',
-            creditBadge: 'Solo design · Social',
-            fit: 'stage',
-            stageBg:
-              'radial-gradient(circle at 50% 20%, rgba(29,53,87,0.52) 0%, rgba(231,16,36,0.22) 55%, #08090D 100%)',
-            span: 'sm:col-span-2 lg:col-span-12',
-            aspect: 'aspect-[21/9.5]',
-          },
-        ],
-      },
-      {
-        index: '03',
-        title: 'Print POSM & Merch Loadout (Solo)',
-        description:
-          'Unified collectible showcase scaled to real-world proportions - hover any item to inspect its details, or click to zoom.',
-        layout: 'item-showcase',
-        sceneType: 'bullseye-armory',
-        assets: [
-          {
-            slot: 'flyer',
-            src: '/forum/bullseye-flyer.png',
-            title: 'Tri-Fold Recruitment Flyer',
-            scaleTag: 'A4 Tri-Fold Print',
-            caption:
-              'Folded print guide covering annual club activities, four department intros, and interview milestones.',
-            creditBadge: 'Solo design',
-          },
-          {
-            slot: 'sticker',
-            src: '/forum/bullseye-sticker.png',
-            title: 'Die-Cut Sticker Pack',
-            scaleTag: 'Zip-Lock Collectible',
-            caption:
-              'Mecha emblem and wordmark decals packaged in matte zip-lock sleeves for booth giveaways.',
-            creditBadge: 'Solo design',
-          },
-          {
-            slot: 'keychain',
-            src: '/forum/bullseye-keychain.png',
-            title: 'Acrylic Dart Keychains',
-            scaleTag: '5cm Acrylic Charm',
-            caption:
-              'Dual-colorway (orange and crimson) charms adapted directly from my missile-dart illustration.',
-            creditBadge: 'Solo design',
-            creditHighlight: true,
+            bookmarks: [
+              {
+                page: 1,
+                label: 'Cover',
+                note: 'Opening Viettel AI Race 2026 title slide ("Together\u00A0we\u00A0can\u00A0change").',
+              },
+              {
+                page: 2,
+                label: 'Eligibility',
+                note: 'Open to individuals, research groups, and organizations worldwide.',
+              },
+              {
+                page: 3,
+                label: '3 AI Tracks',
+                note: '3D Digital Twin (BTS), Medical Knowledge Retrieval, and LLM Serving Optimization.',
+              },
+              {
+                page: 4,
+                label: 'Timeline',
+                note: 'Five milestones from 26/06 registration open through 11/09 awards ceremony.',
+              },
+              {
+                page: 5,
+                label: 'Prize Pool',
+                note: '780M\u00A0VND total: 3\u00A0First Prizes (200M\u00A0VND each) and 9\u00A0Consolation Prizes (20M\u00A0VND each).',
+              },
+              {
+                page: 6,
+                label: 'Registration',
+                note: 'Two-step registration flow, max 3\u00A0members per team, and official QR code.',
+              },
+            ],
           },
         ],
       },
@@ -993,9 +964,9 @@ const CREATIVE_PROJECTS = [
       },
       {
         index: '02',
-        title: 'Final Key Visual Composites',
+        title: 'Final Key Visuals & Social Rollout',
         description:
-          'Hover each final composite for format notes or click to inspect full-screen.',
+          'Completed campaign formats and live campus rollout. Hover any frame for notes or click to inspect full-screen.',
         layout: 'hover-bleed',
         assets: [
           {
@@ -1020,62 +991,55 @@ const CREATIVE_PROJECTS = [
             span: 'sm:col-span-2 lg:col-span-4',
             aspect: 'aspect-square lg:aspect-auto lg:h-full',
           },
-        ],
-      },
-      {
-        index: '03',
-        title: 'Print POSM, Merch & Campus Rollout (Solo)',
-        description:
-          'Full-bleed showcase of physical merch and social rollout I designed solo. Hover any frame for details.',
-        layout: 'hover-bleed',
-        assets: [
-          {
-            src: '/forum/bullseye-flyer.png',
-            title: 'Tri-Fold Recruitment Flyer',
-            caption:
-              'Folded print guide covering annual club activities, four department intros, and interview milestones.',
-            creditBadge: 'Solo design',
-            fit: 'stage',
-            stageBg:
-              'radial-gradient(circle at 30% 25%, rgba(56,189,248,0.28) 0%, rgba(29,53,87,0.52) 48%, #090C13 100%)',
-            span: 'sm:col-span-2 lg:col-span-7',
-            aspect: 'aspect-[16/10]',
-          },
-          {
-            src: '/forum/bullseye-sticker.png',
-            title: 'Die-Cut Sticker Pack',
-            caption:
-              'Mecha emblem and wordmark decals packaged in matte zip-lock sleeves.',
-            creditBadge: 'Solo design',
-            fit: 'stage',
-            stageBg:
-              'radial-gradient(circle at 60% 35%, rgba(231,16,36,0.4) 0%, rgba(24,24,32,0.88) 65%, #09090D 100%)',
-            span: 'sm:col-span-1 lg:col-span-5',
-            aspect: 'aspect-[4/4.2] lg:aspect-auto lg:h-full',
-          },
-          {
-            src: '/forum/bullseye-keychain.png',
-            title: 'Acrylic Dart Keychains',
-            caption:
-              'Two colorways (orange and crimson) turned into booth giveaway charms directly from my dart asset.',
-            creditBadge: 'Solo design',
-            fit: 'stage',
-            stageBg:
-              'radial-gradient(circle at 50% 45%, rgba(244,239,129,0.28) 0%, rgba(231,16,36,0.38) 52%, #121018 100%)',
-            span: 'sm:col-span-1 lg:col-span-4',
-            aspect: 'aspect-[4/4.2] lg:aspect-auto lg:h-full',
-          },
           {
             src: '/forum/bullseye-socialpost.png',
             title: 'Social Media & Campus Booth Highlights',
             caption:
-              'Instagram feed visuals, interview schedule cards, application reminders, and live campus booth snapshots.',
-            creditBadge: 'Solo design',
+              'Instagram feed visuals, interview schedule cards, application reminders, and live campus booth snapshots I designed solo.',
+            creditBadge: 'Solo design · Social',
             fit: 'stage',
             stageBg:
-              'radial-gradient(circle at 50% 20%, rgba(29,53,87,0.55) 0%, rgba(231,16,36,0.24) 55%, #08090D 100%)',
-            span: 'sm:col-span-2 lg:col-span-8',
-            aspect: 'aspect-[16/9]',
+              'radial-gradient(circle at 50% 20%, rgba(29,53,87,0.52) 0%, rgba(231,16,36,0.22) 55%, #08090D 100%)',
+            span: 'sm:col-span-2 lg:col-span-12',
+            aspect: 'aspect-[21/9.5]',
+          },
+        ],
+      },
+      {
+        index: '03',
+        title: 'Print POSM & Merch Loadout (Solo)',
+        description:
+          'Unified collectible showcase scaled to real-world proportions - hover any item to inspect its details, or click to zoom.',
+        layout: 'item-showcase',
+        sceneType: 'bullseye-armory',
+        assets: [
+          {
+            slot: 'flyer',
+            src: '/forum/bullseye-flyer.png',
+            title: 'Tri-Fold Recruitment Flyer',
+            scaleTag: 'A4 Tri-Fold Print',
+            caption:
+              'Folded print guide covering annual club activities, four department intros, and interview milestones.',
+            creditBadge: 'Solo design',
+          },
+          {
+            slot: 'sticker',
+            src: '/forum/bullseye-sticker.png',
+            title: 'Die-Cut Sticker Pack',
+            scaleTag: 'Zip-Lock Collectible',
+            caption:
+              'Mecha emblem and wordmark decals packaged in matte zip-lock sleeves for booth giveaways.',
+            creditBadge: 'Solo design',
+          },
+          {
+            slot: 'keychain',
+            src: '/forum/bullseye-keychain.png',
+            title: 'Acrylic Dart Keychains',
+            scaleTag: '5cm Acrylic Charm',
+            caption:
+              'Dual-colorway (orange and crimson) charms adapted directly from my missile-dart illustration.',
+            creditBadge: 'Solo design',
+            creditHighlight: true,
           },
         ],
       },
@@ -1135,244 +1099,6 @@ const CREATIVE_PROJECTS = [
             caption:
               'Gotham Black title lockup energized with coral-to-orange gradients and iridescent semi-circular crystal rings.',
             creditBadge: 'Solo KV · Type',
-            creditHighlight: true,
-          },
-        ],
-      },
-      {
-        index: '02',
-        title: 'Key Visual Formats & Venue Touchpoints',
-        description:
-          'How the sailing identity adapts across widescreen banners, square avatars, check-in walls, and digital portals. Hover any piece for specs.',
-        layout: 'hover-bleed',
-        assets: [
-          {
-            src: '/forum/nhts2025-kv-back.jpg',
-            title: 'Widescreen Event Key Visual',
-            caption:
-              'Full event banner combining the crimson container ship, bridge skyline, and 30/03/2025 schedule lockup.',
-            creditBadge: 'Solo KV',
-            fit: 'cover',
-            bg: '#080B12',
-            span: 'sm:col-span-2 lg:col-span-8',
-            aspect: 'aspect-[16/9]',
-          },
-          {
-            src: '/forum/nhts2025-kv-avt.jpg',
-            title: 'Square Key Visual & Event Avatar',
-            caption:
-              'Centered square crop with official FTU crests for event announcements and social profiles.',
-            creditBadge: 'Solo KV',
-            fit: 'cover',
-            bg: '#080B12',
-            span: 'sm:col-span-2 lg:col-span-4',
-            aspect: 'aspect-square lg:aspect-auto lg:h-full',
-          },
-          {
-            src: '/forum/nhts2025-backdrop.png',
-            title: 'L-Shaped Check-In Backdrop',
-            caption:
-              'Two-wall photo backdrop separating the ship artwork from check-in times so photos stay clean and readable.',
-            creditBadge: 'Venue POSM',
-            fit: 'stage',
-            stageBg:
-              'linear-gradient(135deg, #0D1B35 0%, #16325C 50%, #091322 100%)',
-            span: 'sm:col-span-1 lg:col-span-6',
-            aspect: 'aspect-[16/10]',
-          },
-          {
-            src: '/forum/nhts2025-laptop.png',
-            title: 'Digital Widescreen Adaptation',
-            caption:
-              'Clean screen format used across online registration portals and event previews.',
-            creditBadge: 'Digital rollout',
-            fit: 'stage',
-            stageBg:
-              'radial-gradient(circle at 60% 30%, rgba(56,189,248,0.34) 0%, rgba(15,23,42,0.88) 65%, #070B14 100%)',
-            span: 'sm:col-span-1 lg:col-span-6',
-            aspect: 'aspect-[16/10]',
-          },
-        ],
-      },
-      {
-        index: '03',
-        title: 'Admissions Handbook 2025 (Print Layout)',
-        description:
-          'Cover design and interior editorial spreads for FTU’s printed undergraduate admissions guidebook. Hover any spread for details.',
-        layout: 'hover-bleed',
-        assets: [
-          {
-            src: '/forum/nhts2025-brochure_front.png',
-            title: 'Handbook Front Cover',
-            caption:
-              'Institutional header framing the ship illustration with crisp print typography.',
-            creditBadge: 'Editorial · Cover',
-            fit: 'stage',
-            stageBg:
-              'radial-gradient(circle at 50% 35%, rgba(56,189,248,0.36) 0%, rgba(30,64,175,0.36) 55%, #0A1120 100%)',
-            span: 'sm:col-span-1 lg:col-span-3',
-            aspect: 'aspect-[3/4]',
-          },
-          {
-            src: '/forum/nhts2025-brochure_open.png',
-            title: 'Interior Editorial Spread',
-            caption:
-              'Two-column reading grid with campus aerial photography and clean blue section dividers.',
-            creditBadge: 'Editorial · Spread',
-            fit: 'stage',
-            stageBg:
-              'linear-gradient(135deg, #0E1B33 0%, #1B3B6F 48%, #0A1120 100%)',
-            span: 'sm:col-span-2 lg:col-span-6',
-            aspect: 'aspect-[16/10] lg:aspect-auto lg:h-full',
-          },
-          {
-            src: '/forum/nhts2025-brochure_back.png',
-            title: 'Handbook Back Cover',
-            caption:
-              'Continuation of the bridge horizon paired with editorial credits and a playful FTU mark.',
-            creditBadge: 'Editorial · Back',
-            fit: 'stage',
-            stageBg:
-              'radial-gradient(circle at 50% 35%, rgba(59,130,246,0.36) 0%, rgba(15,23,42,0.78) 60%, #0A1120 100%)',
-            span: 'sm:col-span-1 lg:col-span-3',
-            aspect: 'aspect-[3/4]',
-          },
-        ],
-      },
-      {
-        index: '04',
-        title: 'Event Space, Signage & Merch Ecosystem',
-        description:
-          'Scaled to reflect physical presence - from panoramic overhead venue banners and campus street flags down to stationery, gift bags, and social avatar frames.',
-        layout: 'hover-bleed',
-        assets: [
-          {
-            src: '/forum/nhts2025-banner.png',
-            title: 'Overhead Venue Banner (Main Stage Span)',
-            caption:
-              'Panoramic suspended venue banner balancing the container ship illustration, check-in schedule, and partner logos across the campus courtyard.',
-            creditBadge: 'Large-format signage',
-            creditHighlight: true,
-            fit: 'stage',
-            stageBg:
-              'radial-gradient(circle at 50% 45%, rgba(56,189,248,0.3) 0%, rgba(15,23,42,0.88) 65%, #070B14 100%)',
-            span: 'sm:col-span-2 lg:col-span-12',
-            aspect: 'aspect-[21/8.5]',
-          },
-          {
-            src: '/forum/nhts2025-flagbanner.png',
-            title: 'Double-Sided Street Pole Flags',
-            caption:
-              'Tall campus avenue flags featuring student ambassadors and FTU core values: Integrity, Resilience, Innovation, and Excellence.',
-            creditBadge: 'Campus flags',
-            fit: 'stage',
-            stageBg:
-              'radial-gradient(circle at 50% 45%, rgba(139,92,246,0.32) 0%, rgba(30,41,59,0.78) 60%, #090C14 100%)',
-            span: 'sm:col-span-1 lg:col-span-6',
-            aspect: 'aspect-[4/3.4]',
-          },
-          {
-            src: '/forum/nhts2025-stationeryset.png',
-            title: 'POSM & Stationery Flatlay',
-            caption:
-              'Campus map, stamp cards, printed handbook, event flyer, custom NHTS tape, and mascot keychain.',
-            creditBadge: 'Full stationery set',
-            fit: 'cover',
-            bg: '#E5E7EB',
-            span: 'sm:col-span-1 lg:col-span-6',
-            aspect: 'aspect-[4/3.4]',
-          },
-          {
-            src: '/forum/nhts2025-bag_front.png',
-            title: 'Paper Gift Bag - Front',
-            caption:
-              'Key visual layout adapted cleanly around the rope handles.',
-            creditBadge: 'Merch · Front',
-            fit: 'stage',
-            stageBg:
-              'radial-gradient(circle at 50% 40%, rgba(56,189,248,0.32) 0%, rgba(249,115,22,0.16) 55%, #0A101D 100%)',
-            span: 'sm:col-span-1 lg:col-span-3',
-            aspect: 'aspect-[3/3.8]',
-          },
-          {
-            src: '/forum/nhts2025-bag_back.png',
-            title: 'Paper Gift Bag - Back',
-            caption:
-              'Clean horizon artwork anchored by the Foreign Trade University logo.',
-            creditBadge: 'Merch · Back',
-            fit: 'stage',
-            stageBg:
-              'radial-gradient(circle at 50% 40%, rgba(59,130,246,0.32) 0%, rgba(15,23,42,0.78) 60%, #0A101D 100%)',
-            span: 'sm:col-span-1 lg:col-span-3',
-            aspect: 'aspect-[3/3.8]',
-          },
-          {
-            src: '/forum/nhts2025-avatarframe.png',
-            title: 'Event Avatar Frame',
-            caption:
-              'Iridescent geometric frame used by organizers and volunteers ahead of event day.',
-            creditBadge: 'Social activation',
-            fit: 'cover',
-            bg: '#0A0A0D',
-            span: 'sm:col-span-2 lg:col-span-6',
-            aspect: 'aspect-[16/10] lg:aspect-auto lg:h-full',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'ftu-admissions-social',
-    number: '05',
-    orgBadge: 'FTU',
-    title: 'FTU Admissions Social Suite',
-    subtitle: 'Brand Visuals & 2024-2025 Enrollment Posts',
-    client: 'Foreign Trade University · Admissions',
-    role: 'Visual System · Social Media · Brand Type',
-    year: '2024-2025',
-    categories: ['social', 'branding-kv'],
-    accent: '#EF4444',
-    accentSecondary: '#FCA5A5',
-    coverSrc: '/forum/ftu-branding1.png',
-    coverFit: 'cover',
-    coverBg: '#160707',
-    coverLabel: 'FTU Crimson Billboard Expression & Social Suite',
-    summary:
-      'Brand visuals and social posts for FTU’s 2024-2025 enrollment season - moving comfortably between formal announcements and upbeat freshman community content.',
-    conceptNote:
-      'Admissions updates can easily feel dry, so the goal was keeping deadlines and methods crystal clear while holding onto FTU’s signature crimson energy across both official notices and playful K64 welcome cards.',
-    deliverables: [
-      'Billboard Mockup',
-      '3D Pop Wordmark',
-      'Official Notice Templates',
-      'Countdown & Webinar Cards',
-      'K64 Group Launch',
-    ],
-    palette: ['#DC2626', '#EF4444', '#FCA5A5', '#FFFFFF', '#18181B'],
-    chapters: [
-      {
-        index: '01',
-        title: 'Live Brand Expression - Street to Pop-Art',
-        description:
-          'Layered stage pairing the outdoor crimson billboard with the kinetic 3D pop-art wordmark burst. Hover either piece to read its note.',
-        layout: 'narrative',
-        sceneType: 'ftu-brand-burst',
-        assets: [
-          {
-            slot: 'billboard',
-            src: '/forum/ftu-branding1.png',
-            title: 'Outdoor Billboard Mockup',
-            caption:
-              'Layered outlined and italic display type set against FTU’s signature crimson gradient in real architectural light.',
-            creditBadge: 'OOH expression',
-          },
-          {
-            slot: 'popwordmark',
-            src: '/forum/ftu-branding2.png',
-            title: '3D Pop-Art Wordmark',
-            caption:
-              'Comic-style extruded FTU badge built to inject upbeat energy into student outreach touchpoints.',
-            creditBadge: 'Custom 3D type',
             creditHighlight: true,
           },
         ],
@@ -1519,6 +1245,127 @@ const CREATIVE_PROJECTS = [
             fit: 'cover',
             bg: '#0A0A0D',
             span: 'sm:col-span-1 lg:col-span-6',
+            aspect: 'aspect-[16/10]',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ftu-admissions-social',
+    number: '05',
+    orgBadge: 'FTU',
+    title: 'FTU Admissions Social Suite',
+    subtitle: 'Brand Visuals & 2024-2025 Enrollment Posts',
+    client: 'Foreign Trade University · Admissions',
+    role: 'Visual System · Social Media · Brand Type',
+    year: '2024-2025',
+    categories: ['social', 'branding-kv'],
+    accent: '#EF4444',
+    accentSecondary: '#FCA5A5',
+    coverSrc: '/forum/ftu-branding1.png',
+    coverFit: 'cover',
+    coverBg: '#160707',
+    coverLabel: 'FTU Crimson Billboard Expression & Social Suite',
+    summary:
+      'Brand visuals and social posts for FTU’s 2024-2025 enrollment season - moving comfortably between formal announcements and upbeat freshman community content.',
+    conceptNote:
+      'Admissions updates can easily feel dry, so the goal was keeping deadlines and methods crystal clear while holding onto FTU’s signature crimson energy across both official notices and playful K64 welcome cards.',
+    deliverables: [
+      'Billboard Mockup',
+      '3D Pop Wordmark',
+      'Official Notice Templates',
+      'Countdown & Webinar Cards',
+      'K64 Group Launch',
+    ],
+    palette: ['#DC2626', '#EF4444', '#FCA5A5', '#FFFFFF', '#18181B'],
+    chapters: [
+      {
+        index: '01',
+        title: 'Live Brand Expression - Street to Pop-Art',
+        description:
+          'Layered stage pairing the outdoor crimson billboard with the kinetic 3D pop-art wordmark burst. Hover either piece to read its note.',
+        layout: 'narrative',
+        sceneType: 'ftu-brand-burst',
+        assets: [
+          {
+            slot: 'billboard',
+            src: '/forum/ftu-branding1.png',
+            title: 'Outdoor Billboard Mockup',
+            caption:
+              'Layered outlined and italic display type set against FTU’s signature crimson gradient in real architectural light.',
+            creditBadge: 'OOH expression',
+          },
+          {
+            slot: 'popwordmark',
+            src: '/forum/ftu-branding2.png',
+            title: '3D Pop-Art Wordmark',
+            caption:
+              'Comic-style extruded FTU badge built to inject upbeat energy into student outreach touchpoints.',
+            creditBadge: 'Custom 3D type',
+            creditHighlight: true,
+          },
+        ],
+      },
+      {
+        index: '02',
+        title: '2025 Enrollment Social Suite',
+        description:
+          'Six full-bleed campaign posts covering official announcements, registration countdowns, consultation webinars, and the K64 incoming student group launch.',
+        layout: 'social-bleed',
+        assets: [
+          {
+            src: '/forum/ftu-social1.png',
+            title: 'K64 Incoming Group Launch - Brave\u00A0The\u00A0Storm',
+            caption:
+              'Playful textured crimson card welcoming the 2007 cohort into FTU’s official freshman community.',
+            fit: 'cover',
+            bg: '#09090C',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/ftu-social6.png',
+            title: '2025 Undergraduate Admission Methods',
+            caption:
+              '3D geometric crystal accents framing key admission method disclosures with bold readability.',
+            fit: 'cover',
+            bg: '#09090C',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/ftu-social2.png',
+            title: 'Portal Closing 1-Week Countdown',
+            caption:
+              'High-urgency frosted crimson layout spotlighting the PT\u00A01, 3, 4 registration deadline.',
+            fit: 'cover',
+            bg: '#09090C',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/ftu-social3.png',
+            title: 'Trial Registration System Launch',
+            caption:
+              'High-contrast inverted pill tags drawing immediate eye focus to critical system open status.',
+            fit: 'cover',
+            bg: '#09090C',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/ftu-social4.png',
+            title: 'Official 2025 Admissions Disclosure',
+            caption:
+              'Clean white-centered editorial card with metallic institution pill for formal announcements.',
+            fit: 'cover',
+            bg: '#09090C',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/ftu-social5.png',
+            title: 'Admissions Consultation Webinar',
+            caption:
+              'Date-forward card hierarchy optimizing webinar registration clarity across Facebook and Zalo.',
+            fit: 'cover',
+            bg: '#09090C',
             aspect: 'aspect-[16/10]',
           },
         ],
@@ -4050,13 +3897,18 @@ const DesignAssetImage = ({
     }
   }, [activeSrc]);
 
+  useEffect(() => {
+    if (priority && imgRef.current) {
+      imgRef.current.setAttribute('fetchpriority', 'high');
+    }
+  }, [priority, activeSrc]);
+
   const handleImgLoad = () => {
     if (activeSrc) loadedImageUrls.add(activeSrc);
     setLoaded(true);
   };
 
   const imgLoading = eager || priority ? 'eager' : 'lazy';
-  const fetchPriority = priority ? 'high' : undefined;
   const fadeClass = loaded
     ? 'opacity-100'
     : 'opacity-0 transition-opacity duration-200';
@@ -4074,7 +3926,6 @@ const DesignAssetImage = ({
             alt={alt}
             loading={imgLoading}
             decoding="async"
-            fetchPriority={fetchPriority}
             onLoad={handleImgLoad}
             onError={() => setCandidateIdx((prev) => prev + 1)}
             className={`w-full h-auto block ${fadeClass} ${imgClassName}`}
@@ -4117,7 +3968,6 @@ const DesignAssetImage = ({
             alt={alt}
             loading={imgLoading}
             decoding="async"
-            fetchPriority={fetchPriority}
             onLoad={handleImgLoad}
             onError={() => setCandidateIdx((prev) => prev + 1)}
             className={`relative z-10 max-w-[92%] max-h-[90%] w-auto h-auto object-contain ${
@@ -4139,7 +3989,6 @@ const DesignAssetImage = ({
           alt={alt}
           loading={imgLoading}
           decoding="async"
-          fetchPriority={fetchPriority}
           onLoad={handleImgLoad}
           onError={() => setCandidateIdx((prev) => prev + 1)}
           className={`w-full h-full ${
@@ -5275,6 +5124,12 @@ const SmartLayerImg = ({ src, alt, className = '' }) => {
     }
   }, [activeSrc]);
 
+  useEffect(() => {
+    if (imgRef.current) {
+      imgRef.current.setAttribute('fetchpriority', 'high');
+    }
+  }, [activeSrc]);
+
   if (!activeSrc) return null;
 
   return (
@@ -5284,7 +5139,6 @@ const SmartLayerImg = ({ src, alt, className = '' }) => {
       alt={alt}
       loading="eager"
       decoding="async"
-      fetchPriority="high"
       onLoad={() => {
         loadedImageUrls.add(activeSrc);
         setLoaded(true);
