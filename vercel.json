@@ -1,11 +1,6 @@
+cat << 'EOF' > vercel.json
 {
-  "functions": {
-    "api/**": {
-      "excludeFiles": "{public,dist}/**"
-    }
-  },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [
@@ -30,3 +25,4 @@
     }
   ]
 }
+EOF
