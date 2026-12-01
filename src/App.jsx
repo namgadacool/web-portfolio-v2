@@ -2265,19 +2265,19 @@ const AppleStyleSystem = () => (
     @keyframes dartLaunchArc {
       0% {
         opacity: 0;
-        transform: translate3d(78%, -44%, 0) rotate(12deg) scale(0.42);
+        transform: translate3d(96%, -40%, 0) rotate(11deg) scale(0.42);
       }
       13% {
         opacity: 0;
-        transform: translate3d(70%, -39%, 0) rotate(10deg) scale(0.48);
+        transform: translate3d(84%, -34%, 0) rotate(9deg) scale(0.5);
       }
       19% {
         opacity: 1;
-        transform: translate3d(46%, -26%, 0) rotate(6deg) scale(0.74);
+        transform: translate3d(48%, -20%, 0) rotate(5deg) scale(0.76);
       }
       33% {
         opacity: 1;
-        transform: translate3d(-2%, 2%, 0) rotate(-3deg) scale(1.04);
+        transform: translate3d(-3%, 2%, 0) rotate(-3deg) scale(1.04);
       }
       39% {
         opacity: 1;
@@ -5430,17 +5430,17 @@ const AdjacentLayerTooltip = ({
       <div className="flex items-center justify-between gap-2 mb-1">
         {asset.creditBadge && (
           <span
-            className="px-2 py-0.5 rounded-full font-mono-tech text-[9.5px] font-bold text-[#08080A]"
+            className="px-2 py-0.5 rounded-full font-mono-tech text-[9.5px] font-bold text-[#08080A] shrink-0"
             style={{ backgroundColor: accentSecondary }}
           >
             {asset.creditBadge}
           </span>
         )}
-        <span className="font-mono-tech text-[9px] text-white/45 ml-auto">
+        <span className="font-mono-tech text-[9px] text-white/45 ml-auto shrink-0">
           Click to zoom
         </span>
       </div>
-      <p className="font-syne text-xs sm:text-[13px] font-bold text-white leading-snug">
+      <p className="font-syne text-xs sm:text-[13px] font-bold text-white leading-snug text-balance">
         {asset.title}
       </p>
       <p className="mt-1 text-[11px] text-white/72 leading-relaxed text-pretty">
@@ -5526,21 +5526,196 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
     return 'opacity-45 brightness-[0.78]';
   };
 
+  // Locks the stage strictly to 16:9 across every viewport height so height-based layers never clip
+  const locked16x9Style = {
+    width: 'min(100%, 920px, calc(58vh * 16 / 9))',
+  };
+
   // --------------------------------------------------------------------------
   // SCENE 1: BULLSEYE IN S19HT — MECHA LAUNCHING MISSILE DART INTO DARTBOARD
   // --------------------------------------------------------------------------
   if (chapter.sceneType === 'bullseye-throw') {
     const tooltipPositions = {
-      title: 'top-[30%] left-[10%]',
-      mecha: 'top-[12%] right-[39%]',
-      dart: 'bottom-[42%] left-[26%]',
+      title: 'top-[38%] left-[7%]',
+      mecha: 'top-[12%] right-[38%]',
+      dart: 'bottom-[44%] left-[25%]',
       dartboard: 'bottom-[34%] left-[44%]',
     };
 
     return (
       <div
         ref={stageRef}
-        className={`relative mx-auto w-full max-w-[920px] aspect-[16/9] max-h-[56vh] rounded-[24px] overflow-hidden border border-white/15 bg-[#090B11] shadow-[0_24px_64px_rgba(0,0,0,0.72)] select-none ${
+        style={locked16x9Style}
+        className={`relative mx-auto aspect-[16/9] rounded-[24px] overflow-hidden border border-white/15 bg-[#090B11] shadow-[0_24px_64px_rgba(0,0,0,0.72)] select-none ${
+          isInView ? '' : 'stage-paused'
+        }`}
+      >
+        <div className="relative w-full h-full">
+          {/* Authentic Brushed-Steel KV Backdrop */}
+          {chapter.bgSrc && (
+            <SmartLayerImg
+              src={chapter.bgSrc}
+              alt="Bullseye brushed-steel backdrop"
+              priority
+              className="pointer-events-none absolute inset-0 w-full h-full object-cover"
+            />
+          )}
+
+          {/* Subtle Metallic Gleam Sweep */}
+          <div
+            aria-hidden="true"
+            className="anim-steel-gleam pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/12 to-transparent"
+          />
+
+          {/* Bottom-Left Shattered Dartboard (Height-Locked Inside 16:9 Canvas) */}
+          {bySlot.dartboard && (
+            <button
+              type="button"
+              {...getLayerProps('dartboard')}
+              aria-label={bySlot.dartboard.title}
+              className={`absolute left-[3%] bottom-[-6%] h-[50%] z-10 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+                'dartboard'
+              )}`}
+            >
+              <div className="anim-board-recoil relative h-full">
+                {hoveredSlot === 'dartboard' && (
+                  <SelectedBeacon
+                    color={accentSecondary}
+                    className="top-[24%] left-[48%]"
+                  />
+                )}
+                <SmartLayerImg
+                  src={bySlot.dartboard.src}
+                  alt={bySlot.dartboard.title}
+                  priority
+                  className="h-full w-auto block object-contain"
+                />
+              </div>
+            </button>
+          )}
+
+          {/* Bullseye Impact Shockwave Ring & Smoke Puff Centered on Dartboard Hit */}
+          <span
+            aria-hidden="true"
+            className="anim-impact-ring pointer-events-none absolute left-[21%] bottom-[16%] z-[15] w-20 h-20 rounded-full border-2 border-[#F4EF81]"
+          />
+          <span
+            aria-hidden="true"
+            className="anim-impact-smoke pointer-events-none absolute left-[21%] bottom-[16%] z-[15] w-28 h-28 rounded-full"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(255,255,255,0.45) 0%, rgba(231,16,36,0.22) 45%, transparent 72%)',
+            }}
+          />
+
+          {/* Upper-Left Event Wordmark (Height-Locked Clean Proportion) */}
+          {bySlot.title && (
+            <button
+              type="button"
+              {...getLayerProps('title')}
+              aria-label={bySlot.title.title}
+              className={`absolute left-[8%] top-[7%] h-[33%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+                'title'
+              )}`}
+            >
+              <div className="animate-typo-float relative h-full">
+                {hoveredSlot === 'title' && (
+                  <SelectedBeacon
+                    color={accentSecondary}
+                    className="top-1 right-2"
+                  />
+                )}
+                <SmartLayerImg
+                  src={bySlot.title.src}
+                  alt={bySlot.title.title}
+                  priority
+                  className="h-full w-auto block object-contain"
+                />
+              </div>
+            </button>
+          )}
+
+          {/* Right Mecha Mascot Character (Height-Locked h-[86%] so Head Never Clips) */}
+          {bySlot.mecha && (
+            <button
+              type="button"
+              {...getLayerProps('mecha')}
+              aria-label={bySlot.mecha.title}
+              className={`absolute right-[6%] bottom-[3%] h-[86%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+                'mecha'
+              )}`}
+            >
+              <div className="anim-mecha-throw relative h-full">
+                {hoveredSlot === 'mecha' && (
+                  <SelectedBeacon
+                    color={accentSecondary}
+                    className="top-[14%] left-[22%]"
+                  />
+                )}
+                <SmartLayerImg
+                  src={bySlot.mecha.src}
+                  alt={bySlot.mecha.title}
+                  priority
+                  className="h-full w-auto block object-contain"
+                />
+              </div>
+            </button>
+          )}
+
+          {/* Foreground Missile Dart Launching Directly Into Center Bullseye */}
+          {bySlot.dart && (
+            <button
+              type="button"
+              {...getLayerProps('dart')}
+              aria-label={bySlot.dart.title}
+              className={`absolute left-[18%] bottom-[13%] h-[35%] z-[25] bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+                'dart'
+              )}`}
+            >
+              <div className="anim-dart-launch relative h-full">
+                {hoveredSlot === 'dart' && (
+                  <SelectedBeacon
+                    color={accentSecondary}
+                    className="top-[32%] left-[44%]"
+                  />
+                )}
+                <SmartLayerImg
+                  src={bySlot.dart.src}
+                  alt={bySlot.dart.title}
+                  priority
+                  className="h-full w-auto block object-contain"
+                />
+              </div>
+            </button>
+          )}
+
+          {/* Inline Adjacent Hover Tooltip */}
+          {hoveredSlot && bySlot[hoveredSlot] && (
+            <AdjacentLayerTooltip
+              asset={bySlot[hoveredSlot]}
+              accentSecondary={accentSecondary}
+              positionClass={tooltipPositions[hoveredSlot] || 'top-4 left-4'}
+            />
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // SCENE 2: FTU OPEN DAY 2025 — MAJESTIC VOYAGE TO THE OPEN SEA
+  // --------------------------------------------------------------------------
+  if (chapter.sceneType === 'nhts-voyage') {
+    const tooltipPositions = {
+      ship: 'top-[14%] left-[46%]',
+      title: 'bottom-[14%] right-[8%]',
+    };
+
+    return (
+      <div
+        ref={stageRef}
+        style={locked16x9Style}
+        className={`relative mx-auto aspect-[16/9] rounded-[24px] overflow-hidden border border-white/15 bg-[#9AD7FF] shadow-[0_24px_64px_rgba(0,0,0,0.65)] select-none ${
           isInView ? '' : 'stage-paused'
         }`}
       >
@@ -5837,7 +6012,8 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
     return (
       <div
         ref={stageRef}
-        className={`relative mx-auto w-full max-w-[920px] aspect-[16/9] max-h-[56vh] rounded-[24px] overflow-hidden border border-white/15 bg-[#120607] shadow-[0_24px_64px_rgba(0,0,0,0.7)] select-none ${
+        style={locked16x9Style}
+        className={`relative mx-auto aspect-[16/9] rounded-[24px] overflow-hidden border border-white/15 bg-[#120607] shadow-[0_24px_64px_rgba(0,0,0,0.7)] select-none ${
           isInView ? '' : 'stage-paused'
         }`}
       >
@@ -6851,20 +7027,20 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
         {isSelected && (
           <div
             role="status"
-            className={`pointer-events-none absolute bottom-full mb-2.5 z-40 w-[225px] sm:w-[255px] rounded-xl bg-[#090A10]/96 border border-white/20 p-3 text-left shadow-[0_18px_42px_rgba(0,0,0,0.8)] anim-tooltip-in ${tooltipAlign}`}
+            className={`pointer-events-none absolute bottom-full mb-2.5 z-40 w-[235px] sm:w-[265px] rounded-xl bg-[#090A10]/96 border border-white/20 p-3 text-left shadow-[0_18px_42px_rgba(0,0,0,0.8)] anim-tooltip-in ${tooltipAlign}`}
           >
             <div className="flex items-center justify-between gap-2 mb-1">
               <span
-                className="px-2 py-0.5 rounded-full font-mono-tech text-[9.5px] font-bold text-[#08080A]"
+                className="px-2 py-0.5 rounded-full font-mono-tech text-[9.5px] font-bold text-[#08080A] shrink-0"
                 style={{ backgroundColor: accentSecondary }}
               >
                 {item.scaleTag || item.creditBadge || 'Item'}
               </span>
-              <span className="font-mono-tech text-[9px] text-white/45">
+              <span className="font-mono-tech text-[9px] text-white/45 shrink-0">
                 Click to zoom
               </span>
             </div>
-            <p className="font-syne text-xs font-bold text-white leading-snug">
+            <p className="font-syne text-xs font-bold text-white leading-snug text-balance">
               {item.title}
             </p>
             <p className="mt-0.5 text-[11px] text-white/70 leading-relaxed text-pretty">
@@ -6905,21 +7081,11 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
         </div>
 
         {/* Soft Ground Contact Shadow */}
+        {/* Minimal Floating Item Name (Fixed 2-Line Slot Keeps All Ground Baselines Aligned) */}
         <span
-          aria-hidden="true"
-          className={`pointer-events-none mt-2 h-2.5 rounded-full transition-all duration-300 ${floorWidth} ${
-            isSelected ? 'scale-110 opacity-95' : 'opacity-55'
-          }`}
-          style={{
-            background: isSelected
-              ? `radial-gradient(ellipse at center, ${accentSecondary}55 0%, ${accent}25 48%, transparent 76%)`
-              : 'radial-gradient(ellipse at center, rgba(255,255,255,0.16) 0%, rgba(0,0,0,0.6) 55%, transparent 78%)',
-          }}
-        />
-
-        {/* Minimal Floating Item Name */}
-        <span
-          className={`mt-2 font-syne text-xs font-bold text-center transition-colors duration-200 pointer-events-none ${
+          className={`mt-2 min-h-[2.35rem] w-full ${
+            fullWidth ? 'max-w-[320px]' : 'max-w-[168px]'
+          } flex items-start justify-center font-syne text-xs font-bold leading-snug text-center text-balance transition-colors duration-200 pointer-events-none ${
             isSelected ? 'text-[#F4EF81]' : 'text-white/85'
           }`}
         >
@@ -6956,6 +7122,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
             {/* 1. Tri-Fold Flyer — Largest Real-World Print Piece */}
             {renderCollectibleItem({
               slot: 'flyer',
+              wrapperClass: 'min-w-[172px]',
               imgSizeClass: 'h-[200px] sm:h-[245px] max-w-[380px]',
               floatVariant: 'a',
               floatDelay: '0s',
@@ -6966,6 +7133,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
             {/* 2. Die-Cut Sticker Pack — Medium Pouch Scale */}
             {renderCollectibleItem({
               slot: 'sticker',
+              wrapperClass: 'min-w-[160px]',
               imgSizeClass: 'h-[145px] sm:h-[172px] max-w-[210px]',
               floatVariant: 'b',
               floatDelay: '0.7s',
@@ -6975,6 +7143,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
             {/* 3. Acrylic Dart Keychains — Realistic Compact 5cm Scale */}
             {renderCollectibleItem({
               slot: 'keychain',
+              wrapperClass: 'min-w-[152px]',
               imgSizeClass: 'h-[95px] sm:h-[115px] max-w-[140px]',
               floatVariant: 'a',
               floatDelay: '1.4s',
@@ -7032,6 +7201,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
             <div className="flex flex-col md:flex-row items-center md:items-end justify-center gap-8 lg:gap-16">
               {renderCollectibleItem({
                 slot: 'backdrop',
+                wrapperClass: 'min-w-[180px]',
                 imgSizeClass: 'h-[205px] sm:h-[250px] max-w-[460px]',
                 floatVariant: 'b',
                 floatDelay: '0.6s',
@@ -7042,6 +7212,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
 
               {renderCollectibleItem({
                 slot: 'flagbanner',
+                wrapperClass: 'min-w-[180px]',
                 imgSizeClass: 'h-[220px] sm:h-[270px] max-w-[340px]',
                 floatVariant: 'a',
                 floatDelay: '1.1s',
@@ -7062,6 +7233,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
           <div className="relative z-20 flex flex-wrap items-end justify-center gap-6 sm:gap-9 lg:gap-11">
             {renderCollectibleItem({
               slot: 'brochure_front',
+              wrapperClass: 'min-w-[144px]',
               imgSizeClass: 'h-[118px] sm:h-[138px] max-w-[140px]',
               floatVariant: 'a',
               floatDelay: '0.2s',
@@ -7072,6 +7244,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
 
             {renderCollectibleItem({
               slot: 'brochure_open',
+              wrapperClass: 'min-w-[164px]',
               imgSizeClass: 'h-[124px] sm:h-[146px] max-w-[270px]',
               floatVariant: 'b',
               floatDelay: '0.8s',
@@ -7080,6 +7253,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
 
             {renderCollectibleItem({
               slot: 'brochure_back',
+              wrapperClass: 'min-w-[144px]',
               imgSizeClass: 'h-[118px] sm:h-[138px] max-w-[140px]',
               floatVariant: 'a',
               floatDelay: '1.3s',
@@ -7088,6 +7262,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
 
             {renderCollectibleItem({
               slot: 'bag_front',
+              wrapperClass: 'min-w-[144px]',
               imgSizeClass: 'h-[134px] sm:h-[156px] max-w-[145px]',
               floatVariant: 'b',
               floatDelay: '0.5s',
@@ -7096,6 +7271,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
 
             {renderCollectibleItem({
               slot: 'bag_back',
+              wrapperClass: 'min-w-[144px]',
               imgSizeClass: 'h-[134px] sm:h-[156px] max-w-[145px]',
               floatVariant: 'a',
               floatDelay: '1.1s',
@@ -8181,7 +8357,7 @@ const CreativePortfolioView = ({
                     </div>
 
                     <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#09090E]/82 border border-white/20 font-mono-tech text-[11px] font-semibold text-white transition-all duration-300 group-hover:bg-white group-hover:text-[#08080A]">
-                      <span>Open case</span>
+                      <span>Details</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </div>
                   </div>
