@@ -2265,35 +2265,35 @@ const AppleStyleSystem = () => (
     @keyframes dartLaunchArc {
       0% {
         opacity: 0;
-        transform: translate3d(54%, -38%, 0) rotate(11deg) scale(0.46);
+        transform: translate3d(78%, -44%, 0) rotate(12deg) scale(0.42);
       }
-      14% {
+      13% {
         opacity: 0;
-        transform: translate3d(48%, -34%, 0) rotate(9deg) scale(0.5);
+        transform: translate3d(70%, -39%, 0) rotate(10deg) scale(0.48);
       }
-      20% {
+      19% {
         opacity: 1;
-        transform: translate3d(28%, -21%, 0) rotate(4.5deg) scale(0.76);
+        transform: translate3d(46%, -26%, 0) rotate(6deg) scale(0.74);
       }
       33% {
         opacity: 1;
-        transform: translate3d(-3%, 3%, 0) rotate(-3.5deg) scale(1.08);
+        transform: translate3d(-2%, 2%, 0) rotate(-3deg) scale(1.04);
       }
       39% {
         opacity: 1;
-        transform: translate3d(-5%, 4%, 0) rotate(-4.5deg) scale(0.99);
+        transform: translate3d(-4%, 3%, 0) rotate(-4deg) scale(0.98);
       }
       47% {
         opacity: 1;
-        transform: translate3d(-2%, 2%, 0) rotate(-3deg) scale(1.02);
+        transform: translate3d(0, 0, 0) rotate(-2deg) scale(1);
       }
       84% {
         opacity: 1;
-        transform: translate3d(-2%, 2%, 0) rotate(-3deg) scale(1.02);
+        transform: translate3d(0, 0, 0) rotate(-2deg) scale(1);
       }
       95%, 100% {
         opacity: 0;
-        transform: translate3d(-2%, 2%, 0) rotate(-3deg) scale(0.96);
+        transform: translate3d(0, 0, 0) rotate(-2deg) scale(0.95);
       }
     }
 
@@ -5452,7 +5452,6 @@ const AdjacentLayerTooltip = ({
 
 const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
   const [hoveredSlot, setHoveredSlot] = useState(null);
-  const [replayKey, setReplayKey] = useState(0);
   const [isInView, setIsInView] = useState(true);
   const stageRef = useRef(null);
   const hoverIntentRef = useRef(null);
@@ -5532,10 +5531,10 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
   // --------------------------------------------------------------------------
   if (chapter.sceneType === 'bullseye-throw') {
     const tooltipPositions = {
-      title: 'top-[32%] left-[8%]',
-      mecha: 'top-[14%] right-[44%]',
-      dart: 'bottom-[44%] left-[24%]',
-      dartboard: 'bottom-[38%] left-[44%]',
+      title: 'top-[30%] left-[10%]',
+      mecha: 'top-[12%] right-[39%]',
+      dart: 'bottom-[42%] left-[26%]',
+      dartboard: 'bottom-[34%] left-[44%]',
     };
 
     return (
@@ -5545,7 +5544,7 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
           isInView ? '' : 'stage-paused'
         }`}
       >
-        <div key={replayKey} className="relative w-full h-full">
+        <div className="relative w-full h-full">
           {/* Authentic Brushed-Steel KV Backdrop */}
           {chapter.bgSrc && (
             <SmartLayerImg
@@ -5562,13 +5561,13 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
             className="anim-steel-gleam pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/12 to-transparent"
           />
 
-          {/* Bottom-Left Shattered Dartboard (Framed cleanly in corner) */}
+          {/* Bottom-Left Shattered Dartboard */}
           {bySlot.dartboard && (
             <button
               type="button"
               {...getLayerProps('dartboard')}
               aria-label={bySlot.dartboard.title}
-              className={`absolute left-[-3%] bottom-[-8%] w-[52%] z-10 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+              className={`absolute left-[5%] bottom-[-10%] w-[44%] z-10 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
                 'dartboard'
               )}`}
             >
@@ -5592,24 +5591,24 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
           {/* Bullseye Impact Shockwave Ring & Smoke Puff */}
           <span
             aria-hidden="true"
-            className="anim-impact-ring pointer-events-none absolute left-[22%] bottom-[16%] z-15 w-24 h-24 rounded-full border-2 border-[#F4EF81]"
+            className="anim-impact-ring pointer-events-none absolute left-[25%] bottom-[17%] z-[15] w-20 h-20 rounded-full border-2 border-[#F4EF81]"
           />
           <span
             aria-hidden="true"
-            className="anim-impact-smoke pointer-events-none absolute left-[22%] bottom-[16%] z-15 w-32 h-32 rounded-full"
+            className="anim-impact-smoke pointer-events-none absolute left-[25%] bottom-[17%] z-[15] w-28 h-28 rounded-full"
             style={{
               background:
                 'radial-gradient(circle, rgba(255,255,255,0.45) 0%, rgba(231,16,36,0.22) 45%, transparent 72%)',
             }}
           />
 
-          {/* Centered-Left Event Wordmark */}
+          {/* Centered-Left Event Wordmark (Balanced KV Proportion) */}
           {bySlot.title && (
             <button
               type="button"
               {...getLayerProps('title')}
               aria-label={bySlot.title.title}
-              className={`absolute left-[9%] top-[7%] w-[49%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+              className={`absolute left-[11%] top-[7%] w-[36%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
                 'title'
               )}`}
             >
@@ -5630,13 +5629,13 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
             </button>
           )}
 
-          {/* Right Mecha Mascot Character (Clean cutout, no green/red aura) */}
+          {/* Right Mecha Mascot Character (Balanced KV Proportion) */}
           {bySlot.mecha && (
             <button
               type="button"
               {...getLayerProps('mecha')}
               aria-label={bySlot.mecha.title}
-              className={`absolute right-[3%] bottom-[-2%] w-[43%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+              className={`absolute right-[7%] bottom-[1%] w-[31%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
                 'mecha'
               )}`}
             >
@@ -5657,13 +5656,13 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
             </button>
           )}
 
-          {/* Large Foreground Missile Dart Launching Toward Bullseye */}
+          {/* Foreground Missile Dart Launching Cleanly Into Bullseye */}
           {bySlot.dart && (
             <button
               type="button"
               {...getLayerProps('dart')}
               aria-label={bySlot.dart.title}
-              className={`absolute left-[18%] bottom-[13%] w-[44%] z-25 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+              className={`absolute left-[23%] bottom-[13%] w-[27%] z-[25] bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
                 'dart'
               )}`}
             >
@@ -5693,17 +5692,6 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
             />
           )}
         </div>
-
-        {/* Minimal Replay Button */}
-        <button
-          type="button"
-          onClick={() => setReplayKey((k) => k + 1)}
-          aria-label="Replay animation"
-          className="absolute bottom-3 right-3 z-30 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#09090E]/82 hover:bg-white hover:text-[#08080A] border border-white/20 font-mono-tech text-[10px] text-white transition-colors cursor-pointer"
-        >
-          <RotateCcw className="w-3 h-3" />
-          <span>Replay</span>
-        </button>
       </div>
     );
   }
@@ -5724,7 +5712,7 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
           isInView ? '' : 'stage-paused'
         }`}
       >
-        <div key={replayKey} className="relative w-full h-full">
+        <div className="relative w-full h-full">
           {/* Official Sunlit Bridge, City & Ocean Backdrop */}
           {chapter.bgSrc && (
             <SmartLayerImg
@@ -5837,29 +5825,15 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
             />
           )}
         </div>
-
-        <button
-          type="button"
-          onClick={() => setReplayKey((k) => k + 1)}
-          aria-label="Replay animation"
-          className="absolute bottom-3 right-3 z-30 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#09090E]/75 hover:bg-white hover:text-[#08080A] border border-white/25 font-mono-tech text-[10px] text-white transition-colors cursor-pointer"
-        >
-          <RotateCcw className="w-3 h-3" />
-          <span>Replay</span>
-        </button>
       </div>
     );
   }
 
   // --------------------------------------------------------------------------
   // SCENE 3: FTU ADMISSIONS BRAND EXPRESSION — BILLBOARD + 3D POP-ART BURST
+  // (Billboard stays clean without hover tooltip; only 3D wordmark shows hover note)
   // --------------------------------------------------------------------------
   if (chapter.sceneType === 'ftu-brand-burst') {
-    const tooltipPositions = {
-      billboard: 'top-4 left-4',
-      popwordmark: 'bottom-4 left-4',
-    };
-
     return (
       <div
         ref={stageRef}
@@ -5871,11 +5845,9 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
           {bySlot.billboard && (
             <button
               type="button"
-              {...getLayerProps('billboard')}
+              onClick={() => onInspectAsset(bySlot.billboard.src)}
               aria-label={bySlot.billboard.title}
-              className={`absolute inset-0 w-full h-full z-10 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
-                'billboard'
-              )}`}
+              className="absolute inset-0 w-full h-full z-10 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none"
             >
               <SmartLayerImg
                 src={bySlot.billboard.src}
@@ -5891,9 +5863,7 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
               type="button"
               {...getLayerProps('popwordmark')}
               aria-label={bySlot.popwordmark.title}
-              className={`absolute right-[5%] bottom-[8%] w-[36%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
-                'popwordmark'
-              )}`}
+              className="absolute right-[5%] bottom-[8%] w-[36%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none"
             >
               <div className="anim-pop-burst relative w-full">
                 {hoveredSlot === 'popwordmark' && (
@@ -5912,11 +5882,11 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
             </button>
           )}
 
-          {hoveredSlot && bySlot[hoveredSlot] && (
+          {hoveredSlot === 'popwordmark' && bySlot.popwordmark && (
             <AdjacentLayerTooltip
-              asset={bySlot[hoveredSlot]}
+              asset={bySlot.popwordmark}
               accentSecondary={accentSecondary}
-              positionClass={tooltipPositions[hoveredSlot] || 'top-4 left-4'}
+              positionClass="bottom-5 left-5"
             />
           )}
         </div>
@@ -5928,9 +5898,90 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
 };
 
 // ============================================================================
-// 5D-5. INTERACTIVE FACEBOOK FEED MOCKUPS (IPHONE + MACBOOK PRO SIMULATION)
-// Supports smooth auto-glide OR manual scrolling + click any post to inspect
+// 5D-5. REALISTIC IPHONE 16 PRO & MACBOOK PRO FACEBOOK FEED MOCKUPS
+// Seamless manual scrolling with automatic idle-resume (no Auto/Manual button)
 // ============================================================================
+
+const FbVerifiedBadge = () => (
+  <svg
+    viewBox="0 0 16 16"
+    className="w-3.5 h-3.5 shrink-0 inline-block"
+    aria-hidden="true"
+  >
+    <circle cx="8" cy="8" r="7.5" fill="#1877F2" />
+    <path
+      d="M5 8.2 7 10.2 11.2 5.8"
+      fill="none"
+      stroke="#FFFFFF"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const FbGlobeIcon = () => (
+  <svg
+    viewBox="0 0 16 16"
+    className="w-2.5 h-2.5 inline-block shrink-0 text-[#65676B]"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.4"
+    aria-hidden="true"
+  >
+    <circle cx="8" cy="8" r="6" />
+    <ellipse cx="8" cy="8" rx="2.8" ry="6" />
+    <line x1="2.2" y1="8" x2="13.8" y2="8" />
+  </svg>
+);
+
+const FbActionIcons = {
+  like: (
+    <svg
+      viewBox="0 0 24 24"
+      className="w-3.5 h-3.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M7 10v12" />
+      <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
+    </svg>
+  ),
+  comment: (
+    <svg
+      viewBox="0 0 24 24"
+      className="w-3.5 h-3.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
+    </svg>
+  ),
+  share: (
+    <svg
+      viewBox="0 0 24 24"
+      className="w-3.5 h-3.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 12v1a8 8 0 0 1 8-8h2" />
+      <polyline points="14 2 18 5 14 8" />
+      <path d="M18 13v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4" />
+    </svg>
+  ),
+};
 
 const FacebookFeedDevice = ({
   device,
@@ -5943,45 +5994,74 @@ const FacebookFeedDevice = ({
   const scrollerRef = useRef(null);
   const postRefs = useRef([]);
   const [activeIdx, setActiveIdx] = useState(0);
-  const [autoPlay, setAutoPlay] = useState(true);
-  const [isPausedByHover, setIsPausedByHover] = useState(false);
+  const activeIdxRef = useRef(0);
+  const lastManualRef = useRef(0);
+  const lastAutoStepRef = useRef(Date.now());
+  const isHoveringRef = useRef(false);
+  const isProgrammaticRef = useRef(false);
+  const progTimerRef = useRef(null);
 
   const isMobile = device === 'mobile';
+  const idleResumeMs = 6000;
+  const autoStepMs = isMobile ? 3600 : 4200;
 
-  const scrollToPost = useCallback((idx) => {
+  useEffect(() => {
+    activeIdxRef.current = activeIdx;
+  }, [activeIdx]);
+
+  useEffect(() => {
+    return () => {
+      if (progTimerRef.current) clearTimeout(progTimerRef.current);
+    };
+  }, []);
+
+  const markManualInteraction = useCallback(() => {
+    lastManualRef.current = Date.now();
+  }, []);
+
+  const scrollToPost = useCallback((idx, isAuto = false) => {
     const scroller = scrollerRef.current;
     const node = postRefs.current[idx];
     if (!scroller || !node) return;
+    if (!isAuto) {
+      lastManualRef.current = Date.now();
+    } else {
+      isProgrammaticRef.current = true;
+      if (progTimerRef.current) clearTimeout(progTimerRef.current);
+      progTimerRef.current = setTimeout(() => {
+        isProgrammaticRef.current = false;
+      }, 750);
+    }
     const targetTop = Math.max(0, node.offsetTop - 8);
     scroller.scrollTo({ top: targetTop, behavior: 'smooth' });
     setActiveIdx(idx);
+    activeIdxRef.current = idx;
   }, []);
 
-  // Gentle auto-scroll step between posts (pauses immediately when user hovers or scrolls)
+  // Smart seamless auto-scroll: yields instantly to user input, resumes after idle
   useEffect(() => {
-    if (!autoPlay || isPausedByHover || !isInView || posts.length <= 1) return;
-    const timer = setInterval(() => {
-      setActiveIdx((prev) => {
-        const next = (prev + 1) % posts.length;
-        const scroller = scrollerRef.current;
-        const node = postRefs.current[next];
-        if (scroller && node) {
-          scroller.scrollTo({
-            top: Math.max(0, node.offsetTop - 8),
-            behavior: 'smooth',
-          });
-        }
-        return next;
-      });
-    }, isMobile ? 3400 : 4100);
-    return () => clearInterval(timer);
-  }, [autoPlay, isPausedByHover, isInView, posts.length, isMobile]);
+    if (!isInView || posts.length <= 1) return;
+    const tick = setInterval(() => {
+      const now = Date.now();
+      if (isHoveringRef.current) return;
+      if (now - lastManualRef.current < idleResumeMs) return;
+      if (now - lastAutoStepRef.current < autoStepMs) return;
 
-  // Keep active post indicator synced when user scrolls manually
+      lastAutoStepRef.current = now;
+      const next = (activeIdxRef.current + 1) % posts.length;
+      scrollToPost(next, true);
+    }, 450);
+
+    return () => clearInterval(tick);
+  }, [isInView, posts.length, autoStepMs, scrollToPost]);
+
   const handleManualScroll = useCallback(() => {
+    if (!isProgrammaticRef.current) {
+      lastManualRef.current = Date.now();
+    }
     const scroller = scrollerRef.current;
     if (!scroller || posts.length <= 1) return;
-    const scrollMid = scroller.scrollTop + scroller.clientHeight * 0.35;
+    const scrollMid = scroller.scrollTop + scroller.clientHeight * 0.34;
     let closest = 0;
     let minDiff = Infinity;
     postRefs.current.forEach((node, idx) => {
@@ -5993,49 +6073,69 @@ const FacebookFeedDevice = ({
       }
     });
     setActiveIdx(closest);
+    activeIdxRef.current = closest;
   }, [posts.length]);
 
   const renderFeedPosts = () => (
-    <div className={isMobile ? 'space-y-2.5 p-2.5' : 'space-y-4 p-4 max-w-[540px] mx-auto'}>
+    <div
+      className={
+        isMobile
+          ? 'space-y-2 py-2'
+          : 'space-y-3.5 py-3.5 px-3 max-w-[465px] mx-auto'
+      }
+    >
       {posts.map((post, idx) => (
         <article
           key={post.src}
           ref={(el) => {
             postRefs.current[idx] = el;
           }}
-          className="rounded-xl bg-white border border-black/[0.08] shadow-[0_1px_3px_rgba(0,0,0,0.06)] overflow-hidden text-[#1C1E21]"
+          className={`${
+            isMobile
+              ? 'bg-white border-y border-black/[0.08]'
+              : 'rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.12)] border border-black/[0.05]'
+          } overflow-hidden text-[#050505]`}
         >
-          {/* Facebook Post Header */}
-          <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+          {/* Authentic Facebook Post Header */}
+          <div className="flex items-start justify-between gap-2 px-3 pt-2.5 pb-2">
             <div className="flex items-center gap-2 min-w-0">
-              <span
-                className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-extrabold text-white shrink-0"
+              <div
+                className="w-9 h-9 rounded-full flex items-center justify-center text-[10px] font-extrabold text-white shrink-0 ring-2 ring-[#1877F2]/25"
                 style={{ backgroundColor: pageInfo?.accent || '#EE0033' }}
               >
                 {pageInfo?.badge || 'FB'}
-              </span>
+              </div>
               <div className="min-w-0">
-                <p className="text-[12px] font-bold leading-tight text-[#050505] truncate">
-                  {pageInfo?.name || project?.client}
-                </p>
-                <p className="text-[10px] text-[#65676B] leading-tight mt-0.5">
-                  {post.fbTime || 'Public'}
-                </p>
+                <div className="flex items-center gap-1">
+                  <p className="text-[12.5px] font-semibold leading-tight text-[#050505] truncate">
+                    {pageInfo?.name || project?.client}
+                  </p>
+                  <FbVerifiedBadge />
+                </div>
+                <div className="flex items-center gap-1 text-[10.5px] text-[#65676B] leading-tight mt-0.5">
+                  <span>{(post.fbTime || 'Public').split(' · ')[0]}</span>
+                  <span>·</span>
+                  <FbGlobeIcon />
+                </div>
               </div>
             </div>
-            <span className="text-[11px] font-mono-tech text-[#65676B] shrink-0">
-              {idx + 1}/{posts.length}
-            </span>
+
+            <div className="flex items-center gap-2 text-[#65676B] pt-0.5 shrink-0">
+              <span className="text-xs font-bold tracking-widest leading-none">
+                •••
+              </span>
+              {isMobile && <X className="w-3.5 h-3.5 opacity-70" />}
+            </div>
           </div>
 
-          {/* Post Caption */}
+          {/* Post Copy */}
           {post.fbText && (
-            <p className="px-3 pb-2.5 text-[11.5px] leading-snug text-[#1C1E21] text-pretty">
+            <p className="px-3 pb-2.5 text-[12px] leading-[1.38] text-[#050505] text-pretty">
               {post.fbText}
             </p>
           )}
 
-          {/* Clickable Full Post Graphic */}
+          {/* Edge-to-Edge Clickable Post Graphic */}
           <button
             type="button"
             onClick={() => onInspectAsset(post.src)}
@@ -6058,11 +6158,28 @@ const FacebookFeedDevice = ({
             </span>
           </button>
 
-          {/* Realistic Facebook Engagement Footer */}
-          <div className="px-3 py-2 flex items-center justify-between text-[10.5px] text-[#65676B] border-b border-black/[0.06]">
-            <span className="inline-flex items-center gap-1">
-              <span className="w-4 h-4 rounded-full bg-[#1877F2] text-white text-[9px] flex items-center justify-center font-bold">
-                👍
+          {/* Reactions & Metrics Bar */}
+          <div className="mx-3 py-2 flex items-center justify-between text-[11px] text-[#65676B] border-b border-[#CED0D4]/60">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-flex items-center -space-x-1">
+                <span className="w-[17px] h-[17px] rounded-full bg-[#1877F2] ring-1 ring-white flex items-center justify-center">
+                  <svg
+                    viewBox="0 0 16 16"
+                    className="w-2.5 h-2.5 fill-white"
+                    aria-hidden="true"
+                  >
+                    <path d="M5.5 7.5V13h-2V7.5h2Zm1 5.5V7.3l2.2-3.6c.3-.5 1-.4 1.1.2l-.3 2.6h2.7c.7 0 1.2.6 1.1 1.3l-.7 3.9c-.1.7-.7 1.3-1.4 1.3H6.5Z" />
+                  </svg>
+                </span>
+                <span className="w-[17px] h-[17px] rounded-full bg-[#F33E58] ring-1 ring-white flex items-center justify-center">
+                  <svg
+                    viewBox="0 0 16 16"
+                    className="w-2.5 h-2.5 fill-white"
+                    aria-hidden="true"
+                  >
+                    <path d="M8 13.4s-4.7-3-4.7-6.3A2.7 2.7 0 0 1 8 5.2a2.7 2.7 0 0 1 4.7 1.9c0 3.3-4.7 6.3-4.7 6.3Z" />
+                  </svg>
+                </span>
               </span>
               <span>{post.fbStats?.likes || '1.2K'}</span>
             </span>
@@ -6071,43 +6188,47 @@ const FacebookFeedDevice = ({
               {post.fbStats?.shares || '150'} shares
             </span>
           </div>
-          <div className="grid grid-cols-3 py-1.5 text-center text-[11px] font-semibold text-[#65676B]">
-            <span>Like</span>
-            <span>Comment</span>
-            <span>Share</span>
+
+          {/* Authentic Like / Comment / Share Action Row */}
+          <div className="grid grid-cols-3 px-2 py-1 text-[11.5px] font-semibold text-[#65676B]">
+            <span className="flex items-center justify-center gap-1.5 py-1.5 rounded-md">
+              {FbActionIcons.like}
+              <span>Like</span>
+            </span>
+            <span className="flex items-center justify-center gap-1.5 py-1.5 rounded-md">
+              {FbActionIcons.comment}
+              <span>Comment</span>
+            </span>
+            <span className="flex items-center justify-center gap-1.5 py-1.5 rounded-md">
+              {FbActionIcons.share}
+              <span>Share</span>
+            </span>
           </div>
         </article>
       ))}
     </div>
   );
 
-  // Controls Strip (Auto-scroll toggle + Prev/Next + Post Dots)
-  const renderControls = () => (
-    <div className="mt-3.5 flex items-center justify-between gap-2 px-1">
+  // Clean Minimal Pagination Strip (No Auto/Manual toggle button)
+  const renderPagination = () => (
+    <div className="mt-3.5 flex items-center justify-center gap-3">
       <button
         type="button"
-        onClick={() => setAutoPlay((p) => !p)}
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-mono-tech text-[10px] transition-colors cursor-pointer ${
-          autoPlay
-            ? 'bg-white/10 border-white/20 text-white'
-            : 'bg-white/[0.04] border-white/10 text-white/55'
-        }`}
+        onClick={() =>
+          scrollToPost((activeIdx - 1 + posts.length) % posts.length, false)
+        }
+        aria-label="Previous post"
+        className="w-6 h-6 rounded-full bg-white/[0.07] hover:bg-white/18 border border-white/12 flex items-center justify-center text-white transition-colors cursor-pointer"
       >
-        {autoPlay ? (
-          <Pause className="w-2.5 h-2.5" />
-        ) : (
-          <Play className="w-2.5 h-2.5 fill-current" />
-        )}
-        <span>{autoPlay ? 'Auto' : 'Manual'}</span>
+        <ChevronLeft className="w-3.5 h-3.5" />
       </button>
 
-      {/* Post Jump Dots */}
       <div className="flex items-center gap-1.5">
         {posts.map((post, idx) => (
           <button
             key={post.src}
             type="button"
-            onClick={() => scrollToPost(idx)}
+            onClick={() => scrollToPost(idx, false)}
             aria-label={`Jump to post ${idx + 1}: ${post.title}`}
             className={`h-1.5 rounded-full transition-all cursor-pointer ${
               activeIdx === idx
@@ -6118,174 +6239,371 @@ const FacebookFeedDevice = ({
         ))}
       </div>
 
-      {/* Stepper */}
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          onClick={() =>
-            scrollToPost((activeIdx - 1 + posts.length) % posts.length)
-          }
-          aria-label="Previous post"
-          className="w-6 h-6 rounded-full bg-white/[0.07] hover:bg-white/18 border border-white/12 flex items-center justify-center text-white transition-colors cursor-pointer"
-        >
-          <ChevronLeft className="w-3.5 h-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={() => scrollToPost((activeIdx + 1) % posts.length)}
-          aria-label="Next post"
-          className="w-6 h-6 rounded-full bg-white/[0.07] hover:bg-white/18 border border-white/12 flex items-center justify-center text-white transition-colors cursor-pointer"
-        >
-          <ChevronRight className="w-3.5 h-3.5" />
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => scrollToPost((activeIdx + 1) % posts.length, false)}
+        aria-label="Next post"
+        className="w-6 h-6 rounded-full bg-white/[0.07] hover:bg-white/18 border border-white/12 flex items-center justify-center text-white transition-colors cursor-pointer"
+      >
+        <ChevronRight className="w-3.5 h-3.5" />
+      </button>
     </div>
   );
 
   // --------------------------------------------------------------------------
-  // IPHONE FACEBOOK MOBILE APP MOCKUP
+  // REALISTIC IPHONE 16 PRO (NATURAL TITANIUM) + FACEBOOK IOS APP
   // --------------------------------------------------------------------------
   if (isMobile) {
     return (
       <div
-        onMouseEnter={() => setIsPausedByHover(true)}
-        onMouseLeave={() => setIsPausedByHover(false)}
+        onMouseEnter={() => {
+          isHoveringRef.current = true;
+        }}
+        onMouseLeave={() => {
+          isHoveringRef.current = false;
+          lastAutoStepRef.current = Date.now() - Math.floor(autoStepMs * 0.45);
+        }}
         className="flex flex-col items-center w-full"
       >
-        <div className="w-full max-w-[330px]">
-          <div className="flex items-center justify-between mb-2.5 px-1">
-            <span className="font-mono-tech text-[10.5px] text-white/70">
-              {pageInfo?.mobileLabel || 'Mobile Feed'}
-            </span>
-            <span className="font-mono-tech text-[10px] text-white/40">
-              Scroll inside
-            </span>
-          </div>
+        <div className="w-full max-w-[336px]">
+          <p className="font-mono-tech text-[10.5px] text-white/60 mb-2.5 text-center">
+            {pageInfo?.mobileLabel || 'Mobile Feed'}
+          </p>
 
-          {/* Titanium Smartphone Outer Chassis */}
-          <div className="rounded-[40px] p-[9px] bg-gradient-to-b from-[#3A3A44] via-[#1C1C22] to-[#2B2B34] shadow-[0_24px_60px_rgba(0,0,0,0.72)] border border-white/15">
-            <div className="rounded-[32px] bg-[#F0F2F5] overflow-hidden flex flex-col h-[520px] sm:h-[550px]">
-              {/* iOS Status Bar + Dynamic Island */}
-              <div className="relative bg-white px-5 pt-2.5 pb-2 flex items-center justify-between text-[10px] font-semibold text-[#111827] shrink-0">
-                <span>9:41</span>
-                <span className="w-20 h-[18px] rounded-full bg-[#09090D]" />
-                <span className="font-mono-tech text-[9.5px]">5G · 100%</span>
-              </div>
+          {/* Precision Titanium iPhone 16 Pro Frame with Physical Hardware Buttons */}
+          <div className="relative mx-auto px-[3px]">
+            {/* Left Side Buttons: Action + Volume Up + Volume Down */}
+            <span
+              aria-hidden="true"
+              className="absolute left-0 top-[92px] w-[3px] h-6 rounded-l-sm bg-gradient-to-b from-[#9A9AA6] via-[#5C5C66] to-[#3A3A44]"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute left-0 top-[132px] w-[3px] h-11 rounded-l-sm bg-gradient-to-b from-[#9A9AA6] via-[#5C5C66] to-[#3A3A44]"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute left-0 top-[186px] w-[3px] h-11 rounded-l-sm bg-gradient-to-b from-[#9A9AA6] via-[#5C5C66] to-[#3A3A44]"
+            />
+            {/* Right Side Power Button */}
+            <span
+              aria-hidden="true"
+              className="absolute right-0 top-[148px] w-[3px] h-16 rounded-r-sm bg-gradient-to-b from-[#9A9AA6] via-[#5C5C66] to-[#3A3A44]"
+            />
 
-              {/* Facebook Mobile App Bar */}
-              <div className="bg-white px-3.5 pb-2.5 pt-1 border-b border-black/[0.08] flex items-center justify-between shrink-0">
-                <span className="text-[17px] font-extrabold tracking-tight text-[#1877F2]">
-                  facebook
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <span className="w-6 h-6 rounded-full bg-[#F0F2F5] flex items-center justify-center text-[#1C1E21]">
-                    <Search className="w-3 h-3" />
-                  </span>
+            {/* Outer Brushed Titanium Bezel */}
+            <div className="rounded-[48px] p-[3px] bg-gradient-to-br from-[#8E8E98] via-[#3A3A42] to-[#6A6A74] shadow-[0_28px_70px_rgba(0,0,0,0.8)]">
+              {/* Inner Deep Black OLED Glass Border */}
+              <div className="rounded-[45px] p-[8px] bg-[#070709] ring-1 ring-inset ring-white/10">
+                <div className="rounded-[38px] bg-[#E4E6EB] overflow-hidden flex flex-col h-[548px] sm:h-[580px]">
+                  {/* iOS Status Bar + Realistic Dynamic Island */}
+                  <div className="relative bg-white px-6 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-semibold tracking-tight text-[#050505] shrink-0">
+                    <span>9:41</span>
+                    <div className="w-[92px] h-[24px] rounded-full bg-[#050507] flex items-center justify-end pr-2 shadow-inner">
+                      <span
+                        className="w-2.5 h-2.5 rounded-full"
+                        style={{
+                          background:
+                            'radial-gradient(circle at 35% 35%, #2C3E75 0%, #0D1224 55%, #000000 100%)',
+                        }}
+                      />
+                    </div>
+                    <div className="flex items-center gap-1.5 text-[#050505]">
+                      {/* Cellular Signal Bars */}
+                      <svg viewBox="0 0 16 11" className="w-3.5 h-2.5 fill-current" aria-hidden="true">
+                        <rect x="0.5" y="7" width="2.4" height="4" rx="0.6" />
+                        <rect x="4.5" y="5" width="2.4" height="6" rx="0.6" />
+                        <rect x="8.5" y="2.8" width="2.4" height="8.2" rx="0.6" />
+                        <rect x="12.5" y="0.5" width="2.4" height="10.5" rx="0.6" />
+                      </svg>
+                      {/* Wi-Fi Arcs */}
+                      <svg viewBox="0 0 16 12" className="w-3.5 h-2.5 fill-current" aria-hidden="true">
+                        <path d="M8 9.2a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8Zm-3.1-1.9a4.7 4.7 0 0 1 6.2 0 .7.7 0 0 1-.95 1.03 3.3 3.3 0 0 0-4.3 0 .7.7 0 0 1-.95-1.03Zm-2.5-2.5a8.2 8.2 0 0 1 11.2 0 .7.7 0 0 1-.96 1.02 6.8 6.8 0 0 0-9.28 0 .7.7 0 0 1-.96-1.02Z" />
+                      </svg>
+                      {/* Battery */}
+                      <span className="inline-flex items-center">
+                        <span className="w-[20px] h-[10px] rounded-[3px] border border-[#050505]/70 p-[1.5px] flex items-center">
+                          <span className="w-[82%] h-full rounded-[1.5px] bg-[#050505]" />
+                        </span>
+                        <span className="w-[1.5px] h-1 rounded-r-sm bg-[#050505]/60 ml-[1px]" />
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Authentic Facebook iOS Header */}
+                  <div className="bg-white px-3.5 pt-1 pb-2 flex items-center justify-between shrink-0">
+                    <span className="text-[21px] font-extrabold tracking-[-0.04em] leading-none text-[#1877F2]">
+                      facebook
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-7 h-7 rounded-full bg-[#E4E6EB] flex items-center justify-center text-[#050505] text-base font-semibold leading-none">
+                        +
+                      </span>
+                      <span className="w-7 h-7 rounded-full bg-[#E4E6EB] flex items-center justify-center text-[#050505]">
+                        <Search className="w-3.5 h-3.5" />
+                      </span>
+                      <span className="relative w-7 h-7 rounded-full bg-[#E4E6EB] flex items-center justify-center text-[#050505]">
+                        <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current" aria-hidden="true">
+                          <path d="M12 2C6.48 2 2 6.14 2 11.25c0 2.9 1.44 5.49 3.7 7.18V22l3.4-1.87c.91.25 1.88.39 2.9.39 5.52 0 10-4.14 10-9.25S17.52 2 12 2Zm1.02 12.45-2.55-2.72-4.97 2.72 5.47-5.8 2.61 2.72 4.91-2.72-5.47 5.8Z" />
+                        </svg>
+                        <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#E41E3F] text-white text-[8px] font-bold flex items-center justify-center">
+                          2
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Facebook iOS 5-Tab Navigation Bar */}
+                  <div className="bg-white border-b border-[#CED0D4]/80 grid grid-cols-5 px-2 shrink-0">
+                    {/* Home (Active) */}
+                    <div className="py-2 flex justify-center border-b-[2.5px] border-[#1877F2] text-[#1877F2]">
+                      <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
+                        <path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5L12 3Z" />
+                      </svg>
+                    </div>
+                    {/* Video */}
+                    <div className="py-2 flex justify-center text-[#65676B]">
+                      <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="3" />
+                        <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none" />
+                      </svg>
+                    </div>
+                    {/* Friends */}
+                    <div className="py-2 flex justify-center text-[#65676B]">
+                      <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+                        <circle cx="9" cy="8" r="3" />
+                        <path d="M3 19a6 6 0 0 1 12 0" />
+                        <circle cx="17" cy="9" r="2.2" />
+                        <path d="M15.5 19a4.5 4.5 0 0 1 6 0" />
+                      </svg>
+                    </div>
+                    {/* Notifications */}
+                    <div className="py-2 flex justify-center text-[#65676B]">
+                      <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                      </svg>
+                    </div>
+                    {/* Menu */}
+                    <div className="py-2 flex justify-center items-center">
+                      <span
+                        className="w-4 h-4 rounded-full text-[7px] font-bold text-white flex items-center justify-center"
+                        style={{ backgroundColor: pageInfo?.accent || '#EE0033' }}
+                      >
+                        {pageInfo?.badge?.slice(0, 1) || 'N'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Real Scrollable Mobile Feed Viewport */}
+                  <div
+                    ref={scrollerRef}
+                    onScroll={handleManualScroll}
+                    onWheel={markManualInteraction}
+                    onTouchStart={markManualInteraction}
+                    onPointerDown={markManualInteraction}
+                    className="modal-scroll-area flex-1 overflow-y-auto bg-[#C9CCD1]"
+                  >
+                    {renderFeedPosts()}
+                  </div>
+
+                  {/* iOS Home Indicator */}
+                  <div className="bg-white py-2 flex justify-center border-t border-black/[0.05] shrink-0">
+                    <span className="w-28 h-[4px] rounded-full bg-[#050505]/85" />
+                  </div>
                 </div>
-              </div>
-
-              {/* Real Scrollable Mobile Feed Viewport */}
-              <div
-                ref={scrollerRef}
-                onScroll={handleManualScroll}
-                className="modal-scroll-area flex-1 overflow-y-auto bg-[#E4E6EB]"
-              >
-                {renderFeedPosts()}
-              </div>
-
-              {/* iOS Home Indicator */}
-              <div className="bg-white py-2 flex justify-center border-t border-black/[0.06] shrink-0">
-                <span className="w-24 h-1 rounded-full bg-black/25" />
               </div>
             </div>
           </div>
 
-          {renderControls()}
+          {renderPagination()}
         </div>
       </div>
     );
   }
 
   // --------------------------------------------------------------------------
-  // MACBOOK PRO FACEBOOK DESKTOP FEED MOCKUP
+  // REALISTIC MACBOOK PRO (SPACE BLACK ALUMINUM) + FACEBOOK DESKTOP WEB
   // --------------------------------------------------------------------------
   return (
     <div
-      onMouseEnter={() => setIsPausedByHover(true)}
-      onMouseLeave={() => setIsPausedByHover(false)}
+      onMouseEnter={() => {
+        isHoveringRef.current = true;
+      }}
+      onMouseLeave={() => {
+        isHoveringRef.current = false;
+        lastAutoStepRef.current = Date.now() - Math.floor(autoStepMs * 0.45);
+      }}
       className="flex flex-col w-full"
     >
-      <div className="flex items-center justify-between mb-2.5 px-1">
-        <span className="font-mono-tech text-[10.5px] text-white/70">
-          {pageInfo?.desktopLabel || 'MacBook Feed'}
-        </span>
-        <span className="font-mono-tech text-[10px] text-white/40">
-          Scroll inside · Click post to zoom
-        </span>
-      </div>
+      <p className="font-mono-tech text-[10.5px] text-white/60 mb-2.5 text-center">
+        {pageInfo?.desktopLabel || 'MacBook Feed'}
+      </p>
 
-      {/* MacBook Pro Display Lid */}
-      <div className="rounded-t-[20px] rounded-b-[8px] p-[9px] pb-[11px] bg-gradient-to-b from-[#2A2A32] to-[#121217] border border-white/15 shadow-[0_24px_65px_rgba(0,0,0,0.72)]">
-        {/* Webcam Bezel Top */}
-        <div className="flex justify-center pb-1.5">
-          <span className="w-2 h-2 rounded-full bg-[#09090D] ring-1 ring-white/15" />
-        </div>
-
-        {/* macOS Browser + Facebook Desktop Viewport */}
-        <div className="rounded-[10px] bg-[#F0F2F5] overflow-hidden flex flex-col h-[460px] sm:h-[500px]">
-          {/* Safari / Chrome Address Bar */}
-          <div className="bg-[#E5E7EB] px-3 py-2 border-b border-black/[0.08] flex items-center gap-3 shrink-0">
-            <div className="flex items-center gap-1.5 shrink-0">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56]" />
-              <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]" />
-              <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F]" />
-            </div>
-            <div className="flex-1 max-w-md mx-auto px-3 py-1 rounded-md bg-white/90 text-[10.5px] font-mono-tech text-[#4B5563] truncate text-center">
-              {pageInfo?.urlPath || 'facebook.com'}
-            </div>
-            <span className="w-10 hidden sm:inline-block" />
-          </div>
-
-          {/* Facebook Desktop Top Navigation */}
-          <div className="bg-white px-4 py-2 border-b border-black/[0.08] flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-full bg-[#1877F2] text-white font-extrabold text-sm flex items-center justify-center">
-                f
-              </span>
-              <span className="px-3 py-1 rounded-full bg-[#F0F2F5] text-[11px] text-[#65676B] hidden sm:inline">
-                Search Facebook
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
+      {/* MacBook Pro Display Assembly (Slightly narrower than Aluminum Base) */}
+      <div className="w-[94%] mx-auto">
+        <div className="rounded-t-[18px] rounded-b-[4px] p-[2px] bg-gradient-to-b from-[#6B6E7A] via-[#2C2D34] to-[#1A1B20] shadow-[0_24px_65px_rgba(0,0,0,0.75)]">
+          <div className="rounded-t-[16px] rounded-b-[3px] p-[8px] pb-[10px] bg-[#060608] relative">
+            {/* Authentic MacBook Pro Top Notch + Camera Lens */}
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 z-30 w-24 h-4 rounded-b-[9px] bg-[#060608] flex items-center justify-center">
               <span
-                className="w-6 h-6 rounded-full text-[9px] font-bold text-white flex items-center justify-center"
-                style={{ backgroundColor: pageInfo?.accent || '#EE0033' }}
-              >
-                {pageInfo?.badge || 'FB'}
-              </span>
-              <span className="text-[11px] font-semibold text-[#1C1E21] hidden sm:inline">
-                {pageInfo?.name}
-              </span>
+                className="w-1.5 h-1.5 rounded-full"
+                style={{
+                  background:
+                    'radial-gradient(circle at 35% 35%, #3B82F6 0%, #0F172A 60%, #000000 100%)',
+                }}
+              />
             </div>
-          </div>
 
-          {/* Scrollable Desktop Feed */}
-          <div
-            ref={scrollerRef}
-            onScroll={handleManualScroll}
-            className="modal-scroll-area flex-1 overflow-y-auto bg-[#F0F2F5]"
-          >
-            {renderFeedPosts()}
+            {/* macOS Display Screen */}
+            <div className="rounded-[8px] bg-[#F0F2F5] overflow-hidden flex flex-col h-[495px] sm:h-[530px]">
+              {/* macOS Safari Browser Chrome */}
+              <div className="bg-[#EFEFF2] px-3 pt-4 pb-2 border-b border-black/[0.09] flex items-center gap-3 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56] ring-1 ring-black/10" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E] ring-1 ring-black/10" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F] ring-1 ring-black/10" />
+                </div>
+
+                <div className="hidden sm:flex items-center gap-1 text-[#6B7280] shrink-0">
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <ChevronRight className="w-3.5 h-3.5 opacity-45" />
+                </div>
+
+                {/* Safari Unified URL Pill */}
+                <div className="flex-1 max-w-sm mx-auto px-3 py-1 rounded-md bg-white/95 border border-black/[0.08] shadow-[inset_0_1px_1px_rgba(0,0,0,0.03)] flex items-center justify-center gap-1.5 text-[10.5px] text-[#374151] truncate">
+                  <Lock className="w-2.5 h-2.5 text-[#6B7280] shrink-0" />
+                  <span className="truncate font-medium">
+                    {pageInfo?.urlPath || 'facebook.com'}
+                  </span>
+                </div>
+
+                <span className="w-10 hidden sm:inline-block shrink-0" />
+              </div>
+
+              {/* Authentic Facebook Desktop Top Navbar */}
+              <div className="bg-white px-3.5 h-11 border-b border-[#DDDFE2] shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex items-center justify-between gap-2 shrink-0">
+                {/* Left: Iconic Blue f + Search Pill */}
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-8 h-8 rounded-full bg-[#1877F2] text-white font-extrabold text-[19px] leading-none flex items-end justify-center pb-0.5 shrink-0">
+                    f
+                  </span>
+                  <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F0F2F5] text-[11px] text-[#65676B] w-36">
+                    <Search className="w-3 h-3 shrink-0" />
+                    <span className="truncate">Search Facebook</span>
+                  </div>
+                </div>
+
+                {/* Center: 4 Facebook Desktop Nav Tabs */}
+                <div className="flex items-stretch h-full gap-1 sm:gap-2">
+                  <div className="px-3 sm:px-5 flex items-center border-b-[3px] border-[#1877F2] text-[#1877F2]">
+                    <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
+                      <path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5L12 3Z" />
+                    </svg>
+                  </div>
+                  <div className="px-3 sm:px-5 flex items-center text-[#65676B]">
+                    <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="14" rx="3" />
+                      <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none" />
+                    </svg>
+                  </div>
+                  <div className="px-3 sm:px-5 flex items-center text-[#65676B]">
+                    <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <circle cx="9" cy="8" r="3" />
+                      <path d="M3 19a6 6 0 0 1 12 0" />
+                      <circle cx="17" cy="9" r="2.2" />
+                    </svg>
+                  </div>
+                </div>
+
+                {/* Right: Utility Action Circles */}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="w-7 h-7 rounded-full bg-[#E4E6EB] flex items-center justify-center text-[#050505]">
+                    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current" aria-hidden="true">
+                      <path d="M12 2C6.48 2 2 6.14 2 11.25c0 2.9 1.44 5.49 3.7 7.18V22l3.4-1.87c.91.25 1.88.39 2.9.39 5.52 0 10-4.14 10-9.25S17.52 2 12 2Zm1.02 12.45-2.55-2.72-4.97 2.72 5.47-5.8 2.61 2.72 4.91-2.72-5.47 5.8Z" />
+                    </svg>
+                  </span>
+                  <span className="relative w-7 h-7 rounded-full bg-[#E4E6EB] flex items-center justify-center text-[#050505]">
+                    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current" aria-hidden="true">
+                      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9Zm-4.27 13a2 2 0 0 1-3.46 0" />
+                    </svg>
+                    <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#E41E3F] text-white text-[8px] font-bold flex items-center justify-center">
+                      3
+                    </span>
+                  </span>
+                  <span
+                    className="w-7 h-7 rounded-full text-[9px] font-bold text-white flex items-center justify-center"
+                    style={{ backgroundColor: pageInfo?.accent || '#EE0033' }}
+                  >
+                    {pageInfo?.badge || 'FB'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Authentic Facebook Desktop Workspace (Left Rail + Centered Feed) */}
+              <div className="flex-1 flex min-h-0 bg-[#F0F2F5]">
+                {/* Compact Facebook Left Navigation Rail */}
+                <aside className="hidden md:flex w-[156px] shrink-0 flex-col gap-1 p-2.5 border-r border-black/[0.04] text-[#050505] select-none">
+                  <div className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-black/[0.04]">
+                    <span
+                      className="w-6 h-6 rounded-full text-[8px] font-extrabold text-white flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: pageInfo?.accent || '#EE0033' }}
+                    >
+                      {pageInfo?.badge || 'FB'}
+                    </span>
+                    <span className="text-[11px] font-semibold truncate">
+                      {pageInfo?.name}
+                    </span>
+                  </div>
+                  {['Feeds', 'Events', 'Groups', 'Videos', 'Saved'].map(
+                    (label) => (
+                      <div
+                        key={label}
+                        className="flex items-center gap-2 px-2 py-1.5 rounded-lg text-[11px] font-medium text-[#4B5563]"
+                      >
+                        <span className="w-5 h-5 rounded-full bg-[#1877F2]/12 text-[#1877F2] flex items-center justify-center text-[9px] font-bold shrink-0">
+                          •
+                        </span>
+                        <span className="truncate">{label}</span>
+                      </div>
+                    )
+                  )}
+                </aside>
+
+                {/* Scrollable Desktop News Feed */}
+                <div
+                  ref={scrollerRef}
+                  onScroll={handleManualScroll}
+                  onWheel={markManualInteraction}
+                  onTouchStart={markManualInteraction}
+                  onPointerDown={markManualInteraction}
+                  className="modal-scroll-area flex-1 overflow-y-auto"
+                >
+                  {renderFeedPosts()}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Realistic Aluminum MacBook Pro Base Deck */}
-      <div className="relative mx-auto w-[98%] h-3.5 rounded-b-[14px] bg-gradient-to-b from-[#4B4D58] via-[#2C2D36] to-[#1A1B22] border-x border-b border-white/15 shadow-[0_14px_30px_rgba(0,0,0,0.6)]">
-        <span className="absolute top-0 left-1/2 -translate-x-1/2 w-20 h-1.5 rounded-b-md bg-[#111218]" />
+      {/* Realistic Tapered Aluminum MacBook Pro Unibody Base + Thumb Scoop */}
+      <div className="relative w-full">
+        {/* Top Metallic Specular Rim */}
+        <div className="h-[3px] w-full rounded-t-[2px] bg-gradient-to-r from-[#3D3F4A] via-[#8E91A0] to-[#3D3F4A]" />
+        {/* Main Machined Aluminum Chassis */}
+        <div className="relative w-full h-[14px] rounded-b-[14px] bg-gradient-to-b from-[#555866] via-[#2C2E37] to-[#17181E] border-x border-b border-white/15 shadow-[0_18px_36px_rgba(0,0,0,0.75)]">
+          {/* Precision Center Thumb Opening Notch */}
+          <span className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-[6px] rounded-b-lg bg-gradient-to-b from-[#17181E] to-[#262832] border-x border-b border-white/10" />
+        </div>
+        {/* Subtle Rubber Feet */}
+        <div className="flex justify-between px-10">
+          <span className="w-8 h-[2.5px] rounded-b-full bg-[#09090D]" />
+          <span className="w-8 h-[2.5px] rounded-b-full bg-[#09090D]" />
+        </div>
       </div>
 
-      {renderControls()}
+      {renderPagination()}
     </div>
   );
 };
@@ -6509,6 +6827,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
     slot,
     wrapperClass = '',
     imgSizeClass = '',
+    fullWidth = false,
     floatVariant = 'a',
     floatDelay = '0s',
     floorWidth = 'w-[68%]',
@@ -6557,6 +6876,8 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
         {/* Auto-Trimmed Levitating Object (Pure Scale Lift, Zero Shine) */}
         <div
           className={`relative flex items-end justify-center transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            fullWidth ? 'w-full' : ''
+          } ${
             isSelected
               ? '-translate-y-2 scale-[1.04]'
               : 'group-hover:-translate-y-1.5 group-hover:scale-[1.03]'
@@ -6564,6 +6885,8 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
         >
           <div
             className={`relative flex items-end justify-center ${
+              fullWidth ? 'w-full' : ''
+            } ${
               floatVariant === 'a' ? 'anim-collectible-a' : 'anim-collectible-b'
             }`}
             style={{ animationDelay: floatDelay }}
@@ -6574,7 +6897,9 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
             <TrimmedLayerImg
               src={item.src}
               alt={item.title}
-              className={`w-auto object-contain select-none ${imgSizeClass}`}
+              className={`${
+                fullWidth ? 'w-full' : 'w-auto'
+              } object-contain select-none ${imgSizeClass}`}
             />
           </div>
         </div>
@@ -6690,15 +7015,16 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
         >
           {/* TIER 1: LARGE-FORMAT VENUE SIGNAGE (METERS SCALE) */}
           <div className="relative z-20 space-y-8">
-            {/* Suspended Overhead Venue Banner — Widest Panoramic Span */}
+            {/* Suspended Overhead Venue Banner — Bold Full-Span Scale */}
             <div className="flex justify-center">
               {renderCollectibleItem({
                 slot: 'banner',
-                wrapperClass: 'w-full max-w-[780px]',
-                imgSizeClass: 'max-h-[145px] sm:max-h-[185px] max-w-full',
+                fullWidth: true,
+                wrapperClass: 'w-full max-w-[1160px]',
+                imgSizeClass: 'max-h-[260px] sm:max-h-[360px]',
                 floatVariant: 'a',
                 floatDelay: '0s',
-                floorWidth: 'w-[72%]',
+                floorWidth: 'w-[80%]',
               })}
             </div>
 
@@ -7169,21 +7495,16 @@ const CreativeProjectModal = ({
 
                 return (
                   <section key={chapter.index} className="space-y-4">
-                    <div className="flex flex-wrap items-end justify-between gap-2 pb-3 border-b border-white/10">
-                      <div>
-                        <p
-                          className="font-mono-tech text-[11px] font-semibold tracking-wide"
-                          style={{ color: project.accentSecondary }}
-                        >
-                          Part {chapter.index}
-                        </p>
-                        <h3 className="font-syne text-xl sm:text-2xl font-bold text-white mt-0.5 text-balance">
-                          {chapter.title}
-                        </h3>
-                      </div>
-                      <p className="text-xs text-white/60 max-w-md text-pretty">
-                        {chapter.description}
+                    <div className="pb-3 border-b border-white/10">
+                      <p
+                        className="font-mono-tech text-[11px] font-semibold tracking-wide"
+                        style={{ color: project.accentSecondary }}
+                      >
+                        Part {chapter.index}
                       </p>
+                      <h3 className="font-syne text-xl sm:text-2xl font-bold text-white mt-0.5 text-balance">
+                        {chapter.title}
+                      </h3>
                     </div>
 
                     {isNarrative ? (
@@ -7329,8 +7650,7 @@ const CreativeProjectModal = ({
             </button>
 
             <span className="font-mono-tech text-[11px] text-white/45 hidden sm:inline">
-              {formatIndex(projectIndex)} / {formatIndex(totalProjects - 1)} ·
-              Click any image to zoom
+              {formatIndex(projectIndex)} / {formatIndex(totalProjects - 1)}
             </span>
 
             <button
