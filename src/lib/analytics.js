@@ -2,10 +2,16 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from './supabas
 
 const VISITOR_STORAGE_KEY = '__lhn_vid_v1';
 const SESSION_STORAGE_KEY = '__lhn_sid_v1';
+const SESSION_LAST_TS_KEY = '__lhn_sid_ts_v1';
 const IGNORE_STORAGE_KEY = '__lhn_ignore_analytics';
 
-const IDLE_TIMEOUT_MS = 45_000; // Stop counting dwell time if user is idle for 45s
-const HEARTBEAT_MS = 15_000; // Send lightweight heartbeat every 15s when active
+const IDLE_TIMEOUT_MS = 45_000; // Pause engaged reading timer after 45s inactivity
+const HEARTBEAT_MS = 12_000; // Lightweight heartbeat every 12s while active
+const SESSION_ROLLOVER_MS = 30 * 60 * 1000; // Start a fresh visit after 30 min away
+const MAX_ERRORS_PER_SESSION = 3;
+
+const CLIENT_BOT_PATTERN =
+  /bot|crawler|spider|headless|puppeteer|playwright|lighthouse|pagespeed|slurp|facebookexternalhit|linkedinbot|slackbot|discordbot|telegrambot/i;
 
 export const SECTION_LABELS = {
   // Business (/business)
@@ -65,6 +71,36 @@ export const setAnalyticsIgnored = (ignored) => {
   }
 };
 
+const isLikelyClientBot = () => {
+  if (typeof navigator === 'undefined') return true;
+  if (navigator.webdriver) return true;
+  const ua = navigator.userAgent || '';
+  if (!ua || CLIENT_BOT_PATTERN.test(ua)) return true;
+  return false;
+};
+
+const parseClientBrowserOs = () => {
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
+  let browser = 'Other';
+  if (/Edg\//i.test(ua)) browser = 'Edge';
+  else if (/OPR\/|Opera/i.test(ua)) browser = 'Opera';
+  else if (/FBAN|FBAV/i.test(ua)) browser = 'Facebook In-App';
+  else if (/Zalo/i.test(ua)) browser = 'Zalo In-App';
+  else if (/LinkedInApp/i.test(ua)) browser = 'LinkedIn In-App';
+  else if (/Chrome|CriOS/i.test(ua)) browser = 'Chrome';
+  else if (/Firefox|FxiOS/i.test(ua)) browser = 'Firefox';
+  else if (/Safari/i.test(ua)) browser = 'Safari';
+
+  let os = 'Other';
+  if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
+  else if (/Android/i.test(ua)) os = 'Android';
+  else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+  else if (/Windows/i.test(ua)) os = 'Windows';
+  else if (/Linux/i.test(ua)) os = 'Linux';
+
+  return { browser, os };
+};
+
 const classifyReferrer = (referrerUrl, utmSource) => {
   if (utmSource) {
     const clean = utmSource.toLowerCase();
@@ -114,6 +150,27 @@ const detectDeviceType = () => {
   return 'desktop';
 };
 
+const fetchServerVisitContext = async () => {
+  if (typeof fetch === 'undefined') return null;
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 2400) : null;
+  try {
+    const res = await fetch('/api/visit-context', {
+      method: 'GET',
+      cache: 'no-store',
+      signal: controller?.signal,
+    });
+    if (!res.ok) return null;
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (!ct.includes('application/json')) return null;
+    return await res.json();
+  } catch {
+    return null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+};
+
 const postRpc = (fnName, payload, { keepalive = false } = {}) => {
   if (!isSupabaseConfigured || typeof fetch === 'undefined') return Promise.resolve();
   const headers = {
@@ -128,16 +185,20 @@ const postRpc = (fnName, payload, { keepalive = false } = {}) => {
     headers,
     body: JSON.stringify(payload),
     keepalive,
-  }).catch(() => {});
+  }).catch(() => {
+    // Analytics must never interrupt UX
+  });
 };
 
 class PortfolioAnalyticsTracker {
   constructor() {
     this.started = false;
+    this.starting = false;
     this.sessionBootstrapped = false;
     this.pendingEvents = [];
     this.sessionId = null;
     this.visitorId = null;
+    this.visitorHash = null;
     this.isReturning = false;
     this.entryPage = 'business';
     this.currentPage = 'business';
@@ -149,7 +210,10 @@ class PortfolioAnalyticsTracker {
     this.portfolioScrollPct = 0;
     this.sectionDwell = {};
     this.visibleRatios = new Map();
+    this.activeItems = new Map();
+    this.errorCount = 0;
     this.lastActivityAt = Date.now();
+    this.hiddenAt = null;
     this.dirty = false;
     this.tickTimer = null;
     this.heartbeatTimer = null;
@@ -162,22 +226,14 @@ class PortfolioAnalyticsTracker {
     if (typeof window === 'undefined') return false;
     if (!isSupabaseConfigured) return false;
     if (isAnalyticsIgnored()) return false;
+    if (isLikelyClientBot()) return false;
     const p = window.location.pathname.toLowerCase();
     if (p === '/admin' || p.startsWith('/admin/')) return false;
     return true;
   }
 
-  start(initialPage = 'business') {
-    if (this.started || !this.shouldTrack()) return;
-    this.started = true;
-
-    const page = initialPage === 'portfolio' ? 'portfolio' : 'business';
-    this.entryPage = page;
-    this.currentPage = page;
-    this.visitedBusiness = page === 'business';
-    this.visitedPortfolio = page === 'portfolio';
-
-    // Identify returning vs new visitor
+  initSessionIdentifiers(forceNewSession = false) {
+    // Persistent browser visitor ID
     try {
       const existingVid = window.localStorage.getItem(VISITOR_STORAGE_KEY);
       if (existingVid && existingVid.length >= 8) {
@@ -193,28 +249,67 @@ class PortfolioAnalyticsTracker {
       this.isReturning = false;
     }
 
-    // Reuse session ID across soft refreshes in the same browser tab
+    // Session ID with 30-minute inactivity rollover
     try {
       const existingSid = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
-      if (existingSid && /^[0-9a-f-]{36}$/i.test(existingSid)) {
+      const lastTs = Number(window.sessionStorage.getItem(SESSION_LAST_TS_KEY) || '0');
+      const isExpired = !lastTs || Date.now() - lastTs > SESSION_ROLLOVER_MS;
+
+      if (!forceNewSession && !isExpired && existingSid && /^[0-9a-f-]{36}$/i.test(existingSid)) {
         this.sessionId = existingSid;
       } else {
         this.sessionId = generateUuid();
+        if (existingSid) this.isReturning = true;
         window.sessionStorage.setItem(SESSION_STORAGE_KEY, this.sessionId);
       }
+      window.sessionStorage.setItem(SESSION_LAST_TS_KEY, String(Date.now()));
     } catch {
       this.sessionId = generateUuid();
     }
+  }
+
+  touchSessionTimestamp() {
+    try {
+      window.sessionStorage.setItem(SESSION_LAST_TS_KEY, String(Date.now()));
+    } catch {
+      // Ignore private mode errors
+    }
+  }
+
+  async start(initialPage = 'business') {
+    if (this.started || this.starting || !this.shouldTrack()) return;
+    this.starting = true;
+
+    // Fetch server geolocation + bot classification + privacy-safe visitor hash first
+    const serverCtx = await fetchServerVisitContext();
+    this.starting = false;
+
+    if (!this.shouldTrack()) return;
+    if (serverCtx?.isBot) return; // Skip crawlers & link preview scrapers completely
+
+    this.started = true;
+    const page = initialPage === 'portfolio' ? 'portfolio' : 'business';
+    this.entryPage = page;
+    this.currentPage = page;
+    this.visitedBusiness = page === 'business';
+    this.visitedPortfolio = page === 'portfolio';
+
+    this.initSessionIdentifiers(false);
+    this.visitorHash = serverCtx?.visitorHash || null;
 
     const params = new URLSearchParams(window.location.search || '');
     const utmSource = params.get('utm_source') || null;
     const utmMedium = params.get('utm_medium') || null;
     const utmCampaign = params.get('utm_campaign') || null;
     const referrerUrl = document.referrer || null;
+    const clientUa = parseClientBrowserOs();
 
     this.meta = {
       referrerSource: classifyReferrer(referrerUrl, utmSource),
-      referrerUrl: referrerUrl && !referrerUrl.startsWith(window.location.origin) ? referrerUrl : null,
+      referrerUrl:
+        referrerUrl && !referrerUrl.startsWith(window.location.origin)
+          ? referrerUrl
+          : null,
       utmSource,
       utmMedium,
       utmCampaign,
@@ -222,17 +317,24 @@ class PortfolioAnalyticsTracker {
       viewportW: window.innerWidth || null,
       viewportH: window.innerHeight || null,
       timezone:
-        typeof Intl !== 'undefined'
+        serverCtx?.timezone ||
+        (typeof Intl !== 'undefined'
           ? Intl.DateTimeFormat().resolvedOptions().timeZone || null
-          : null,
+          : null),
       language: navigator.language || null,
+      countryCode: serverCtx?.countryCode || null,
+      countryName: serverCtx?.countryName || null,
+      region: serverCtx?.region || null,
+      city: serverCtx?.city || null,
+      browser: serverCtx?.browser || clientUa.browser,
+      os: serverCtx?.os || clientUa.os,
     };
 
     this.bindListeners();
     this.observeSections(page);
 
     // Bootstrap session row first, then flush any early queued events
-    this.flush(false).then(() => {
+    this.flush({ keepalive: false, isLeaving: false }).then(() => {
       this.sessionBootstrapped = true;
       this.trackEvent('page_view', {
         targetId: page,
@@ -244,7 +346,7 @@ class PortfolioAnalyticsTracker {
       }
     });
 
-    // 1-second active-engaged tick (zero layout reads, pure memory increment)
+    // 1-second active-engaged tick (tracks page dwell, section dwell, and open modal dwell)
     this.tickTimer = window.setInterval(() => {
       if (document.visibilityState !== 'visible') return;
       if (Date.now() - this.lastActivityAt > IDLE_TIMEOUT_MS) return;
@@ -259,15 +361,43 @@ class PortfolioAnalyticsTracker {
       if (topSection) {
         this.sectionDwell[topSection] = (this.sectionDwell[topSection] || 0) + 1000;
       }
+
+      this.activeItems.forEach((entry) => {
+        entry.engagedMs += 1000;
+      });
+
       this.dirty = true;
+      this.touchSessionTimestamp();
     }, 1000);
 
     // Periodic lightweight heartbeat
     this.heartbeatTimer = window.setInterval(() => {
       if (this.dirty && document.visibilityState === 'visible') {
-        this.flush(false);
+        this.flush({ keepalive: false, isLeaving: false });
       }
     }, HEARTBEAT_MS);
+  }
+
+  rolloverNewSession() {
+    this.sessionBootstrapped = false;
+    this.businessMs = 0;
+    this.portfolioMs = 0;
+    this.businessScrollPct = 0;
+    this.portfolioScrollPct = 0;
+    this.sectionDwell = {};
+    this.entryPage = this.currentPage;
+    this.visitedBusiness = this.currentPage === 'business';
+    this.visitedPortfolio = this.currentPage === 'portfolio';
+    this.initSessionIdentifiers(true);
+    this.isReturning = true;
+
+    this.flush({ keepalive: false, isLeaving: false }).then(() => {
+      this.sessionBootstrapped = true;
+      this.trackEvent('page_view', {
+        targetId: this.currentPage,
+        targetLabel: this.currentPage === 'portfolio' ? '/portfolio' : '/business',
+      });
+    });
   }
 
   bindListeners() {
@@ -282,7 +412,10 @@ class PortfolioAnalyticsTracker {
         this.scrollRaf = null;
         const doc = document.documentElement;
         const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-        const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / maxScroll) * 100)));
+        const pct = Math.min(
+          100,
+          Math.max(0, Math.round((window.scrollY / maxScroll) * 100))
+        );
         if (this.currentPage === 'portfolio') {
           if (pct > this.portfolioScrollPct) {
             this.portfolioScrollPct = pct;
@@ -297,28 +430,73 @@ class PortfolioAnalyticsTracker {
 
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') {
-        this.flush(true);
+        this.hiddenAt = Date.now();
+        this.touchSessionTimestamp();
+        // Record exact leave time reliably on mobile & desktop tab switches
+        this.flush({ keepalive: true, isLeaving: true, exitReason: 'tab_hidden' });
       } else {
+        const awayMs = this.hiddenAt ? Date.now() - this.hiddenAt : 0;
+        this.hiddenAt = null;
         this.lastActivityAt = Date.now();
+        if (awayMs > SESSION_ROLLOVER_MS) {
+          // Returned after >30 min away -> start a clean new visit
+          this.rolloverNewSession();
+        } else {
+          // Came back to same visit -> clear ended_at so admin sees them Online again
+          this.flush({ keepalive: false, isLeaving: false });
+        }
       }
     };
 
     const onPageHide = () => {
-      this.flush(true);
+      this.flushAllActiveItems(true);
+      this.flush({ keepalive: true, isLeaving: true, exitReason: 'tab_closed' });
+    };
+
+    const onRuntimeError = (e) => {
+      if (this.errorCount >= MAX_ERRORS_PER_SESSION) return;
+      this.errorCount += 1;
+      const msg = String(e?.message || 'Script error').slice(0, 180);
+      this.trackEvent('client_error', {
+        targetId: 'window_error',
+        targetLabel: msg,
+        meta: {
+          source: e?.filename ? String(e.filename).slice(0, 140) : null,
+          line: e?.lineno || null,
+        },
+      });
+    };
+
+    const onPromiseRejection = (e) => {
+      if (this.errorCount >= MAX_ERRORS_PER_SESSION) return;
+      this.errorCount += 1;
+      const reason =
+        e?.reason?.message ||
+        (typeof e?.reason === 'string' ? e.reason : 'Unhandled promise rejection');
+      this.trackEvent('client_error', {
+        targetId: 'unhandled_rejection',
+        targetLabel: String(reason).slice(0, 180),
+      });
     };
 
     window.addEventListener('pointerdown', markActive, { passive: true });
+    window.addEventListener('pointermove', markActive, { passive: true });
     window.addEventListener('keydown', markActive, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('error', onRuntimeError);
+    window.addEventListener('unhandledrejection', onPromiseRejection);
 
     this._cleanupListeners = () => {
       window.removeEventListener('pointerdown', markActive);
+      window.removeEventListener('pointermove', markActive);
       window.removeEventListener('keydown', markActive);
       window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('error', onRuntimeError);
+      window.removeEventListener('unhandledrejection', onPromiseRejection);
     };
   }
 
@@ -332,7 +510,6 @@ class PortfolioAnalyticsTracker {
 
     const ids = page === 'portfolio' ? PORTFOLIO_SECTIONS : BUSINESS_SECTIONS;
 
-    // Wait one tick for React to mount the active page's sections
     window.setTimeout(() => {
       if (!this.started) return;
       const io = new IntersectionObserver(
@@ -377,20 +554,68 @@ class PortfolioAnalyticsTracker {
       return;
     }
     if (this.currentPage === normalized) return;
+    this.flushAllActiveItems(false);
     this.currentPage = normalized;
     if (normalized === 'portfolio') this.visitedPortfolio = true;
     if (normalized === 'business') this.visitedBusiness = true;
     this.lastActivityAt = Date.now();
     this.dirty = true;
     this.observeSections(normalized);
-    this.flush(false);
+    this.flush({ keepalive: false, isLeaving: false });
     this.trackEvent('page_view', {
       targetId: normalized,
       targetLabel: normalized === 'portfolio' ? '/portfolio' : '/business',
     });
   }
 
-  trackEvent(eventType, { targetId = null, targetLabel = null, durationMs = null, meta = {} } = {}) {
+  startItemTimer(kind, { targetId, targetLabel, openEvent, closeEvent }) {
+    if (!this.started || !this.shouldTrack() || !targetId) return;
+    if (this.activeItems.has(kind)) {
+      this.endItemTimer(kind, false);
+    }
+    this.lastActivityAt = Date.now();
+    this.activeItems.set(kind, {
+      targetId,
+      targetLabel: targetLabel || targetId,
+      closeEvent: closeEvent || `${kind}_close`,
+      engagedMs: 0,
+      openedAt: Date.now(),
+    });
+    this.trackEvent(openEvent || `${kind}_open`, {
+      targetId,
+      targetLabel: targetLabel || targetId,
+    });
+  }
+
+  endItemTimer(kind, keepalive = false) {
+    const entry = this.activeItems.get(kind);
+    if (!entry) return;
+    this.activeItems.delete(kind);
+    const wallElapsed = Math.max(0, Date.now() - entry.openedAt);
+    const durationMs =
+      entry.engagedMs > 0 ? entry.engagedMs : Math.min(wallElapsed, 1000);
+    this.trackEvent(
+      entry.closeEvent,
+      {
+        targetId: entry.targetId,
+        targetLabel: entry.targetLabel,
+        durationMs,
+      },
+      { keepalive }
+    );
+  }
+
+  flushAllActiveItems(keepalive = false) {
+    Array.from(this.activeItems.keys()).forEach((kind) => {
+      this.endItemTimer(kind, keepalive);
+    });
+  }
+
+  trackEvent(
+    eventType,
+    { targetId = null, targetLabel = null, durationMs = null, meta = {} } = {},
+    { keepalive = false } = {}
+  ) {
     if (!this.started || !this.shouldTrack()) return;
     this.lastActivityAt = Date.now();
     const payload = {
@@ -403,14 +628,14 @@ class PortfolioAnalyticsTracker {
       p_duration_ms: durationMs !== null ? Math.round(durationMs) : null,
       p_meta: meta || {},
     };
-    if (!this.sessionBootstrapped) {
+    if (!this.sessionBootstrapped && !keepalive) {
       this.pendingEvents.push(payload);
       return;
     }
-    postRpc('track_visit_event', payload);
+    postRpc('track_visit_event', payload, { keepalive });
   }
 
-  flush(keepalive = false) {
+  flush({ keepalive = false, isLeaving = false, exitReason = null } = {}) {
     if (!this.started || !this.shouldTrack()) return Promise.resolve();
     this.dirty = false;
     return postRpc(
@@ -418,6 +643,7 @@ class PortfolioAnalyticsTracker {
       {
         p_session_id: this.sessionId,
         p_visitor_id: this.visitorId,
+        p_visitor_hash: this.visitorHash,
         p_is_returning: this.isReturning,
         p_entry_page: this.entryPage,
         p_current_page: this.currentPage,
@@ -438,6 +664,14 @@ class PortfolioAnalyticsTracker {
         p_viewport_h: this.meta.viewportH,
         p_timezone: this.meta.timezone,
         p_language: this.meta.language,
+        p_country_code: this.meta.countryCode,
+        p_country_name: this.meta.countryName,
+        p_region: this.meta.region,
+        p_city: this.meta.city,
+        p_browser: this.meta.browser,
+        p_os: this.meta.os,
+        p_is_leaving: isLeaving,
+        p_exit_reason: exitReason,
       },
       { keepalive }
     );
@@ -445,7 +679,8 @@ class PortfolioAnalyticsTracker {
 
   stop() {
     if (!this.started) return;
-    this.flush(true);
+    this.flushAllActiveItems(true);
+    this.flush({ keepalive: true, isLeaving: true, exitReason: 'navigated_away' });
     this.started = false;
     if (this.tickTimer) clearInterval(this.tickTimer);
     if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);

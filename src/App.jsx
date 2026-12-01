@@ -8980,7 +8980,6 @@ const CreativePortfolioView = ({
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [activeProjectId, setActiveProjectId] = useState(null);
   const [activeVideoIndex, setActiveVideoIndex] = useState(null);
-  const projectOpenAtRef = useRef(null);
   const [otherLightboxIndex, setOtherLightboxIndex] = useState(null);
   const [otherPdfState, setOtherPdfState] = useState(null);
   const [marqueeInView, setMarqueeInView] = useState(true);
@@ -9089,32 +9088,54 @@ const CreativePortfolioView = ({
 
   useEffect(() => {
     if (!activeProject) return;
-    projectOpenAtRef.current = Date.now();
-    portfolioTracker.trackEvent('project_open', {
+    portfolioTracker.startItemTimer('project', {
       targetId: activeProject.id,
       targetLabel: activeProject.title,
+      openEvent: 'project_open',
+      closeEvent: 'project_close',
     });
     return () => {
-      const openedAt = projectOpenAtRef.current;
-      projectOpenAtRef.current = null;
-      if (openedAt) {
-        portfolioTracker.trackEvent('project_close', {
-          targetId: activeProject.id,
-          targetLabel: activeProject.title,
-          durationMs: Date.now() - openedAt,
-        });
-      }
+      portfolioTracker.endItemTimer('project');
     };
   }, [activeProject?.id]);
+
+  const activeVideoItem =
+    activeVideoIndex !== null ? CREATIVE_VIDEOS[activeVideoIndex] || null : null;
+
+  useEffect(() => {
+    if (!activeVideoItem) return;
+    portfolioTracker.startItemTimer('video', {
+      targetId: activeVideoItem.id,
+      targetLabel: activeVideoItem.title,
+      openEvent: 'video_play',
+      closeEvent: 'video_close',
+    });
+    return () => {
+      portfolioTracker.endItemTimer('video');
+    };
+  }, [activeVideoItem?.id]);
+
+  const activeOtherAsset =
+    otherLightboxIndex !== null
+      ? otherImageAssets[otherLightboxIndex] || null
+      : null;
+
+  useEffect(() => {
+    if (!activeOtherAsset) return;
+    portfolioTracker.startItemTimer('other_project', {
+      targetId: activeOtherAsset.id,
+      targetLabel: activeOtherAsset.title,
+      openEvent: 'other_project_open',
+      closeEvent: 'other_project_close',
+    });
+    return () => {
+      portfolioTracker.endItemTimer('other_project');
+    };
+  }, [activeOtherAsset?.id]);
 
   const openVideoById = useCallback((id) => {
     const idx = CREATIVE_VIDEOS.findIndex((v) => v.id === id);
     if (idx >= 0) {
-      const vid = CREATIVE_VIDEOS[idx];
-      portfolioTracker.trackEvent('video_play', {
-        targetId: vid.id,
-        targetLabel: vid.title,
-      });
       setActiveVideoIndex(idx);
     }
   }, []);
@@ -9710,11 +9731,11 @@ const CreativePortfolioView = ({
           >
             {OTHER_CREATIVE_PROJECTS.map((item) => {
               const handleOpenOther = () => {
-                portfolioTracker.trackEvent('other_project_open', {
-                  targetId: item.id,
-                  targetLabel: item.title,
-                });
                 if (item.type === 'pdf') {
+                  portfolioTracker.trackEvent('other_project_open', {
+                    targetId: item.id,
+                    targetLabel: item.title,
+                  });
                   setOtherPdfState({ asset: item, initialPage: 1 });
                 } else {
                   const imgIdx = otherImageAssets.findIndex(
@@ -9998,7 +10019,6 @@ export default function App() {
 
   const [hoveredIndex, setHoveredIndex] = useState(null);
   const [modalExpId, setModalExpId] = useState(null);
-  const expOpenAtRef = useRef(null);
   const [cvOpen, setCvOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState('');
   const [toast, setToast] = useState('');
@@ -10213,21 +10233,14 @@ export default function App() {
 
   useEffect(() => {
     if (!modalExperience) return;
-    expOpenAtRef.current = Date.now();
-    portfolioTracker.trackEvent('experience_open', {
+    portfolioTracker.startItemTimer('experience', {
       targetId: modalExperience.id,
       targetLabel: `${modalExperience.company} — ${modalExperience.role}`,
+      openEvent: 'experience_open',
+      closeEvent: 'experience_close',
     });
     return () => {
-      const openedAt = expOpenAtRef.current;
-      expOpenAtRef.current = null;
-      if (openedAt) {
-        portfolioTracker.trackEvent('experience_close', {
-          targetId: modalExperience.id,
-          targetLabel: `${modalExperience.company} — ${modalExperience.role}`,
-          durationMs: Date.now() - openedAt,
-        });
-      }
+      portfolioTracker.endItemTimer('experience');
     };
   }, [modalExperience?.id]);
 
