@@ -6,7 +6,7 @@ const BOT_PATTERN =
 const decodeHeader = (val) => {
   if (!val) return null;
   try {
-    return decodeURIComponent(val).trim() || null;
+    return decodeURIComponent(Array.isArray(val) ? val[0] : val).trim() || null;
   } catch {
     return String(val).trim() || null;
   }
@@ -43,19 +43,17 @@ const parseBrowserAndOs = (ua = '') => {
   return { browser, os };
 };
 
-export function GET(request) {
-  const h = request.headers;
-  const ua = h.get('user-agent') || '';
+export default function handler(req, res) {
+  const h = req.headers || {};
+  const ua = String(h['user-agent'] || '');
   const isBot = !ua || BOT_PATTERN.test(ua);
 
-  const rawIp =
-    (h.get('x-vercel-forwarded-for') || h.get('x-forwarded-for') || '')
-      .split(',')[0]
-      .trim();
+  const rawIp = String(h['x-vercel-forwarded-for'] || h['x-forwarded-for'] || '')
+    .split(',')[0]
+    .trim();
 
   const { browser, os } = parseBrowserAndOs(ua);
 
-  // Privacy-safe salted SHA-256 hash (raw IP is NEVER stored or returned)
   let visitorHash = null;
   if (rawIp) {
     const salt =
@@ -68,37 +66,30 @@ export function GET(request) {
       .slice(0, 24);
   }
 
-  const countryCode = (h.get('x-vercel-ip-country') || '').trim().toUpperCase() || null;
+  const countryCode =
+    String(h['x-vercel-ip-country'] || '').trim().toUpperCase() || null;
   const countryName = getCountryName(countryCode);
-  const region = decodeHeader(h.get('x-vercel-ip-country-region'));
-  const city = decodeHeader(h.get('x-vercel-ip-city'));
-  const timezone = decodeHeader(h.get('x-vercel-ip-timezone'));
-  const latRaw = h.get('x-vercel-ip-latitude');
-  const lonRaw = h.get('x-vercel-ip-longitude');
+  const region = decodeHeader(h['x-vercel-ip-country-region']);
+  const city = decodeHeader(h['x-vercel-ip-city']);
+  const timezone = decodeHeader(h['x-vercel-ip-timezone']);
+  const latRaw = h['x-vercel-ip-latitude'];
+  const lonRaw = h['x-vercel-ip-longitude'];
   const latitude = latRaw && Number.isFinite(Number(latRaw)) ? Number(latRaw) : null;
   const longitude = lonRaw && Number.isFinite(Number(lonRaw)) ? Number(lonRaw) : null;
 
-  return new Response(
-    JSON.stringify({
-      isBot,
-      visitorHash,
-      countryCode,
-      countryName,
-      region,
-      city,
-      timezone,
-      latitude,
-      longitude,
-      browser,
-      os,
-      serverTime: new Date().toISOString(),
-    }),
-    {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
-      },
-    }
-  );
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  return res.status(200).json({
+    isBot,
+    visitorHash,
+    countryCode,
+    countryName,
+    region,
+    city,
+    timezone,
+    latitude,
+    longitude,
+    browser,
+    os,
+    serverTime: new Date().toISOString(),
+  });
 }
