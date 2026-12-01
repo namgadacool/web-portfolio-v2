@@ -1,13 +1,16 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from './supabase';
 
-const VISITOR_STORAGE_KEY = '__lhn_vid_v1';
+// Strictly session-scoped tab identifiers (cleared when browser tab closes).
+// Zero cookies & zero persistent localStorage visitor tracking IDs.
 const SESSION_STORAGE_KEY = '__lhn_sid_v1';
 const SESSION_LAST_TS_KEY = '__lhn_sid_ts_v1';
+// Explicit owner opt-out preference flag only (set manually inside /admin)
 const IGNORE_STORAGE_KEY = '__lhn_ignore_analytics';
 
 const IDLE_TIMEOUT_MS = 45_000; // Pause engaged reading timer after 45s inactivity
 const HEARTBEAT_MS = 12_000; // Lightweight heartbeat every 12s while active
 const SESSION_ROLLOVER_MS = 30 * 60 * 1000; // Start a fresh visit after 30 min away
+const BOOT_DEFER_MS = 1200; // Defer telemetry past initial paint & short iOS Haptic Touch link previews
 const MAX_ERRORS_PER_SESSION = 3;
 
 const CLIENT_BOT_PATTERN =
@@ -194,6 +197,8 @@ class PortfolioAnalyticsTracker {
   constructor() {
     this.started = false;
     this.starting = false;
+    this.bootTimer = null;
+    this.visibilityBootHandler = null;
     this.sessionBootstrapped = false;
     this.pendingEvents = [];
     this.sessionId = null;
@@ -232,24 +237,19 @@ class PortfolioAnalyticsTracker {
     return true;
   }
 
-  initSessionIdentifiers(forceNewSession = false) {
-    // Persistent browser visitor ID
+  // Clean up any legacy persistent visitor key from earlier versions
+  purgeLegacyPersistentId() {
     try {
-      const existingVid = window.localStorage.getItem(VISITOR_STORAGE_KEY);
-      if (existingVid && existingVid.length >= 8) {
-        this.visitorId = existingVid;
-        this.isReturning = true;
-      } else {
-        this.visitorId = generateUuid();
-        this.isReturning = false;
-        window.localStorage.setItem(VISITOR_STORAGE_KEY, this.visitorId);
-      }
+      window.localStorage.removeItem('__lhn_vid_v1');
     } catch {
-      this.visitorId = generateUuid();
-      this.isReturning = false;
+      // Ignore private browsing restrictions
     }
+  }
 
-    // Session ID with 30-minute inactivity rollover
+  initSessionIdentifiers(forceNewSession = false, serverVisitorHash = null) {
+    this.purgeLegacyPersistentId();
+
+    // Ephemeral session ID in sessionStorage only (cleared when tab closes)
     try {
       const existingSid = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
       const lastTs = Number(window.sessionStorage.getItem(SESSION_LAST_TS_KEY) || '0');
@@ -259,13 +259,17 @@ class PortfolioAnalyticsTracker {
         this.sessionId = existingSid;
       } else {
         this.sessionId = generateUuid();
-        if (existingSid) this.isReturning = true;
         window.sessionStorage.setItem(SESSION_STORAGE_KEY, this.sessionId);
       }
       window.sessionStorage.setItem(SESSION_LAST_TS_KEY, String(Date.now()));
     } catch {
       this.sessionId = generateUuid();
     }
+
+    // Daily-rotating anonymous hash (never stored persistently on client device)
+    this.visitorHash = serverVisitorHash || this.visitorHash || null;
+    this.visitorId = this.visitorHash || this.sessionId;
+    this.isReturning = false;
   }
 
   touchSessionTimestamp() {
@@ -276,16 +280,47 @@ class PortfolioAnalyticsTracker {
     }
   }
 
+  scheduleStart(initialPage = 'business') {
+    if (this.started || this.starting || this.bootTimer || !this.shouldTrack()) return;
+    this.currentPage = initialPage === 'portfolio' ? 'portfolio' : 'business';
+
+    const kickOff = () => {
+      if (this.bootTimer) {
+        clearTimeout(this.bootTimer);
+        this.bootTimer = null;
+      }
+      if (!this.shouldTrack() || document.visibilityState !== 'visible') return;
+      this.bootTimer = window.setTimeout(() => {
+        this.bootTimer = null;
+        if (document.visibilityState === 'visible') {
+          this.start(this.currentPage);
+        }
+      }, BOOT_DEFER_MS);
+    };
+
+    if (document.visibilityState === 'visible') {
+      kickOff();
+    } else if (!this.visibilityBootHandler) {
+      this.visibilityBootHandler = () => {
+        if (document.visibilityState === 'visible') {
+          document.removeEventListener('visibilitychange', this.visibilityBootHandler);
+          this.visibilityBootHandler = null;
+          kickOff();
+        }
+      };
+      document.addEventListener('visibilitychange', this.visibilityBootHandler);
+    }
+  }
+
   async start(initialPage = 'business') {
     if (this.started || this.starting || !this.shouldTrack()) return;
     this.starting = true;
 
-    // Fetch server geolocation + bot classification + privacy-safe visitor hash first
     const serverCtx = await fetchServerVisitContext();
     this.starting = false;
 
-    if (!this.shouldTrack()) return;
-    if (serverCtx?.isBot) return; // Skip crawlers & link preview scrapers completely
+    if (!this.shouldTrack() || document.visibilityState !== 'visible') return;
+    if (serverCtx?.isBot) return;
 
     this.started = true;
     const page = initialPage === 'portfolio' ? 'portfolio' : 'business';
@@ -294,8 +329,7 @@ class PortfolioAnalyticsTracker {
     this.visitedBusiness = page === 'business';
     this.visitedPortfolio = page === 'portfolio';
 
-    this.initSessionIdentifiers(false);
-    this.visitorHash = serverCtx?.visitorHash || null;
+    this.initSessionIdentifiers(false, serverCtx?.visitorHash || null);
 
     const params = new URLSearchParams(window.location.search || '');
     const utmSource = params.get('utm_source') || null;
@@ -333,7 +367,6 @@ class PortfolioAnalyticsTracker {
     this.bindListeners();
     this.observeSections(page);
 
-    // Bootstrap session row first, then flush any early queued events
     this.flush({ keepalive: false, isLeaving: false }).then(() => {
       this.sessionBootstrapped = true;
       this.trackEvent('page_view', {
@@ -346,7 +379,6 @@ class PortfolioAnalyticsTracker {
       }
     });
 
-    // 1-second active-engaged tick (tracks page dwell, section dwell, and open modal dwell)
     this.tickTimer = window.setInterval(() => {
       if (document.visibilityState !== 'visible') return;
       if (Date.now() - this.lastActivityAt > IDLE_TIMEOUT_MS) return;
@@ -370,7 +402,6 @@ class PortfolioAnalyticsTracker {
       this.touchSessionTimestamp();
     }, 1000);
 
-    // Periodic lightweight heartbeat
     this.heartbeatTimer = window.setInterval(() => {
       if (this.dirty && document.visibilityState === 'visible') {
         this.flush({ keepalive: false, isLeaving: false });
@@ -388,8 +419,7 @@ class PortfolioAnalyticsTracker {
     this.entryPage = this.currentPage;
     this.visitedBusiness = this.currentPage === 'business';
     this.visitedPortfolio = this.currentPage === 'portfolio';
-    this.initSessionIdentifiers(true);
-    this.isReturning = true;
+    this.initSessionIdentifiers(true, this.visitorHash);
 
     this.flush({ keepalive: false, isLeaving: false }).then(() => {
       this.sessionBootstrapped = true;
@@ -432,17 +462,14 @@ class PortfolioAnalyticsTracker {
       if (document.visibilityState === 'hidden') {
         this.hiddenAt = Date.now();
         this.touchSessionTimestamp();
-        // Record exact leave time reliably on mobile & desktop tab switches
         this.flush({ keepalive: true, isLeaving: true, exitReason: 'tab_hidden' });
       } else {
         const awayMs = this.hiddenAt ? Date.now() - this.hiddenAt : 0;
         this.hiddenAt = null;
         this.lastActivityAt = Date.now();
         if (awayMs > SESSION_ROLLOVER_MS) {
-          // Returned after >30 min away -> start a clean new visit
           this.rolloverNewSession();
         } else {
-          // Came back to same visit -> clear ended_at so admin sees them Online again
           this.flush({ keepalive: false, isLeaving: false });
         }
       }
@@ -550,7 +577,7 @@ class PortfolioAnalyticsTracker {
   setPage(nextPage) {
     const normalized = nextPage === 'portfolio' ? 'portfolio' : 'business';
     if (!this.started) {
-      this.start(normalized);
+      this.scheduleStart(normalized);
       return;
     }
     if (this.currentPage === normalized) return;
@@ -678,6 +705,14 @@ class PortfolioAnalyticsTracker {
   }
 
   stop() {
+    if (this.bootTimer) {
+      clearTimeout(this.bootTimer);
+      this.bootTimer = null;
+    }
+    if (this.visibilityBootHandler) {
+      document.removeEventListener('visibilitychange', this.visibilityBootHandler);
+      this.visibilityBootHandler = null;
+    }
     if (!this.started) return;
     this.flushAllActiveItems(true);
     this.flush({ keepalive: true, isLeaving: true, exitReason: 'navigated_away' });
