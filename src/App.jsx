@@ -2153,237 +2153,444 @@ const useCompactTouchViewport = () => {
   return isCompact;
 };
 
-// Detects when a mobile/tablet user scrolls to an element and STOPS to look (~400ms),
-// and immediately hides the info box the moment they start scrolling again.
-const useScrollRestFocus = (targetRef, enabled, restDelayMs = 400) => {
-  const [isRestingInView, setIsRestingInView] = useState(false);
+// ============================================================================
+// IPHONE-STYLE HAPTIC TOUCH (LONG-PRESS PEEK & POP) SYSTEM — BOTH PAGES
+// Zero conflict with vertical/horizontal scrolling; cancels on >10px movement
+// ============================================================================
 
-  useEffect(() => {
-    if (!enabled) {
-      setIsRestingInView(false);
-      return;
-    }
-    const el = targetRef.current;
-    if (!el || typeof window === 'undefined') return;
-
-    const scroller = el.closest('.modal-scroll-area') || window;
-    let restTimer = null;
-
-    const evaluateFocus = () => {
-      const node = targetRef.current;
-      if (!node) return;
-      const rect = node.getBoundingClientRect();
-      const vh = window.innerHeight || 800;
-      const visibleTop = Math.max(rect.top, 52);
-      const visibleBottom = Math.min(rect.bottom, vh - 68);
-      const visibleHeight = Math.max(0, visibleBottom - visibleTop);
-      const centerY = rect.top + rect.height / 2;
-      const inFocalZone =
-        visibleHeight >= Math.min(130, rect.height * 0.45) &&
-        centerY > vh * 0.14 &&
-        centerY < vh * 0.86;
-      setIsRestingInView(inFocalZone);
-    };
-
-    const scheduleCheck = () => {
-      if (restTimer) clearTimeout(restTimer);
-      restTimer = setTimeout(evaluateFocus, restDelayMs);
-    };
-
-    const handleScrollActivity = () => {
-      setIsRestingInView(false);
-      scheduleCheck();
-    };
-
-    scheduleCheck();
-    scroller.addEventListener('scroll', handleScrollActivity, { passive: true });
-    window.addEventListener('touchmove', handleScrollActivity, { passive: true });
-    window.addEventListener('resize', scheduleCheck, { passive: true });
-
-    return () => {
-      if (restTimer) clearTimeout(restTimer);
-      scroller.removeEventListener('scroll', handleScrollActivity);
-      window.removeEventListener('touchmove', handleScrollActivity);
-      window.removeEventListener('resize', scheduleCheck);
-    };
-  }, [targetRef, enabled, restDelayMs]);
-
-  return isRestingInView;
+const hapticPeekListeners = new Set();
+const hapticGestureState = {
+  pressTimer: null,
+  triggerTimer: null,
+  startX: 0,
+  startY: 0,
+  activeEl: null,
+  triggeredAt: 0,
 };
 
-// Tracks which specific item element in a mobile showcase is centered when the user
-// stops scrolling — hides immediately on scroll and re-appears cleanly on scroll stop.
-const useScrollRestCenteredKey = (
-  containerRef,
-  itemNodesRef,
-  enabled,
-  restDelayMs = 400
-) => {
-  const [focusedKey, setFocusedKey] = useState(null);
+const openHapticPeek = (payload) => {
+  if (!payload) return;
+  hapticPeekListeners.forEach((fn) => fn(payload));
+};
 
-  useEffect(() => {
-    if (!enabled) {
-      setFocusedKey(null);
+const closeHapticPeek = () => {
+  hapticPeekListeners.forEach((fn) => fn(null));
+};
+
+const cancelActiveHapticGesture = () => {
+  if (hapticGestureState.pressTimer) {
+    clearTimeout(hapticGestureState.pressTimer);
+    hapticGestureState.pressTimer = null;
+  }
+  if (hapticGestureState.triggerTimer) {
+    clearTimeout(hapticGestureState.triggerTimer);
+    hapticGestureState.triggerTimer = null;
+  }
+  if (hapticGestureState.activeEl) {
+    hapticGestureState.activeEl.classList.remove('haptic-pressing');
+    hapticGestureState.activeEl = null;
+  }
+};
+
+const wasHapticRecentlyTriggered = () =>
+  Date.now() - hapticGestureState.triggeredAt < 520;
+
+const createHapticTouchProps = (getPayload, { onClick } = {}) => ({
+  onTouchStart: (e) => {
+    if (!e.touches || e.touches.length !== 1) {
+      cancelActiveHapticGesture();
       return;
     }
-    const el = containerRef.current;
-    if (!el || typeof window === 'undefined') return;
+    cancelActiveHapticGesture();
+    const touch = e.touches[0];
+    const targetEl = e.currentTarget;
+    hapticGestureState.startX = touch.clientX;
+    hapticGestureState.startY = touch.clientY;
+    hapticGestureState.activeEl = targetEl;
 
-    const scroller = el.closest('.modal-scroll-area') || window;
-    let restTimer = null;
-
-    const evaluateClosest = () => {
-      const containerNode = containerRef.current;
-      if (!containerNode) return;
-      const cRect = containerNode.getBoundingClientRect();
-      const vh = window.innerHeight || 800;
-      if (cRect.bottom < 80 || cRect.top > vh - 80) {
-        setFocusedKey(null);
-        return;
+    // Tactile iOS "sink" build-up while finger holds still
+    hapticGestureState.pressTimer = setTimeout(() => {
+      if (hapticGestureState.activeEl === targetEl) {
+        targetEl.classList.add('haptic-pressing');
       }
+    }, 115);
 
-      const targetCenter = vh * 0.46;
-      let bestKey = null;
-      let bestDist = Infinity;
-
-      Object.entries(itemNodesRef.current || {}).forEach(([key, node]) => {
-        if (!node) return;
-        const r = node.getBoundingClientRect();
-        if (r.height < 10) return;
-        const visTop = Math.max(r.top, 52);
-        const visBot = Math.min(r.bottom, vh - 72);
-        const visH = Math.max(0, visBot - visTop);
-        if (visH < Math.min(90, r.height * 0.4)) return;
-        const mid = r.top + r.height / 2;
-        const dist = Math.abs(mid - targetCenter);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestKey = key;
+    // Pop Peek preview at 380ms
+    hapticGestureState.triggerTimer = setTimeout(() => {
+      const payload = typeof getPayload === 'function' ? getPayload() : getPayload;
+      cancelActiveHapticGesture();
+      if (!payload) return;
+      hapticGestureState.triggeredAt = Date.now();
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        try {
+          navigator.vibrate(14);
+        } catch {
+          // Ignore unsupported vibration API
         }
-      });
+      }
+      openHapticPeek(payload);
+    }, 380);
+  },
+  onTouchMove: (e) => {
+    if (!hapticGestureState.triggerTimer && !hapticGestureState.pressTimer) return;
+    const touch = e.touches?.[0];
+    if (!touch) {
+      cancelActiveHapticGesture();
+      return;
+    }
+    const dx = Math.abs(touch.clientX - hapticGestureState.startX);
+    const dy = Math.abs(touch.clientY - hapticGestureState.startY);
+    if (dx > 10 || dy > 10) {
+      cancelActiveHapticGesture();
+    }
+  },
+  onTouchEnd: () => {
+    cancelActiveHapticGesture();
+  },
+  onTouchCancel: () => {
+    cancelActiveHapticGesture();
+  },
+  onContextMenu: (e) => {
+    if (
+      typeof window !== 'undefined' &&
+      (window.matchMedia('(pointer: coarse)').matches ||
+        window.matchMedia('(max-width: 1023px)').matches)
+    ) {
+      e.preventDefault();
+    }
+  },
+  onClick: (e) => {
+    if (wasHapticRecentlyTriggered()) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    if (onClick) onClick(e);
+  },
+});
 
-      setFocusedKey(bestKey);
+// Native Apple iOS Haptic Touch Peek & Action Sheet Overlay
+const HapticPeekModal = ({ peek, onClose }) => {
+  const swipeYRef = useRef(null);
+
+  useEffect(() => {
+    if (!peek) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
     };
-
-    const scheduleCheck = () => {
-      if (restTimer) clearTimeout(restTimer);
-      restTimer = setTimeout(evaluateClosest, restDelayMs);
-    };
-
-    const handleScrollActivity = () => {
-      setFocusedKey(null);
-      scheduleCheck();
-    };
-
-    scheduleCheck();
-    scroller.addEventListener('scroll', handleScrollActivity, { passive: true });
-    window.addEventListener('touchmove', handleScrollActivity, { passive: true });
-    window.addEventListener('resize', scheduleCheck, { passive: true });
-
+    window.addEventListener('keydown', onKey);
     return () => {
-      if (restTimer) clearTimeout(restTimer);
-      scroller.removeEventListener('scroll', handleScrollActivity);
-      window.removeEventListener('touchmove', handleScrollActivity);
-      window.removeEventListener('resize', scheduleCheck);
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
     };
-  }, [containerRef, itemNodesRef, enabled, restDelayMs]);
+  }, [Boolean(peek), onClose]);
 
-  return focusedKey;
-};
+  if (!peek || typeof document === 'undefined') return null;
 
-// Smart Scroll-Stop Info Sheet for Mobile/Tablet (auto-hides on scroll, never covers artwork)
-const SmartMobileInfoBox = ({
-  visible,
-  badge,
-  title,
-  caption,
-  accentSecondary = '#FFD147',
-  items = [],
-  activeKey = null,
-  onSelectKey,
-  onZoom,
-  onDismiss,
-}) => {
-  if (!visible || !title || typeof document === 'undefined') return null;
+  const isDark = peek.theme !== 'light';
+  const accent = peek.accent || (isDark ? '#FF5E3A' : '#4F46E5');
+  const accentSecondary = peek.accentSecondary || (isDark ? '#FFD147' : '#4F46E5');
+  const actions = (peek.actions || []).filter(Boolean);
+
+  const handleCardPop = () => {
+    const primary = actions[0];
+    if (!primary) return;
+    onClose();
+    if (primary.href && isSafeHttpUrl(primary.href)) {
+      window.open(primary.href, '_blank', 'noopener,noreferrer');
+    }
+    if (primary.onAction) {
+      setTimeout(() => primary.onAction(), 40);
+    }
+  };
 
   return createPortal(
-    <div className="fixed inset-x-3 bottom-[68px] sm:bottom-[72px] z-[74] flex justify-center pointer-events-none lg:hidden">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Preview: ${peek.title}`}
+      onClick={onClose}
+      onTouchStart={(e) => {
+        swipeYRef.current = e.touches?.[0]?.clientY ?? null;
+      }}
+      onTouchEnd={(e) => {
+        if (swipeYRef.current === null) return;
+        const endY = e.changedTouches?.[0]?.clientY ?? swipeYRef.current;
+        const dy = endY - swipeYRef.current;
+        swipeYRef.current = null;
+        if (dy > 75) onClose();
+      }}
+      className="fixed inset-0 z-[110] flex flex-col items-center justify-center p-4 sm:p-6 bg-black/72 backdrop-blur-xl animate-haptic-backdrop select-none"
+    >
       <div
-        role="status"
-        className="pointer-events-auto w-full max-w-lg rounded-2xl bg-[#141722]/96 border border-[#FAF8F5]/16 p-3.5 shadow-[0_18px_46px_rgba(0,0,0,0.68)] anim-smart-bar-in"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-[400px] sm:max-w-[440px] flex flex-col gap-3"
       >
-        {items.length > 1 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5 mb-2 border-b border-white/[0.08]">
-            {items.map((it) => {
-              const isSelected = it.key === activeKey;
-              return (
-                <button
-                  key={it.key}
-                  type="button"
-                  onClick={() => onSelectKey && onSelectKey(it.key)}
-                  className={`px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                    isSelected
-                      ? 'text-[#0E1017]'
-                      : 'bg-white/[0.08] text-white/75'
-                  }`}
-                  style={
-                    isSelected
-                      ? { backgroundColor: accentSecondary }
-                      : undefined
-                  }
-                >
-                  {it.shortLabel || it.title}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        <div className="flex items-start justify-between gap-2.5">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 mb-1">
-              {badge && (
+        {/* Spring-Popped iOS Preview Card (Tap to Pop into full view) */}
+        <div
+          role={actions[0] ? 'button' : undefined}
+          tabIndex={actions[0] ? 0 : undefined}
+          onClick={actions[0] ? handleCardPop : undefined}
+          onKeyDown={(e) => {
+            if (actions[0] && (e.key === 'Enter' || e.key === ' ')) {
+              e.preventDefault();
+              handleCardPop();
+            }
+          }}
+          className={`anim-haptic-card rounded-[26px] overflow-hidden border shadow-[0_28px_80px_rgba(0,0,0,0.55)] ${
+            actions[0] ? 'cursor-pointer active:scale-[0.985] transition-transform' : ''
+          } ${
+            isDark
+              ? 'bg-[#151824] border-white/15 text-[#FAF8F5]'
+              : 'bg-white border-black/[0.08] text-[#1D1D1F]'
+          }`}
+        >
+          {/* Optional Visual / Thumbnail Header */}
+          {peek.image && (
+            <div
+              className={`relative w-full overflow-hidden ${
+                peek.imageAspect || 'aspect-[16/9]'
+              } ${isDark ? 'bg-[#090B11]' : 'bg-[#F5F5F7]'}`}
+            >
+              <img
+                src={peek.image}
+                alt={peek.title}
+                className={`w-full h-full ${
+                  peek.imageFit === 'contain'
+                    ? 'object-contain p-3'
+                    : 'object-cover'
+                }`}
+              />
+              {peek.badge && (
                 <span
-                  className="px-2 py-0.5 rounded-full font-mono-tech text-[9.5px] font-bold text-[#11131C] shrink-0"
-                  style={{ backgroundColor: accentSecondary }}
+                  className="absolute top-3 left-3 px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold shadow-md"
+                  style={{
+                    backgroundColor: isDark ? accentSecondary : '#1D1D1F',
+                    color: isDark ? '#11131C' : '#FFFFFF',
+                  }}
                 >
-                  {badge}
+                  {peek.badge}
                 </span>
               )}
-              <p className="font-syne text-xs sm:text-[13px] font-bold text-[#FAF8F5] truncate">
-                {title}
-              </p>
+              {peek.metaRight && (
+                <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/75 border border-white/15 font-mono-tech text-[10px] text-white/90">
+                  {peek.metaRight}
+                </span>
+              )}
             </div>
-            {caption && (
-              <p className="text-[11px] sm:text-xs text-[#CBD0E0] leading-relaxed line-clamp-2 text-pretty">
-                {caption}
+          )}
+
+          {/* Rich Peek Body */}
+          <div className="p-5 space-y-3">
+            {!peek.image && (peek.badge || peek.metaRight) && (
+              <div className="flex items-center justify-between gap-2">
+                {peek.badge && (
+                  <span
+                    className="px-2.5 py-0.5 rounded-full font-mono-tech text-[10px] font-bold"
+                    style={{
+                      backgroundColor: isDark ? accentSecondary : '#EEF2FF',
+                      color: isDark ? '#11131C' : '#4F46E5',
+                    }}
+                  >
+                    {peek.badge}
+                  </span>
+                )}
+                {peek.metaRight && (
+                  <span
+                    className={`font-mono-tech text-[10.5px] ${
+                      isDark ? 'text-[#949BB2]' : 'text-[#6E6E73]'
+                    }`}
+                  >
+                    {peek.metaRight}
+                  </span>
+                )}
+              </div>
+            )}
+
+            <div>
+              {peek.eyebrow && (
+                <p
+                  className="font-mono-tech text-[10.5px] font-semibold uppercase tracking-[0.12em] mb-1 truncate"
+                  style={{ color: isDark ? accentSecondary : accent }}
+                >
+                  {peek.eyebrow}
+                </p>
+              )}
+              <h3
+                className={`text-lg sm:text-xl font-bold leading-snug text-balance ${
+                  isDark ? 'font-syne text-[#FAF8F5]' : 'text-[#1D1D1F]'
+                }`}
+              >
+                {peek.title}
+              </h3>
+              {peek.subtitle && (
+                <p
+                  className={`mt-0.5 text-xs font-medium ${
+                    isDark ? 'text-[#A9B0C6]' : 'text-[#6E6E73]'
+                  }`}
+                >
+                  {peek.subtitle}
+                </p>
+              )}
+            </div>
+
+            {peek.description && (
+              <p
+                className={`text-xs sm:text-[13px] leading-relaxed line-clamp-4 text-pretty ${
+                  isDark ? 'text-[#CBD0E0]' : 'text-[#424245]'
+                }`}
+              >
+                {peek.description}
               </p>
             )}
-          </div>
 
-          <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
-            {onZoom && (
-              <button
-                type="button"
-                onClick={onZoom}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-full text-[10.5px] font-mono-tech font-bold text-[#0E1017] active:scale-95 transition-transform cursor-pointer"
-                style={{ backgroundColor: accentSecondary }}
-              >
-                <Maximize2 className="w-3 h-3" />
-                <span>Zoom</span>
-              </button>
+            {/* Key Impact Metrics Grid (for Work Experience & Education peeks) */}
+            {peek.metrics && peek.metrics.length > 0 && (
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                {peek.metrics.slice(0, 4).map((m) => (
+                  <div
+                    key={m.label}
+                    className={`rounded-xl px-3 py-2 border ${
+                      isDark
+                        ? 'bg-white/[0.05] border-white/10'
+                        : 'bg-[#F5F5F7] border-black/[0.05]'
+                    }`}
+                  >
+                    <p
+                      className={`font-mono-tech text-sm font-bold ${
+                        isDark ? 'text-[#FFD147]' : 'text-[#1D1D1F]'
+                      }`}
+                    >
+                      {m.value}
+                    </p>
+                    <p
+                      className={`text-[10.5px] leading-tight mt-0.5 truncate ${
+                        isDark ? 'text-white/70' : 'text-[#6E6E73]'
+                      }`}
+                    >
+                      {m.label}
+                    </p>
+                  </div>
+                ))}
+              </div>
             )}
-            {onDismiss && (
-              <button
-                type="button"
-                onClick={onDismiss}
-                aria-label="Hide info"
-                className="w-8 h-8 rounded-full bg-white/10 text-white/80 flex items-center justify-center active:scale-95 cursor-pointer"
+
+            {/* Deliverables / Tags + Optional Color Palette */}
+            {((peek.tags && peek.tags.length > 0) ||
+              (peek.palette && peek.palette.length > 0)) && (
+              <div
+                className={`pt-2.5 border-t flex flex-wrap items-center justify-between gap-2 ${
+                  isDark ? 'border-white/10' : 'border-black/[0.07]'
+                }`}
               >
-                <X className="w-3.5 h-3.5" />
-              </button>
+                {peek.tags && peek.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {peek.tags.slice(0, 4).map((t) => (
+                      <span
+                        key={t}
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-mono-tech ${
+                          isDark
+                            ? 'bg-white/[0.08] text-[#DDE2F0]'
+                            : 'bg-indigo-50 text-indigo-700'
+                        }`}
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {peek.palette && peek.palette.length > 0 && (
+                  <div className="flex items-center -space-x-1 ml-auto">
+                    {peek.palette.slice(0, 5).map((hex) => (
+                      <span
+                        key={hex}
+                        className="w-3.5 h-3.5 rounded-full border border-black/30"
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
             )}
           </div>
+        </div>
+
+        {/* iOS Context-Menu Action Sheet Below Preview */}
+        <div
+          className={`anim-haptic-actions rounded-[20px] overflow-hidden border divide-y shadow-[0_18px_46px_rgba(0,0,0,0.45)] ${
+            isDark
+              ? 'bg-[#1B1F2E]/96 border-white/14 divide-white/10 text-[#FAF8F5]'
+              : 'bg-white/96 border-black/[0.08] divide-black/[0.07] text-[#1D1D1F]'
+          }`}
+        >
+          {actions.map((act, idx) => {
+            const isPrimary = idx === 0;
+            const commonCls = `w-full px-4 py-3.5 flex items-center justify-between gap-3 text-xs sm:text-sm font-semibold transition-colors active:opacity-70 cursor-pointer ${
+              isDark ? 'hover:bg-white/[0.07]' : 'hover:bg-black/[0.04]'
+            }`;
+
+            if (act.href && isSafeHttpUrl(act.href)) {
+              return (
+                <a
+                  key={act.label}
+                  href={act.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    if (act.onAction) act.onAction();
+                    onClose();
+                  }}
+                  className={commonCls}
+                >
+                  <span style={isPrimary && isDark ? { color: accentSecondary } : undefined}>
+                    {act.label}
+                  </span>
+                  <ExternalLink className="w-4 h-4 opacity-75 shrink-0" />
+                </a>
+              );
+            }
+
+            return (
+              <button
+                key={act.label}
+                type="button"
+                onClick={() => {
+                  onClose();
+                  if (act.onAction) {
+                    setTimeout(() => act.onAction(), 30);
+                  }
+                }}
+                className={commonCls}
+              >
+                <span style={isPrimary && isDark ? { color: accentSecondary } : undefined}>
+                  {act.label}
+                </span>
+                {act.icon === 'copy' ? (
+                  <Copy className="w-4 h-4 opacity-75 shrink-0" />
+                ) : act.icon === 'zoom' ? (
+                  <Maximize2 className="w-4 h-4 opacity-75 shrink-0" />
+                ) : (
+                  <ArrowUpRight className="w-4 h-4 opacity-75 shrink-0" />
+                )}
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={onClose}
+            className={`w-full px-4 py-3 flex items-center justify-between gap-3 text-xs font-medium cursor-pointer ${
+              isDark
+                ? 'text-[#949BB2] hover:bg-white/[0.05]'
+                : 'text-[#6E6E73] hover:bg-black/[0.03]'
+            }`}
+          >
+            <span>Close Preview</span>
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
     </div>,
@@ -3467,10 +3674,31 @@ const AppleStyleSystem = () => (
       padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
     }
 
-    @keyframes smartBarSlideIn {
+    /* iPhone Haptic Touch Tactile Feedback & Spring Peek Animations */
+    .haptic-target {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .haptic-pressing {
+      transform: scale(0.962) !important;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    @keyframes hapticBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes hapticPeekSpring {
       0% {
         opacity: 0;
-        transform: translate3d(0, 14px, 0) scale(0.98);
+        transform: translate3d(0, 16px, 0) scale(0.88);
+      }
+      65% {
+        opacity: 1;
+        transform: translate3d(0, -2px, 0) scale(1.015);
       }
       100% {
         opacity: 1;
@@ -3478,15 +3706,34 @@ const AppleStyleSystem = () => (
       }
     }
 
-    .anim-smart-bar-in {
-      animation: smartBarSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    @keyframes hapticActionsSlide {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
     }
 
-    /* Mobile Handbook: grows bigger & glides cleanly to the right-side reading anchor */
+    .animate-haptic-backdrop {
+      animation: hapticBackdropIn 180ms ease-out forwards;
+    }
+
+    .anim-haptic-card {
+      animation: hapticPeekSpring 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .anim-haptic-actions {
+      animation: hapticActionsSlide 240ms cubic-bezier(0.16, 1, 0.3, 1) 55ms both;
+    }
+
+    /* Mobile Handbook: grows smoothly larger & glides cleanly right */
     @keyframes bookMobileExpandRight {
       0% {
-        opacity: 0.72;
-        transform: translate3d(-12%, 10px, 0) scale(0.8);
+        opacity: 0.85;
+        transform: translate3d(-6%, 4px, 0) scale(0.88);
       }
       100% {
         opacity: 1;
@@ -3495,8 +3742,8 @@ const AppleStyleSystem = () => (
     }
 
     .anim-book-mobile-open {
-      transform-origin: left center;
-      animation: bookMobileExpandRight 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transform-origin: center center;
+      animation: bookMobileExpandRight 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @keyframes singlePageTurnNext {
@@ -3571,7 +3818,8 @@ const AppleStyleSystem = () => (
       .anim-book-mobile-open,
       .anim-single-turn-next,
       .anim-single-turn-prev,
-      .anim-smart-bar-in {
+      .anim-haptic-card,
+      .anim-haptic-actions {
         animation: none !important;
       }
     }
@@ -4099,6 +4347,27 @@ const ExperienceCard = ({
         flexBasis: '0%',
       };
 
+  const hapticProps = createHapticTouchProps(
+    () => ({
+      theme: 'light',
+      eyebrow: `${exp.company} · ${exp.subUnit}`,
+      title: exp.role,
+      subtitle: exp.period,
+      badge: `Role ${displayNumber}`,
+      image: exp.workplaceImage,
+      description: exp.previewSummary,
+      metrics: exp.whatIsMyImpact?.metrics || [],
+      tags: [...(exp.highlights || []), ...(exp.channels || [])],
+      actions: [
+        {
+          label: 'Open Full Case Study',
+          onAction: onOpen,
+        },
+      ],
+    }),
+    { onClick: onOpen }
+  );
+
   return (
     <article
       ref={cardRef}
@@ -4109,7 +4378,7 @@ const ExperienceCard = ({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       onBlur={handlePointerLeave}
-      onClick={onOpen}
+      {...hapticProps}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -4120,7 +4389,7 @@ const ExperienceCard = ({
         ...flexStyle,
         '--spot-color': exp.spotlightColor,
       }}
-      className={`exp-card-shell group min-w-0 rounded-[26px] sm:rounded-[28px] overflow-hidden cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-[#4F46E5] active:scale-[0.985] lg:active:scale-100 lg:h-[495px] flex flex-col p-5 sm:p-7 ${
+      className={`exp-card-shell haptic-target group min-w-0 rounded-[26px] sm:rounded-[28px] overflow-hidden cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-[#4F46E5] active:scale-[0.985] lg:active:scale-100 lg:h-[495px] flex flex-col p-5 sm:p-7 ${
         isExpanded
           ? 'border border-white/15 shadow-[0_28px_64px_rgba(15,23,42,0.28)]'
           : 'apple-glass-card hover:border-white'
@@ -4172,9 +4441,9 @@ const ExperienceCard = ({
       </div>
 
       {/* Top-Aligned Title Block (Strictly Aligned Top-to-Top Across All Panels) */}
-      <div className="relative z-10 mt-5 flex flex-col justify-start shrink-0 lg:min-h-[108px]">
+      <div className="relative z-10 mt-4 sm:mt-5 flex flex-col justify-start shrink-0 lg:min-h-[108px]">
         <p
-          className={`text-xs font-semibold uppercase tracking-[0.12em] mb-1.5 transition-colors duration-300 ${
+          className={`text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] mb-1.5 transition-colors duration-300 ${
             isExpanded ? 'text-indigo-300' : 'text-[#4F46E5]'
           }`}
         >
@@ -4190,7 +4459,7 @@ const ExperienceCard = ({
         </h3>
 
         <p
-          className={`mt-1 text-xs transition-colors duration-300 ${
+          className={`mt-1.5 text-xs leading-relaxed transition-colors duration-300 ${
             isExpanded ? 'text-white/55' : 'text-[#6E6E73]'
           }`}
         >
@@ -4204,7 +4473,7 @@ const ExperienceCard = ({
           className={`relative z-10 mt-4 w-full rounded-[18px] overflow-hidden border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0 ${
             isExpanded
               ? 'h-32 sm:h-36 border-white/15 shadow-[0_12px_30px_rgba(0,0,0,0.45)]'
-              : 'h-36 sm:h-40 border-black/[0.06] shadow-[0_4px_14px_rgba(15,23,42,0.06)]'
+              : 'h-44 sm:h-48 lg:h-40 border-black/[0.06] shadow-[0_4px_14px_rgba(15,23,42,0.06)]'
           }`}
         >
           <WorkplacePhoto
@@ -4223,30 +4492,30 @@ const ExperienceCard = ({
       )}
 
       {/* Middle Expandable Preview Drawer + Bottom Action Bar */}
-      <div className="relative z-10 flex flex-col justify-end flex-1 mt-3">
+      <div className="relative z-10 flex flex-col justify-end flex-1 mt-4 lg:mt-3">
         <div
-          className={`overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             isExpanded || isSingleResult
-              ? 'max-h-[170px] opacity-100 mt-1'
-              : 'max-h-0 opacity-0 mt-0 lg:max-h-0 max-lg:max-h-[150px] max-lg:opacity-100 max-lg:mt-1'
+              ? 'overflow-hidden max-h-[175px] opacity-100 mt-1 pb-1'
+              : 'lg:overflow-hidden lg:max-h-0 lg:opacity-0 lg:mt-0 max-lg:max-h-none max-lg:opacity-100 max-lg:mt-0'
           }`}
         >
           <p
-            className={`text-xs sm:text-[13px] leading-relaxed line-clamp-2 transition-colors duration-300 ${
+            className={`text-[13px] leading-relaxed line-clamp-3 lg:line-clamp-2 transition-colors duration-300 ${
               isExpanded ? 'text-white/80' : 'text-[#424245]'
             }`}
           >
             {exp.previewSummary}
           </p>
 
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <div className="mt-3 flex flex-wrap gap-1.5">
             {exp.highlights.map((item) => (
               <span
                 key={item}
-                className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium transition-colors ${
+                className={`px-2.5 py-1 rounded-full text-[11px] font-medium leading-none transition-colors ${
                   isExpanded
                     ? 'bg-white/10 text-white/90 border border-white/15'
-                    : 'bg-black/[0.04] text-[#424245]'
+                    : 'bg-black/[0.045] text-[#424245]'
                 }`}
               >
                 {item}
@@ -4255,7 +4524,7 @@ const ExperienceCard = ({
             {exp.channels.map((ch) => (
               <span
                 key={ch}
-                className={`px-2.5 py-0.5 rounded-full text-[11px] transition-colors ${
+                className={`px-2.5 py-1 rounded-full text-[11px] leading-none transition-colors ${
                   isExpanded
                     ? 'bg-indigo-500/20 text-indigo-200 border border-indigo-400/20'
                     : 'bg-indigo-50 text-indigo-700'
@@ -4269,11 +4538,11 @@ const ExperienceCard = ({
 
         {/* Matched Custom Tags Pill Indicator */}
         {matchedTags.length > 0 && (
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <div className="mt-3 flex flex-wrap gap-1.5">
             {matchedTags.map((tag) => (
               <span
                 key={tag.id}
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-medium leading-none ${
                   isExpanded
                     ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/30'
                     : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
@@ -4286,10 +4555,10 @@ const ExperienceCard = ({
           </div>
         )}
 
-        {/* Footer Action Prompt */}
+        {/* Footer Action Prompt (Generous mt-5 on mobile/tablet so divider line never touches pills) */}
         <div
-          className={`mt-auto pt-4 border-t flex items-center justify-between transition-colors duration-300 ${
-            isExpanded ? 'border-white/12' : 'border-black/[0.07]'
+          className={`mt-5 lg:mt-auto pt-4 border-t flex items-center justify-between transition-colors duration-300 ${
+            isExpanded ? 'border-white/12' : 'border-black/[0.08]'
           }`}
         >
           <span
@@ -5833,7 +6102,7 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
       }}
     >
       {!isBookOpen ? (
-        <div className="flex flex-col items-center justify-center min-h-[420px] sm:min-h-[540px]">
+        <div className="flex flex-col items-center justify-center min-h-[380px] sm:min-h-[470px] lg:min-h-[540px]">
           <button
             type="button"
             onPointerEnter={(e) => {
@@ -5859,6 +6128,7 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
               }
             }}
             onFocus={(e) => {
+              if (isCompact) return;
               updatePointerFromElement(e.currentTarget);
               isCoverHoveredRef.current = true;
               setIsCoverHovered(true);
@@ -5867,9 +6137,29 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
               isCoverHoveredRef.current = false;
               setIsCoverHovered(false);
             }}
-            onClick={handleOpenBook}
+            {...createHapticTouchProps(
+              () => ({
+                theme: 'dark',
+                eyebrow: project?.title || 'Editorial Print',
+                title: asset.title,
+                badge: `${totalPages} pages · View only`,
+                image: pageTextures[1] || project?.coverSrc,
+                imageFit: 'contain',
+                imageAspect: 'aspect-[4/3]',
+                description: asset.caption,
+                accent: project?.accent,
+                accentSecondary,
+                actions: [
+                  {
+                    label: `Open Handbook (${totalPages} pages)`,
+                    onAction: handleOpenBook,
+                  },
+                ],
+              }),
+              { onClick: handleOpenBook }
+            )}
             aria-label={`Open ${asset.title}`}
-            className="group relative flex flex-col items-center bg-transparent border-0 p-2 cursor-pointer focus:outline-none"
+            className="haptic-target group relative flex flex-col items-center w-full bg-transparent border-0 p-1 sm:p-2 cursor-pointer focus:outline-none"
           >
 
             <div className="relative transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-2 group-hover:scale-[1.03]">
@@ -5889,7 +6179,9 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
               <div
                 style={{
                   aspectRatio: `${pageAspect}`,
-                  width: `min(82vw, 680px, calc(68dvh * ${pageAspect}))`,
+                  width: isCompact
+                    ? `min(72vw, 340px, calc(50dvh * ${pageAspect}))`
+                    : `min(82vw, 680px, calc(68dvh * ${pageAspect}))`,
                 }}
                 className="relative rounded-r-[12px] rounded-l-[4px] overflow-hidden bg-white shadow-[0_28px_68px_rgba(0,0,0,0.85)] ring-1 ring-white/25"
               >
@@ -5939,8 +6231,8 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
           />
         </div>
       ) : isCompact ? (
-        /* MOBILE / TABLET: Grows bigger & anchors right with bound left spine, 1 large page at a time */
-        <div className="flex flex-col items-end w-full anim-book-mobile-open">
+        /* MOBILE / TABLET: Consistently LARGER than closed cover, right-anchored with bound left spine */
+        <div className="flex flex-col items-center justify-between w-full min-h-[460px] sm:min-h-[540px] anim-book-mobile-open">
           {/* Top Reader Header Bar */}
           <div className="w-full flex items-center justify-between gap-2 mb-3 px-1">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.08] border border-white/12 font-mono-tech text-[10.5px] font-semibold text-white">
@@ -5953,8 +6245,8 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
             </span>
           </div>
 
-          {/* Right-Anchored Expanded Single-Page Book Frame */}
-          <div className="w-full flex justify-end pl-3 sm:pl-6">
+          {/* Right-Anchored Expanded Single-Page Book Frame (always wider & clearer than closed cover) */}
+          <div className="w-full flex justify-end pl-3 sm:pl-5">
             <div
               onTouchStart={(e) => {
                 const t = e.touches?.[0];
@@ -5980,7 +6272,6 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
                   }
                 }
                 if (st.locked === 'x') {
-                  // Dampen live drag offset for tactile 3D bend feedback
                   const clamped = Math.max(-130, Math.min(130, dx));
                   setMobileDragX(clamped);
                 }
@@ -6005,7 +6296,7 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
               }}
               style={{
                 aspectRatio: `${pageAspect}`,
-                width: `min(96%, 540px, calc(68dvh * ${pageAspect}))`,
+                width: `min(96%, 540px, calc(74dvh * ${pageAspect}))`,
               }}
               className="book-stage-perspective relative rounded-r-[14px] rounded-l-[5px] bg-gradient-to-b from-[#23252E] via-[#15161D] to-[#0E0F14] p-[5px] pl-[7px] shadow-[0_28px_72px_rgba(0,0,0,0.88)] ring-1 ring-white/18 touch-pan-y"
             >
@@ -7147,7 +7438,7 @@ const PdfDocumentModal = ({ docState, project, onClose }) => {
 // 5D-3. VIDEO PRODUCTION CARD & CINEMA MODAL (ZERO-LAG YOUTUBE EMBED)
 // ============================================================================
 
-const DesignVideoCard = ({ video, indexLabel, compact = false, onPlay }) => {
+const DesignVideoCard = ({ video, indexLabel, compact = false, onPlay, onCopyLink }) => {
   const ytId = useMemo(() => extractYouTubeId(video?.url), [video?.url]);
   const thumbCandidates = useMemo(
     () =>
@@ -7164,6 +7455,7 @@ const DesignVideoCard = ({ video, indexLabel, compact = false, onPlay }) => {
   const [thumbIdx, setThumbIdx] = useState(0);
   const activeThumb = thumbCandidates[thumbIdx];
   const isVertical = video?.orientation === 'vertical';
+  const safeYoutubeUrl = isSafeHttpUrl(video?.url) ? video.url : '';
 
   useEffect(() => {
     setThumbIdx(0);
@@ -7171,18 +7463,78 @@ const DesignVideoCard = ({ video, indexLabel, compact = false, onPlay }) => {
 
   if (!video) return null;
 
-  return (
-    <article
-      role="button"
-      tabIndex={0}
-      onClick={onPlay}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
+  const trackVideoPlay = () => {
+    portfolioTracker.trackEvent('video_play', {
+      targetId: video.id,
+      targetLabel: video.title,
+    });
+  };
+
+  const hapticVideoProps = createHapticTouchProps(
+    () => ({
+      theme: 'dark',
+      eyebrow: video.program || video.orgBadge || 'Video Production',
+      title: video.title,
+      subtitle: video.role,
+      badge: video.ownershipBadge || 'YouTube Video',
+      metaRight: video.year || 'YouTube',
+      image: activeThumb || null,
+      description: video.caption,
+      tags: video.deliverables || [],
+      accent: video.accent,
+      accentSecondary: video.accentSecondary,
+      actions: [
+        safeYoutubeUrl
+          ? {
+              label: 'Watch on YouTube',
+              href: safeYoutubeUrl,
+              onAction: trackVideoPlay,
+            }
+          : null,
+        safeYoutubeUrl && onCopyLink
+          ? {
+              label: 'Copy YouTube Link',
+              icon: 'copy',
+              onAction: () => onCopyLink(safeYoutubeUrl, 'YouTube link', `yt-${video.id}`),
+            }
+          : null,
+      ].filter(Boolean),
+    }),
+    {
+      onClick: () => {
+        trackVideoPlay();
+        if (!safeYoutubeUrl && onPlay) {
           onPlay();
         }
-      }}
-      className="perf-card group relative rounded-[24px] bg-[#161924] border border-[#FAF8F5]/[0.09] hover:border-[#FF7A45]/50 overflow-hidden flex flex-col justify-between transition-[transform,border-color] duration-200 hover:-translate-y-1 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FFD147]"
+      },
+    }
+  );
+
+  const CardTag = safeYoutubeUrl ? 'a' : 'article';
+  const linkAttrs = safeYoutubeUrl
+    ? {
+        href: safeYoutubeUrl,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+      }
+    : {
+        role: 'button',
+        tabIndex: 0,
+        onKeyDown: (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            trackVideoPlay();
+            if (onPlay) onPlay();
+          }
+        },
+      };
+
+  return (
+    <CardTag
+      {...linkAttrs}
+      {...hapticVideoProps}
+      aria-label={`Watch ${video.title} on YouTube`}
+      className="perf-card haptic-target group relative rounded-[24px] bg-[#161924] border border-[#FAF8F5]/[0.09] hover:border-[#FF7A45]/50 overflow-hidden flex flex-col justify-between transition-[transform,border-color] duration-200 hover:-translate-y-1 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FFD147]"
     >
       <div
         className={`${
@@ -7245,11 +7597,17 @@ const DesignVideoCard = ({ video, indexLabel, compact = false, onPlay }) => {
           </span>
         </div>
 
-        {video.year && (
-          <span className="absolute bottom-3 right-3.5 px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/15 font-mono-tech text-[10px] text-white/85">
-            {video.year}
+        <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#09090E]/85 border border-white/15 font-mono-tech text-[10px] font-semibold text-white/90">
+            <span>YouTube</span>
+            <ExternalLink className="w-2.5 h-2.5" />
           </span>
-        )}
+          {video.year && (
+            <span className="px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/15 font-mono-tech text-[10px] text-white/85">
+              {video.year}
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Video Metadata */}
@@ -7279,7 +7637,7 @@ const DesignVideoCard = ({ video, indexLabel, compact = false, onPlay }) => {
           </div>
         )}
       </div>
-    </article>
+    </CardTag>
   );
 };
 
@@ -7526,20 +7884,9 @@ const AdjacentLayerTooltip = ({
 const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }) => {
   const isCompact = useCompactTouchViewport();
   const [hoveredSlot, setHoveredSlot] = useState(null);
-  const [mobileSelectedSlot, setMobileSelectedSlot] = useState(null);
-  const [mobileDismissed, setMobileDismissed] = useState(false);
   const [isInView, setIsInView] = useState(true);
   const stageRef = useRef(null);
   const hoveredSlotRef = useRef(null);
-
-  const isScrollResting = useScrollRestFocus(stageRef, isCompact && !isPaused, 400);
-
-  // Reset dismissed flag whenever the user scrolls away/moves so stopping again brings it back
-  useEffect(() => {
-    if (!isScrollResting) {
-      setMobileDismissed(false);
-    }
-  }, [isScrollResting]);
 
   const setActiveLayer = useCallback((nextSlot) => {
     if (hoveredSlotRef.current === nextSlot) return;
@@ -7559,7 +7906,7 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
     return () => io.disconnect();
   }, []);
 
-  // Dismiss tooltip while scrolling; pointermove immediately re-activates without moving out & back in
+  // Dismiss desktop tooltip while scrolling
   useEffect(() => {
     const el = stageRef.current;
     const scroller = el?.closest('.modal-scroll-area');
@@ -7586,113 +7933,80 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
 
   const accentSecondary = project?.accentSecondary || '#FFD147';
 
-  const interactiveSlots = useMemo(() => {
-    const list = (chapter.assets || []).filter((a) => {
-      if (!a.slot) return false;
-      if (chapter.sceneType === 'ftu-brand-burst' && a.slot === 'billboard') return false;
-      return true;
-    });
-    return list.map((a) => ({
-      key: a.slot,
-      shortLabel: a.creditBadge || a.title,
-      title: a.title,
-      caption: a.caption,
-      badge: a.creditBadge,
-      src: a.src,
-    }));
-  }, [chapter.assets, chapter.sceneType]);
+  const getLayerProps = (slot) => {
+    const target = bySlot[slot];
+    const haptic = createHapticTouchProps(
+      () =>
+        target
+          ? {
+              theme: 'dark',
+              eyebrow: project?.title || 'Key Visual Layer',
+              title: target.title,
+              badge: target.creditBadge || 'Layer',
+              image: target.src,
+              imageFit: 'contain',
+              description: target.caption,
+              accent: project?.accent,
+              accentSecondary,
+              actions: [
+                {
+                  label: 'Zoom Fullscreen',
+                  icon: 'zoom',
+                  onAction: () => onInspectAsset(target.src),
+                },
+              ],
+            }
+          : null,
+      {
+        onClick: () => {
+          setActiveLayer(null);
+          if (target) onInspectAsset(target.src);
+        },
+      }
+    );
 
-  const effectiveMobileSlot =
-    mobileSelectedSlot && bySlot[mobileSelectedSlot]
-      ? mobileSelectedSlot
-      : interactiveSlots[0]?.key || null;
-
-  const activeMobileLayer =
-    isCompact && !isPaused && isScrollResting && !mobileDismissed && effectiveMobileSlot
-      ? bySlot[effectiveMobileSlot]
-      : null;
-
-  const highlightedSlot = isCompact
-    ? activeMobileLayer
-      ? effectiveMobileSlot
-      : null
-    : hoveredSlot;
-
-  const getLayerProps = (slot) => ({
-    onPointerEnter: (e) => {
-      if (e?.pointerType === 'touch' || isCompact) return;
-      updatePointerFromEvent(e);
-      setActiveLayer(slot);
-    },
-    onPointerMove: (e) => {
-      if (e?.pointerType === 'touch' || isCompact) return;
-      updatePointerFromEvent(e);
-      if (hoveredSlotRef.current !== slot) {
+    return {
+      ...haptic,
+      onPointerEnter: (e) => {
+        if (e?.pointerType === 'touch' || isCompact) return;
+        updatePointerFromEvent(e);
         setActiveLayer(slot);
-      }
-    },
-    onPointerLeave: () => {
-      if (isCompact) return;
-      if (hoveredSlotRef.current === slot) {
-        setActiveLayer(null);
-      }
-    },
-    onFocus: (e) => {
-      if (isCompact) return;
-      updatePointerFromElement(e.currentTarget);
-      setActiveLayer(slot);
-    },
-    onBlur: () => {
-      if (isCompact) return;
-      if (hoveredSlotRef.current === slot) {
-        setActiveLayer(null);
-      }
-    },
-    onClick: () => {
-      const target = bySlot[slot];
-      if (!target) return;
-      if (isCompact) {
-        if (mobileSelectedSlot === slot && !mobileDismissed && isScrollResting) {
-          onInspectAsset(target.src);
-        } else {
-          setMobileSelectedSlot(slot);
-          setMobileDismissed(false);
+      },
+      onPointerMove: (e) => {
+        if (e?.pointerType === 'touch' || isCompact) return;
+        updatePointerFromEvent(e);
+        if (hoveredSlotRef.current !== slot) {
+          setActiveLayer(slot);
         }
-        return;
-      }
-      setActiveLayer(null);
-      onInspectAsset(target.src);
-    },
-  });
-
-  // GPU-only pure opacity dimming (zero filter rasterization spikes on weak/mid GPUs)
-  const dimClass = (slot) => {
-    if (!highlightedSlot) return 'opacity-100';
-    if (highlightedSlot === slot) return 'opacity-100 z-30';
-    return isCompact ? 'opacity-65' : 'opacity-40';
+      },
+      onPointerLeave: () => {
+        if (isCompact) return;
+        if (hoveredSlotRef.current === slot) {
+          setActiveLayer(null);
+        }
+      },
+      onFocus: (e) => {
+        if (isCompact) return;
+        updatePointerFromElement(e.currentTarget);
+        setActiveLayer(slot);
+      },
+      onBlur: () => {
+        if (isCompact) return;
+        if (hoveredSlotRef.current === slot) {
+          setActiveLayer(null);
+        }
+      },
+    };
   };
 
-  const renderMobileSmartInfo = () => (
-    <SmartMobileInfoBox
-      visible={Boolean(activeMobileLayer)}
-      badge={activeMobileLayer?.creditBadge || 'Layer'}
-      title={activeMobileLayer?.title}
-      caption={activeMobileLayer?.caption}
-      accentSecondary={accentSecondary}
-      items={interactiveSlots}
-      activeKey={effectiveMobileSlot}
-      onSelectKey={(k) => {
-        setMobileSelectedSlot(k);
-        setMobileDismissed(false);
-      }}
-      onZoom={
-        activeMobileLayer
-          ? () => onInspectAsset(activeMobileLayer.src)
-          : undefined
-      }
-      onDismiss={() => setMobileDismissed(true)}
-    />
-  );
+  // GPU-only pure opacity dimming (desktop hover only; mobile stays clean)
+  const dimClass = (slot) => {
+    if (isCompact || !hoveredSlot) return 'opacity-100';
+    if (hoveredSlot === slot) return 'opacity-100 z-30';
+    return 'opacity-40';
+  };
+
+  const renderMobileSmartInfo = () => null;
 
   // Locks the stage strictly to 16:9 across every viewport height so height-based layers never clip
   const locked16x9Style = {
@@ -8894,9 +9208,30 @@ const FacebookMockupShowcase = ({ chapter, project, onInspectAsset, isPaused = f
             >
               <button
                 type="button"
-                onClick={() => onInspectAsset(post.src)}
+                {...createHapticTouchProps(
+                  () => ({
+                    theme: 'dark',
+                    eyebrow: chapter.fbPage?.name || project?.title,
+                    title: post.title,
+                    badge: post.device === 'desktop' ? '16:9 Notice' : '1:1 Post',
+                    metaRight: post.fbStats?.likes ? `${post.fbStats.likes} likes` : undefined,
+                    image: post.src,
+                    imageFit: 'contain',
+                    description: post.fbText || post.caption,
+                    accent: project?.accent,
+                    accentSecondary,
+                    actions: [
+                      {
+                        label: 'Zoom Fullscreen',
+                        icon: 'zoom',
+                        onAction: () => onInspectAsset(post.src),
+                      },
+                    ],
+                  }),
+                  { onClick: () => onInspectAsset(post.src) }
+                )}
                 aria-label={`Inspect ${post.title}`}
-                className="relative block w-full bg-[#090B11] text-left focus:outline-none cursor-pointer"
+                className="haptic-target relative block w-full bg-[#090B11] text-left focus:outline-none cursor-pointer"
               >
                 <DesignAssetImage
                   src={post.src}
@@ -9088,27 +9423,10 @@ const TrimmedLayerImg = ({ src, alt, className = '' }) => {
 const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false }) => {
   const isCompact = useCompactTouchViewport();
   const [activeSlot, setActiveSlot] = useState(null);
-  const [mobileOverrideSlot, setMobileOverrideSlot] = useState(null);
-  const [mobileDismissed, setMobileDismissed] = useState(false);
   const [isInView, setIsInView] = useState(true);
   const containerRef = useRef(null);
   const itemNodesRef = useRef({});
   const activeSlotRef = useRef(null);
-
-  const restCenteredSlot = useScrollRestCenteredKey(
-    containerRef,
-    itemNodesRef,
-    isCompact && !isPaused,
-    400
-  );
-
-  // Immediately clear manual override & dismissed state when user scrolls again
-  useEffect(() => {
-    if (!restCenteredSlot) {
-      setMobileOverrideSlot(null);
-      setMobileDismissed(false);
-    }
-  }, [restCenteredSlot]);
 
   const setHoveredItem = useCallback((nextSlot) => {
     if (activeSlotRef.current === nextSlot) return;
@@ -9127,7 +9445,6 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
     return () => io.disconnect();
   }, []);
 
-  // Dismiss tooltip on scroll; pointermove re-activates instantly without wiggling cursor
   useEffect(() => {
     const el = containerRef.current;
     const scroller = el?.closest('.modal-scroll-area');
@@ -9155,113 +9472,81 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
 
   const accent = project?.accent || '#FF5E3A';
   const accentSecondary = project?.accentSecondary || '#FFD147';
+  const highlightedSlot = isCompact ? null : activeSlot;
 
-  const showcaseItemsList = useMemo(
-    () =>
-      assets
-        .filter((a) => a.slot && a.slot !== 'stationery')
-        .map((a) => ({
-          key: a.slot,
-          shortLabel: a.title,
-          title: a.title,
-          caption: a.caption,
-          badge: a.scaleTag || a.creditBadge || 'Item',
-          src: a.src,
-        })),
-    [assets]
-  );
+  const getItemHandlers = (slot) => {
+    const target = bySlot[slot];
+    const haptic = createHapticTouchProps(
+      () =>
+        target
+          ? {
+              theme: 'dark',
+              eyebrow: project?.title || 'POSM & Merch',
+              title: target.title,
+              badge: target.scaleTag || target.creditBadge || 'Item',
+              image: target.src,
+              imageFit: 'contain',
+              description: target.caption,
+              accent,
+              accentSecondary,
+              actions: [
+                {
+                  label: 'Zoom Fullscreen',
+                  icon: 'zoom',
+                  onAction: () => onInspectAsset(target.src),
+                },
+              ],
+            }
+          : null,
+      {
+        onClick: () => {
+          setHoveredItem(null);
+          if (target) onInspectAsset(target.src);
+        },
+      }
+    );
 
-  const effectiveMobileItemKey = !isPaused && isCompact && !mobileDismissed
-    ? mobileOverrideSlot || restCenteredSlot
-    : null;
-
-  const activeMobileItem =
-    effectiveMobileItemKey && bySlot[effectiveMobileItemKey]
-      ? bySlot[effectiveMobileItemKey]
-      : null;
-
-  const highlightedSlot = isCompact ? effectiveMobileItemKey : activeSlot;
-
-  const getItemHandlers = (slot) => ({
-    onPointerEnter: (e) => {
-      if (e?.pointerType === 'touch' || isCompact) return;
-      updatePointerFromEvent(e);
-      setHoveredItem(slot);
-    },
-    onPointerMove: (e) => {
-      if (e?.pointerType === 'touch' || isCompact) return;
-      updatePointerFromEvent(e);
-      if (activeSlotRef.current !== slot) {
+    return {
+      ...haptic,
+      onPointerEnter: (e) => {
+        if (e?.pointerType === 'touch' || isCompact) return;
+        updatePointerFromEvent(e);
         setHoveredItem(slot);
-      }
-    },
-    onPointerLeave: () => {
-      if (isCompact) return;
-      if (activeSlotRef.current === slot) {
-        setHoveredItem(null);
-      }
-    },
-    onFocus: (e) => {
-      if (isCompact) return;
-      updatePointerFromElement(e.currentTarget);
-      setHoveredItem(slot);
-    },
-    onBlur: () => {
-      if (isCompact) return;
-      if (activeSlotRef.current === slot) {
-        setHoveredItem(null);
-      }
-    },
-    onClick: () => {
-      const target = bySlot[slot];
-      if (!target) return;
-      if (isCompact) {
-        if (effectiveMobileItemKey === slot) {
-          onInspectAsset(target.src);
-        } else {
-          setMobileOverrideSlot(slot);
-          setMobileDismissed(false);
+      },
+      onPointerMove: (e) => {
+        if (e?.pointerType === 'touch' || isCompact) return;
+        updatePointerFromEvent(e);
+        if (activeSlotRef.current !== slot) {
+          setHoveredItem(slot);
         }
-        return;
-      }
-      setHoveredItem(null);
-      onInspectAsset(target.src);
-    },
-  });
-
-  const getDimClass = (slot) => {
-    if (!highlightedSlot) return 'opacity-100';
-    if (highlightedSlot === slot) return 'opacity-100 z-30';
-    return isCompact ? 'opacity-70' : 'opacity-40';
+      },
+      onPointerLeave: () => {
+        if (isCompact) return;
+        if (activeSlotRef.current === slot) {
+          setHoveredItem(null);
+        }
+      },
+      onFocus: (e) => {
+        if (isCompact) return;
+        updatePointerFromElement(e.currentTarget);
+        setHoveredItem(slot);
+      },
+      onBlur: () => {
+        if (isCompact) return;
+        if (activeSlotRef.current === slot) {
+          setHoveredItem(null);
+        }
+      },
+    };
   };
 
-  const renderMobileItemInfo = () => (
-    <SmartMobileInfoBox
-      visible={Boolean(activeMobileItem)}
-      badge={
-        activeMobileItem
-          ? activeMobileItem.scaleTag || activeMobileItem.creditBadge || 'Item'
-          : ''
-      }
-      title={activeMobileItem?.title}
-      caption={activeMobileItem?.caption}
-      accentSecondary={accentSecondary}
-      items={showcaseItemsList}
-      activeKey={effectiveMobileItemKey}
-      onSelectKey={(k) => {
-        setMobileOverrideSlot(k);
-        setMobileDismissed(false);
-        const node = itemNodesRef.current[k];
-        if (node) {
-          node.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      }}
-      onZoom={
-        activeMobileItem ? () => onInspectAsset(activeMobileItem.src) : undefined
-      }
-      onDismiss={() => setMobileDismissed(true)}
-    />
-  );
+  const getDimClass = (slot) => {
+    if (isCompact || !highlightedSlot) return 'opacity-100';
+    if (highlightedSlot === slot) return 'opacity-100 z-30';
+    return 'opacity-40';
+  };
+
+  const renderMobileItemInfo = () => null;
 
   // Floating Collectible Object (Auto-Trimmed to Real Object Bounds, Zero Shine, Inline Tooltip)
   const renderCollectibleItem = ({
@@ -9288,7 +9573,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
         type="button"
         {...getItemHandlers(slot)}
         aria-label={`${item.title} - ${item.scaleTag || 'Inspect item'}`}
-        className={`group relative flex flex-col items-center justify-end bg-transparent border-0 p-1.5 cursor-pointer focus:outline-none transition-opacity duration-150 ${getDimClass(
+        className={`haptic-target group relative flex flex-col items-center justify-end bg-transparent border-0 p-1.5 cursor-pointer focus:outline-none transition-opacity duration-150 ${getDimClass(
           slot
         )} ${wrapperClass}`}
       >
@@ -9486,56 +9771,77 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
             className="h-px w-full bg-gradient-to-r from-transparent via-white/14 to-transparent"
           />
 
-          {/* TIER 2: PRINTED HANDBOOK & HANDHELD GIFT BAGS (CENTIMETERS SCALE) */}
-          <div className="relative z-20 flex flex-wrap items-end justify-center gap-6 sm:gap-9 lg:gap-10">
-            {renderCollectibleItem({
-              slot: 'brochure_front',
-              wrapperClass: 'min-w-[165px]',
-              imgSizeClass: 'h-[175px] sm:h-[225px] max-w-[215px]',
-              floatVariant: 'a',
-              floatDelay: '0.2s',
-              floorWidth: 'w-[66%]',
-              tooltipAlign:
-                'left-1/2 -translate-x-1/2 lg:left-0 lg:translate-x-0',
-            })}
+          {/* TIER 2: PRINTED HANDBOOK & HANDHELD GIFT BAGS (PAIRED SIDE-BY-SIDE ON MOBILE/TABLET) */}
+          <div className="relative z-20 flex flex-col lg:flex-row lg:flex-wrap items-center lg:items-end justify-center gap-8 sm:gap-10">
+            {/* Handbook Trio: Front & Back paired cleanly + Interior Spread */}
+            <div className="w-full lg:w-auto flex flex-col lg:flex-row items-center lg:items-end justify-center gap-6 lg:gap-9">
+              <div className="grid grid-cols-2 lg:contents gap-4 sm:gap-6 items-end justify-items-center w-full max-w-[420px] lg:max-w-none">
+                {renderCollectibleItem({
+                  slot: 'brochure_front',
+                  wrapperClass: 'w-full lg:w-auto lg:min-w-[160px]',
+                  imgSizeClass: 'h-[155px] sm:h-[210px] lg:h-[225px] max-w-full lg:max-w-[215px]',
+                  floatVariant: 'a',
+                  floatDelay: '0.2s',
+                  floorWidth: 'w-[66%]',
+                  tooltipAlign:
+                    'left-1/2 -translate-x-1/2 lg:left-0 lg:translate-x-0',
+                })}
 
-            {renderCollectibleItem({
-              slot: 'brochure_open',
-              wrapperClass: 'min-w-[210px]',
-              imgSizeClass: 'h-[185px] sm:h-[240px] max-w-[420px]',
-              floatVariant: 'b',
-              floatDelay: '0.8s',
-              floorWidth: 'w-[76%]',
-            })}
+                <div className="hidden lg:block">
+                  {renderCollectibleItem({
+                    slot: 'brochure_open',
+                    wrapperClass: 'min-w-[210px]',
+                    imgSizeClass: 'h-[240px] max-w-[420px]',
+                    floatVariant: 'b',
+                    floatDelay: '0.8s',
+                    floorWidth: 'w-[76%]',
+                  })}
+                </div>
 
-            {renderCollectibleItem({
-              slot: 'brochure_back',
-              wrapperClass: 'min-w-[165px]',
-              imgSizeClass: 'h-[175px] sm:h-[225px] max-w-[215px]',
-              floatVariant: 'a',
-              floatDelay: '1.3s',
-              floorWidth: 'w-[66%]',
-            })}
+                {renderCollectibleItem({
+                  slot: 'brochure_back',
+                  wrapperClass: 'w-full lg:w-auto lg:min-w-[160px]',
+                  imgSizeClass: 'h-[155px] sm:h-[210px] lg:h-[225px] max-w-full lg:max-w-[215px]',
+                  floatVariant: 'a',
+                  floatDelay: '1.3s',
+                  floorWidth: 'w-[66%]',
+                })}
+              </div>
 
-            {renderCollectibleItem({
-              slot: 'bag_front',
-              wrapperClass: 'min-w-[165px]',
-              imgSizeClass: 'h-[200px] sm:h-[255px] max-w-[225px]',
-              floatVariant: 'b',
-              floatDelay: '0.5s',
-              floorWidth: 'w-[60%]',
-            })}
+              <div className="lg:hidden flex justify-center w-full">
+                {renderCollectibleItem({
+                  slot: 'brochure_open',
+                  wrapperClass: 'w-full max-w-[360px]',
+                  imgSizeClass: 'h-[168px] sm:h-[220px] max-w-full',
+                  floatVariant: 'b',
+                  floatDelay: '0.8s',
+                  floorWidth: 'w-[76%]',
+                })}
+              </div>
+            </div>
 
-            {renderCollectibleItem({
-              slot: 'bag_back',
-              wrapperClass: 'min-w-[165px]',
-              imgSizeClass: 'h-[200px] sm:h-[255px] max-w-[225px]',
-              floatVariant: 'a',
-              floatDelay: '1.1s',
-              floorWidth: 'w-[60%]',
-              tooltipAlign:
-                'left-1/2 -translate-x-1/2 lg:left-auto lg:right-0 lg:translate-x-0',
-            })}
+            {/* Paper Gift Bag Pair: Front & Back ALWAYS side-by-side on the exact same row */}
+            <div className="grid grid-cols-2 gap-4 sm:gap-7 lg:gap-9 items-end justify-items-center w-full max-w-[420px] lg:w-auto lg:max-w-none lg:flex">
+              {renderCollectibleItem({
+                slot: 'bag_front',
+                wrapperClass: 'w-full lg:w-auto lg:min-w-[165px]',
+                imgSizeClass: 'h-[175px] sm:h-[230px] lg:h-[255px] max-w-full lg:max-w-[225px]',
+                floatVariant: 'b',
+                floatDelay: '0.5s',
+                floorWidth: 'w-[60%]',
+              })}
+
+              {renderCollectibleItem({
+                slot: 'bag_back',
+                wrapperClass: 'w-full lg:w-auto lg:min-w-[165px]',
+                imgSizeClass: 'h-[175px] sm:h-[230px] lg:h-[255px] max-w-full lg:max-w-[225px]',
+                floatVariant: 'a',
+                floatDelay: '1.1s',
+                floorWidth: 'w-[60%]',
+                tooltipAlign:
+                  'left-1/2 -translate-x-1/2 lg:left-auto lg:right-0 lg:translate-x-0',
+              })}
+            </div>
           </div>
 
           {/* TIER 3: COMPLETE TABLETOP STATIONERY FLATLAY */}
@@ -9543,8 +9849,27 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
             <div className="relative z-20 pt-2">
               <button
                 type="button"
-                onClick={() => onInspectAsset(bySlot.stationery.src)}
-                className="group relative block w-full max-w-[1140px] mx-auto rounded-2xl overflow-hidden border border-white/12 hover:border-white/30 bg-[#0A0C12] cursor-pointer text-left focus:outline-none transition-colors"
+                {...createHapticTouchProps(
+                  () => ({
+                    theme: 'dark',
+                    eyebrow: project?.title,
+                    title: bySlot.stationery.title,
+                    badge: bySlot.stationery.scaleTag || 'Flatlay',
+                    image: bySlot.stationery.src,
+                    description: bySlot.stationery.caption,
+                    accent,
+                    accentSecondary,
+                    actions: [
+                      {
+                        label: 'Zoom Fullscreen',
+                        icon: 'zoom',
+                        onAction: () => onInspectAsset(bySlot.stationery.src),
+                      },
+                    ],
+                  }),
+                  { onClick: () => onInspectAsset(bySlot.stationery.src) }
+                )}
+                className="haptic-target group relative block w-full max-w-[1140px] mx-auto rounded-2xl overflow-hidden border border-white/12 hover:border-white/30 bg-[#0A0C12] cursor-pointer text-left focus:outline-none transition-colors"
               >
                 <div className="aspect-[16/9] w-full overflow-hidden">
                   <DesignAssetImage
@@ -9609,6 +9934,7 @@ const CreativeProjectModal = ({
   onClose,
   onNavigateProject,
   onCopyColor,
+  onCopyLink,
 }) => {
   const scrollRef = useRef(null);
   const contentRef = useRef(null);
@@ -10027,6 +10353,7 @@ const CreativeProjectModal = ({
                               video={asset}
                               compact
                               onPlay={() => openVideoInCinema(asset.id)}
+                              onCopyLink={onCopyLink}
                             />
                           ) : (
                             <figure
@@ -10037,8 +10364,28 @@ const CreativeProjectModal = ({
                             >
                               <button
                                 type="button"
-                                onClick={() => openAssetInLightbox(asset.src)}
-                                className={`relative w-full ${
+                                {...createHapticTouchProps(
+                                  () => ({
+                                    theme: 'dark',
+                                    eyebrow: project.title,
+                                    title: asset.title,
+                                    badge: asset.creditBadge || `Part ${chapter.index}`,
+                                    image: asset.src,
+                                    imageFit: asset.fit === 'stage' ? 'contain' : 'cover',
+                                    description: asset.caption,
+                                    accent: project.accent,
+                                    accentSecondary: project.accentSecondary,
+                                    actions: [
+                                      {
+                                        label: 'Zoom Fullscreen',
+                                        icon: 'zoom',
+                                        onAction: () => openAssetInLightbox(asset.src),
+                                      },
+                                    ],
+                                  }),
+                                  { onClick: () => openAssetInLightbox(asset.src) }
+                                )}
+                                className={`haptic-target relative w-full ${
                                   asset.aspect || 'aspect-[16/10]'
                                 } overflow-hidden cursor-pointer text-left focus:outline-none flex-1`}
                               >
@@ -10414,31 +10761,33 @@ const CreativePortfolioView = ({
             : ''
         }`}
       >
-      {/* Lightweight Cohesive Ambient Studio Glows (static radial gradients — zero filter blur cost) */}
+      {/* Lightweight Cohesive Ambient Studio Glows clipped cleanly so bottom glow NEVER adds extra page space */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 right-[-10%] w-[720px] h-[720px] rounded-full"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(255,94,58,0.16) 0%, rgba(255,209,71,0.07) 40%, transparent 70%)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-[46%] left-[-14%] w-[640px] h-[640px] rounded-full"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(56,189,248,0.1) 0%, rgba(167,139,250,0.05) 42%, transparent 70%)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-[-200px] right-[-10%] w-[660px] h-[660px] rounded-full"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(255,209,71,0.11) 0%, rgba(255,94,58,0.05) 40%, transparent 70%)',
-        }}
-      />
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <div
+          className="absolute -top-40 right-[-10%] w-[720px] h-[720px] rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(255,94,58,0.16) 0%, rgba(255,209,71,0.07) 40%, transparent 70%)',
+          }}
+        />
+        <div
+          className="absolute top-[46%] left-[-14%] w-[640px] h-[640px] rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(56,189,248,0.1) 0%, rgba(167,139,250,0.05) 42%, transparent 70%)',
+          }}
+        />
+        <div
+          className="absolute bottom-[-180px] right-[-10%] w-[660px] h-[660px] rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(255,209,71,0.11) 0%, rgba(255,94,58,0.05) 40%, transparent 70%)',
+          }}
+        />
+      </div>
 
       {/* FLOATING CREATIVE STUDIO NAVBAR (solid translucent surface — zero GPU blur scroll lag) */}
       <header className="sticky top-4 z-40 px-4 flex justify-center pointer-events-none">
@@ -10742,16 +11091,40 @@ const CreativePortfolioView = ({
                       preloadTimerRef.current = null;
                     }
                   }}
-                  onClick={() => {
-                    setActiveProjectId(project.id);
-                  }}
+                  {...createHapticTouchProps(
+                    () => ({
+                      theme: 'dark',
+                      eyebrow: `${project.client} · ${project.year}`,
+                      title: project.title,
+                      subtitle: project.subtitle,
+                      badge: `Case ${project.number}`,
+                      metaRight: assetBadgeText,
+                      image: project.coverSrc,
+                      description: project.conceptNote || project.summary,
+                      tags: project.deliverables,
+                      palette: project.palette,
+                      accent: project.accent,
+                      accentSecondary: project.accentSecondary,
+                      actions: [
+                        {
+                          label: 'Open Case Study',
+                          onAction: () => setActiveProjectId(project.id),
+                        },
+                      ],
+                    }),
+                    {
+                      onClick: () => {
+                        setActiveProjectId(project.id);
+                      },
+                    }
+                  )}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
                       setActiveProjectId(project.id);
                     }
                   }}
-                  className={`${gridSpan} perf-card group relative rounded-[26px] bg-[#161924] border border-[#FAF8F5]/[0.09] hover:border-[#FF7A45]/50 overflow-hidden flex flex-col justify-between transition-[transform,border-color] duration-200 hover:-translate-y-1 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FFD147]`}
+                  className={`${gridSpan} perf-card haptic-target group relative rounded-[26px] bg-[#161924] border border-[#FAF8F5]/[0.09] hover:border-[#FF7A45]/50 overflow-hidden flex flex-col justify-between transition-[transform,border-color] duration-200 hover:-translate-y-1 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FFD147]`}
                 >
                   {/* Uniform 16:9 Full-Bleed Cover Pedestal */}
                   <div className="design-shine-surface relative aspect-[16/9] w-full overflow-hidden bg-[#10131C]">
@@ -10887,6 +11260,7 @@ const CreativePortfolioView = ({
                   video={video}
                   indexLabel={formatIndex(idx)}
                   onPlay={() => openVideoById(video.id)}
+                  onCopyLink={onCopy}
                 />
               ))}
             </div>
@@ -10905,6 +11279,7 @@ const CreativePortfolioView = ({
                     video={video}
                     indexLabel={formatIndex(landscapeVideos.length + idx)}
                     onPlay={() => openVideoById(video.id)}
+                    onCopyLink={onCopy}
                     compact
                   />
                 ))}
@@ -10966,14 +11341,34 @@ const CreativePortfolioView = ({
                   key={item.id}
                   role="button"
                   tabIndex={0}
-                  onClick={handleOpenOther}
+                  {...createHapticTouchProps(
+                    () => ({
+                      theme: 'dark',
+                      eyebrow: `${item.orgBadge} · ${item.category}`,
+                      title: item.title,
+                      badge: item.year || 'Standalone',
+                      image: item.src,
+                      imageFit: 'contain',
+                      description: item.caption || item.oneLiner,
+                      accent: item.accent,
+                      accentSecondary: item.accentSecondary,
+                      actions: [
+                        {
+                          label: item.type === 'pdf' ? 'Open PDF' : 'View Fullscreen',
+                          icon: 'zoom',
+                          onAction: handleOpenOther,
+                        },
+                      ],
+                    }),
+                    { onClick: handleOpenOther }
+                  )}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
                       handleOpenOther();
                     }
                   }}
-                  className="perf-card group relative rounded-[24px] bg-[#161924] border border-[#FAF8F5]/[0.09] hover:border-[#34D399]/45 overflow-hidden transition-[transform,border-color] duration-200 hover:-translate-y-1 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FFD147]"
+                  className="perf-card haptic-target group relative rounded-[24px] bg-[#161924] border border-[#FAF8F5]/[0.09] hover:border-[#34D399]/45 overflow-hidden transition-[transform,border-color] duration-200 hover:-translate-y-1 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FFD147]"
                 >
                   {/* Full Uncropped Natural Aspect Image */}
                   <div className="design-shine-surface relative w-full overflow-hidden bg-[#10131C]">
@@ -11071,7 +11466,7 @@ const CreativePortfolioView = ({
         {/* ====================================================================
             4. STUDIO CONTACT FOOTER
         ==================================================================== */}
-        <footer id="creative-contact" className="pt-6 pb-16 scroll-mt-24">
+        <footer id="creative-contact" className="pt-4 pb-8 sm:pt-6 sm:pb-12 safe-bottom scroll-mt-24">
           <div
             className="rounded-[30px] border border-[#FAF8F5]/14 p-7 sm:p-12 overflow-hidden relative bg-[#161924]"
             style={{
@@ -11174,6 +11569,7 @@ const CreativePortfolioView = ({
         onClose={() => setActiveProjectId(null)}
         onNavigateProject={handleNavigateProject}
         onCopyColor={(hex) => onCopy(hex, `Color ${hex}`, hex)}
+        onCopyLink={onCopy}
       />
 
       <DesignLightbox
@@ -11238,6 +11634,15 @@ export default function App() {
   const [cvOpen, setCvOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState('');
   const [toast, setToast] = useState('');
+  const [hapticPeek, setHapticPeek] = useState(null);
+
+  useEffect(() => {
+    const listener = (payload) => setHapticPeek(payload);
+    hapticPeekListeners.add(listener);
+    return () => {
+      hapticPeekListeners.delete(listener);
+    };
+  }, []);
 
   // Highlighted Competency Keyword Filter State
   const [selectedTagIds, setSelectedTagIds] = useState([]);
@@ -11666,9 +12071,37 @@ export default function App() {
 
                 <button
                   type="button"
-                  onClick={() => setCvOpen(true)}
+                  {...createHapticTouchProps(
+                    () => ({
+                      theme: 'light',
+                      eyebrow: 'A4 Resume Snapshot',
+                      title: PROFILE.name,
+                      subtitle: PROFILE.title,
+                      badge: 'PDF Ready',
+                      description: PROFILE.summary,
+                      metrics: [
+                        { value: '3.82/4.0', label: 'FTU Digital Marketing' },
+                        { value: 'IELTS 8.0', label: 'English Proficiency' },
+                        { value: '24.9M+', label: 'Viettel Campaign Views' },
+                        { value: '6.24M+', label: 'FTU Forum Organic Views' },
+                      ],
+                      actions: [
+                        {
+                          label: 'Open Full Resume & Download PDF',
+                          onAction: () => setCvOpen(true),
+                        },
+                        {
+                          label: 'Copy Email Address',
+                          icon: 'copy',
+                          onAction: () =>
+                            handleCopy(PROFILE.contact.email, 'Email', 'haptic-email'),
+                        },
+                      ],
+                    }),
+                    { onClick: () => setCvOpen(true) }
+                  )}
                   aria-label="Preview and Download PDF Resume"
-                  className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#1D1D1F] hover:bg-[#333336] active:scale-[0.97] text-white text-xs font-medium shadow-[0_4px_12px_rgba(0,0,0,0.12)] transition-all duration-150 cursor-pointer shrink-0"
+                  className="haptic-target inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#1D1D1F] hover:bg-[#333336] active:scale-[0.97] text-white text-xs font-medium shadow-[0_4px_12px_rgba(0,0,0,0.12)] transition-all duration-150 cursor-pointer shrink-0"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Resume</span>
@@ -11732,7 +12165,7 @@ export default function App() {
                   </h2>
                 </div>
                 <p className="text-xs text-[#6E6E73]">
-                  <span className="lg:hidden">Tap any card for full 3-part breakdown</span>
+                  <span className="lg:hidden">Tap to open · Press &amp; hold to preview</span>
                   <span className="hidden lg:inline">
                     Hover a card to preview · Click for full 3-part breakdown
                   </span>
@@ -11894,7 +12327,25 @@ export default function App() {
                 {PROFILE.education.map((edu) => (
                   <div
                     key={edu.school}
-                    className="md:col-span-5 rounded-[26px] apple-glass-card p-6 flex flex-col justify-between gap-4"
+                    {...createHapticTouchProps(() => ({
+                      theme: 'light',
+                      eyebrow: 'Education',
+                      title: edu.school,
+                      subtitle: edu.degree,
+                      badge: edu.period,
+                      description: edu.note,
+                      metrics: [
+                        { value: edu.scoreValue, label: edu.scoreLabel },
+                        { value: edu.period.split('–')[0].trim(), label: 'Started' },
+                      ],
+                      actions: [
+                        {
+                          label: 'Open Full Resume PDF',
+                          onAction: () => setCvOpen(true),
+                        },
+                      ],
+                    }))}
+                    className="haptic-target md:col-span-5 rounded-[26px] apple-glass-card p-6 flex flex-col justify-between gap-4"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-[#4F46E5] flex items-center justify-center shrink-0">
@@ -11926,7 +12377,24 @@ export default function App() {
                   </div>
                 ))}
 
-                <div className="md:col-span-2 rounded-[26px] bg-[#161619] text-white p-6 flex flex-col justify-between gap-4 shadow-[0_14px_34px_rgba(15,23,42,0.16)]">
+                <div
+                  {...createHapticTouchProps(() => ({
+                    theme: 'dark',
+                    eyebrow: 'Verified Credential',
+                    title: 'IELTS Academic 8.0',
+                    subtitle: 'English Proficiency',
+                    badge: 'Band 8.0',
+                    description:
+                      'Fluent professional communication for bilingual employer branding, campaign copywriting, and cross-functional presentations.',
+                    actions: [
+                      {
+                        label: 'Open Full Resume PDF',
+                        onAction: () => setCvOpen(true),
+                      },
+                    ],
+                  }))}
+                  className="haptic-target md:col-span-2 rounded-[26px] bg-[#161619] text-white p-6 flex flex-col justify-between gap-4 shadow-[0_14px_34px_rgba(15,23,42,0.16)]"
+                >
                   <div className="w-10 h-10 rounded-2xl bg-white/10 text-indigo-300 flex items-center justify-center">
                     <Award className="w-5 h-5" />
                   </div>
@@ -11945,8 +12413,8 @@ export default function App() {
             {/* ====================================================================
                 5. CLEAN CONTACT FOOTER
             ==================================================================== */}
-            <footer id="contact" className="pt-8 pb-20 scroll-mt-24">
-              <div className="rounded-[30px] apple-glass-card p-7 sm:p-10">
+            <footer id="contact" className="pt-6 pb-10 sm:pt-8 sm:pb-16 safe-bottom scroll-mt-24">
+              <div className="rounded-[30px] apple-glass-card p-6 sm:p-10">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                   <div>
                     <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4F46E5] mb-2">
@@ -11964,10 +12432,35 @@ export default function App() {
                   <div className="flex flex-col sm:flex-row flex-wrap gap-3">
                     <button
                       type="button"
-                      onClick={() =>
-                        handleCopy(PROFILE.contact.email, 'Email', 'email')
-                      }
-                      className="inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-2xl bg-[#1D1D1F] hover:bg-[#333336] active:scale-[0.98] text-white text-xs sm:text-sm font-medium transition-all cursor-pointer"
+                      {...createHapticTouchProps(
+                        () => ({
+                          theme: 'light',
+                          eyebrow: 'Direct Contact',
+                          title: PROFILE.contact.email,
+                          subtitle: PROFILE.name,
+                          badge: 'Email',
+                          description: `Based in ${PROFILE.contact.address}. Tap below to copy or open your mail app.`,
+                          actions: [
+                            {
+                              label: 'Copy Email Address',
+                              icon: 'copy',
+                              onAction: () =>
+                                handleCopy(PROFILE.contact.email, 'Email', 'email'),
+                            },
+                            {
+                              label: 'Compose Email',
+                              onAction: () => {
+                                window.location.href = `mailto:${PROFILE.contact.email}`;
+                              },
+                            },
+                          ],
+                        }),
+                        {
+                          onClick: () =>
+                            handleCopy(PROFILE.contact.email, 'Email', 'email'),
+                        }
+                      )}
+                      className="haptic-target inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-2xl bg-[#1D1D1F] hover:bg-[#333336] active:scale-[0.98] text-white text-xs sm:text-sm font-medium transition-all cursor-pointer"
                     >
                       <Mail className="w-4 h-4 text-white/80" />
                       <span>{PROFILE.contact.email}</span>
@@ -11980,10 +12473,35 @@ export default function App() {
 
                     <button
                       type="button"
-                      onClick={() =>
-                        handleCopy(PROFILE.contact.phone, 'Phone', 'phone')
-                      }
-                      className="inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-2xl bg-white hover:bg-[#FAFAFC] active:scale-[0.98] border border-black/[0.09] text-[#1D1D1F] text-xs sm:text-sm font-medium transition-all cursor-pointer"
+                      {...createHapticTouchProps(
+                        () => ({
+                          theme: 'light',
+                          eyebrow: 'Direct Contact',
+                          title: PROFILE.contact.phone,
+                          subtitle: PROFILE.name,
+                          badge: 'Phone / Zalo',
+                          description: `Tap below to copy phone number or call directly.`,
+                          actions: [
+                            {
+                              label: 'Copy Phone Number',
+                              icon: 'copy',
+                              onAction: () =>
+                                handleCopy(PROFILE.contact.phone, 'Phone', 'phone'),
+                            },
+                            {
+                              label: 'Call Now',
+                              onAction: () => {
+                                window.location.href = 'tel:+84963276885';
+                              },
+                            },
+                          ],
+                        }),
+                        {
+                          onClick: () =>
+                            handleCopy(PROFILE.contact.phone, 'Phone', 'phone'),
+                        }
+                      )}
+                      className="haptic-target inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-2xl bg-white hover:bg-[#FAFAFC] active:scale-[0.98] border border-black/[0.09] text-[#1D1D1F] text-xs sm:text-sm font-medium transition-all cursor-pointer"
                     >
                       <Phone className="w-4 h-4 text-[#6E6E73]" />
                       <span>{PROFILE.contact.phone}</span>
@@ -12061,6 +12579,12 @@ export default function App() {
           <span>{toast}</span>
         </div>
       )}
+
+      {/* iPhone Haptic Touch Long-Press Peek & Pop Overlay (Shared across both modes) */}
+      <HapticPeekModal
+        peek={hapticPeek}
+        onClose={() => setHapticPeek(null)}
+      />
 
       {/* Fullscreen Kinetic Radial Portal Transition Overlay */}
       <SwitchPortalOverlay transition={switchTransition} />
