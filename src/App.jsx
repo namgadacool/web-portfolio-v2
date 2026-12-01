@@ -9379,8 +9379,11 @@ const CreativeProjectModal = ({
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [activePdfState, setActivePdfState] = useState(null);
   const [activeVideoIndex, setActiveVideoIndex] = useState(null);
-  // Instant frame-0 chapters when opened via direct URL / iOS Safari Haptic Touch Preview
-  const [chaptersReady, setChaptersReady] = useState(Boolean(instant));
+  // Ultra-lightweight Preview mode on deep-link (?project=):
+  // Defer heavy chapters, PDF.js, canvas auto-trim & preloads until real user interaction
+  // so iOS Safari Haptic Touch Preview uses minimal RAM and tears down instantaneously.
+  const [previewInteractive, setPreviewInteractive] = useState(() => !instant);
+  const [chaptersReady, setChaptersReady] = useState(false);
 
   const allImageAssets = useMemo(() => {
     if (!project) return [];
@@ -9432,7 +9435,42 @@ const CreativeProjectModal = ({
     }
   }, []);
 
-  // 1. Reset scroll position; mount immediately on deep-link preview, or right after open frame
+  // 1a. Detect real user interaction when opened via deep-link (Safari Link Preview never fires these)
+  useEffect(() => {
+    if (!project) return;
+    if (!instant) {
+      setPreviewInteractive(true);
+      return;
+    }
+    setPreviewInteractive(false);
+    const activate = () => setPreviewInteractive(true);
+    const isFinePointerDesktop =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const desktopTimer = isFinePointerDesktop
+      ? window.setTimeout(activate, 350)
+      : null;
+
+    window.addEventListener('touchstart', activate, { passive: true, once: true });
+    window.addEventListener('pointerdown', activate, { passive: true, once: true });
+    window.addEventListener('wheel', activate, { passive: true, once: true });
+    window.addEventListener('keydown', activate, { passive: true, once: true });
+    const scroller = scrollRef.current;
+    if (scroller) {
+      scroller.addEventListener('scroll', activate, { passive: true, once: true });
+    }
+    return () => {
+      if (desktopTimer) clearTimeout(desktopTimer);
+      window.removeEventListener('touchstart', activate);
+      window.removeEventListener('pointerdown', activate);
+      window.removeEventListener('wheel', activate);
+      window.removeEventListener('keydown', activate);
+      if (scroller) scroller.removeEventListener('scroll', activate);
+    };
+  }, [project?.id, instant]);
+
+  // 1b. Reset scroll position; only mount heavy chapters & preload assets once interactive
   useEffect(() => {
     if (!project) return;
     setLightboxIndex(null);
@@ -9443,9 +9481,8 @@ const CreativeProjectModal = ({
       progressBarRef.current.style.transform = 'translate3d(0,0,0) scaleX(0)';
     }
     const rafId = window.requestAnimationFrame(syncScrollMetrics);
-    if (instant) {
-      setChaptersReady(true);
-      preloadProjectImages(project);
+    if (!previewInteractive) {
+      setChaptersReady(false);
       return () => {
         window.cancelAnimationFrame(rafId);
       };
@@ -9454,16 +9491,16 @@ const CreativeProjectModal = ({
     const mountTimer = setTimeout(() => {
       setChaptersReady(true);
       preloadProjectImages(project);
-    }, 140);
+    }, instant ? 20 : 140);
     return () => {
       window.cancelAnimationFrame(rafId);
       clearTimeout(mountTimer);
     };
-  }, [project?.id, instant, syncScrollMetrics]);
+  }, [project?.id, instant, previewInteractive, syncScrollMetrics]);
 
-  // 1b. Cache scrollHeight via ResizeObserver so scrolling NEVER forces synchronous reflow
+  // 1c. Cache scrollHeight via ResizeObserver so scrolling NEVER forces synchronous reflow
   useEffect(() => {
-    if (!project) return;
+    if (!project || !previewInteractive) return;
     const scroller = scrollRef.current;
     const inner = contentRef.current;
     if (!scroller || typeof ResizeObserver === 'undefined') return;
@@ -9708,7 +9745,21 @@ const CreativeProjectModal = ({
               </div>
             </div>
 
-            {/* Curated Visual Chapters (Chapter 1 mounts immediately; Chapters 2+ mount right after modal transition) */}
+            {/* Lightweight Cover Snapshot during Safari Haptic Touch Preview (uses already-cached cover only) */}
+            {!previewInteractive && project.coverSrc && (
+              <div className="rounded-2xl overflow-hidden border border-white/12 bg-[#10131C] aspect-[16/9] w-full">
+                <img
+                  src={project.coverSrc}
+                  alt={project.coverLabel || project.title}
+                  loading="eager"
+                  decoding="async"
+                  className={`w-full h-full object-cover ${project.coverImgClass || ''}`}
+                />
+              </div>
+            )}
+
+            {/* Curated Visual Chapters (deferred completely during passive Safari Haptic Touch Preview) */}
+            {previewInteractive && (
             <div className="space-y-12">
               {project.chapters.map((chapter, chapterIdx) => {
                 if (chapterIdx > 0 && !chaptersReady) {
@@ -9894,6 +9945,7 @@ const CreativeProjectModal = ({
                 );
               })}
             </div>
+            )}
             </div>
           </div>
 
@@ -9994,6 +10046,9 @@ const CreativePortfolioView = ({
     );
     return found ? { asset: found, initialPage: 1 } : null;
   });
+  const [isInstantOther, setIsInstantOther] = useState(() =>
+    Boolean(initialDeepLink.otherId)
+  );
   const [marqueeInView, setMarqueeInView] = useState(true);
   const marqueeRef = useRef(null);
   const preloadTimerRef = useRef(null);
@@ -10084,6 +10139,7 @@ const CreativePortfolioView = ({
       );
       if (dl.mode !== 'creative') return;
       setIsInstantProject(false);
+      setIsInstantOther(false);
       setActiveProjectId(dl.projectId);
       if (dl.otherId) {
         const found = OTHER_CREATIVE_PROJECTS.find((o) => o.id === dl.otherId);
@@ -10136,11 +10192,13 @@ const CreativePortfolioView = ({
   );
 
   const closeOtherLightbox = useCallback(() => {
+    setIsInstantOther(false);
     setOtherLightboxIndex(null);
     syncBrowserUrl('creative', 'replace');
   }, []);
 
   const closeOtherPdf = useCallback(() => {
+    setIsInstantOther(false);
     setOtherPdfState(null);
     syncBrowserUrl('creative', 'replace');
   }, []);
@@ -10237,8 +10295,13 @@ const CreativePortfolioView = ({
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  // Stagger cover preloading during browser idle so initial entry stays silky smooth on weak devices
+  const isInstantDeepLinkOverlay =
+    (isInstantProject && activeProject !== null) ||
+    (isInstantOther && (otherLightboxIndex !== null || otherPdfState !== null));
+
+  // Stagger cover preloading during browser idle (skipped completely during Safari Link Preview)
   useEffect(() => {
+    if (isInstantDeepLinkOverlay) return;
     const urls = [
       ...CREATIVE_PROJECTS.map((p) => p.coverSrc),
       ...OTHER_CREATIVE_PROJECTS.filter((i) => i.type !== 'pdf').map((i) => i.src),
@@ -10257,13 +10320,14 @@ const CreativePortfolioView = ({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isInstantDeepLinkOverlay]);
 
   return (
     <div
       id="creative-top"
       className="relative min-h-screen bg-[#0E1017] creative-grid-bg text-[#FAF8F5] selection:bg-[#FFD147] selection:text-[#11131C] overflow-x-clip flex flex-col justify-between"
     >
+      {!isInstantDeepLinkOverlay && (
       <div
         className={`animate-mode-in flex-1 flex flex-col justify-between ${
           hideBgLayer
@@ -11027,6 +11091,7 @@ const CreativePortfolioView = ({
         </footer>
       </main>
       </div>
+      )}
 
       <CreativeProjectModal
         project={activeProject}
@@ -11133,13 +11198,13 @@ export default function App() {
     document.body.style.backgroundColor = bg;
   }, [portfolioMode, isAdminRoute]);
 
-  // Preload workplace photos on initial mount for instant Business Minimal cards
+  // Preload workplace photos on initial mount (skipped during Safari Haptic Touch Preview)
   useEffect(() => {
-    if (isAdminRoute) return;
+    if (isAdminRoute || isInstantBizModal) return;
     EXPERIENCES.forEach((exp) => {
       if (exp.workplaceImage) preloadImageUrl(exp.workplaceImage);
     });
-  }, [isAdminRoute]);
+  }, [isAdminRoute, isInstantBizModal]);
 
   // Sync browser tab title & favicon (/public/logo.svg) with active mode
   useEffect(() => {
@@ -11510,6 +11575,7 @@ export default function App() {
           id="top"
           className="relative min-h-screen bg-[#F5F5F7] text-[#1D1D1F] selection:bg-[#4F46E5] selection:text-white overflow-x-clip flex flex-col justify-between"
         >
+          {!(isInstantBizModal && (modalExperience || cvOpen)) && (
           <div
             className={`animate-mode-in flex-1 flex flex-col justify-between ${
               modalExperience || cvOpen ? 'app-bg-frozen' : ''
@@ -11968,6 +12034,7 @@ export default function App() {
             </footer>
           </main>
           </div>
+          )}
         </div>
       )}
 
