@@ -1687,8 +1687,33 @@ const preloadImageUrl = (src) => {
   img.src = src;
 };
 
+// Serialized idle queue so canvas auto-trimming NEVER blocks modal open or scrolling on low-end CPUs
+const trimJobQueue = [];
+let isTrimWorkerActive = false;
+
+const scheduleIdleWork = (fn, timeout = 500) => {
+  if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+    return window.requestIdleCallback(fn, { timeout });
+  }
+  return setTimeout(fn, 32);
+};
+
+const flushTrimQueue = () => {
+  if (isTrimWorkerActive || trimJobQueue.length === 0) return;
+  isTrimWorkerActive = true;
+  const nextJob = trimJobQueue.shift();
+  scheduleIdleWork(() => {
+    nextJob(() => {
+      isTrimWorkerActive = false;
+      if (trimJobQueue.length > 0) {
+        setTimeout(flushTrimQueue, 16);
+      }
+    });
+  }, 600);
+};
+
 // Automatically trims transparent or uniform solid margins around cutout mockups
-// so CSS heights reflect the REAL physical object rather than empty canvas padding.
+// Ultra-lightweight (<1ms scan on 240px strided grid, queued 1-at-a-time during idle)
 const getAutoTrimmedImageUrl = (src) => {
   if (typeof window === 'undefined' || !src) return Promise.resolve(src);
   if (trimmedImageUrlCache.has(src)) {
@@ -1699,183 +1724,191 @@ const getAutoTrimmedImageUrl = (src) => {
   }
 
   const task = new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.decoding = 'async';
-    img.onload = () => {
-      try {
-        const natW = img.naturalWidth || img.width;
-        const natH = img.naturalHeight || img.height;
-        if (!natW || !natH) {
-          resolve(src);
-          return;
-        }
+    trimJobQueue.push((done) => {
+      const finish = (resultUrl) => {
+        resolve(resultUrl);
+        done();
+      };
 
-        // Fast scan canvas (capped at 600px for <15ms scan)
-        const scanMax = 600;
-        const scanScale = Math.min(1, scanMax / Math.max(natW, natH));
-        const sw = Math.max(1, Math.round(natW * scanScale));
-        const sh = Math.max(1, Math.round(natH * scanScale));
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.decoding = 'async';
+      img.onload = () => {
+        try {
+          const natW = img.naturalWidth || img.width;
+          const natH = img.naturalHeight || img.height;
+          if (!natW || !natH) {
+            finish(src);
+            return;
+          }
 
-        const scanCanvas = document.createElement('canvas');
-        scanCanvas.width = sw;
-        scanCanvas.height = sh;
-        const sctx = scanCanvas.getContext('2d', { willReadFrequently: true });
-        if (!sctx) {
-          resolve(src);
-          return;
-        }
-        sctx.drawImage(img, 0, 0, sw, sh);
-        const { data } = sctx.getImageData(0, 0, sw, sh);
+          // Ultra-fast strided scan canvas (capped at 240px -> ~100x faster on weak CPUs)
+          const scanMax = 240;
+          const scanScale = Math.min(1, scanMax / Math.max(natW, natH));
+          const sw = Math.max(1, Math.round(natW * scanScale));
+          const sh = Math.max(1, Math.round(natH * scanScale));
 
-        // Check corner pixels to decide between alpha-trim vs uniform-solid-border trim
-        const cornerIdx = [
-          0,
-          (sw - 1) * 4,
-          (sh - 1) * sw * 4,
-          ((sh - 1) * sw + (sw - 1)) * 4,
-        ];
-        const hasTransparentCorners = cornerIdx.some(
-          (i) => data[i + 3] < 24
-        );
+          const scanCanvas = document.createElement('canvas');
+          scanCanvas.width = sw;
+          scanCanvas.height = sh;
+          const sctx = scanCanvas.getContext('2d', { willReadFrequently: true });
+          if (!sctx) {
+            finish(src);
+            return;
+          }
+          sctx.drawImage(img, 0, 0, sw, sh);
+          const { data } = sctx.getImageData(0, 0, sw, sh);
 
-        let bgR = 0;
-        let bgG = 0;
-        let bgB = 0;
-        let useSolidBgTrim = false;
-
-        if (!hasTransparentCorners) {
-          bgR = data[cornerIdx[0]];
-          bgG = data[cornerIdx[0] + 1];
-          bgB = data[cornerIdx[0] + 2];
-          const allCornersMatch = cornerIdx.every(
-            (i) =>
-              Math.abs(data[i] - bgR) +
-                Math.abs(data[i + 1] - bgG) +
-                Math.abs(data[i + 2] - bgB) <=
-              24
+          const cornerIdx = [
+            0,
+            (sw - 1) * 4,
+            (sh - 1) * sw * 4,
+            ((sh - 1) * sw + (sw - 1)) * 4,
+          ];
+          const hasTransparentCorners = cornerIdx.some(
+            (i) => data[i + 3] < 24
           );
-          if (allCornersMatch) {
-            useSolidBgTrim = true;
-          }
-        }
 
-        if (!hasTransparentCorners && !useSolidBgTrim) {
-          trimmedImageUrlCache.set(src, src);
-          resolve(src);
-          return;
-        }
+          let bgR = 0;
+          let bgG = 0;
+          let bgB = 0;
+          let useSolidBgTrim = false;
 
-        let minX = sw;
-        let minY = sh;
-        let maxX = -1;
-        let maxY = -1;
-
-        for (let y = 0; y < sh; y += 1) {
-          const row = y * sw;
-          for (let x = 0; x < sw; x += 1) {
-            const idx = (row + x) * 4;
-            let isContent = false;
-            if (hasTransparentCorners) {
-              isContent = data[idx + 3] >= 18;
-            } else {
-              const diff =
-                Math.abs(data[idx] - bgR) +
-                Math.abs(data[idx + 1] - bgG) +
-                Math.abs(data[idx + 2] - bgB);
-              isContent = diff > 28;
-            }
-            if (isContent) {
-              if (x < minX) minX = x;
-              if (x > maxX) maxX = x;
-              if (y < minY) minY = y;
-              if (y > maxY) maxY = y;
+          if (!hasTransparentCorners) {
+            bgR = data[cornerIdx[0]];
+            bgG = data[cornerIdx[0] + 1];
+            bgB = data[cornerIdx[0] + 2];
+            const allCornersMatch = cornerIdx.every(
+              (i) =>
+                Math.abs(data[i] - bgR) +
+                  Math.abs(data[i + 1] - bgG) +
+                  Math.abs(data[i + 2] - bgB) <=
+                24
+            );
+            if (allCornersMatch) {
+              useSolidBgTrim = true;
             }
           }
-        }
 
-        if (maxX <= minX || maxY <= minY) {
-          trimmedImageUrlCache.set(src, src);
-          resolve(src);
-          return;
-        }
+          if (!hasTransparentCorners && !useSolidBgTrim) {
+            trimmedImageUrlCache.set(src, src);
+            finish(src);
+            return;
+          }
 
-        const trimW = maxX - minX + 1;
-        const trimH = maxY - minY + 1;
-        const areaRatio = (trimW * trimH) / (sw * sh);
+          let minX = sw;
+          let minY = sh;
+          let maxX = -1;
+          let maxY = -1;
+          const stride = 2;
 
-        // Only crop if there is meaningful empty margin (>6% saved) and valid content (>10%)
-        if (areaRatio > 0.94 || areaRatio < 0.08) {
-          trimmedImageUrlCache.set(src, src);
-          resolve(src);
-          return;
-        }
-
-        // Map bounding box back to crisp HD source pixels with a tiny 2px safety bleed
-        const pad = 2;
-        const sx = Math.max(0, Math.floor(minX / scanScale) - pad);
-        const sy = Math.max(0, Math.floor(minY / scanScale) - pad);
-        const ex = Math.min(natW, Math.ceil((maxX + 1) / scanScale) + pad);
-        const ey = Math.min(natH, Math.ceil((maxY + 1) / scanScale) + pad);
-        const cropW = Math.max(1, ex - sx);
-        const cropH = Math.max(1, ey - sy);
-
-        const outMax = 1280;
-        const outScale = Math.min(1, outMax / Math.max(cropW, cropH));
-        const outCanvas = document.createElement('canvas');
-        outCanvas.width = Math.max(1, Math.round(cropW * outScale));
-        outCanvas.height = Math.max(1, Math.round(cropH * outScale));
-        const octx = outCanvas.getContext('2d');
-        if (!octx) {
-          resolve(src);
-          return;
-        }
-
-        octx.drawImage(
-          img,
-          sx,
-          sy,
-          cropW,
-          cropH,
-          0,
-          0,
-          outCanvas.width,
-          outCanvas.height
-        );
-
-        if (typeof outCanvas.toBlob === 'function') {
-          outCanvas.toBlob(
-            (blob) => {
-              if (blob) {
-                const blobUrl = URL.createObjectURL(blob);
-                trimmedImageUrlCache.set(src, blobUrl);
-                loadedImageUrls.add(blobUrl);
-                resolve(blobUrl);
+          for (let y = 0; y < sh; y += stride) {
+            const row = y * sw;
+            for (let x = 0; x < sw; x += stride) {
+              const idx = (row + x) * 4;
+              let isContent = false;
+              if (hasTransparentCorners) {
+                isContent = data[idx + 3] >= 18;
               } else {
-                resolve(src);
+                const diff =
+                  Math.abs(data[idx] - bgR) +
+                  Math.abs(data[idx + 1] - bgG) +
+                  Math.abs(data[idx + 2] - bgB);
+                isContent = diff > 28;
               }
-            },
-            'image/png'
+              if (isContent) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+
+          if (maxX <= minX || maxY <= minY) {
+            trimmedImageUrlCache.set(src, src);
+            finish(src);
+            return;
+          }
+
+          const trimW = maxX - minX + stride;
+          const trimH = maxY - minY + stride;
+          const areaRatio = (trimW * trimH) / (sw * sh);
+
+          if (areaRatio > 0.94 || areaRatio < 0.08) {
+            trimmedImageUrlCache.set(src, src);
+            finish(src);
+            return;
+          }
+
+          // Map bounding box back to crisp pixels with safety bleed for stride
+          const pad = Math.max(4, Math.ceil(stride / scanScale) + 2);
+          const sx = Math.max(0, Math.floor(minX / scanScale) - pad);
+          const sy = Math.max(0, Math.floor(minY / scanScale) - pad);
+          const ex = Math.min(natW, Math.ceil((maxX + stride) / scanScale) + pad);
+          const ey = Math.min(natH, Math.ceil((maxY + stride) / scanScale) + pad);
+          const cropW = Math.max(1, ex - sx);
+          const cropH = Math.max(1, ey - sy);
+
+          const outMax = 960;
+          const outScale = Math.min(1, outMax / Math.max(cropW, cropH));
+          const outCanvas = document.createElement('canvas');
+          outCanvas.width = Math.max(1, Math.round(cropW * outScale));
+          outCanvas.height = Math.max(1, Math.round(cropH * outScale));
+          const octx = outCanvas.getContext('2d');
+          if (!octx) {
+            finish(src);
+            return;
+          }
+
+          octx.drawImage(
+            img,
+            sx,
+            sy,
+            cropW,
+            cropH,
+            0,
+            0,
+            outCanvas.width,
+            outCanvas.height
           );
-        } else {
-          const dataUrl = outCanvas.toDataURL('image/png');
-          trimmedImageUrlCache.set(src, dataUrl);
-          loadedImageUrls.add(dataUrl);
-          resolve(dataUrl);
+
+          if (typeof outCanvas.toBlob === 'function') {
+            outCanvas.toBlob(
+              (blob) => {
+                if (blob) {
+                  const blobUrl = URL.createObjectURL(blob);
+                  trimmedImageUrlCache.set(src, blobUrl);
+                  loadedImageUrls.add(blobUrl);
+                  finish(blobUrl);
+                } else {
+                  finish(src);
+                }
+              },
+              'image/png'
+            );
+          } else {
+            const dataUrl = outCanvas.toDataURL('image/png');
+            trimmedImageUrlCache.set(src, dataUrl);
+            loadedImageUrls.add(dataUrl);
+            finish(dataUrl);
+          }
+        } catch {
+          trimmedImageUrlCache.set(src, src);
+          finish(src);
         }
-      } catch {
-        trimmedImageUrlCache.set(src, src);
-        resolve(src);
-      }
-    };
-    img.onerror = () => resolve(src);
-    img.src = src;
+      };
+      img.onerror = () => finish(src);
+      img.src = src;
+    });
+    flushTrimQueue();
   });
 
   trimmedImagePromiseCache.set(src, task);
   return task;
 };
 
+// Staggered, bandwidth-friendly preloader (never floods network/decoder on click)
 const preloadProjectImages = (project) => {
   if (!project) return;
   const immediate = [];
@@ -1889,7 +1922,7 @@ const preloadProjectImages = (project) => {
     }
     (chapter.assets || []).forEach((asset, aIdx) => {
       if (asset.src && asset.type !== 'pdf' && asset.type !== 'video') {
-        if (chIdx === 0 || (chIdx === 1 && aIdx < 4)) {
+        if (chIdx === 0 && aIdx < 5) {
           immediate.push(asset.src);
         } else {
           deferred.push(asset.src);
@@ -1901,17 +1934,17 @@ const preloadProjectImages = (project) => {
   immediate.forEach((u) => preloadImageUrl(u));
 
   if (deferred.length > 0) {
-    const runDeferred = () => {
-      deferred.forEach((u) => preloadImageUrl(u));
+    let idx = 0;
+    const pumpNextBatch = () => {
+      const batchEnd = Math.min(idx + 3, deferred.length);
+      for (; idx < batchEnd; idx += 1) {
+        preloadImageUrl(deferred[idx]);
+      }
+      if (idx < deferred.length) {
+        scheduleIdleWork(pumpNextBatch, 1000);
+      }
     };
-    if (
-      typeof window !== 'undefined' &&
-      typeof window.requestIdleCallback === 'function'
-    ) {
-      window.requestIdleCallback(runDeferred, { timeout: 900 });
-    } else {
-      setTimeout(runDeferred, 180);
-    }
+    scheduleIdleWork(pumpNextBatch, 800);
   }
 };
 
@@ -1969,7 +2002,7 @@ const syncBrowserUrl = (mode, method = 'push') => {
 };
 
 // Precision Half-Star Rating Display (renders exact 4.5, 4.0, 3.0, 2.5 stars)
-const StarRating = ({ rating = 5, accent = '#F4EF81' }) => {
+const StarRating = ({ rating = 5, accent = '#FFD147' }) => {
   const stars = [1, 2, 3, 4, 5];
   return (
     <div
@@ -2033,7 +2066,7 @@ const BrandLogo = ({ mode = 'business' }) => {
     <span
       className={`w-7 h-7 rounded-full text-[11px] flex items-center justify-center shrink-0 ${
         mode === 'creative'
-          ? 'bg-[#E71024] text-white font-syne font-extrabold'
+          ? 'bg-[#FF5E3A] text-[#11131C] font-syne font-extrabold'
           : 'bg-[#1D1D1F] text-white font-semibold tracking-tight'
       }`}
     >
@@ -2043,8 +2076,23 @@ const BrandLogo = ({ mode = 'business' }) => {
 };
 
 
-// Global pointer coordinate store (ref-like, zero React re-renders on mousemove)
+// Global pointer coordinate store (always warm, zero React re-renders on pointermove)
 const sharedPointerPos = { x: 0, y: 0, initialized: false };
+let globalPointerTrackerBound = false;
+
+const bindGlobalPointerTracker = () => {
+  if (typeof window === 'undefined' || globalPointerTrackerBound) return;
+  globalPointerTrackerBound = true;
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      sharedPointerPos.x = e.clientX;
+      sharedPointerPos.y = e.clientY;
+      sharedPointerPos.initialized = true;
+    },
+    { passive: true }
+  );
+};
 
 const updatePointerFromEvent = (e) => {
   if (!e) return;
@@ -2063,17 +2111,17 @@ const updatePointerFromElement = (el) => {
   sharedPointerPos.initialized = true;
 };
 
-// Viewport-safe, 120fps cursor-following floating info box (rendered via portal)
+// Viewport-safe, GPU-only cursor-following floating info box (solid surface for zero GPU blur cost)
 const CursorFollowTooltip = ({
   visible,
   badge,
-  actionLabel = 'Click to zoom',
+  actionLabel = 'Click to view',
   title,
   caption,
-  accentSecondary = '#F4EF81',
+  accentSecondary = '#FFD147',
 }) => {
   const outerRef = useRef(null);
-  const sizeRef = useRef({ w: 276, h: 124 });
+  const sizeRef = useRef({ w: 276, h: 122 });
   const rafRef = useRef(null);
 
   const positionTooltip = useCallback((cx, cy) => {
@@ -2082,8 +2130,8 @@ const CursorFollowTooltip = ({
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const { w, h } = sizeRef.current;
-    const offset = 18;
-    const margin = 14;
+    const offset = 16;
+    const margin = 12;
 
     let x = cx + offset;
     let y = cy + offset;
@@ -2103,7 +2151,7 @@ const CursorFollowTooltip = ({
     )}px, 0)`;
   }, []);
 
-  // Measure actual rendered box & snap to cursor before paint (zero jump from 0,0)
+  // Measure actual rendered box & snap to cursor before paint (zero jump from offscreen)
   useLayoutEffect(() => {
     if (!visible) return;
     const node = outerRef.current;
@@ -2121,7 +2169,7 @@ const CursorFollowTooltip = ({
     positionTooltip(initX, initY);
   }, [visible, title, caption, badge, positionTooltip]);
 
-  // Track pointer smoothly in rAF with zero React state re-renders
+  // Smooth rAF cursor tracking with zero React state re-renders
   useEffect(() => {
     if (!visible) return;
     const handleMove = (e) => {
@@ -2159,26 +2207,26 @@ const CursorFollowTooltip = ({
     >
       <div
         role="status"
-        className="w-[245px] sm:w-[285px] rounded-xl bg-[#090A10]/96 backdrop-blur-md border border-white/20 p-3.5 text-left shadow-[0_18px_42px_rgba(0,0,0,0.85)] anim-tooltip-in"
+        className="w-[248px] sm:w-[286px] rounded-xl bg-[#181B26] border border-[#FAF8F5]/18 p-3.5 text-left shadow-[0_14px_34px_rgba(0,0,0,0.58)] anim-tooltip-in"
       >
-        <div className="flex items-center justify-between gap-2 mb-1">
+        <div className="flex items-center justify-between gap-2 mb-1.5">
           {badge && (
             <span
-              className="px-2 py-0.5 rounded-full font-mono-tech text-[9.5px] font-bold text-[#08080A] shrink-0"
+              className="px-2 py-0.5 rounded-full font-mono-tech text-[9.5px] font-bold text-[#11131C] shrink-0"
               style={{ backgroundColor: accentSecondary }}
             >
               {badge}
             </span>
           )}
-          <span className="font-mono-tech text-[9px] text-white/50 ml-auto shrink-0">
+          <span className="font-mono-tech text-[9.5px] text-[#949BB2] ml-auto shrink-0">
             {actionLabel}
           </span>
         </div>
-        <p className="font-syne text-xs sm:text-[13px] font-bold text-white leading-snug text-balance">
+        <p className="font-syne text-xs sm:text-[13px] font-bold text-[#FAF8F5] leading-snug text-balance">
           {title}
         </p>
         {caption && (
-          <p className="mt-1 text-[11px] text-white/72 leading-relaxed text-pretty">
+          <p className="mt-1 text-[11.5px] text-[#CBD0E0] leading-relaxed text-pretty">
             {caption}
           </p>
         )}
@@ -2200,16 +2248,16 @@ const SwitchHintBubble = ({ text, mode = 'business', hidden = false }) => {
       className="pointer-events-none absolute top-full right-0 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 mt-2.5 z-50 transition-opacity duration-200 group-hover/switch:opacity-0"
     >
       <div
-        className={`switch-hint-cycle relative whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] font-medium shadow-lg ${
+        className={`switch-hint-cycle relative whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] font-medium shadow-md ${
           isCreative
-            ? 'bg-[#14141B]/95 text-[#F4EF81] border border-[#F4EF81]/35 shadow-[0_10px_28px_rgba(0,0,0,0.6)] font-mono-tech'
-            : 'bg-[#1D1D1F]/92 text-white border border-white/15 shadow-[0_10px_28px_rgba(15,23,42,0.22)]'
+            ? 'bg-[#1B1F2E] text-[#FFD147] border border-[#FFD147]/40 font-mono-tech'
+            : 'bg-[#1D1D1F] text-white border border-white/15'
         }`}
       >
         <span
           className={`absolute -top-1 right-6 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 w-2 h-2 rotate-45 ${
             isCreative
-              ? 'bg-[#14141B] border-l border-t border-[#F4EF81]/35'
+              ? 'bg-[#1B1F2E] border-l border-t border-[#FFD147]/40'
               : 'bg-[#1D1D1F] border-l border-t border-white/15'
           }`}
         />
@@ -2284,22 +2332,22 @@ const AppleStyleSystem = () => (
     @keyframes modalIn {
       from {
         opacity: 0;
-        transform: translateY(18px) scale(0.985);
+        transform: translate3d(0, 10px, 0);
       }
       to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translate3d(0, 0, 0);
       }
     }
 
     .animate-modal-in {
-      animation: modalIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      animation: modalIn 0.21s cubic-bezier(0.22, 1, 0.36, 1) backwards;
     }
 
     @keyframes toastSlideUp {
       from {
         opacity: 0;
-        transform: translate(-50%, 14px);
+        transform: translate(-50%, 12px);
       }
       to {
         opacity: 1;
@@ -2308,11 +2356,11 @@ const AppleStyleSystem = () => (
     }
 
     .animate-toast {
-      animation: toastSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: toastSlideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     /* ======================================================================
-       CREATIVE / ENERGETIC MODE & CINEMATIC SWITCH PORTAL TRANSITION
+       CREATIVE / ENERGETIC STUDIO MODE & CINEMATIC SWITCH PORTAL TRANSITION
     ====================================================================== */
     .font-syne {
       font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -2322,16 +2370,17 @@ const AppleStyleSystem = () => (
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     }
 
+    /* Warm Midnight Studio Canvas with crisp dot-matrix craft paper texture */
     .creative-grid-bg {
-      background-color: #08080A;
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-      background-size: 48px 48px;
+      background-color: #0E1017;
+      background-image: radial-gradient(rgba(250, 248, 245, 0.07) 1px, transparent 1px);
+      background-size: 28px 28px;
     }
 
-    .text-stroke-white {
-      -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.85);
+    .studio-pop-gradient {
+      background: linear-gradient(95deg, #FFD147 0%, #FF8E42 48%, #FF5E3A 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
       color: transparent;
     }
 
@@ -2642,72 +2691,59 @@ const AppleStyleSystem = () => (
     }
 
     .anim-steel-gleam {
-      will-change: transform, opacity;
       animation: steelGleamSweep 6.4s ease-in-out infinite;
     }
 
     .anim-mecha-throw {
-      will-change: transform;
       animation: mechaThrowStance 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
 
     .anim-dart-launch {
-      will-change: transform, opacity;
       animation: dartLaunchArc 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
 
     .anim-board-recoil {
-      will-change: transform;
       animation: dartboardImpactRecoil 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
 
     .anim-impact-ring {
-      will-change: transform, opacity;
       animation: impactShockRing 5.2s ease-out infinite;
     }
 
     .anim-impact-smoke {
-      will-change: transform, opacity;
       animation: impactSmokePuff 5.2s ease-out infinite;
     }
 
     .anim-nhts-sky {
-      will-change: transform;
       animation: nhtsHorizonMajesty 14s ease-in-out infinite;
     }
 
     .anim-nhts-prism {
-      will-change: transform, opacity;
       animation: nhtsGodRays 7.5s ease-in-out infinite;
     }
 
     .anim-nhts-wind {
-      will-change: transform, opacity;
       animation: nhtsWindRibbon 5.8s linear infinite;
     }
 
     .anim-ship-sail {
-      will-change: transform;
       animation: shipMightySurge 7.2s cubic-bezier(0.37, 0, 0.25, 1) infinite;
     }
 
     .anim-bow-spray {
-      will-change: transform, opacity;
       animation: bowSprayBurst 3.6s ease-in-out infinite;
     }
 
     .anim-water-wake {
-      will-change: transform, opacity;
       animation: waterWakeGlow 3.6s ease-in-out infinite;
     }
 
     .anim-pop-burst {
-      will-change: transform;
       animation: popBurstBounce 4.4s ease-in-out infinite;
     }
 
     .anim-tooltip-in {
-      animation: tooltipPopIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: tooltipPopIn 120ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .anim-beacon-ring {
@@ -2715,17 +2751,14 @@ const AppleStyleSystem = () => (
     }
 
     .animate-typo-float {
-      will-change: transform;
       animation: typoFloat 4.8s ease-in-out infinite;
     }
 
     .animate-stage-sheen {
-      will-change: transform;
       animation: stageSheenSweep 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
 
     .animate-kinetic-rays {
-      will-change: transform, opacity;
       animation: kineticRayPulse 7s ease-in-out infinite;
     }
 
@@ -2799,12 +2832,10 @@ const AppleStyleSystem = () => (
     }
 
     .anim-collectible-a {
-      will-change: transform;
       animation: collectibleFloatA 5.4s ease-in-out infinite;
     }
 
     .anim-collectible-b {
-      will-change: transform;
       animation: collectibleFloatB 6.1s ease-in-out infinite;
     }
 
@@ -2968,9 +2999,11 @@ const AppleStyleSystem = () => (
       visibility: hidden !important;
     }
 
-    /* Isolate layout & style recalculation per modal chapter for smoother scrolling */
+    /* Isolate layout/paint and defer offscreen rendering per modal chapter for weak/mid devices */
     .modal-chapter-contain {
       contain: layout style;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 560px;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -3590,10 +3623,12 @@ const ExperienceCard = ({
 }) => {
   const cardRef = useRef(null);
   const hoverIntentRef = useRef(null);
+  const moveRafRef = useRef(null);
 
   useEffect(() => {
     return () => {
       if (hoverIntentRef.current) clearTimeout(hoverIntentRef.current);
+      if (moveRafRef.current !== null) window.cancelAnimationFrame(moveRafRef.current);
     };
   }, []);
 
@@ -3601,30 +3636,39 @@ const ExperienceCard = ({
     if (hoverIntentRef.current) clearTimeout(hoverIntentRef.current);
     hoverIntentRef.current = setTimeout(() => {
       onMouseEnter();
-    }, 95);
+    }, 45);
   };
 
   const handlePointerMove = (e) => {
-    if (!isExpanded) return;
-    const node = cardRef.current;
-    if (!node) return;
-    const rect = node.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const px = x / rect.width - 0.5;
-    const py = y / rect.height - 0.5;
+    if (!isExpanded || moveRafRef.current !== null) return;
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+    moveRafRef.current = window.requestAnimationFrame(() => {
+      moveRafRef.current = null;
+      const node = cardRef.current;
+      if (!node) return;
+      const rect = node.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const px = x / rect.width - 0.5;
+      const py = y / rect.height - 0.5;
 
-    node.style.setProperty('--mx', `${x.toFixed(1)}px`);
-    node.style.setProperty('--my', `${y.toFixed(1)}px`);
-    node.style.setProperty('--rx', `${(-py * 3.5).toFixed(2)}deg`);
-    node.style.setProperty('--ry', `${(px * 3.5).toFixed(2)}deg`);
-    node.style.setProperty('--ty', '-6px');
+      node.style.setProperty('--mx', `${x.toFixed(1)}px`);
+      node.style.setProperty('--my', `${y.toFixed(1)}px`);
+      node.style.setProperty('--rx', `${(-py * 3).toFixed(2)}deg`);
+      node.style.setProperty('--ry', `${(px * 3).toFixed(2)}deg`);
+      node.style.setProperty('--ty', '-5px');
+    });
   };
 
   const handlePointerLeave = () => {
     if (hoverIntentRef.current) {
       clearTimeout(hoverIntentRef.current);
       hoverIntentRef.current = null;
+    }
+    if (moveRafRef.current !== null) {
+      window.cancelAnimationFrame(moveRafRef.current);
+      moveRafRef.current = null;
     }
     const node = cardRef.current;
     if (node) {
@@ -4449,9 +4493,9 @@ const SwitchPortalOverlay = ({ transition }) => {
         style={{
           left: `${transition.originX}px`,
           top: `${transition.originY}px`,
-          borderColor: isToCreative ? '#FF3B30' : '#4F46E5',
+          borderColor: isToCreative ? '#FF5E3A' : '#4F46E5',
           boxShadow: isToCreative
-            ? '0 0 46px rgba(255, 59, 48, 0.85), inset 0 0 24px rgba(244, 239, 129, 0.55)'
+            ? '0 0 42px rgba(255, 94, 58, 0.78), inset 0 0 22px rgba(255, 209, 71, 0.5)'
             : '0 0 42px rgba(79, 70, 229, 0.7), inset 0 0 24px rgba(99, 102, 241, 0.45)',
         }}
       />
@@ -4461,17 +4505,17 @@ const SwitchPortalOverlay = ({ transition }) => {
           isOut ? 'portal-curtain-out' : 'portal-curtain-in'
         } ${
           isToCreative
-            ? 'bg-[#060608] text-white'
+            ? 'bg-[#0E1017] text-[#FAF8F5]'
             : 'bg-[#F5F5F7] text-[#1D1D1F]'
         }`}
       >
         <div
-          className="absolute inset-0 opacity-60"
+          className="absolute inset-0 opacity-70"
           style={{
             backgroundImage: isToCreative
-              ? 'linear-gradient(to right, rgba(255,59,48,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,59,48,0.08) 1px, transparent 1px)'
-              : 'linear-gradient(to right, rgba(79,70,229,0.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(79,70,229,0.055) 1px, transparent 1px)',
-            backgroundSize: '44px 44px',
+              ? 'radial-gradient(rgba(255,209,71,0.14) 1px, transparent 1px)'
+              : 'radial-gradient(rgba(79,70,229,0.11) 1px, transparent 1px)',
+            backgroundSize: '28px 28px',
           }}
         />
 
@@ -4479,7 +4523,7 @@ const SwitchPortalOverlay = ({ transition }) => {
           className="absolute inset-0"
           style={{
             background: isToCreative
-              ? 'radial-gradient(circle at 50% 50%, rgba(231, 16, 36, 0.22) 0%, rgba(56, 189, 248, 0.1) 42%, transparent 72%)'
+              ? 'radial-gradient(circle at 50% 50%, rgba(255, 94, 58, 0.22) 0%, rgba(255, 209, 71, 0.1) 36%, transparent 70%)'
               : 'radial-gradient(circle at 50% 50%, rgba(79, 70, 229, 0.14) 0%, rgba(56, 189, 248, 0.09) 38%, transparent 70%)',
           }}
         />
@@ -4488,7 +4532,7 @@ const SwitchPortalOverlay = ({ transition }) => {
           <div
             className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-mono-tech font-semibold tracking-wider mb-4 ${
               isToCreative
-                ? 'bg-[#F4EF81] text-[#08080A] shadow-[0_0_32px_rgba(244,239,129,0.45)]'
+                ? 'bg-[#FFD147] text-[#11131C] shadow-[0_0_28px_rgba(255,209,71,0.38)]'
                 : 'bg-[#1D1D1F] text-white shadow-[0_10px_30px_rgba(0,0,0,0.16)]'
             }`}
           >
@@ -4502,7 +4546,7 @@ const SwitchPortalOverlay = ({ transition }) => {
 
           <p
             className={`text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight ${
-              isToCreative ? 'font-syne text-white' : 'text-[#1D1D1F]'
+              isToCreative ? 'font-syne text-[#FAF8F5]' : 'text-[#1D1D1F]'
             }`}
           >
             {isToCreative ? 'Design Portfolio' : 'Business Minimal'}
@@ -4510,7 +4554,7 @@ const SwitchPortalOverlay = ({ transition }) => {
 
           <p
             className={`mt-2 text-xs font-mono-tech tracking-wider ${
-              isToCreative ? 'text-white/60' : 'text-[#6E6E73]'
+              isToCreative ? 'text-[#CBD0E0]' : 'text-[#6E6E73]'
             }`}
           >
             {isToCreative
@@ -4526,7 +4570,7 @@ const SwitchPortalOverlay = ({ transition }) => {
             <div
               className={`h-full w-full portal-bar-fill ${
                 isToCreative
-                  ? 'bg-gradient-to-r from-[#E71024] via-[#F97316] to-[#F4EF81]'
+                  ? 'bg-gradient-to-r from-[#FF5E3A] via-[#FF9E44] to-[#FFD147]'
                   : 'bg-[#4F46E5]'
               }`}
             />
@@ -5007,7 +5051,7 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
   const [loadFailed, setLoadFailed] = useState(false);
 
   const containerRef = useRef(null);
-  const hoverIntentRef = useRef(null);
+  const isCoverHoveredRef = useRef(false);
   const isHoveringBookRef = useRef(false);
   const lastManualRef = useRef(0);
   const lastAutoFlipRef = useRef(Date.now());
@@ -5047,16 +5091,14 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
     const scroller = el?.closest('.modal-scroll-area');
     if (!scroller) return;
     const onModalScroll = () => {
-      if (hoverIntentRef.current) {
-        clearTimeout(hoverIntentRef.current);
-        hoverIntentRef.current = null;
+      if (isCoverHoveredRef.current) {
+        isCoverHoveredRef.current = false;
+        setIsCoverHovered(false);
       }
-      setIsCoverHovered(false);
     };
     scroller.addEventListener('scroll', onModalScroll, { passive: true });
     return () => {
       scroller.removeEventListener('scroll', onModalScroll);
-      if (hoverIntentRef.current) clearTimeout(hoverIntentRef.current);
     };
   }, []);
 
@@ -5167,6 +5209,7 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
   }, [isBookOpen, isInView, isPaused, totalSteps, flipState, triggerFlip]);
 
   const handleOpenBook = () => {
+    isCoverHoveredRef.current = false;
     setIsCoverHovered(false);
     setCurrentStep(0);
     lastManualRef.current = 0;
@@ -5284,26 +5327,35 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
         <div className="flex flex-col items-center justify-center min-h-[420px] sm:min-h-[540px]">
           <button
             type="button"
-            onMouseEnter={(e) => {
+            onPointerEnter={(e) => {
               updatePointerFromEvent(e);
-              if (hoverIntentRef.current) clearTimeout(hoverIntentRef.current);
-              hoverIntentRef.current = setTimeout(() => {
+              if (!isCoverHoveredRef.current) {
+                isCoverHoveredRef.current = true;
                 setIsCoverHovered(true);
-              }, 85);
-            }}
-            onMouseMove={updatePointerFromEvent}
-            onMouseLeave={() => {
-              if (hoverIntentRef.current) {
-                clearTimeout(hoverIntentRef.current);
-                hoverIntentRef.current = null;
               }
-              setIsCoverHovered(false);
+            }}
+            onPointerMove={(e) => {
+              updatePointerFromEvent(e);
+              if (!isCoverHoveredRef.current) {
+                isCoverHoveredRef.current = true;
+                setIsCoverHovered(true);
+              }
+            }}
+            onPointerLeave={() => {
+              if (isCoverHoveredRef.current) {
+                isCoverHoveredRef.current = false;
+                setIsCoverHovered(false);
+              }
             }}
             onFocus={(e) => {
               updatePointerFromElement(e.currentTarget);
+              isCoverHoveredRef.current = true;
               setIsCoverHovered(true);
             }}
-            onBlur={() => setIsCoverHovered(false)}
+            onBlur={() => {
+              isCoverHoveredRef.current = false;
+              setIsCoverHovered(false);
+            }}
             onClick={handleOpenBook}
             aria-label={`Open ${asset.title}`}
             className="group relative flex flex-col items-center bg-transparent border-0 p-2 cursor-pointer focus:outline-none"
@@ -5834,7 +5886,7 @@ const LedStageDeckShowcase = ({ asset, project, isPaused = false }) => {
         {/* Stage Floor Reflection Glow */}
         <div
           aria-hidden="true"
-          className="mx-auto w-[84%] h-2.5 rounded-b-full opacity-55 blur-sm"
+          className="mx-auto w-[84%] h-2 rounded-b-full opacity-45"
           style={{
             background: `linear-gradient(90deg, transparent 0%, ${accent} 50%, transparent 100%)`,
           }}
@@ -6272,7 +6324,7 @@ const DesignVideoCard = ({ video, indexLabel, compact = false, onPlay }) => {
           onPlay();
         }
       }}
-      className="perf-card group relative rounded-[24px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden flex flex-col justify-between transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_22px_56px_rgba(0,0,0,0.68)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81]"
+      className="perf-card group relative rounded-[24px] bg-[#161924] border border-[#FAF8F5]/[0.09] hover:border-[#FF7A45]/50 overflow-hidden flex flex-col justify-between transition-[transform,border-color] duration-200 hover:-translate-y-1 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FFD147]"
     >
       <div
         className={`${
@@ -6345,23 +6397,23 @@ const DesignVideoCard = ({ video, indexLabel, compact = false, onPlay }) => {
       {/* Video Metadata */}
       <div className="p-5 flex flex-col justify-between gap-3 flex-1">
         <div>
-          <p className="font-mono-tech text-[10.5px] text-white/50 truncate">
+          <p className="font-mono-tech text-[11px] text-[#949BB2] truncate">
             {video.program || video.orgBadge} · {video.role}
           </p>
-          <h3 className="mt-1 font-syne text-lg sm:text-xl font-bold tracking-tight text-white group-hover:text-[#F4EF81] transition-colors text-balance">
+          <h3 className="mt-1 font-syne text-lg sm:text-xl font-bold tracking-tight text-[#FAF8F5] group-hover:text-[#FFD147] transition-colors text-balance">
             {video.title}
           </h3>
-          <p className="mt-2 text-xs sm:text-sm text-white/70 leading-relaxed line-clamp-2 text-pretty">
+          <p className="mt-2 text-xs sm:text-sm text-[#CBD0E0] leading-relaxed line-clamp-2 text-pretty">
             {video.caption}
           </p>
         </div>
 
         {video.deliverables && video.deliverables.length > 0 && (
-          <div className="pt-3 border-t border-white/10 flex flex-wrap gap-1.5">
+          <div className="pt-3 border-t border-[#FAF8F5]/[0.08] flex flex-wrap gap-1.5">
             {video.deliverables.map((tag) => (
               <span
                 key={tag}
-                className="px-2.5 py-1 rounded-full bg-white/[0.06] text-[10px] font-mono-tech text-white/75"
+                className="px-2.5 py-1 rounded-full bg-[#FAF8F5]/[0.07] text-[10.5px] font-mono-tech text-[#DDE2F0]"
               >
                 {tag}
               </span>
@@ -6585,7 +6637,7 @@ const AdjacentLayerTooltip = ({
   <CursorFollowTooltip
     visible={Boolean(asset)}
     badge={asset?.creditBadge}
-    actionLabel="Click to zoom"
+    actionLabel="Click to view"
     title={asset?.title}
     caption={asset?.caption}
     accentSecondary={accentSecondary}
@@ -6596,7 +6648,13 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
   const [hoveredSlot, setHoveredSlot] = useState(null);
   const [isInView, setIsInView] = useState(true);
   const stageRef = useRef(null);
-  const hoverIntentRef = useRef(null);
+  const hoveredSlotRef = useRef(null);
+
+  const setActiveLayer = useCallback((nextSlot) => {
+    if (hoveredSlotRef.current === nextSlot) return;
+    hoveredSlotRef.current = nextSlot;
+    setHoveredSlot(nextSlot);
+  }, []);
 
   // Auto-pause offscreen animations to guarantee smooth scrolling
   useEffect(() => {
@@ -6610,22 +6668,20 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
     return () => io.disconnect();
   }, []);
 
-  // Dismiss any tooltip immediately while scrolling the modal
+  // Dismiss tooltip while scrolling; pointermove immediately re-activates without moving out & back in
   useEffect(() => {
     const el = stageRef.current;
     const scroller = el?.closest('.modal-scroll-area');
     if (!scroller) return;
     const onModalScroll = () => {
-      if (hoverIntentRef.current) {
-        clearTimeout(hoverIntentRef.current);
-        hoverIntentRef.current = null;
+      if (hoveredSlotRef.current !== null) {
+        hoveredSlotRef.current = null;
+        setHoveredSlot(null);
       }
-      setHoveredSlot(null);
     };
     scroller.addEventListener('scroll', onModalScroll, { passive: true });
     return () => {
       scroller.removeEventListener('scroll', onModalScroll);
-      if (hoverIntentRef.current) clearTimeout(hoverIntentRef.current);
     };
   }, []);
 
@@ -6637,41 +6693,45 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
     return map;
   }, [chapter.assets]);
 
-  const accentSecondary = project?.accentSecondary || '#F4EF81';
+  const accentSecondary = project?.accentSecondary || '#FFD147';
 
   const getLayerProps = (slot) => ({
-    onMouseEnter: (e) => {
+    onPointerEnter: (e) => {
       updatePointerFromEvent(e);
-      if (hoverIntentRef.current) clearTimeout(hoverIntentRef.current);
-      hoverIntentRef.current = setTimeout(() => {
-        setHoveredSlot(slot);
-      }, 85);
+      setActiveLayer(slot);
     },
-    onMouseMove: updatePointerFromEvent,
-    onMouseLeave: () => {
-      if (hoverIntentRef.current) {
-        clearTimeout(hoverIntentRef.current);
-        hoverIntentRef.current = null;
+    onPointerMove: (e) => {
+      updatePointerFromEvent(e);
+      if (hoveredSlotRef.current !== slot) {
+        setActiveLayer(slot);
       }
-      setHoveredSlot((prev) => (prev === slot ? null : prev));
+    },
+    onPointerLeave: () => {
+      if (hoveredSlotRef.current === slot) {
+        setActiveLayer(null);
+      }
     },
     onFocus: (e) => {
       updatePointerFromElement(e.currentTarget);
-      setHoveredSlot(slot);
+      setActiveLayer(slot);
     },
-    onBlur: () => setHoveredSlot((prev) => (prev === slot ? null : prev)),
+    onBlur: () => {
+      if (hoveredSlotRef.current === slot) {
+        setActiveLayer(null);
+      }
+    },
     onClick: () => {
-      setHoveredSlot(null);
+      setActiveLayer(null);
       const target = bySlot[slot];
       if (target) onInspectAsset(target.src);
     },
   });
 
-  // Never freeze animations on hover — only dim non-selected layers subtly
+  // GPU-only pure opacity dimming (zero filter rasterization spikes on weak/mid GPUs)
   const dimClass = (slot) => {
     if (!hoveredSlot) return 'opacity-100';
     if (hoveredSlot === slot) return 'opacity-100 z-30';
-    return 'opacity-45 brightness-[0.78]';
+    return 'opacity-40';
   };
 
   // Locks the stage strictly to 16:9 across every viewport height so height-based layers never clip
@@ -6714,7 +6774,7 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
               type="button"
               {...getLayerProps('dartboard')}
               aria-label={bySlot.dartboard.title}
-              className={`absolute left-[-3.5%] bottom-[-5%] h-[54%] z-10 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+              className={`absolute left-[-3.5%] bottom-[-5%] h-[54%] z-10 bg-transparent border-0 p-0 cursor-pointer focus:outline-none transition-opacity duration-150 ${dimClass(
                 'dartboard'
               )}`}
             >
@@ -6753,7 +6813,7 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
               type="button"
               {...getLayerProps('title')}
               aria-label={bySlot.title.title}
-              className={`absolute left-[8%] top-[7%] h-[33%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+              className={`absolute left-[8%] top-[7%] h-[33%] z-20 bg-transparent border-0 p-0 cursor-pointer focus:outline-none transition-opacity duration-150 ${dimClass(
                 'title'
               )}`}
             >
@@ -6780,7 +6840,7 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
               type="button"
               {...getLayerProps('mecha')}
               aria-label={bySlot.mecha.title}
-              className={`absolute right-[6%] bottom-[3%] h-[86%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+              className={`absolute right-[6%] bottom-[3%] h-[86%] z-20 bg-transparent border-0 p-0 cursor-pointer focus:outline-none transition-opacity duration-150 ${dimClass(
                 'mecha'
               )}`}
             >
@@ -6807,7 +6867,7 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
               type="button"
               {...getLayerProps('dart')}
               aria-label={bySlot.dart.title}
-              className={`absolute left-[12.5%] bottom-[9.5%] h-[36%] z-[25] bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+              className={`absolute left-[12.5%] bottom-[9.5%] h-[36%] z-[25] bg-transparent border-0 p-0 cursor-pointer focus:outline-none transition-opacity duration-150 ${dimClass(
                 'dart'
               )}`}
             >
@@ -6900,7 +6960,7 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
               type="button"
               {...getLayerProps('ship')}
               aria-label={bySlot.ship.title}
-              className={`absolute left-[6%] bottom-[4%] w-[50%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+              className={`absolute left-[6%] bottom-[4%] w-[50%] z-20 bg-transparent border-0 p-0 cursor-pointer focus:outline-none transition-opacity duration-150 ${dimClass(
                 'ship'
               )}`}
             >
@@ -6936,7 +6996,7 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
               type="button"
               {...getLayerProps('title')}
               aria-label={bySlot.title.title}
-              className={`absolute right-[5%] top-[16%] w-[44%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${dimClass(
+              className={`absolute right-[5%] top-[16%] w-[44%] z-20 bg-transparent border-0 p-0 cursor-pointer focus:outline-none transition-opacity duration-150 ${dimClass(
                 'title'
               )}`}
             >
@@ -6987,7 +7047,7 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
               type="button"
               onClick={() => onInspectAsset(bySlot.billboard.src)}
               aria-label={bySlot.billboard.title}
-              className="absolute inset-0 w-full h-full z-10 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none"
+              className="absolute inset-0 w-full h-full z-10 bg-transparent border-0 p-0 cursor-pointer focus:outline-none"
             >
               <SmartLayerImg
                 src={bySlot.billboard.src}
@@ -7003,7 +7063,7 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
               type="button"
               {...getLayerProps('popwordmark')}
               aria-label={bySlot.popwordmark.title}
-              className="absolute right-[5%] bottom-[8%] w-[36%] z-20 bg-transparent border-0 p-0 cursor-zoom-in focus:outline-none"
+              className="absolute right-[5%] bottom-[8%] w-[36%] z-20 bg-transparent border-0 p-0 cursor-pointer focus:outline-none"
             >
               <div className="anim-pop-burst relative w-full">
                 {hoveredSlot === 'popwordmark' && (
@@ -7278,7 +7338,7 @@ const FacebookFeedDevice = ({
           <button
             type="button"
             onClick={() => onInspectAsset(post.src)}
-            className="group relative block w-full bg-[#F0F2F5] cursor-zoom-in focus:outline-none overflow-hidden"
+            className="group relative block w-full bg-[#F0F2F5] cursor-pointer focus:outline-none overflow-hidden"
             aria-label={`Inspect ${post.title}`}
           >
             <DesignAssetImage
@@ -7889,7 +7949,13 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
   const [activeSlot, setActiveSlot] = useState(null);
   const [isInView, setIsInView] = useState(true);
   const containerRef = useRef(null);
-  const hoverIntentRef = useRef(null);
+  const activeSlotRef = useRef(null);
+
+  const setHoveredItem = useCallback((nextSlot) => {
+    if (activeSlotRef.current === nextSlot) return;
+    activeSlotRef.current = nextSlot;
+    setActiveSlot(nextSlot);
+  }, []);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -7902,22 +7968,20 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
     return () => io.disconnect();
   }, []);
 
-  // Dismiss floating hover tooltip immediately while scrolling the modal
+  // Dismiss tooltip on scroll; pointermove re-activates instantly without wiggling cursor
   useEffect(() => {
     const el = containerRef.current;
     const scroller = el?.closest('.modal-scroll-area');
     if (!scroller) return;
     const onModalScroll = () => {
-      if (hoverIntentRef.current) {
-        clearTimeout(hoverIntentRef.current);
-        hoverIntentRef.current = null;
+      if (activeSlotRef.current !== null) {
+        activeSlotRef.current = null;
+        setActiveSlot(null);
       }
-      setActiveSlot(null);
     };
     scroller.addEventListener('scroll', onModalScroll, { passive: true });
     return () => {
       scroller.removeEventListener('scroll', onModalScroll);
-      if (hoverIntentRef.current) clearTimeout(hoverIntentRef.current);
     };
   }, []);
 
@@ -7930,32 +7994,36 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
     return map;
   }, [assets]);
 
-  const accent = project?.accent || '#E71024';
-  const accentSecondary = project?.accentSecondary || '#F4EF81';
+  const accent = project?.accent || '#FF5E3A';
+  const accentSecondary = project?.accentSecondary || '#FFD147';
 
   const getItemHandlers = (slot) => ({
-    onMouseEnter: (e) => {
+    onPointerEnter: (e) => {
       updatePointerFromEvent(e);
-      if (hoverIntentRef.current) clearTimeout(hoverIntentRef.current);
-      hoverIntentRef.current = setTimeout(() => {
-        setActiveSlot(slot);
-      }, 85);
+      setHoveredItem(slot);
     },
-    onMouseMove: updatePointerFromEvent,
-    onMouseLeave: () => {
-      if (hoverIntentRef.current) {
-        clearTimeout(hoverIntentRef.current);
-        hoverIntentRef.current = null;
+    onPointerMove: (e) => {
+      updatePointerFromEvent(e);
+      if (activeSlotRef.current !== slot) {
+        setHoveredItem(slot);
       }
-      setActiveSlot((prev) => (prev === slot ? null : prev));
+    },
+    onPointerLeave: () => {
+      if (activeSlotRef.current === slot) {
+        setHoveredItem(null);
+      }
     },
     onFocus: (e) => {
       updatePointerFromElement(e.currentTarget);
-      setActiveSlot(slot);
+      setHoveredItem(slot);
     },
-    onBlur: () => setActiveSlot((prev) => (prev === slot ? null : prev)),
+    onBlur: () => {
+      if (activeSlotRef.current === slot) {
+        setHoveredItem(null);
+      }
+    },
     onClick: () => {
-      setActiveSlot(null);
+      setHoveredItem(null);
       const target = bySlot[slot];
       if (target) onInspectAsset(target.src);
     },
@@ -7964,7 +8032,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
   const getDimClass = (slot) => {
     if (!activeSlot) return 'opacity-100';
     if (activeSlot === slot) return 'opacity-100 z-30';
-    return 'opacity-45 brightness-[0.78]';
+    return 'opacity-40';
   };
 
   // Floating Collectible Object (Auto-Trimmed to Real Object Bounds, Zero Shine, Inline Tooltip)
@@ -7988,7 +8056,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
         type="button"
         {...getItemHandlers(slot)}
         aria-label={`${item.title} - ${item.scaleTag || 'Inspect item'}`}
-        className={`group relative flex flex-col items-center justify-end bg-transparent border-0 p-1.5 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${getDimClass(
+        className={`group relative flex flex-col items-center justify-end bg-transparent border-0 p-1.5 cursor-pointer focus:outline-none transition-opacity duration-150 ${getDimClass(
           slot
         )} ${wrapperClass}`}
       >
@@ -8104,7 +8172,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
                 'Item'
               : ''
           }
-          actionLabel="Click to zoom"
+          actionLabel="Click to view"
           title={activeSlot && bySlot[activeSlot]?.title}
           caption={activeSlot && bySlot[activeSlot]?.caption}
           accentSecondary={accentSecondary}
@@ -8243,7 +8311,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
               <button
                 type="button"
                 onClick={() => onInspectAsset(bySlot.stationery.src)}
-                className="group relative block w-full max-w-[1140px] mx-auto rounded-2xl overflow-hidden border border-white/12 hover:border-white/30 bg-[#0A0C12] cursor-zoom-in text-left focus:outline-none transition-colors"
+                className="group relative block w-full max-w-[1140px] mx-auto rounded-2xl overflow-hidden border border-white/12 hover:border-white/30 bg-[#0A0C12] cursor-pointer text-left focus:outline-none transition-colors"
               >
                 <div className="aspect-[16/9] w-full overflow-hidden">
                   <DesignAssetImage
@@ -8284,7 +8352,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
                 'Item'
               : ''
           }
-          actionLabel="Click to zoom"
+          actionLabel="Click to view"
           title={activeSlot && bySlot[activeSlot]?.title}
           caption={activeSlot && bySlot[activeSlot]?.caption}
           accentSecondary={accentSecondary}
@@ -8316,6 +8384,8 @@ const CreativeProjectModal = ({
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [activePdfState, setActivePdfState] = useState(null);
   const [activeVideoIndex, setActiveVideoIndex] = useState(null);
+  // Defer below-the-fold chapters (2+) past the 210ms modal open transition for zero frame-0 hitch
+  const [chaptersReady, setChaptersReady] = useState(false);
 
   const allImageAssets = useMemo(() => {
     if (!project) return [];
@@ -8367,11 +8437,10 @@ const CreativeProjectModal = ({
     }
   }, []);
 
-  // 1. Reset scroll position, GPU bar & overlays ONLY when switching to a different project
-  //    (NEVER resets scroll when opening/closing Lightbox, PDF Reader, or Video Player!)
+  // 1. Reset scroll position, defer heavy chapters & preloads past modal open animation
   useEffect(() => {
     if (!project) return;
-    preloadProjectImages(project);
+    setChaptersReady(false);
     setLightboxIndex(null);
     setActivePdfState(null);
     setActiveVideoIndex(null);
@@ -8379,8 +8448,15 @@ const CreativeProjectModal = ({
     if (progressBarRef.current) {
       progressBarRef.current.style.transform = 'translate3d(0,0,0) scaleX(0)';
     }
-    const id = window.requestAnimationFrame(syncScrollMetrics);
-    return () => window.cancelAnimationFrame(id);
+    const rafId = window.requestAnimationFrame(syncScrollMetrics);
+    const mountTimer = setTimeout(() => {
+      setChaptersReady(true);
+      preloadProjectImages(project);
+    }, 180);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      clearTimeout(mountTimer);
+    };
   }, [project?.id, syncScrollMetrics]);
 
   // 1b. Cache scrollHeight via ResizeObserver so scrolling NEVER forces synchronous reflow
@@ -8488,9 +8564,9 @@ const CreativeProjectModal = ({
         aria-modal="true"
         aria-label={project.title}
       >
-        <div className="relative z-10 w-screen h-[100dvh] flex flex-col bg-[#0B0B0F] text-white overflow-hidden animate-modal-in">
+        <div className="relative z-10 w-screen h-[100dvh] flex flex-col bg-[#0E1017] text-[#FAF8F5] overflow-hidden animate-modal-in">
           {/* 120fps GPU-Accelerated Accent Reading Progress Bar */}
-          <div className="h-[3px] w-full bg-white/10 shrink-0 overflow-hidden">
+          <div className="h-[3px] w-full bg-[#FAF8F5]/10 shrink-0 overflow-hidden">
             <div
               ref={progressBarRef}
               className="h-full w-full origin-left will-change-transform"
@@ -8502,19 +8578,19 @@ const CreativeProjectModal = ({
           </div>
 
           {/* Slim Compact Sticky Top Bar */}
-          <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-2.5 border-b border-white/10 bg-[#0F0F14] shrink-0">
+          <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-2.5 border-b border-[#FAF8F5]/10 bg-[#151822] shrink-0">
             <div className="flex items-center gap-3 min-w-0">
               <span
-                className="px-2.5 py-0.5 rounded-full font-mono-tech text-[11px] font-bold text-[#08080A] shrink-0"
+                className="px-2.5 py-0.5 rounded-full font-mono-tech text-[11px] font-bold text-[#11131C] shrink-0"
                 style={{ backgroundColor: project.accentSecondary }}
               >
                 Case {project.number}
               </span>
               <div className="flex items-baseline gap-2.5 truncate">
-                <p className="font-syne text-sm sm:text-base font-bold text-white truncate">
+                <p className="font-syne text-sm sm:text-base font-bold text-[#FAF8F5] truncate">
                   {project.title}
                 </p>
-                <p className="font-mono-tech text-[10px] sm:text-[11px] text-white/50 truncate hidden sm:inline">
+                <p className="font-mono-tech text-[10px] sm:text-[11px] text-[#949BB2] truncate hidden sm:inline">
                   {project.client} · {totalAssetsCount} items
                 </p>
               </div>
@@ -8524,7 +8600,7 @@ const CreativeProjectModal = ({
               type="button"
               onClick={onClose}
               aria-label="Close design case study"
-              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="w-8 h-8 rounded-full bg-[#FAF8F5]/10 hover:bg-[#FAF8F5]/20 text-[#FAF8F5] flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -8630,9 +8706,30 @@ const CreativeProjectModal = ({
               </div>
             </div>
 
-            {/* Curated Visual Chapters */}
+            {/* Curated Visual Chapters (Chapter 1 mounts immediately; Chapters 2+ mount right after modal transition) */}
             <div className="space-y-12">
-              {project.chapters.map((chapter) => {
+              {project.chapters.map((chapter, chapterIdx) => {
+                if (chapterIdx > 0 && !chaptersReady) {
+                  return (
+                    <section
+                      key={chapter.index}
+                      className="space-y-4 min-h-[260px]"
+                    >
+                      <div className="pb-3 border-b border-[#FAF8F5]/10">
+                        <p
+                          className="font-mono-tech text-[11px] font-semibold tracking-wide"
+                          style={{ color: project.accentSecondary }}
+                        >
+                          Part {chapter.index}
+                        </p>
+                        <h3 className="font-syne text-xl sm:text-2xl font-bold text-[#FAF8F5] mt-0.5 text-balance">
+                          {chapter.title}
+                        </h3>
+                      </div>
+                      <div className="h-44 rounded-2xl bg-[#161924] border border-[#FAF8F5]/[0.07]" />
+                    </section>
+                  );
+                }
                 const isNarrative = chapter.layout === 'narrative';
                 const isItemShowcase = chapter.layout === 'item-showcase';
                 const isFacebookMockups =
@@ -8709,7 +8806,7 @@ const CreativeProjectModal = ({
                                 onClick={() => openAssetInLightbox(asset.src)}
                                 className={`relative w-full ${
                                   asset.aspect || 'aspect-[16/10]'
-                                } overflow-hidden cursor-zoom-in text-left focus:outline-none flex-1`}
+                                } overflow-hidden cursor-pointer text-left focus:outline-none flex-1`}
                               >
                                 <div className="w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]">
                                   <DesignAssetImage
@@ -8723,7 +8820,7 @@ const CreativeProjectModal = ({
                                     stageBg={asset.stageBg || ''}
                                     floatMotion={Boolean(asset.floatMotion)}
                                     imgClassName={asset.imgClassName || ''}
-                                    eager
+                                    eager={chapterIdx === 0}
                                   />
                                 </div>
 
@@ -8789,7 +8886,7 @@ const CreativeProjectModal = ({
           </div>
 
           {/* Slim Sticky Footer Project Switcher */}
-          <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-2.5 border-t border-white/10 bg-[#0F0F14] shrink-0">
+          <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-2.5 border-t border-[#FAF8F5]/10 bg-[#151822] shrink-0">
             <button
               type="button"
               onClick={() => onNavigateProject(-1)}
@@ -8880,6 +8977,17 @@ const CreativePortfolioView = ({
     otherLightboxIndex !== null ||
     otherPdfState !== null;
   const hasAnyModalOpen = hasFullscreenModalOpen || isExternalOverlayOpen;
+
+  // Delay hiding background paint layer until after the 210ms modal open transition to avoid frame-0 hitch
+  const [hideBgLayer, setHideBgLayer] = useState(false);
+  useEffect(() => {
+    if (!hasFullscreenModalOpen) {
+      setHideBgLayer(false);
+      return;
+    }
+    const timer = setTimeout(() => setHideBgLayer(true), 230);
+    return () => clearTimeout(timer);
+  }, [hasFullscreenModalOpen]);
 
   // Pause marquee automatically when scrolled out of view to keep scrolling 120fps
   useEffect(() => {
@@ -8977,95 +9085,115 @@ const CreativePortfolioView = ({
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  // Proactively preload all visible covers + standalone pieces for instant rendering
+  // Stagger cover preloading during browser idle so initial entry stays silky smooth on weak devices
   useEffect(() => {
-    CREATIVE_PROJECTS.forEach((proj) => {
-      if (proj.coverSrc) preloadImageUrl(proj.coverSrc);
-    });
-    OTHER_CREATIVE_PROJECTS.forEach((item) => {
-      if (item.src && item.type !== 'pdf') preloadImageUrl(item.src);
-    });
+    const urls = [
+      ...CREATIVE_PROJECTS.map((p) => p.coverSrc),
+      ...OTHER_CREATIVE_PROJECTS.filter((i) => i.type !== 'pdf').map((i) => i.src),
+    ].filter(Boolean);
+    let idx = 0;
+    let cancelled = false;
+    const step = () => {
+      if (cancelled || idx >= urls.length) return;
+      preloadImageUrl(urls[idx]);
+      idx += 1;
+      if (idx < urls.length) {
+        scheduleIdleWork(step, 700);
+      }
+    };
+    scheduleIdleWork(step, 400);
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
     <div
       id="creative-top"
-      className="relative min-h-screen bg-[#08080A] creative-grid-bg text-white selection:bg-[#F4EF81] selection:text-[#08080A] overflow-x-clip flex flex-col justify-between"
+      className="relative min-h-screen bg-[#0E1017] creative-grid-bg text-[#FAF8F5] selection:bg-[#FFD147] selection:text-[#11131C] overflow-x-clip flex flex-col justify-between"
     >
       <div
         className={`animate-mode-in flex-1 flex flex-col justify-between ${
-          hasFullscreenModalOpen
+          hideBgLayer
             ? 'app-bg-frozen app-bg-hidden'
             : hasAnyModalOpen
             ? 'app-bg-frozen'
             : ''
         }`}
       >
-      {/* Static Lightweight Ambient Radial Glows (absolute — zero fixed-layer scroll repaint) */}
+      {/* Lightweight Cohesive Ambient Studio Glows (static radial gradients — zero filter blur cost) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-44 right-[-14%] w-[760px] h-[760px] rounded-full"
+        className="pointer-events-none absolute -top-40 right-[-10%] w-[720px] h-[720px] rounded-full"
         style={{
           background:
-            'radial-gradient(circle, #EE003330 0%, #EE003310 38%, transparent 70%)',
+            'radial-gradient(circle, rgba(255,94,58,0.16) 0%, rgba(255,209,71,0.07) 40%, transparent 70%)',
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-[-220px] left-[-12%] w-[680px] h-[680px] rounded-full"
+        className="pointer-events-none absolute top-[46%] left-[-14%] w-[640px] h-[640px] rounded-full"
         style={{
           background:
-            'radial-gradient(circle, rgba(56,189,248,0.14) 0%, rgba(56,189,248,0.04) 40%, transparent 70%)',
+            'radial-gradient(circle, rgba(56,189,248,0.1) 0%, rgba(167,139,250,0.05) 42%, transparent 70%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-[-200px] right-[-10%] w-[660px] h-[660px] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(255,209,71,0.11) 0%, rgba(255,94,58,0.05) 40%, transparent 70%)',
         }}
       />
 
-      {/* FLOATING CREATIVE STUDIO NAVBAR */}
+      {/* FLOATING CREATIVE STUDIO NAVBAR (solid translucent surface — zero GPU blur scroll lag) */}
       <header className="sticky top-4 z-40 px-4 flex justify-center pointer-events-none">
-        <div className="pointer-events-auto inline-flex items-center justify-between gap-2.5 sm:gap-6 px-3 sm:px-4 py-2 rounded-full bg-[#101015]/92 backdrop-blur-md border border-white/15 shadow-[0_14px_40px_rgba(0,0,0,0.6)] max-w-full">
+        <div className="pointer-events-auto inline-flex items-center justify-between gap-2.5 sm:gap-6 px-3 sm:px-4 py-2 rounded-full bg-[#151824]/96 border border-[#FAF8F5]/14 shadow-[0_12px_32px_rgba(0,0,0,0.45)] max-w-full">
           <button
             type="button"
             onClick={() => scrollCreative('creative-top')}
             className="flex items-center gap-2 pl-1 shrink-0 cursor-pointer"
           >
             <BrandLogo mode="creative" />
-            <span className="font-mono-tech text-[11px] font-semibold tracking-wide text-white hidden sm:inline">
+            <span className="font-mono-tech text-[11px] font-semibold tracking-wide text-[#FAF8F5] hidden sm:inline">
               {DESIGN_PROFILE.studioTag}
             </span>
           </button>
 
-          <nav className="flex items-center gap-3 sm:gap-5 font-mono-tech text-[11px] sm:text-xs text-white/70">
+          <nav className="flex items-center gap-3 sm:gap-5 font-mono-tech text-[11px] sm:text-xs text-[#CBD0E0]">
             <button
               type="button"
               onClick={() => scrollCreative('creative-works')}
-              className="hover:text-[#F4EF81] transition-colors cursor-pointer"
+              className="hover:text-[#FFD147] transition-colors cursor-pointer"
             >
               Works
             </button>
             <button
               type="button"
               onClick={() => scrollCreative('creative-videos')}
-              className="hover:text-[#F4EF81] transition-colors cursor-pointer"
+              className="hover:text-[#FFD147] transition-colors cursor-pointer"
             >
               Videos
             </button>
             <button
               type="button"
               onClick={() => scrollCreative('creative-other')}
-              className="hover:text-[#F4EF81] transition-colors cursor-pointer hidden sm:inline"
+              className="hover:text-[#FFD147] transition-colors cursor-pointer hidden sm:inline"
             >
               Other
             </button>
             <button
               type="button"
               onClick={() => scrollCreative('creative-craft')}
-              className="hover:text-[#F4EF81] transition-colors cursor-pointer hidden md:inline"
+              className="hover:text-[#FFD147] transition-colors cursor-pointer hidden md:inline"
             >
               Craft
             </button>
             <button
               type="button"
               onClick={() => scrollCreative('creative-contact')}
-              className="hover:text-[#F4EF81] transition-colors cursor-pointer"
+              className="hover:text-[#FFD147] transition-colors cursor-pointer"
             >
               Contact
             </button>
@@ -9081,11 +9209,11 @@ const CreativePortfolioView = ({
                   if (!isSwitching) onSwitchMode(e);
                 }}
                 title="Switch back to Business Minimal Resume (/business)"
-                className={`switch-sheen group relative overflow-hidden inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#F4EF81] hover:bg-[#FAF6A2] active:scale-[0.96] text-[#08080A] font-mono-tech text-[11px] sm:text-xs font-bold tracking-wider shadow-[0_0_24px_rgba(244,239,129,0.35)] transition-all cursor-pointer ${
+                className={`switch-sheen group relative overflow-hidden inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#FFD147] hover:bg-[#FFE074] active:scale-[0.96] text-[#11131C] font-mono-tech text-[11px] sm:text-xs font-bold tracking-wider shadow-[0_6px_20px_rgba(255,209,71,0.3)] transition-colors cursor-pointer ${
                   isSwitching ? 'pointer-events-none opacity-75' : ''
                 }`}
               >
-                <Zap className="w-3.5 h-3.5 fill-current transition-transform duration-300 group-hover:rotate-12" />
+                <Zap className="w-3.5 h-3.5 fill-current transition-transform duration-200 group-hover:rotate-12" />
                 <span>SWITCH</span>
               </a>
 
@@ -9101,31 +9229,31 @@ const CreativePortfolioView = ({
 
       <main className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 w-full">
         {/* ====================================================================
-            1. EDITORIAL CREATIVE HERO (PHILOSOPHY + STUDIO BIO CARD)
+            1. EDITORIAL CREATIVE HERO (ENERGETIC, FUN, HIGH-CONTRAST)
         ==================================================================== */}
         <section className="pt-14 sm:pt-20 pb-12 sm:pb-16">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/15 font-mono-tech text-[11px] tracking-wide text-white/85">
-              <span className="w-2 h-2 rounded-full bg-[#E71024]" />
-              <span>Design &amp; Visual Archive · 2024-2026</span>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#161924] border border-[#FF5E3A]/35 font-mono-tech text-[11px] tracking-wide text-[#FAF8F5]">
+              <span className="w-2 h-2 rounded-full bg-[#FF5E3A]" />
+              <span>Design &amp; Visual Archive · 2024–2026</span>
             </div>
 
-            <div className="inline-flex items-center gap-2 font-mono-tech text-[11px] text-white/55">
-              <Layers className="w-3.5 h-3.5 text-[#F4EF81]" />
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#161924] border border-[#FAF8F5]/10 font-mono-tech text-[11px] text-[#CBD0E0]">
+              <Layers className="w-3.5 h-3.5 text-[#FFD147]" />
               <span>
                 {CREATIVE_PROJECTS.length} projects · {CREATIVE_VIDEOS.length}{' '}
-                films · {totalCuratedAssets} items
+                videos · {totalCuratedAssets} items
               </span>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
             <div className="lg:col-span-8 min-w-0">
-              <h1 className="font-syne text-3xl sm:text-5xl lg:text-[52px] xl:text-[60px] font-extrabold tracking-tight leading-[1.12] text-balance">
-                <span className="block text-white">
+              <h1 className="font-syne text-3xl sm:text-5xl lg:text-[54px] xl:text-[62px] font-extrabold tracking-tight leading-[1.1] text-balance">
+                <span className="block text-[#FAF8F5]">
                   {DESIGN_PROFILE.philosophyLine1}
                 </span>
-                <span className="block bg-gradient-to-r from-[#F4EF81] via-[#F97316] to-[#E71024] bg-clip-text text-transparent pb-2 pr-1">
+                <span className="block studio-pop-gradient pb-2 pr-1">
                   {DESIGN_PROFILE.philosophyLine2}
                 </span>
               </h1>
@@ -9134,7 +9262,7 @@ const CreativePortfolioView = ({
                 <button
                   type="button"
                   onClick={() => scrollCreative('creative-works')}
-                  className="group inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white hover:bg-[#F4EF81] text-[#08080A] font-mono-tech text-xs font-bold tracking-wide transition-all active:scale-[0.97] cursor-pointer"
+                  className="group inline-flex items-center gap-2 px-5 py-3 rounded-full bg-gradient-to-r from-[#FF5E3A] to-[#FF8E42] hover:brightness-105 text-[#11131C] font-mono-tech text-xs font-bold tracking-wide shadow-[0_10px_26px_rgba(255,94,58,0.28)] transition-[transform,filter] active:scale-[0.97] cursor-pointer"
                 >
                   <span>Explore selected works</span>
                   <ArrowDown className="w-4 h-4 transition-transform group-hover:translate-y-0.5" />
@@ -9143,45 +9271,62 @@ const CreativePortfolioView = ({
                 <button
                   type="button"
                   onClick={() => scrollCreative('creative-videos')}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/18 text-white font-mono-tech text-xs font-semibold tracking-wide transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#161924] hover:bg-[#1E2232] border border-[#FAF8F5]/18 text-[#FAF8F5] font-mono-tech text-xs font-semibold tracking-wide transition-colors cursor-pointer"
                 >
-                  <Film className="w-3.5 h-3.5 text-[#F4EF81]" />
+                  <Film className="w-3.5 h-3.5 text-[#FFD147]" />
                   <span>Watch videos</span>
                 </button>
               </div>
             </div>
 
-            <aside className="lg:col-span-4 rounded-[26px] bg-[#111117]/90 border border-white/12 p-5 sm:p-6 space-y-4 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
-              <div className="flex items-center justify-between">
-                <span className="font-mono-tech text-[11px] font-semibold tracking-wide text-[#F4EF81]">
+            <aside className="lg:col-span-4 relative overflow-hidden rounded-[26px] bg-[#161924] border border-[#FAF8F5]/12 p-5 sm:p-6 space-y-4">
+              {/* Playful 3-color studio top ribbon */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#FFD147] via-[#FF5E3A] to-[#38BDF8]"
+              />
+
+              <div className="flex items-center justify-between pt-1">
+                <span className="font-mono-tech text-[11px] font-bold tracking-wide text-[#FFD147]">
                   They call me Nam Hoang
                 </span>
-                <Flame className="w-4 h-4 text-[#E71024]" />
+                <span className="w-7 h-7 rounded-full bg-[#FF5E3A]/15 text-[#FF7A45] flex items-center justify-center">
+                  <Flame className="w-3.5 h-3.5" />
+                </span>
               </div>
 
-              <p className="text-xs sm:text-[13.5px] text-white/75 leading-relaxed">
+              <p className="text-xs sm:text-[13.5px] text-[#CBD0E0] leading-relaxed">
                 {DESIGN_PROFILE.about}
               </p>
 
-              <div className="pt-3 border-t border-white/10 flex flex-wrap gap-1.5">
-                {DESIGN_PROFILE.attitudes.map((trait) => (
-                  <span
-                    key={trait}
-                    className="px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 font-mono-tech text-[10px] font-medium text-white/80"
-                  >
-                    {trait}
-                  </span>
-                ))}
+              <div className="pt-3 border-t border-[#FAF8F5]/10 flex flex-wrap gap-1.5">
+                {DESIGN_PROFILE.attitudes.map((trait, tIdx) => {
+                  const pillTones = [
+                    'bg-[#FF5E3A]/15 text-[#FFA089] border-[#FF5E3A]/30',
+                    'bg-[#FFD147]/15 text-[#FFE27A] border-[#FFD147]/30',
+                    'bg-[#38BDF8]/15 text-[#7DD3FC] border-[#38BDF8]/30',
+                  ];
+                  return (
+                    <span
+                      key={trait}
+                      className={`px-2.5 py-1 rounded-full border font-mono-tech text-[10.5px] font-semibold ${
+                        pillTones[tIdx % pillTones.length]
+                      }`}
+                    >
+                      {trait}
+                    </span>
+                  );
+                })}
               </div>
             </aside>
           </div>
         </section>
       </main>
 
-      {/* KINETIC DISCIPLINES MARQUEE (auto-pauses offscreen or when any modal is open) */}
+      {/* ENERGETIC SUNNY POP MARQUEE RIBBON (auto-pauses offscreen or when any modal is open) */}
       <div
         ref={marqueeRef}
-        className="relative z-10 my-3 border-y border-white/12 bg-[#111116] text-white py-3.5 overflow-hidden"
+        className="relative z-10 my-3 bg-[#FFD147] text-[#11131C] py-3 overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
       >
         <div
           className={`animate-marquee ${
@@ -9193,10 +9338,10 @@ const CreativePortfolioView = ({
               {CREATIVE_DISCIPLINES.map((item) => (
                 <span
                   key={`${dup}-${item}`}
-                  className="inline-flex items-center gap-8 font-syne text-sm sm:text-base font-bold tracking-wide whitespace-nowrap text-white/85"
+                  className="inline-flex items-center gap-8 font-syne text-sm sm:text-base font-extrabold tracking-wide whitespace-nowrap text-[#11131C]"
                 >
                   <span>{item}</span>
-                  <span className="text-[#E71024]">✦</span>
+                  <span className="text-[#FF5E3A]">✦</span>
                 </span>
               ))}
             </div>
@@ -9214,10 +9359,15 @@ const CreativePortfolioView = ({
         >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div>
-              <p className="font-mono-tech text-xs tracking-wide text-[#F4EF81] mb-2">
-                01 · Selected case studies
-              </p>
-              <h2 className="font-syne text-3xl sm:text-5xl font-extrabold tracking-tight">
+              <div className="inline-flex items-center gap-2 mb-2.5">
+                <span className="px-2 py-0.5 rounded-full bg-[#FF5E3A]/18 border border-[#FF5E3A]/35 font-mono-tech text-[10.5px] font-bold text-[#FFA089]">
+                  01
+                </span>
+                <span className="font-mono-tech text-xs tracking-wide text-[#CBD0E0]">
+                  Selected case studies
+                </span>
+              </div>
+              <h2 className="font-syne text-3xl sm:text-5xl font-extrabold tracking-tight text-[#FAF8F5]">
                 Featured Works
               </h2>
             </div>
@@ -9230,10 +9380,10 @@ const CreativePortfolioView = ({
                     key={cat.id}
                     type="button"
                     onClick={() => setSelectedCategory(cat.id)}
-                    className={`px-3.5 py-2 rounded-full font-mono-tech text-[11px] font-semibold tracking-wide transition-all active:scale-[0.97] cursor-pointer ${
+                    className={`px-3.5 py-2 rounded-full font-mono-tech text-[11px] font-semibold tracking-wide transition-colors active:scale-[0.97] cursor-pointer ${
                       isActive
-                        ? 'bg-[#F4EF81] text-[#08080A] shadow-[0_6px_20px_rgba(244,239,129,0.28)]'
-                        : 'bg-white/[0.06] hover:bg-white/12 text-white/70 border border-white/10'
+                        ? 'bg-[#FFD147] text-[#11131C] shadow-[0_6px_18px_rgba(255,209,71,0.28)]'
+                        : 'bg-[#161924] hover:bg-[#1E2232] text-[#CBD0E0] border border-[#FAF8F5]/12'
                     }`}
                   >
                     {cat.label}
@@ -9267,7 +9417,7 @@ const CreativePortfolioView = ({
               }
               if (videoCount > 0) {
                 badgeParts.push(
-                  `${videoCount} ${videoCount > 1 ? 'films' : 'film'}`
+                  `${videoCount} ${videoCount > 1 ? 'videos' : 'video'}`
                 );
               }
               const assetBadgeText =
@@ -9292,21 +9442,19 @@ const CreativePortfolioView = ({
                     }
                   }}
                   onClick={() => {
-                    preloadProjectImages(project);
                     setActiveProjectId(project.id);
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      preloadProjectImages(project);
                       setActiveProjectId(project.id);
                     }
                   }}
-                  className={`${gridSpan} perf-card group relative rounded-[28px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden flex flex-col justify-between transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_60px_rgba(0,0,0,0.72)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81]`}
+                  className={`${gridSpan} perf-card group relative rounded-[26px] bg-[#161924] border border-[#FAF8F5]/[0.09] hover:border-[#FF7A45]/50 overflow-hidden flex flex-col justify-between transition-[transform,border-color] duration-200 hover:-translate-y-1 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FFD147]`}
                 >
                   {/* Uniform 16:9 Full-Bleed Cover Pedestal */}
-                  <div className="design-shine-surface relative aspect-[16/9] w-full overflow-hidden bg-black">
-                    <div className="w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105">
+                  <div className="design-shine-surface relative aspect-[16/9] w-full overflow-hidden bg-[#10131C]">
+                    <div className="w-full h-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]">
                       <DesignAssetImage
                         src={project.coverSrc}
                         alt={project.coverLabel}
@@ -9316,61 +9464,63 @@ const CreativePortfolioView = ({
                         fit="cover"
                         bg={project.coverBg}
                         imgClassName={project.coverImgClass || ''}
-                        eager
+                        eager={idx < 2}
                         priority={idx < 2}
                       />
                     </div>
 
-                    <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
+                    <div className="absolute top-3.5 left-3.5 flex flex-wrap items-center gap-1.5">
                       <span
-                        className="px-2.5 py-1 rounded-full font-mono-tech text-[11px] font-bold text-[#08080A]"
+                        className="px-2.5 py-1 rounded-full font-mono-tech text-[11px] font-bold text-[#11131C]"
                         style={{ backgroundColor: project.accentSecondary }}
                       >
                         {formatIndex(idx)}
                       </span>
                       {project.orgBadge && (
-                        <span className="px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
+                        <span className="px-2.5 py-1 rounded-full bg-[#11131C]/86 border border-white/15 font-mono-tech text-[10px] font-semibold text-[#FAF8F5]">
                           {project.orgBadge}
                         </span>
                       )}
-                      <span className="px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/15 font-mono-tech text-[10px] text-white/85">
+                      <span className="px-2.5 py-1 rounded-full bg-[#11131C]/86 border border-white/15 font-mono-tech text-[10px] text-[#E2E6F3]">
                         {assetBadgeText}
                       </span>
                     </div>
 
-                    <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#09090E]/82 border border-white/20 font-mono-tech text-[11px] font-semibold text-white transition-all duration-300 group-hover:bg-white group-hover:text-[#08080A]">
+                    <div className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#11131C]/86 border border-white/20 font-mono-tech text-[11px] font-semibold text-[#FAF8F5] transition-colors duration-200 group-hover:bg-[#FFD147] group-hover:text-[#11131C] group-hover:border-[#FFD147]">
                       <span>Details</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </div>
                   </div>
 
-                  {/* Card Details */}
+                  {/* Card Details (High-Contrast Readable Hierarchy) */}
                   <div className="p-6 flex flex-col justify-between gap-4 flex-1">
                     <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] text-white/50 mb-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] text-[#949BB2] mb-2">
                         <span className="truncate">{project.role}</span>
-                        <span className="shrink-0">{project.year}</span>
+                        <span className="shrink-0 text-[#FFD147]/90 font-semibold">
+                          {project.year}
+                        </span>
                       </div>
 
-                      <h3 className="font-syne text-xl sm:text-2xl font-extrabold tracking-tight text-white group-hover:text-[#F4EF81] transition-colors text-balance">
+                      <h3 className="font-syne text-xl sm:text-2xl font-extrabold tracking-tight text-[#FAF8F5] group-hover:text-[#FFD147] transition-colors text-balance">
                         {project.title}
                       </h3>
 
-                      <p className="text-xs font-medium text-white/55 mt-0.5 text-balance">
+                      <p className="text-xs font-medium text-[#A9B0C6] mt-0.5 text-balance">
                         {project.subtitle}
                       </p>
 
-                      <p className="mt-3 text-xs sm:text-sm text-white/70 leading-relaxed line-clamp-2 text-pretty">
+                      <p className="mt-3 text-xs sm:text-sm text-[#CBD0E0] leading-relaxed line-clamp-2 text-pretty">
                         {project.summary}
                       </p>
                     </div>
 
-                    <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                    <div className="pt-4 border-t border-[#FAF8F5]/[0.08] flex flex-wrap items-center justify-between gap-3">
                       <div className="flex flex-wrap gap-1.5">
                         {project.deliverables.slice(0, 3).map((tag) => (
                           <span
                             key={tag}
-                            className="px-2.5 py-1 rounded-full bg-white/[0.06] text-[10px] font-mono-tech text-white/75"
+                            className="px-2.5 py-1 rounded-full bg-[#FAF8F5]/[0.07] text-[10.5px] font-mono-tech text-[#DDE2F0]"
                           >
                             {tag}
                           </span>
@@ -9382,7 +9532,7 @@ const CreativePortfolioView = ({
                           <span
                             key={hex}
                             title={hex}
-                            className="w-4 h-4 rounded-full border border-black/80"
+                            className="w-4 h-4 rounded-full border border-[#161924]"
                             style={{ backgroundColor: hex }}
                           />
                         ))}
@@ -9404,21 +9554,26 @@ const CreativePortfolioView = ({
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-mono-tech text-xs tracking-wide text-[#F4EF81] mb-2">
-                02 · Event recaps &amp; stage screenings
-              </p>
-              <h2 className="font-syne text-2xl sm:text-4xl font-extrabold tracking-tight">
+              <div className="inline-flex items-center gap-2 mb-2.5">
+                <span className="px-2 py-0.5 rounded-full bg-[#38BDF8]/18 border border-[#38BDF8]/35 font-mono-tech text-[10.5px] font-bold text-[#7DD3FC]">
+                  02
+                </span>
+                <span className="font-mono-tech text-xs tracking-wide text-[#CBD0E0]">
+                  Event recaps &amp; stage screenings
+                </span>
+              </div>
+              <h2 className="font-syne text-2xl sm:text-4xl font-extrabold tracking-tight text-[#FAF8F5]">
                 Video Production
               </h2>
             </div>
 
-            <span className="font-mono-tech text-[11px] text-white/50">
+            <span className="font-mono-tech text-[11px] text-[#949BB2]">
               {CREATIVE_VIDEOS.length}{' '}
-              {CREATIVE_VIDEOS.length > 1 ? 'films' : 'film'} · Click to watch
+              {CREATIVE_VIDEOS.length > 1 ? 'videos' : 'video'} · Click to watch
             </span>
           </div>
 
-          {/* 16:9 Widescreen Films & Event Recaps */}
+          {/* 16:9 Widescreen Videos & Event Recaps */}
           {landscapeVideos.length > 0 && (
             <div
               className={`grid grid-cols-1 ${
@@ -9439,7 +9594,7 @@ const CreativePortfolioView = ({
           {/* 9:16 Vertical Shorts & Reels (Renders automatically when vertical clips are added) */}
           {verticalVideos.length > 0 && (
             <div className="space-y-4 pt-2">
-              <p className="font-mono-tech text-[11px] tracking-wide text-white/50">
+              <p className="font-mono-tech text-[11px] tracking-wide text-[#949BB2]">
                 Short-form &amp; vertical reels (9:16)
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -9466,16 +9621,21 @@ const CreativePortfolioView = ({
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-mono-tech text-xs tracking-wide text-[#F4EF81] mb-2">
-                03 · Standalone pieces
-              </p>
-              <h2 className="font-syne text-2xl sm:text-4xl font-extrabold tracking-tight">
+              <div className="inline-flex items-center gap-2 mb-2.5">
+                <span className="px-2 py-0.5 rounded-full bg-[#34D399]/18 border border-[#34D399]/35 font-mono-tech text-[10.5px] font-bold text-[#6EE7B7]">
+                  03
+                </span>
+                <span className="font-mono-tech text-xs tracking-wide text-[#CBD0E0]">
+                  Standalone pieces
+                </span>
+              </div>
+              <h2 className="font-syne text-2xl sm:text-4xl font-extrabold tracking-tight text-[#FAF8F5]">
                 Other Projects
               </h2>
             </div>
 
-            <span className="font-mono-tech text-[11px] text-white/50">
-              Click any piece to zoom
+            <span className="font-mono-tech text-[11px] text-[#949BB2]">
+              Click any piece to view
             </span>
           </div>
 
@@ -9508,11 +9668,11 @@ const CreativePortfolioView = ({
                       handleOpenOther();
                     }
                   }}
-                  className="perf-card group relative rounded-[24px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_22px_56px_rgba(0,0,0,0.68)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81]"
+                  className="perf-card group relative rounded-[24px] bg-[#161924] border border-[#FAF8F5]/[0.09] hover:border-[#34D399]/45 overflow-hidden transition-[transform,border-color] duration-200 hover:-translate-y-1 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FFD147]"
                 >
                   {/* Full Uncropped Natural Aspect Image */}
-                  <div className="design-shine-surface relative w-full overflow-hidden bg-black">
-                    <div className="w-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]">
+                  <div className="design-shine-surface relative w-full overflow-hidden bg-[#10131C]">
+                    <div className="w-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]">
                       <DesignAssetImage
                         src={item.src}
                         alt={item.title}
@@ -9520,22 +9680,22 @@ const CreativePortfolioView = ({
                         accent={item.accent}
                         accentSecondary={item.accentSecondary}
                         fit="natural"
-                        bg={item.bg || '#0A0A0F'}
+                        bg={item.bg || '#10131C'}
                       />
                     </div>
 
-                    <span className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#09090E]/82 border border-white/20 font-mono-tech text-[10px] font-semibold text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                    <span className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#11131C]/86 border border-white/20 font-mono-tech text-[10px] font-semibold text-[#FAF8F5] opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                       <Maximize2 className="w-3 h-3" />
-                      <span>{item.type === 'pdf' ? 'Open PDF' : 'Zoom'}</span>
+                      <span>{item.type === 'pdf' ? 'Open PDF' : 'View'}</span>
                     </span>
                   </div>
 
                   {/* Single Clean Line Caption */}
-                  <figcaption className="px-5 py-3.5 border-t border-white/10 bg-[#101015] flex items-center justify-between gap-4">
-                    <p className="text-xs sm:text-sm text-white/85 truncate">
+                  <figcaption className="px-5 py-3.5 border-t border-[#FAF8F5]/[0.08] bg-[#161924] flex items-center justify-between gap-4">
+                    <p className="text-xs sm:text-sm text-[#E2E6F3] truncate">
                       {item.oneLiner || item.title}
                     </p>
-                    <ArrowUpRight className="w-4 h-4 text-white/45 group-hover:text-[#F4EF81] shrink-0 transition-colors" />
+                    <ArrowUpRight className="w-4 h-4 text-[#949BB2] group-hover:text-[#FFD147] shrink-0 transition-colors" />
                   </figcaption>
                 </figure>
               );
@@ -9547,23 +9707,28 @@ const CreativePortfolioView = ({
             3. CREATIVE TOOLKIT & CRAFT STACK
         ==================================================================== */}
         <section id="creative-craft" className="py-12 sm:py-16 scroll-mt-24">
-          <div className="rounded-[30px] bg-[#101016] border border-white/12 p-6 sm:p-9 space-y-7">
+          <div className="rounded-[28px] bg-[#161924] border border-[#FAF8F5]/[0.09] p-6 sm:p-9 space-y-7">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <span className="w-10 h-10 rounded-2xl bg-[#E71024]/15 text-[#F4EF81] flex items-center justify-center border border-white/10">
+              <div className="flex items-center gap-3.5">
+                <span className="w-11 h-11 rounded-2xl bg-[#A78BFA]/15 text-[#C4B5FD] flex items-center justify-center border border-[#A78BFA]/30">
                   <Palette className="w-5 h-5" />
                 </span>
                 <div>
-                  <p className="font-mono-tech text-[11px] tracking-wide text-[#F4EF81]">
-                    04 · Daily toolkit
-                  </p>
-                  <h3 className="font-syne text-xl sm:text-2xl font-bold tracking-tight">
+                  <div className="inline-flex items-center gap-2 mb-1">
+                    <span className="px-2 py-0.5 rounded-full bg-[#A78BFA]/18 border border-[#A78BFA]/35 font-mono-tech text-[10px] font-bold text-[#C4B5FD]">
+                      04
+                    </span>
+                    <span className="font-mono-tech text-[11px] tracking-wide text-[#CBD0E0]">
+                      Daily toolkit
+                    </span>
+                  </div>
+                  <h3 className="font-syne text-xl sm:text-2xl font-bold tracking-tight text-[#FAF8F5]">
                     Tools of the trade
                   </h3>
                 </div>
               </div>
 
-              <p className="font-mono-tech text-[11px] text-white/50">
+              <p className="font-mono-tech text-[11px] text-[#949BB2]">
                 Vector, photo polish, video editing, and 3D experiments
               </p>
             </div>
@@ -9572,11 +9737,11 @@ const CreativePortfolioView = ({
               {DESIGN_PROFILE.tools.map((tool) => (
                 <div
                   key={tool.code}
-                  className="rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 p-5 flex flex-col justify-between gap-4 transition-colors"
+                  className="rounded-2xl bg-[#1C202E] hover:bg-[#222738] border border-[#FAF8F5]/[0.08] p-5 flex flex-col justify-between gap-4 transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className="w-11 h-11 rounded-xl flex items-center justify-center font-syne text-lg font-extrabold text-[#08080A] shrink-0"
+                      className="w-11 h-11 rounded-xl flex items-center justify-center font-syne text-lg font-extrabold text-[#11131C] shrink-0"
                       style={{ backgroundColor: tool.accent }}
                     >
                       {tool.code}
@@ -9585,10 +9750,10 @@ const CreativePortfolioView = ({
                   </div>
 
                   <div>
-                    <h4 className="font-syne text-base font-bold text-white">
+                    <h4 className="font-syne text-base font-bold text-[#FAF8F5]">
                       {tool.name}
                     </h4>
-                    <p className="mt-1 text-xs text-white/60 leading-relaxed">
+                    <p className="mt-1 text-xs text-[#CBD0E0] leading-relaxed">
                       {tool.role}
                     </p>
                   </div>
@@ -9602,15 +9767,26 @@ const CreativePortfolioView = ({
             4. STUDIO CONTACT FOOTER
         ==================================================================== */}
         <footer id="creative-contact" className="pt-6 pb-16 scroll-mt-24">
-          <div className="rounded-[32px] bg-gradient-to-br from-[#14141B] via-[#0E0E14] to-[#09090D] border border-white/15 p-7 sm:p-12 overflow-hidden relative">
+          <div
+            className="rounded-[30px] border border-[#FAF8F5]/14 p-7 sm:p-12 overflow-hidden relative bg-[#161924]"
+            style={{
+              backgroundImage:
+                'radial-gradient(ellipse 60% 70% at 90% 10%, rgba(255,94,58,0.16) 0%, transparent 62%), radial-gradient(ellipse 50% 60% at 10% 95%, rgba(255,209,71,0.12) 0%, transparent 60%)',
+            }}
+          >
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
               <div>
-                <p className="font-mono-tech text-xs tracking-wide text-[#F4EF81] mb-3">
-                  05 · Say hello
-                </p>
-                <h2 className="font-syne text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08]">
+                <div className="inline-flex items-center gap-2 mb-3">
+                  <span className="px-2 py-0.5 rounded-full bg-[#FFD147]/20 border border-[#FFD147]/40 font-mono-tech text-[10.5px] font-bold text-[#FFD147]">
+                    05
+                  </span>
+                  <span className="font-mono-tech text-xs tracking-wide text-[#CBD0E0]">
+                    Say hello
+                  </span>
+                </div>
+                <h2 className="font-syne text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#FAF8F5]">
                   Always up for ideas that are
-                  <span className="block text-stroke-white">
+                  <span className="block studio-pop-gradient pb-1">
                     anything but boring.
                   </span>
                 </h2>
@@ -9622,14 +9798,14 @@ const CreativePortfolioView = ({
                   onClick={() =>
                     onCopy(PROFILE.contact.email, 'Email', 'creative-email')
                   }
-                  className="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-full bg-[#F4EF81] hover:bg-[#FAF6A2] active:scale-[0.98] text-[#08080A] font-mono-tech text-xs font-bold transition-all cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-full bg-[#FFD147] hover:bg-[#FFE074] active:scale-[0.98] text-[#11131C] font-mono-tech text-xs font-bold transition-colors cursor-pointer"
                 >
                   <Mail className="w-4 h-4" />
                   <span>{PROFILE.contact.email}</span>
                   {copiedKey === 'creative-email' ? (
                     <Check className="w-3.5 h-3.5" />
                   ) : (
-                    <Copy className="w-3.5 h-3.5 opacity-70" />
+                    <Copy className="w-3.5 h-3.5 opacity-75" />
                   )}
                 </button>
 
@@ -9640,15 +9816,15 @@ const CreativePortfolioView = ({
                     e.preventDefault();
                     if (!isSwitching) onSwitchMode(e);
                   }}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-mono-tech text-xs font-bold tracking-wide transition-all cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#FAF8F5]/10 hover:bg-[#FAF8F5]/18 border border-[#FAF8F5]/20 text-[#FAF8F5] font-mono-tech text-xs font-bold tracking-wide transition-colors cursor-pointer"
                 >
-                  <span>Switch to Business</span>
-                  <ArrowRight className="w-4 h-4 text-[#F4EF81]" />
+                  <span>Switch to Resume</span>
+                  <ArrowRight className="w-4 h-4 text-[#FFD147]" />
                 </a>
               </div>
             </div>
 
-            <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono-tech text-[11px] text-white/45">
+            <div className="mt-10 pt-6 border-t border-[#FAF8F5]/10 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono-tech text-[11px] text-[#949BB2]">
               <span>
                 &copy; {new Date().getFullYear()} {PROFILE.name} · Design Archive
               </span>
@@ -9660,11 +9836,11 @@ const CreativePortfolioView = ({
                     e.preventDefault();
                     if (!isSwitching) onSwitchMode(e);
                   }}
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#FAF8F5] transition-colors"
                 >
                   /business
                 </a>
-                <span className="text-white/25">·</span>
+                <span className="text-[#FAF8F5]/25">·</span>
                 <button
                   type="button"
                   onClick={() =>
@@ -9674,7 +9850,7 @@ const CreativePortfolioView = ({
                       'copy-portfolio-url'
                     )
                   }
-                  className="inline-flex items-center gap-1 text-[#F4EF81] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[#FFD147] hover:underline cursor-pointer"
                 >
                   <Link2 className="w-3 h-3" />
                   <span>/portfolio</span>
@@ -9757,9 +9933,14 @@ export default function App() {
   const [selectedTagIds, setSelectedTagIds] = useState([]);
   const [matchMode, setMatchMode] = useState('any'); // 'any' | 'all'
 
+  // Bind single lightweight passive pointer tracker so cursor tooltips are instant on first hover
+  useEffect(() => {
+    bindGlobalPointerTracker();
+  }, []);
+
   // Keep <html> and <body> background matched to active mode to eliminate bottom white strip
   useEffect(() => {
-    const bg = portfolioMode === 'creative' ? '#08080A' : '#F5F5F7';
+    const bg = portfolioMode === 'creative' ? '#0E1017' : '#F5F5F7';
     document.documentElement.style.backgroundColor = bg;
     document.body.style.backgroundColor = bg;
   }, [portfolioMode]);
@@ -10472,7 +10653,7 @@ export default function App() {
 
       {/* Copy Toast Feedback (Shared across both modes) */}
       {toast && (
-        <div className="fixed bottom-6 left-1/2 z-[60] px-4 py-2.5 rounded-full bg-[#1D1D1F]/90 backdrop-blur-xl text-white text-xs font-medium shadow-xl flex items-center gap-2 animate-toast">
+        <div className="fixed bottom-6 left-1/2 z-[60] px-4 py-2.5 rounded-full bg-[#1D1D1F] border border-white/15 text-white text-xs font-medium shadow-lg flex items-center gap-2 animate-toast">
           <Check className="w-3.5 h-3.5 text-emerald-400" />
           <span>{toast}</span>
         </div>
