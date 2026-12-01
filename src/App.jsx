@@ -2557,11 +2557,128 @@ const AppleStyleSystem = () => (
       }
     }
 
+    @keyframes bookFrontShadow {
+      0% {
+        opacity: 0;
+      }
+      48% {
+        opacity: 0.42;
+      }
+      100% {
+        opacity: 0.55;
+      }
+    }
+
+    @keyframes bookBackShadow {
+      0% {
+        opacity: 0.5;
+      }
+      52% {
+        opacity: 0.34;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes bookUnderReveal {
+      0% {
+        opacity: 0.48;
+      }
+      65% {
+        opacity: 0.14;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
     @keyframes bookOpenReveal {
       0% {
         opacity: 0;
-        transform: perspective(1800px) scale(0.92) translateY(10px);
+        transform: perspective(2000px) scale(0.94) translateY(8px);
       }
+      100% {
+        opacity: 1;
+        transform: perspective(2000px) scale(1) translateY(0);
+      }
+    }
+
+    @keyframes ledSlideEnterNext {
+      0% {
+        opacity: 0.25;
+        transform: translate3d(2.5%, 0, 0) scale(1.01);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes ledSlideEnterPrev {
+      0% {
+        opacity: 0.25;
+        transform: translate3d(-2.5%, 0, 0) scale(1.01);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .book-stage-perspective {
+      perspective: 2600px;
+    }
+
+    .book-leaf-3d {
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .book-face-front {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .book-face-back {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform: rotateY(180deg);
+    }
+
+    .anim-book-flip-next {
+      transform-origin: left center;
+      animation: bookFlipForward 560ms cubic-bezier(0.34, 0.08, 0.2, 1) forwards;
+    }
+
+    .anim-book-flip-prev {
+      transform-origin: right center;
+      animation: bookFlipBackward 560ms cubic-bezier(0.34, 0.08, 0.2, 1) forwards;
+    }
+
+    .anim-book-front-shade {
+      animation: bookFrontShadow 560ms cubic-bezier(0.34, 0.08, 0.2, 1) forwards;
+    }
+
+    .anim-book-back-shade {
+      animation: bookBackShadow 560ms cubic-bezier(0.34, 0.08, 0.2, 1) forwards;
+    }
+
+    .anim-book-under-reveal {
+      animation: bookUnderReveal 560ms cubic-bezier(0.34, 0.08, 0.2, 1) forwards;
+    }
+
+    .anim-book-open {
+      animation: bookOpenReveal 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .anim-led-next {
+      animation: ledSlideEnterNext 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .anim-led-prev {
+      animation: ledSlideEnterPrev 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
       100% {
         opacity: 1;
         transform: perspective(1800px) scale(1) translateY(0);
@@ -4521,10 +4638,11 @@ const renderPdfPageToImage = (src, pageNum, targetWidth = 960) => {
     return pdfPageRenderQueue.get(key);
   }
 
+  let detectedTotalPages = 1;
   const job = getCachedPdfDocument(src)
     .then((pdfDoc) => {
-      const total = pdfDoc.numPages || 1;
-      if (pageNum > total) return null;
+      detectedTotalPages = pdfDoc.numPages || 1;
+      if (pageNum > detectedTotalPages) return null;
       return pdfDoc.getPage(pageNum);
     })
     .then((page) => {
@@ -4552,12 +4670,13 @@ const renderPdfPageToImage = (src, pageNum, targetWidth = 960) => {
           viewport,
         })
         .promise.then(() => {
-          const dataUrl = offscreen.toDataURL('image/jpeg', 0.92);
+          const dataUrl = offscreen.toDataURL('image/jpeg', 0.93);
           const result = {
             url: dataUrl,
             width: baseVp.width,
             height: baseVp.height,
             aspectRatio: baseVp.width / Math.max(baseVp.height, 1),
+            numPages: detectedTotalPages,
           };
           pdfPageImageCache.set(key, result);
           pdfPageRenderQueue.delete(key);
@@ -4575,20 +4694,19 @@ const renderPdfPageToImage = (src, pageNum, targetWidth = 960) => {
 
 // ============================================================================
 // 5D-2A. INTERACTIVE 3D FLIPBOOK HANDBOOK SHOWCASE
-// Starts closed like a real physical booklet (hover shows info like other items),
-// opens into a 2-page spread with realistic 3D page-turn animation & idle auto-flip
+// Auto-detects true PDF dimensions (landscape spread vs portrait dual-page),
+// renders larger crisp pages with physical 3D curl shadows & snappy auto-flip
 // ============================================================================
 
 const InteractiveHandbookShowcase = ({ asset, project }) => {
-  const totalPages = asset.pageCount || 30;
-  const totalSpreads = Math.max(1, Math.ceil(totalPages / 2));
-
+  const [totalPages, setTotalPages] = useState(asset.pageCount || 30);
   const [isBookOpen, setIsBookOpen] = useState(false);
   const [isCoverHovered, setIsCoverHovered] = useState(false);
-  const [currentSpread, setCurrentSpread] = useState(0);
-  const [flipState, setFlipState] = useState(null); // { direction: 'next' | 'prev', fromSpread, toSpread }
+  const [currentStep, setCurrentStep] = useState(0);
+  const [flipState, setFlipState] = useState(null); // { direction: 'next' | 'prev', fromStep, toStep }
   const [pageTextures, setPageTextures] = useState({});
-  const [pageAspect, setPageAspect] = useState(0.707); // A4 portrait default
+  const [pageAspect, setPageAspect] = useState(1.414); // Auto-updated from real PDF page 1
+  const [aspectDetected, setAspectDetected] = useState(false);
   const [isInView, setIsInView] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
 
@@ -4598,21 +4716,31 @@ const InteractiveHandbookShowcase = ({ asset, project }) => {
   const lastManualRef = useRef(0);
   const lastAutoFlipRef = useRef(Date.now());
   const flipTimerRef = useRef(null);
-  const touchStartXRef = useRef(null);
+  const pointerStartXRef = useRef(null);
 
   const accentSecondary = project?.accentSecondary || '#FDA4AF';
 
-  // Reset closed state when switching projects
+  // Auto-adapt layout to the actual PDF file geometry:
+  // - Landscape PDF (e.g. 16:9 or A4-landscape spreads): 1 full wide page split seamlessly at center spine
+  // - Portrait PDF (e.g. A4 portrait): 2 side-by-side pages per open spread
+  const isLandscapeFile = pageAspect >= 1.18;
+  const totalSteps = isLandscapeFile
+    ? Math.max(1, totalPages)
+    : Math.max(1, Math.ceil(totalPages / 2));
+  const openSpreadAspect = isLandscapeFile ? pageAspect : pageAspect * 2;
+  const renderResolution = isLandscapeFile ? 1360 : 1020;
+
   useEffect(() => {
+    setTotalPages(asset.pageCount || 30);
     setIsBookOpen(false);
     setIsCoverHovered(false);
-    setCurrentSpread(0);
+    setCurrentStep(0);
     setFlipState(null);
+    setAspectDetected(false);
     setLoadFailed(false);
     if (flipTimerRef.current) clearTimeout(flipTimerRef.current);
-  }, [asset?.src]);
+  }, [asset?.src, asset?.pageCount]);
 
-  // Track viewport visibility so offscreen animations pause cleanly
   useEffect(() => {
     const el = containerRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
@@ -4624,7 +4752,6 @@ const InteractiveHandbookShowcase = ({ asset, project }) => {
     return () => io.disconnect();
   }, []);
 
-  // Dismiss closed-cover hover tooltip immediately while scrolling modal
   useEffect(() => {
     const el = containerRef.current;
     const scroller = el?.closest('.modal-scroll-area');
@@ -4649,17 +4776,20 @@ const InteractiveHandbookShowcase = ({ asset, project }) => {
     };
   }, []);
 
-  // Helper to fetch & store page textures in state
   const ensurePagesLoaded = useCallback(
-    (pages, width = 920) => {
+    (pages, width = renderResolution) => {
       if (!asset?.src) return;
       pages.forEach((p) => {
         if (p < 1 || p > totalPages) return;
         renderPdfPageToImage(asset.src, p, width)
           .then((res) => {
             if (!res) return;
+            if (res.numPages && res.numPages !== totalPages) {
+              setTotalPages(res.numPages);
+            }
             if (p === 1 && res.aspectRatio) {
               setPageAspect(res.aspectRatio);
+              setAspectDetected(true);
             }
             setPageTextures((prev) =>
               prev[p] === res.url ? prev : { ...prev, [p]: res.url }
@@ -4670,123 +4800,167 @@ const InteractiveHandbookShowcase = ({ asset, project }) => {
           });
       });
     },
-    [asset?.src, totalPages]
+    [asset?.src, totalPages, renderResolution]
   );
 
-  // Always preload cover (Page 1 & 2) immediately
+  // Immediately preload Cover + Page 2 & 3 so opening is instant
   useEffect(() => {
-    ensurePagesLoaded([1, 2], 920);
-  }, [ensurePagesLoaded]);
+    ensurePagesLoaded([1, 2, 3], 1360);
+  }, [asset?.src]);
 
-  // When open, preload current spread + adjacent spreads so 3D page turns never flicker
+  // Preload current + next 2 + previous step while reading for zero-stutter page turns
   useEffect(() => {
     if (!isBookOpen) return;
-    const nextSp = (currentSpread + 1) % totalSpreads;
-    const prevSp = (currentSpread - 1 + totalSpreads) % totalSpreads;
-    const pagesToFetch = [
-      currentSpread * 2 + 1,
-      currentSpread * 2 + 2,
-      nextSp * 2 + 1,
-      nextSp * 2 + 2,
-      prevSp * 2 + 1,
-      prevSp * 2 + 2,
-    ];
-    ensurePagesLoaded(pagesToFetch, 920);
-  }, [isBookOpen, currentSpread, totalSpreads, ensurePagesLoaded]);
+    const next1 = (currentStep + 1) % totalSteps;
+    const next2 = (currentStep + 2) % totalSteps;
+    const prev1 = (currentStep - 1 + totalSteps) % totalSteps;
+
+    if (isLandscapeFile) {
+      ensurePagesLoaded(
+        [currentStep + 1, next1 + 1, next2 + 1, prev1 + 1],
+        1360
+      );
+    } else {
+      ensurePagesLoaded(
+        [
+          currentStep * 2 + 1,
+          currentStep * 2 + 2,
+          next1 * 2 + 1,
+          next1 * 2 + 2,
+          next2 * 2 + 1,
+          next2 * 2 + 2,
+          prev1 * 2 + 1,
+          prev1 * 2 + 2,
+        ],
+        1020
+      );
+    }
+  }, [isBookOpen, currentStep, totalSteps, isLandscapeFile, ensurePagesLoaded]);
 
   const triggerFlip = useCallback(
     (direction, isAuto = false) => {
-      if (flipState || totalSpreads <= 1) return;
+      if (flipState || totalSteps <= 1) return;
       if (!isAuto) {
         lastManualRef.current = Date.now();
       }
-      const targetSpread =
+      const targetStep =
         direction === 'next'
-          ? (currentSpread + 1) % totalSpreads
-          : (currentSpread - 1 + totalSpreads) % totalSpreads;
+          ? (currentStep + 1) % totalSteps
+          : (currentStep - 1 + totalSteps) % totalSteps;
 
-      ensurePagesLoaded([targetSpread * 2 + 1, targetSpread * 2 + 2], 920);
+      if (isLandscapeFile) {
+        ensurePagesLoaded([targetStep + 1], 1360);
+      } else {
+        ensurePagesLoaded([targetStep * 2 + 1, targetStep * 2 + 2], 1020);
+      }
 
       setFlipState({
         direction,
-        fromSpread: currentSpread,
-        toSpread: targetSpread,
+        fromStep: currentStep,
+        toStep: targetStep,
       });
 
       if (flipTimerRef.current) clearTimeout(flipTimerRef.current);
       flipTimerRef.current = setTimeout(() => {
-        setCurrentSpread(targetSpread);
+        setCurrentStep(targetStep);
         setFlipState(null);
-      }, 640);
+      }, 560);
     },
-    [flipState, totalSpreads, currentSpread, ensurePagesLoaded]
+    [flipState, totalSteps, currentStep, isLandscapeFile, ensurePagesLoaded]
   );
 
-  // Auto-flip pages smoothly when handbook is open and user is not interacting
+  // Snappy, lively auto-flip when book is open and untouched
   useEffect(() => {
-    if (!isBookOpen || !isInView || totalSpreads <= 1) return;
+    if (!isBookOpen || !isInView || totalSteps <= 1) return;
     const interval = setInterval(() => {
       const now = Date.now();
       if (isHoveringBookRef.current || flipState) return;
-      if (now - lastManualRef.current < 6000) return;
-      if (now - lastAutoFlipRef.current < 4200) return;
+      if (now - lastManualRef.current < 3200) return;
+      if (now - lastAutoFlipRef.current < 2400) return;
 
       lastAutoFlipRef.current = now;
       triggerFlip('next', true);
-    }, 450);
+    }, 200);
 
     return () => clearInterval(interval);
-  }, [isBookOpen, isInView, totalSpreads, flipState, triggerFlip]);
+  }, [isBookOpen, isInView, totalSteps, flipState, triggerFlip]);
 
   const handleOpenBook = () => {
     setIsCoverHovered(false);
-    setCurrentSpread(0);
-    lastManualRef.current = Date.now() - 2500; // Gentle auto-flip begins ~3.5s after opening if untouched
-    lastAutoFlipRef.current = Date.now();
+    setCurrentStep(0);
+    lastManualRef.current = 0;
+    lastAutoFlipRef.current = Date.now() - 800; // First auto-flip begins ~1.6s after opening
     setIsBookOpen(true);
   };
 
-  // Compute pages visible during static or mid-3D-flip states
+  // Resolve exact page image & half-crop for left/right faces in both Landscape & Portrait modes
+  const getPageHalfSpec = (stepIdx, side) => {
+    if (isLandscapeFile) {
+      return { pageNum: stepIdx + 1, slice: side };
+    }
+    return {
+      pageNum: side === 'left' ? stepIdx * 2 + 1 : stepIdx * 2 + 2,
+      slice: 'full',
+    };
+  };
+
   const isFlippingNext = flipState?.direction === 'next';
   const isFlippingPrev = flipState?.direction === 'prev';
 
-  const baseLeftPage = isFlippingPrev
-    ? flipState.toSpread * 2 + 1
-    : currentSpread * 2 + 1;
-  const baseRightPage = isFlippingNext
-    ? flipState.toSpread * 2 + 2
-    : currentSpread * 2 + 2;
-
-  const flipFrontPage = isFlippingNext
-    ? flipState.fromSpread * 2 + 2
-    : isFlippingPrev
-    ? flipState.fromSpread * 2 + 1
+  const baseLeftSpec = getPageHalfSpec(
+    isFlippingPrev ? flipState.toStep : currentStep,
+    'left'
+  );
+  const baseRightSpec = getPageHalfSpec(
+    isFlippingNext ? flipState.toStep : currentStep,
+    'right'
+  );
+  const flipFrontSpec = flipState
+    ? getPageHalfSpec(
+        flipState.fromStep,
+        isFlippingNext ? 'right' : 'left'
+      )
     : null;
-  const flipBackPage = isFlippingNext
-    ? flipState.toSpread * 2 + 1
-    : isFlippingPrev
-    ? flipState.toSpread * 2 + 2
+  const flipBackSpec = flipState
+    ? getPageHalfSpec(
+        flipState.toStep,
+        isFlippingNext ? 'left' : 'right'
+      )
     : null;
 
-  const displaySpread = flipState ? flipState.toSpread : currentSpread;
-  const startPageLabel = String(displaySpread * 2 + 1).padStart(2, '0');
-  const endPageLabel = String(
-    Math.min(totalPages, displaySpread * 2 + 2)
-  ).padStart(2, '0');
+  const displayStep = flipState ? flipState.toStep : currentStep;
+  const pageIndicatorLabel = isLandscapeFile
+    ? `Page ${String(displayStep + 1).padStart(2, '0')} / ${totalPages}`
+    : `Pages ${String(displayStep * 2 + 1).padStart(2, '0')}-${String(
+        Math.min(totalPages, displayStep * 2 + 2)
+      ).padStart(2, '0')} / ${totalPages}`;
 
-  const renderSheetFace = (pageNum, side) => {
+  const renderBookFace = (spec, side) => {
+    if (!spec) return null;
+    const { pageNum, slice } = spec;
     const tex = pageNum && pageNum <= totalPages ? pageTextures[pageNum] : null;
     const isLeft = side === 'left';
 
     return (
-      <div className="relative w-full h-full bg-[#F8F8FA] overflow-hidden select-none">
+      <div className="relative w-full h-full bg-white overflow-hidden select-none">
         {tex ? (
-          <img
-            src={tex}
-            alt={`Page ${pageNum}`}
-            draggable={false}
-            className="w-full h-full object-contain bg-white"
-          />
+          slice === 'full' ? (
+            <img
+              src={tex}
+              alt={`Page ${pageNum}`}
+              draggable={false}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <img
+              src={tex}
+              alt={`Page ${pageNum}`}
+              draggable={false}
+              className={`absolute top-0 h-full w-[200%] max-w-none object-cover ${
+                slice === 'left' ? 'left-0' : 'right-0'
+              }`}
+            />
+          )
         ) : loadFailed ? (
           <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#121218] text-white/75">
             <BookOpen className="w-7 h-7 mb-2 text-[#FDA4AF]" />
@@ -4796,19 +4970,19 @@ const InteractiveHandbookShowcase = ({ asset, project }) => {
             </p>
           </div>
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-[#F3F4F6] text-[#6B7280]">
+          <div className="w-full h-full flex items-center justify-center bg-[#F4F4F6] text-[#6B7280]">
             <Loader2 className="w-5 h-5 animate-spin" />
           </div>
         )}
 
-        {/* Realistic Book Spine Crease & Paper Shading */}
+        {/* Realistic Subtle Paper Fold & Spine Curvature Lighting */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background: isLeft
-              ? 'linear-gradient(270deg, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.06) 4%, transparent 14%)'
-              : 'linear-gradient(90deg, rgba(0,0,0,0.24) 0%, rgba(255,255,255,0.25) 3.5%, rgba(0,0,0,0.06) 7%, transparent 16%)',
+              ? 'linear-gradient(270deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.05) 3.5%, transparent 11%)'
+              : 'linear-gradient(90deg, rgba(0,0,0,0.22) 0%, rgba(255,255,255,0.28) 2.5%, rgba(0,0,0,0.05) 6%, transparent 12%)',
           }}
         />
       </div>
@@ -4819,19 +4993,19 @@ const InteractiveHandbookShowcase = ({ asset, project }) => {
     <div
       ref={containerRef}
       onContextMenu={(e) => e.preventDefault()}
-      className="relative rounded-[26px] border border-white/12 bg-[#08090E] px-5 sm:px-10 py-9 sm:py-12 shadow-[0_24px_64px_rgba(0,0,0,0.65)] select-none"
+      className="relative rounded-[26px] border border-white/12 bg-[#08090E] px-4 sm:px-7 py-7 sm:py-10 shadow-[0_24px_64px_rgba(0,0,0,0.65)] select-none"
       style={{
         backgroundImage: `
-          radial-gradient(ellipse 62% 52% at 50% 48%, rgba(225,29,72,0.18) 0%, transparent 68%),
-          radial-gradient(ellipse 80% 26% at 50% 94%, rgba(255,255,255,0.05) 0%, transparent 72%)
+          radial-gradient(ellipse 64% 52% at 50% 48%, rgba(225,29,72,0.18) 0%, transparent 68%),
+          radial-gradient(ellipse 84% 26% at 50% 95%, rgba(255,255,255,0.05) 0%, transparent 72%)
         `,
       }}
     >
       {!isBookOpen ? (
         /* ==================================================================
-           CLOSED HANDBOOK STATE (Compact Bound Booklet + Hover Info Tooltip)
+           CLOSED HANDBOOK STATE (Auto-Sized to Real PDF Aspect + Hover Info)
         ================================================================== */
-        <div className="flex flex-col items-center justify-center min-h-[340px] sm:min-h-[410px]">
+        <div className="flex flex-col items-center justify-center min-h-[380px] sm:min-h-[460px]">
           <button
             type="button"
             onMouseEnter={() => {
@@ -4853,11 +5027,11 @@ const InteractiveHandbookShowcase = ({ asset, project }) => {
             aria-label={`Open ${asset.title}`}
             className="group relative flex flex-col items-center bg-transparent border-0 p-2 cursor-pointer focus:outline-none"
           >
-            {/* Hover Info Tooltip (Matches ItemShowcaseStage) */}
+            {/* Hover Info Tooltip (Matches Other Portfolio Items) */}
             {isCoverHovered && (
               <div
                 role="status"
-                className="pointer-events-none absolute bottom-full mb-3 z-40 w-[250px] sm:w-[290px] rounded-xl bg-[#090A10]/96 border border-white/20 p-3.5 text-left shadow-[0_18px_42px_rgba(0,0,0,0.85)] anim-tooltip-in left-1/2 -translate-x-1/2"
+                className="pointer-events-none absolute bottom-full mb-3 z-40 w-[260px] sm:w-[300px] rounded-xl bg-[#090A10]/96 border border-white/20 p-3.5 text-left shadow-[0_18px_42px_rgba(0,0,0,0.85)] anim-tooltip-in left-1/2 -translate-x-1/2"
               >
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <span
@@ -4879,22 +5053,32 @@ const InteractiveHandbookShowcase = ({ asset, project }) => {
               </div>
             )}
 
-            {/* Physical Closed Handbook with Spine & Stacked Page Edges */}
+            {/* Physical Closed Hardcover Auto-Matched to File Aspect Ratio */}
             <div className="relative transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-2 group-hover:scale-[1.03]">
-              {/* Stacked Paper Page Leaves on Right Edge */}
+              {/* Stacked Paper Leaves Along Fore-Edge */}
               <div
                 aria-hidden="true"
-                className="absolute top-[4px] bottom-[4px] -right-[7px] w-[8px] rounded-r-[4px] border-y border-r border-black/25"
+                className="absolute top-[5px] bottom-[5px] -right-[9px] w-[10px] rounded-r-[4px] border-y border-r border-black/30 shadow-md"
                 style={{
                   background:
-                    'repeating-linear-gradient(90deg, #F3F4F6 0px, #F3F4F6 1.5px, #D1D5DB 1.5px, #D1D5DB 3px)',
+                    'repeating-linear-gradient(90deg, #F9FAFB 0px, #F9FAFB 1.5px, #D1D5DB 1.5px, #D1D5DB 3px)',
                 }}
+              />
+              {/* Subtle Bottom Page Thickness Edge */}
+              <div
+                aria-hidden="true"
+                className="absolute -bottom-[5px] left-[6px] right-[-6px] h-[6px] rounded-b-[4px] bg-gradient-to-b from-[#D1D5DB] to-[#9CA3AF] opacity-85"
               />
 
               {/* Front Cover Board */}
               <div
-                style={{ aspectRatio: `${pageAspect}` }}
-                className="relative w-[225px] sm:w-[275px] rounded-r-[12px] rounded-l-[4px] overflow-hidden bg-white shadow-[0_26px_60px_rgba(0,0,0,0.82)] ring-1 ring-white/20"
+                style={{
+                  aspectRatio: `${pageAspect}`,
+                  width: isLandscapeFile
+                    ? 'min(82vw, 560px)'
+                    : 'min(70vw, 355px)',
+                }}
+                className="relative rounded-r-[12px] rounded-l-[4px] overflow-hidden bg-white shadow-[0_28px_68px_rgba(0,0,0,0.85)] ring-1 ring-white/25"
               >
                 {pageTextures[1] ? (
                   <img
@@ -4911,28 +5095,35 @@ const InteractiveHandbookShowcase = ({ asset, project }) => {
                   </div>
                 )}
 
-                {/* Tactile Spine Groove & Lighting */}
+                {/* Tactile Hardcover Spine Groove & Sheen */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0"
                   style={{
                     background:
-                      'linear-gradient(90deg, rgba(0,0,0,0.45) 0%, rgba(255,255,255,0.28) 4%, rgba(0,0,0,0.22) 7.5%, rgba(255,255,255,0.08) 10%, transparent 18%)',
+                      'linear-gradient(90deg, rgba(0,0,0,0.42) 0%, rgba(255,255,255,0.28) 2.5%, rgba(0,0,0,0.2) 5%, rgba(255,255,255,0.08) 7%, transparent 14%)',
                   }}
                 />
               </div>
             </div>
 
-            {/* Subtle Click Prompt Under Closed Book */}
-            <span className="mt-5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.07] group-hover:bg-white group-hover:text-[#08080A] border border-white/15 font-mono-tech text-[11px] font-semibold text-white/85 transition-colors">
+            <span className="mt-6 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/[0.08] group-hover:bg-white group-hover:text-[#08080A] border border-white/15 font-mono-tech text-[11px] font-semibold text-white/90 transition-colors">
               <BookOpen className="w-3.5 h-3.5" />
-              <span>Open handbook ({totalPages} pages)</span>
+              <span>
+                Open handbook ({totalPages} pages
+                {aspectDetected
+                  ? isLandscapeFile
+                    ? ' · Landscape'
+                    : ' · Spread'
+                  : ''}
+                )
+              </span>
             </span>
           </button>
         </div>
       ) : (
         /* ==================================================================
-           OPEN 2-PAGE SPREAD 3D FLIPBOOK (AUTO-FLIP WHEN IDLE + MANUAL TURN)
+           OPEN REALISTIC 3D FLIPBOOK (LARGE SCALE, AUTO-PROPORTIONED, FAST AUTO)
         ================================================================== */
         <div
           onMouseEnter={() => {
@@ -4940,41 +5131,50 @@ const InteractiveHandbookShowcase = ({ asset, project }) => {
           }}
           onMouseLeave={() => {
             isHoveringBookRef.current = false;
-            lastAutoFlipRef.current = Date.now() - 1800;
+            lastAutoFlipRef.current = Date.now() - 1200;
           }}
           className="flex flex-col items-center anim-book-open"
         >
-          {/* Open Two-Page Book Spread */}
+          {/* Large Tactile Open Book Chassis */}
           <div
-            onTouchStart={(e) => {
-              touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+            onPointerDown={(e) => {
+              pointerStartXRef.current = e.clientX;
             }}
-            onTouchEnd={(e) => {
-              if (touchStartXRef.current === null) return;
-              const endX =
-                e.changedTouches?.[0]?.clientX ?? touchStartXRef.current;
-              const dx = endX - touchStartXRef.current;
-              touchStartXRef.current = null;
-              if (Math.abs(dx) > 40) {
+            onPointerUp={(e) => {
+              if (pointerStartXRef.current === null) return;
+              const dx = e.clientX - pointerStartXRef.current;
+              pointerStartXRef.current = null;
+              if (Math.abs(dx) > 45) {
                 triggerFlip(dx < 0 ? 'next' : 'prev', false);
               }
             }}
-            style={{ aspectRatio: `${pageAspect * 2}` }}
-            className="book-stage-perspective relative w-full max-w-[1040px] rounded-[14px] bg-[#16171E] p-[5px] sm:p-[7px] shadow-[0_32px_85px_rgba(0,0,0,0.88)] ring-1 ring-white/15"
+            style={{
+              aspectRatio: `${openSpreadAspect}`,
+              width: `min(100%, 1240px, calc(72vh * ${openSpreadAspect}))`,
+            }}
+            className="book-stage-perspective relative rounded-[14px] bg-gradient-to-b from-[#23252E] via-[#15161D] to-[#0E0F14] p-[6px] sm:p-[9px] shadow-[0_34px_92px_rgba(0,0,0,0.9)] ring-1 ring-white/15"
           >
             {/* Layered Paper Stack Edges Left & Right */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-[9px] bottom-[9px] left-[2px] w-[4px] rounded-l-sm bg-gradient-to-r from-[#9CA3AF] to-[#F3F4F6]"
+              className="pointer-events-none absolute top-[10px] bottom-[10px] left-[2px] w-[5px] rounded-l-sm"
+              style={{
+                background:
+                  'repeating-linear-gradient(90deg, #9CA3AF 0px, #E5E7EB 1.5px, #D1D5DB 3px)',
+              }}
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-[9px] bottom-[9px] right-[2px] w-[4px] rounded-r-sm bg-gradient-to-l from-[#9CA3AF] to-[#F3F4F6]"
+              className="pointer-events-none absolute top-[10px] bottom-[10px] right-[2px] w-[5px] rounded-r-sm"
+              style={{
+                background:
+                  'repeating-linear-gradient(90deg, #D1D5DB 0px, #E5E7EB 1.5px, #9CA3AF 3px)',
+              }}
             />
 
-            {/* Inner Dual-Page Spread Canvas */}
-            <div className="relative w-full h-full grid grid-cols-2 rounded-[10px] overflow-hidden bg-white">
-              {/* Left Static Base Page (Click to Flip Backward) */}
+            {/* Inner Dual-Half Spread Surface */}
+            <div className="relative w-full h-full grid grid-cols-2 rounded-[9px] overflow-hidden bg-white">
+              {/* Left Static Half (Click to Flip Backward + Corner Hover Curl) */}
               <div
                 role="button"
                 tabIndex={0}
@@ -4985,16 +5185,31 @@ const InteractiveHandbookShowcase = ({ asset, project }) => {
                     triggerFlip('prev', false);
                   }
                 }}
-                aria-label="Turn to previous pages"
+                aria-label="Turn to previous page"
                 className="relative w-full h-full cursor-pointer group/left"
               >
-                {renderSheetFace(baseLeftPage, 'left')}
-                <span className="pointer-events-none absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-black/65 text-white font-mono-tech text-[10px] opacity-0 group-hover/left:opacity-100 transition-opacity">
-                  ← Prev
-                </span>
+                {renderBookFace(baseLeftSpec, 'left')}
+
+                {/* Receding Cast Shadow When Flipping Backward */}
+                {isFlippingPrev && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-l from-black/55 via-black/20 to-transparent anim-book-under-reveal"
+                  />
+                )}
+
+                {/* Subtle Bottom-Left Page Corner Peel Affordance on Hover */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-0 left-0 w-10 h-10 opacity-0 group-hover/left:opacity-100 transition-opacity duration-200"
+                  style={{
+                    background:
+                      'linear-gradient(45deg, rgba(0,0,0,0.18) 0%, rgba(255,255,255,0.85) 45%, transparent 52%)',
+                  }}
+                />
               </div>
 
-              {/* Right Static Base Page (Click to Flip Forward) */}
+              {/* Right Static Half (Click to Flip Forward + Corner Hover Curl) */}
               <div
                 role="button"
                 tabIndex={0}
@@ -5005,53 +5220,93 @@ const InteractiveHandbookShowcase = ({ asset, project }) => {
                     triggerFlip('next', false);
                   }
                 }}
-                aria-label="Turn to next pages"
+                aria-label="Turn to next page"
                 className="relative w-full h-full cursor-pointer group/right"
               >
-                {renderSheetFace(baseRightPage, 'right')}
-                <span className="pointer-events-none absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/65 text-white font-mono-tech text-[10px] opacity-0 group-hover/right:opacity-100 transition-opacity">
-                  Next →
-                </span>
+                {renderBookFace(baseRightSpec, 'right')}
+
+                {/* Receding Cast Shadow Underneath Lifting Page */}
+                {isFlippingNext && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/55 via-black/20 to-transparent anim-book-under-reveal"
+                  />
+                )}
+
+                {/* Subtle Bottom-Right Page Corner Peel Affordance on Hover */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-0 right-0 w-10 h-10 opacity-0 group-hover/right:opacity-100 transition-opacity duration-200"
+                  style={{
+                    background:
+                      'linear-gradient(315deg, rgba(0,0,0,0.18) 0%, rgba(255,255,255,0.85) 45%, transparent 52%)',
+                  }}
+                />
               </div>
 
-              {/* Center Binding Fold Line */}
+              {/* Center Binding Fold Shadow */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-black/25 z-20"
+                className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-[10px] z-20"
+                style={{
+                  background:
+                    'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.16) 45%, rgba(0,0,0,0.28) 50%, rgba(0,0,0,0.12) 56%, transparent 100%)',
+                }}
               />
 
-              {/* 3D Animated Turning Paper Sheet */}
+              {/* Realistic 3D Animated Turning Paper Sheet with Dynamic Lighting */}
               {flipState && (
                 <div
-                  className={`book-leaf-3d pointer-events-none absolute inset-y-0 w-1/2 z-30 shadow-[0_12px_32px_rgba(0,0,0,0.45)] ${
+                  className={`book-leaf-3d pointer-events-none absolute inset-y-0 w-1/2 z-30 shadow-[0_14px_38px_rgba(0,0,0,0.48)] ${
                     isFlippingNext
                       ? 'left-1/2 anim-book-flip-next'
                       : 'left-0 anim-book-flip-prev'
                   }`}
                 >
-                  <div className="book-face-front absolute inset-0">
-                    {renderSheetFace(
-                      flipFrontPage,
+                  {/* Front Side of Lifting Paper */}
+                  <div className="book-face-front absolute inset-0 overflow-hidden">
+                    {renderBookFace(
+                      flipFrontSpec,
                       isFlippingNext ? 'right' : 'left'
                     )}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 anim-book-front-shade"
+                      style={{
+                        background: isFlippingNext
+                          ? 'linear-gradient(90deg, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.06) 35%, rgba(0,0,0,0.34) 100%)'
+                          : 'linear-gradient(270deg, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.06) 35%, rgba(0,0,0,0.34) 100%)',
+                      }}
+                    />
                   </div>
-                  <div className="book-face-back absolute inset-0">
-                    {renderSheetFace(
-                      flipBackPage,
+
+                  {/* Back Side of Settling Paper */}
+                  <div className="book-face-back absolute inset-0 overflow-hidden">
+                    {renderBookFace(
+                      flipBackSpec,
                       isFlippingNext ? 'left' : 'right'
                     )}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 anim-book-back-shade"
+                      style={{
+                        background: isFlippingNext
+                          ? 'linear-gradient(270deg, rgba(0,0,0,0.28) 0%, rgba(255,255,255,0.18) 22%, rgba(0,0,0,0.14) 100%)'
+                          : 'linear-gradient(90deg, rgba(0,0,0,0.28) 0%, rgba(255,255,255,0.18) 22%, rgba(0,0,0,0.14) 100%)',
+                      }}
+                    />
                   </div>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Minimal Tactile Controls Bar (Zero Per-Page Explanations) */}
+          {/* Minimal Tactile Controls Bar */}
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => triggerFlip('prev', false)}
-              aria-label="Previous spread"
+              aria-label="Previous page"
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/18 border border-white/12 font-mono-tech text-xs text-white transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
@@ -5059,13 +5314,13 @@ const InteractiveHandbookShowcase = ({ asset, project }) => {
             </button>
 
             <span className="px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 font-mono-tech text-xs text-white/85">
-              Pages {startPageLabel}-{endPageLabel} / {totalPages}
+              {pageIndicatorLabel}
             </span>
 
             <button
               type="button"
               onClick={() => triggerFlip('next', false)}
-              aria-label="Next spread"
+              aria-label="Next page"
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/18 border border-white/12 font-mono-tech text-xs text-white transition-colors cursor-pointer"
             >
               <span>Next</span>
@@ -5092,14 +5347,15 @@ const InteractiveHandbookShowcase = ({ asset, project }) => {
 
 // ============================================================================
 // 5D-2B. STAGE LED SCREEN PRESENTATION DECK SHOWCASE
-// Realistic stage LED display frame, auto-advances slides + manual swipe/arrows
+// Balanced stage LED display scale, snappy auto-advance + manual swipe/arrows
 // ============================================================================
 
 const LedStageDeckShowcase = ({ asset, project }) => {
-  const totalSlides = asset.pageCount || 6;
+  const [totalSlides, setTotalSlides] = useState(asset.pageCount || 6);
   const [currentSlide, setCurrentSlide] = useState(1);
   const [slideDir, setSlideDir] = useState('next');
   const [slideTextures, setSlideTextures] = useState({});
+  const [slideAspect, setSlideAspect] = useState(16 / 9);
   const [isInView, setIsInView] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
 
@@ -5113,10 +5369,12 @@ const LedStageDeckShowcase = ({ asset, project }) => {
   const accentSecondary = project?.accentSecondary || '#FDA4AF';
 
   useEffect(() => {
+    setTotalSlides(asset.pageCount || 6);
     setCurrentSlide(1);
     setSlideDir('next');
+    setSlideAspect(16 / 9);
     setLoadFailed(false);
-  }, [asset?.src]);
+  }, [asset?.src, asset?.pageCount]);
 
   useEffect(() => {
     const el = stageRef.current;
@@ -5134,9 +5392,15 @@ const LedStageDeckShowcase = ({ asset, project }) => {
       if (!asset?.src) return;
       slides.forEach((s) => {
         if (s < 1 || s > totalSlides) return;
-        renderPdfPageToImage(asset.src, s, 1280)
+        renderPdfPageToImage(asset.src, s, 1180)
           .then((res) => {
             if (!res) return;
+            if (res.numPages && res.numPages !== totalSlides) {
+              setTotalSlides(res.numPages);
+            }
+            if (s === 1 && res.aspectRatio) {
+              setSlideAspect(res.aspectRatio);
+            }
             setSlideTextures((prev) =>
               prev[s] === res.url ? prev : { ...prev, [s]: res.url }
             );
@@ -5152,8 +5416,9 @@ const LedStageDeckShowcase = ({ asset, project }) => {
   // Preload active slide + adjacent slides for instant transitions
   useEffect(() => {
     const nextSlide = (currentSlide % totalSlides) + 1;
+    const next2 = ((currentSlide + 1) % totalSlides) + 1;
     const prevSlide = ((currentSlide - 2 + totalSlides) % totalSlides) + 1;
-    ensureSlidesLoaded([1, currentSlide, nextSlide, prevSlide]);
+    ensureSlidesLoaded([1, currentSlide, nextSlide, next2, prevSlide]);
   }, [currentSlide, totalSlides, ensureSlidesLoaded]);
 
   const goSlide = useCallback(
@@ -5178,18 +5443,18 @@ const LedStageDeckShowcase = ({ asset, project }) => {
     [currentSlide]
   );
 
-  // Auto-advance slides when on screen and idle
+  // Snappy auto-advance slides when on screen and idle
   useEffect(() => {
     if (!isInView || totalSlides <= 1) return;
     const timer = setInterval(() => {
       const now = Date.now();
       if (isHoveringRef.current) return;
-      if (now - lastManualRef.current < 6000) return;
-      if (now - lastAutoStepRef.current < 3800) return;
+      if (now - lastManualRef.current < 3200) return;
+      if (now - lastAutoStepRef.current < 2400) return;
 
       lastAutoStepRef.current = now;
       goSlide(1, true);
-    }, 450);
+    }, 200);
 
     return () => clearInterval(timer);
   }, [isInView, totalSlides, goSlide]);
@@ -5205,9 +5470,9 @@ const LedStageDeckShowcase = ({ asset, project }) => {
       }}
       onMouseLeave={() => {
         isHoveringRef.current = false;
-        lastAutoStepRef.current = Date.now() - 1600;
+        lastAutoStepRef.current = Date.now() - 1200;
       }}
-      className="relative rounded-[26px] border border-white/12 bg-[#07070B] px-4 sm:px-8 pt-7 pb-6 sm:pt-9 sm:pb-8 shadow-[0_24px_64px_rgba(0,0,0,0.7)] select-none overflow-hidden"
+      className="relative max-w-[860px] mx-auto rounded-[24px] border border-white/12 bg-[#07070B] px-4 sm:px-7 pt-5 pb-5 sm:pt-7 sm:pb-6 shadow-[0_22px_58px_rgba(0,0,0,0.68)] select-none overflow-hidden"
       style={{
         backgroundImage: `
           radial-gradient(ellipse 72% 42% at 50% 6%, ${accent}2E 0%, transparent 66%),
@@ -5215,25 +5480,30 @@ const LedStageDeckShowcase = ({ asset, project }) => {
         `,
       }}
     >
-      {/* Stage LED Screen Assembly */}
-      <div className="relative w-full max-w-[1120px] mx-auto">
+      {/* Compact Well-Proportioned Stage LED Screen Assembly */}
+      <div
+        className="relative mx-auto"
+        style={{
+          width: `min(100%, 740px, calc(52vh * ${slideAspect}))`,
+        }}
+      >
         {/* Overhead Stage Truss Rigging Mounts */}
         <div
           aria-hidden="true"
-          className="flex items-center justify-between px-12 sm:px-24"
+          className="flex items-center justify-between px-10 sm:px-20"
         >
-          <span className="w-8 sm:w-12 h-2.5 rounded-t-md bg-gradient-to-b from-[#2A2C36] to-[#14151B] border-x border-t border-white/15" />
-          <span className="w-8 sm:w-12 h-2.5 rounded-t-md bg-gradient-to-b from-[#2A2C36] to-[#14151B] border-x border-t border-white/15" />
+          <span className="w-7 sm:w-10 h-2 rounded-t-md bg-gradient-to-b from-[#2A2C36] to-[#14151B] border-x border-t border-white/15" />
+          <span className="w-7 sm:w-10 h-2 rounded-t-md bg-gradient-to-b from-[#2A2C36] to-[#14151B] border-x border-t border-white/15" />
         </div>
 
-        {/* Heavy-Duty Anodized LED Cabinet Bezel */}
+        {/* Anodized LED Cabinet Bezel */}
         <div
-          className="rounded-[18px] p-[6px] sm:p-[10px] bg-gradient-to-b from-[#272933] via-[#13141A] to-[#0B0C10] border border-white/15"
+          className="rounded-[15px] p-[5px] sm:p-[8px] bg-gradient-to-b from-[#272933] via-[#13141A] to-[#0B0C10] border border-white/15"
           style={{
-            boxShadow: `0 24px 72px rgba(0,0,0,0.85), 0 0 48px ${accent}24`,
+            boxShadow: `0 20px 60px rgba(0,0,0,0.85), 0 0 40px ${accent}22`,
           }}
         >
-          {/* Illuminated 16:9 LED Screen Viewport */}
+          {/* Illuminated Auto-Ratio LED Screen Viewport */}
           <div
             onTouchStart={(e) => {
               touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
@@ -5248,7 +5518,8 @@ const LedStageDeckShowcase = ({ asset, project }) => {
                 goSlide(dx < 0 ? 1 : -1, false);
               }
             }}
-            className="group/led relative aspect-[16/9] w-full rounded-[10px] overflow-hidden bg-black ring-1 ring-white/10"
+            style={{ aspectRatio: `${slideAspect}` }}
+            className="group/led relative w-full rounded-[9px] overflow-hidden bg-black ring-1 ring-white/10"
           >
             {activeTex ? (
               <img
@@ -5262,15 +5533,15 @@ const LedStageDeckShowcase = ({ asset, project }) => {
               />
             ) : loadFailed ? (
               <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-white/75">
-                <FileText className="w-8 h-8 mb-2 text-[#FDA4AF]" />
-                <p className="font-syne text-base font-bold">{asset.title}</p>
+                <FileText className="w-7 h-7 mb-2 text-[#FDA4AF]" />
+                <p className="font-syne text-sm font-bold">{asset.title}</p>
                 <p className="font-mono-tech text-xs text-white/50 mt-1">
                   Slide {currentSlide} / {totalSlides}
                 </p>
               </div>
             ) : (
               <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-white/65">
-                <Loader2 className="w-6 h-6 animate-spin text-[#F4EF81]" />
+                <Loader2 className="w-5 h-5 animate-spin text-[#F4EF81]" />
                 <span className="font-mono-tech text-[11px]">
                   Loading stage screen...
                 </span>
@@ -5289,15 +5560,15 @@ const LedStageDeckShowcase = ({ asset, project }) => {
             />
 
             {/* Top Stage Status Pills */}
-            <div className="pointer-events-none absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+            <div className="pointer-events-none absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
               <span
-                className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
+                className="px-2.5 py-0.5 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
                 style={{ backgroundColor: accentSecondary }}
               >
                 Slide {String(currentSlide).padStart(2, '0')} /{' '}
                 {String(totalSlides).padStart(2, '0')}
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 border border-white/15 font-mono-tech text-[10px] text-white/80">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-black/75 border border-white/15 font-mono-tech text-[10px] text-white/80">
                 <Lock className="w-2.5 h-2.5" />
                 <span>View only</span>
               </span>
@@ -5310,17 +5581,17 @@ const LedStageDeckShowcase = ({ asset, project }) => {
                   type="button"
                   onClick={() => goSlide(-1, false)}
                   aria-label="Previous slide"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/70 hover:bg-white hover:text-[#08080A] border border-white/20 text-white flex items-center justify-center opacity-85 sm:opacity-0 group-hover/led:opacity-100 transition-all cursor-pointer"
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/70 hover:bg-white hover:text-[#08080A] border border-white/20 text-white flex items-center justify-center opacity-85 sm:opacity-0 group-hover/led:opacity-100 transition-all cursor-pointer"
                 >
-                  <ChevronLeft className="w-5 h-5" />
+                  <ChevronLeft className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => goSlide(1, false)}
                   aria-label="Next slide"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/70 hover:bg-white hover:text-[#08080A] border border-white/20 text-white flex items-center justify-center opacity-85 sm:opacity-0 group-hover/led:opacity-100 transition-all cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/70 hover:bg-white hover:text-[#08080A] border border-white/20 text-white flex items-center justify-center opacity-85 sm:opacity-0 group-hover/led:opacity-100 transition-all cursor-pointer"
                 >
-                  <ChevronRight className="w-5 h-5" />
+                  <ChevronRight className="w-4 h-4" />
                 </button>
               </>
             )}
@@ -5330,7 +5601,7 @@ const LedStageDeckShowcase = ({ asset, project }) => {
         {/* Stage Floor Reflection Glow */}
         <div
           aria-hidden="true"
-          className="mx-auto w-[86%] h-3 rounded-b-full opacity-55 blur-sm"
+          className="mx-auto w-[84%] h-2.5 rounded-b-full opacity-55 blur-sm"
           style={{
             background: `linear-gradient(90deg, transparent 0%, ${accent} 50%, transparent 100%)`,
           }}
@@ -5338,7 +5609,7 @@ const LedStageDeckShowcase = ({ asset, project }) => {
       </div>
 
       {/* Stage Deck Slide Selector Strip */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 max-w-[1120px] mx-auto px-1">
+      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 max-w-[740px] mx-auto px-1">
         <p className="font-syne text-xs sm:text-sm font-bold text-white/85 truncate">
           {asset.title}
         </p>
@@ -5354,10 +5625,10 @@ const LedStageDeckShowcase = ({ asset, project }) => {
                   type="button"
                   onClick={() => jumpToSlide(sNum)}
                   aria-label={`Slide ${sNum}`}
-                  className={`h-2 rounded-full transition-all cursor-pointer ${
+                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
                     isActive
-                      ? 'w-7 bg-white'
-                      : 'w-2 bg-white/25 hover:bg-white/55'
+                      ? 'w-6 bg-white'
+                      : 'w-1.5 bg-white/25 hover:bg-white/55'
                   }`}
                 />
               );
@@ -6657,8 +6928,8 @@ const FacebookFeedDevice = ({
   const progTimerRef = useRef(null);
 
   const isMobile = device === 'mobile';
-  const idleResumeMs = 6000;
-  const autoStepMs = isMobile ? 3600 : 4200;
+  const idleResumeMs = 3200;
+  const autoStepMs = isMobile ? 2100 : 2400;
 
   useEffect(() => {
     activeIdxRef.current = activeIdx;
@@ -6693,7 +6964,7 @@ const FacebookFeedDevice = ({
     activeIdxRef.current = idx;
   }, []);
 
-  // Smart seamless auto-scroll: yields instantly to user input, resumes after idle
+  // Smart seamless auto-scroll: yields instantly to user input, resumes briskly after idle
   useEffect(() => {
     if (!isInView || posts.length <= 1) return;
     const tick = setInterval(() => {
@@ -6705,7 +6976,7 @@ const FacebookFeedDevice = ({
       lastAutoStepRef.current = now;
       const next = (activeIdxRef.current + 1) % posts.length;
       scrollToPost(next, true);
-    }, 450);
+    }, 200);
 
     return () => clearInterval(tick);
   }, [isInView, posts.length, autoStepMs, scrollToPost]);
@@ -6916,7 +7187,7 @@ const FacebookFeedDevice = ({
         }}
         onMouseLeave={() => {
           isHoveringRef.current = false;
-          lastAutoStepRef.current = Date.now() - Math.floor(autoStepMs * 0.45);
+          lastAutoStepRef.current = Date.now() - Math.floor(autoStepMs * 0.6);
         }}
         className="flex flex-col items-center w-full"
       >
@@ -7087,7 +7358,7 @@ const FacebookFeedDevice = ({
       }}
       onMouseLeave={() => {
         isHoveringRef.current = false;
-        lastAutoStepRef.current = Date.now() - Math.floor(autoStepMs * 0.45);
+        lastAutoStepRef.current = Date.now() - Math.floor(autoStepMs * 0.6);
       }}
       className="flex flex-col w-full"
     >
