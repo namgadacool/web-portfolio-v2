@@ -2129,7 +2129,269 @@ const updatePointerFromElement = (el) => {
   sharedPointerPos.initialized = true;
 };
 
-// Viewport-safe, GPU-only cursor-following floating info box (solid surface for zero GPU blur cost)
+// Reactive media-query hook for Mobile & Tablet (< 1024px) UX adaptations
+const useCompactTouchViewport = () => {
+  const [isCompact, setIsCompact] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(max-width: 1023px)').matches
+      : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const onChange = (e) => setIsCompact(e.matches);
+    setIsCompact(mq.matches);
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+    else mq.addListener(onChange);
+    return () => {
+      if (mq.removeEventListener) mq.removeEventListener('change', onChange);
+      else mq.removeListener(onChange);
+    };
+  }, []);
+
+  return isCompact;
+};
+
+// Detects when a mobile/tablet user scrolls to an element and STOPS to look (~400ms),
+// and immediately hides the info box the moment they start scrolling again.
+const useScrollRestFocus = (targetRef, enabled, restDelayMs = 400) => {
+  const [isRestingInView, setIsRestingInView] = useState(false);
+
+  useEffect(() => {
+    if (!enabled) {
+      setIsRestingInView(false);
+      return;
+    }
+    const el = targetRef.current;
+    if (!el || typeof window === 'undefined') return;
+
+    const scroller = el.closest('.modal-scroll-area') || window;
+    let restTimer = null;
+
+    const evaluateFocus = () => {
+      const node = targetRef.current;
+      if (!node) return;
+      const rect = node.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const visibleTop = Math.max(rect.top, 52);
+      const visibleBottom = Math.min(rect.bottom, vh - 68);
+      const visibleHeight = Math.max(0, visibleBottom - visibleTop);
+      const centerY = rect.top + rect.height / 2;
+      const inFocalZone =
+        visibleHeight >= Math.min(130, rect.height * 0.45) &&
+        centerY > vh * 0.14 &&
+        centerY < vh * 0.86;
+      setIsRestingInView(inFocalZone);
+    };
+
+    const scheduleCheck = () => {
+      if (restTimer) clearTimeout(restTimer);
+      restTimer = setTimeout(evaluateFocus, restDelayMs);
+    };
+
+    const handleScrollActivity = () => {
+      setIsRestingInView(false);
+      scheduleCheck();
+    };
+
+    scheduleCheck();
+    scroller.addEventListener('scroll', handleScrollActivity, { passive: true });
+    window.addEventListener('touchmove', handleScrollActivity, { passive: true });
+    window.addEventListener('resize', scheduleCheck, { passive: true });
+
+    return () => {
+      if (restTimer) clearTimeout(restTimer);
+      scroller.removeEventListener('scroll', handleScrollActivity);
+      window.removeEventListener('touchmove', handleScrollActivity);
+      window.removeEventListener('resize', scheduleCheck);
+    };
+  }, [targetRef, enabled, restDelayMs]);
+
+  return isRestingInView;
+};
+
+// Tracks which specific item element in a mobile showcase is centered when the user
+// stops scrolling — hides immediately on scroll and re-appears cleanly on scroll stop.
+const useScrollRestCenteredKey = (
+  containerRef,
+  itemNodesRef,
+  enabled,
+  restDelayMs = 400
+) => {
+  const [focusedKey, setFocusedKey] = useState(null);
+
+  useEffect(() => {
+    if (!enabled) {
+      setFocusedKey(null);
+      return;
+    }
+    const el = containerRef.current;
+    if (!el || typeof window === 'undefined') return;
+
+    const scroller = el.closest('.modal-scroll-area') || window;
+    let restTimer = null;
+
+    const evaluateClosest = () => {
+      const containerNode = containerRef.current;
+      if (!containerNode) return;
+      const cRect = containerNode.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      if (cRect.bottom < 80 || cRect.top > vh - 80) {
+        setFocusedKey(null);
+        return;
+      }
+
+      const targetCenter = vh * 0.46;
+      let bestKey = null;
+      let bestDist = Infinity;
+
+      Object.entries(itemNodesRef.current || {}).forEach(([key, node]) => {
+        if (!node) return;
+        const r = node.getBoundingClientRect();
+        if (r.height < 10) return;
+        const visTop = Math.max(r.top, 52);
+        const visBot = Math.min(r.bottom, vh - 72);
+        const visH = Math.max(0, visBot - visTop);
+        if (visH < Math.min(90, r.height * 0.4)) return;
+        const mid = r.top + r.height / 2;
+        const dist = Math.abs(mid - targetCenter);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestKey = key;
+        }
+      });
+
+      setFocusedKey(bestKey);
+    };
+
+    const scheduleCheck = () => {
+      if (restTimer) clearTimeout(restTimer);
+      restTimer = setTimeout(evaluateClosest, restDelayMs);
+    };
+
+    const handleScrollActivity = () => {
+      setFocusedKey(null);
+      scheduleCheck();
+    };
+
+    scheduleCheck();
+    scroller.addEventListener('scroll', handleScrollActivity, { passive: true });
+    window.addEventListener('touchmove', handleScrollActivity, { passive: true });
+    window.addEventListener('resize', scheduleCheck, { passive: true });
+
+    return () => {
+      if (restTimer) clearTimeout(restTimer);
+      scroller.removeEventListener('scroll', handleScrollActivity);
+      window.removeEventListener('touchmove', handleScrollActivity);
+      window.removeEventListener('resize', scheduleCheck);
+    };
+  }, [containerRef, itemNodesRef, enabled, restDelayMs]);
+
+  return focusedKey;
+};
+
+// Smart Scroll-Stop Info Sheet for Mobile/Tablet (auto-hides on scroll, never covers artwork)
+const SmartMobileInfoBox = ({
+  visible,
+  badge,
+  title,
+  caption,
+  accentSecondary = '#FFD147',
+  items = [],
+  activeKey = null,
+  onSelectKey,
+  onZoom,
+  onDismiss,
+}) => {
+  if (!visible || !title || typeof document === 'undefined') return null;
+
+  return createPortal(
+    <div className="fixed inset-x-3 bottom-[68px] sm:bottom-[72px] z-[74] flex justify-center pointer-events-none lg:hidden">
+      <div
+        role="status"
+        className="pointer-events-auto w-full max-w-lg rounded-2xl bg-[#141722]/96 border border-[#FAF8F5]/16 p-3.5 shadow-[0_18px_46px_rgba(0,0,0,0.68)] anim-smart-bar-in"
+      >
+        {items.length > 1 && (
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5 mb-2 border-b border-white/[0.08]">
+            {items.map((it) => {
+              const isSelected = it.key === activeKey;
+              return (
+                <button
+                  key={it.key}
+                  type="button"
+                  onClick={() => onSelectKey && onSelectKey(it.key)}
+                  className={`px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'text-[#0E1017]'
+                      : 'bg-white/[0.08] text-white/75'
+                  }`}
+                  style={
+                    isSelected
+                      ? { backgroundColor: accentSecondary }
+                      : undefined
+                  }
+                >
+                  {it.shortLabel || it.title}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 mb-1">
+              {badge && (
+                <span
+                  className="px-2 py-0.5 rounded-full font-mono-tech text-[9.5px] font-bold text-[#11131C] shrink-0"
+                  style={{ backgroundColor: accentSecondary }}
+                >
+                  {badge}
+                </span>
+              )}
+              <p className="font-syne text-xs sm:text-[13px] font-bold text-[#FAF8F5] truncate">
+                {title}
+              </p>
+            </div>
+            {caption && (
+              <p className="text-[11px] sm:text-xs text-[#CBD0E0] leading-relaxed line-clamp-2 text-pretty">
+                {caption}
+              </p>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
+            {onZoom && (
+              <button
+                type="button"
+                onClick={onZoom}
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-full text-[10.5px] font-mono-tech font-bold text-[#0E1017] active:scale-95 transition-transform cursor-pointer"
+                style={{ backgroundColor: accentSecondary }}
+              >
+                <Maximize2 className="w-3 h-3" />
+                <span>Zoom</span>
+              </button>
+            )}
+            {onDismiss && (
+              <button
+                type="button"
+                onClick={onDismiss}
+                aria-label="Hide info"
+                className="w-8 h-8 rounded-full bg-white/10 text-white/80 flex items-center justify-center active:scale-95 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+};
+
+// Viewport-safe, GPU-only cursor-following floating info box (Desktop fine-pointer >= 1024px only)
 const CursorFollowTooltip = ({
   visible,
   badge,
@@ -2191,6 +2453,7 @@ const CursorFollowTooltip = ({
   useEffect(() => {
     if (!visible) return;
     const handleMove = (e) => {
+      if (e.pointerType === 'touch') return;
       sharedPointerPos.x = e.clientX;
       sharedPointerPos.y = e.clientY;
       sharedPointerPos.initialized = true;
@@ -2210,7 +2473,15 @@ const CursorFollowTooltip = ({
     };
   }, [visible, positionTooltip]);
 
-  if (!visible || !title || typeof document === 'undefined') return null;
+  if (
+    !visible ||
+    !title ||
+    typeof document === 'undefined' ||
+    (typeof window !== 'undefined' &&
+      window.matchMedia('(max-width: 1023px)').matches)
+  ) {
+    return null;
+  }
 
   return createPortal(
     <div
@@ -3177,10 +3448,131 @@ const AppleStyleSystem = () => (
       animation: switchHintCycle 8.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
 
+    /* Mobile & Tablet Touch Ergonomics + Scrollbars + Single-Page Book Animations */
+    button, a, [role="button"] {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .safe-bottom {
+      padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+    }
+
+    @keyframes smartBarSlideIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .anim-smart-bar-in {
+      animation: smartBarSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Mobile Handbook: grows bigger & glides cleanly to the right-side reading anchor */
+    @keyframes bookMobileExpandRight {
+      0% {
+        opacity: 0.72;
+        transform: translate3d(-12%, 10px, 0) scale(0.8);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .anim-book-mobile-open {
+      transform-origin: left center;
+      animation: bookMobileExpandRight 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes singlePageTurnNext {
+      0% {
+        transform: rotateY(0deg);
+        opacity: 1;
+      }
+      72% {
+        opacity: 0.94;
+      }
+      100% {
+        transform: rotateY(-122deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes singlePageTurnPrev {
+      0% {
+        transform: rotateY(-112deg);
+        opacity: 0.25;
+      }
+      100% {
+        transform: rotateY(0deg);
+        opacity: 1;
+      }
+    }
+
+    .anim-single-turn-next {
+      transform-origin: left center;
+      animation: singlePageTurnNext 360ms cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+    }
+
+    .anim-single-turn-prev {
+      transform-origin: left center;
+      animation: singlePageTurnPrev 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .handbook-scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.14);
+      height: 4px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    .handbook-scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      border: 2px solid #E11D48;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+    .handbook-scrubber::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      border: 2px solid #E11D48;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .switch-hint-cycle {
         animation: none !important;
         opacity: 0.92;
+      }
+      .anim-book-mobile-open,
+      .anim-single-turn-next,
+      .anim-single-turn-prev,
+      .anim-smart-bar-in {
+        animation: none !important;
       }
     }
   `}</style>
@@ -3650,7 +4042,9 @@ const ExperienceCard = ({
     };
   }, []);
 
-  const handleIntentEnter = () => {
+  const handleIntentEnter = (e) => {
+    if (e?.pointerType === 'touch') return;
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches) return;
     if (hoverIntentRef.current) clearTimeout(hoverIntentRef.current);
     hoverIntentRef.current = setTimeout(() => {
       onMouseEnter();
@@ -3658,6 +4052,7 @@ const ExperienceCard = ({
   };
 
   const handlePointerMove = (e) => {
+    if (e?.pointerType === 'touch') return;
     if (!isExpanded || moveRafRef.current !== null) return;
     const clientX = e.clientX;
     const clientY = e.clientY;
@@ -3710,10 +4105,9 @@ const ExperienceCard = ({
       role="button"
       tabIndex={0}
       aria-label={`Open case study for ${exp.role} at ${exp.company}`}
-      onMouseEnter={handleIntentEnter}
-      onMouseMove={handlePointerMove}
-      onMouseLeave={handlePointerLeave}
-      onFocus={onMouseEnter}
+      onPointerEnter={handleIntentEnter}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       onBlur={handlePointerLeave}
       onClick={onOpen}
       onKeyDown={(e) => {
@@ -3726,7 +4120,7 @@ const ExperienceCard = ({
         ...flexStyle,
         '--spot-color': exp.spotlightColor,
       }}
-      className={`exp-card-shell group min-w-0 rounded-[28px] overflow-hidden cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-[#4F46E5] min-h-[430px] lg:h-[495px] flex flex-col p-6 sm:p-7 ${
+      className={`exp-card-shell group min-w-0 rounded-[26px] sm:rounded-[28px] overflow-hidden cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-[#4F46E5] active:scale-[0.985] lg:active:scale-100 lg:h-[495px] flex flex-col p-5 sm:p-7 ${
         isExpanded
           ? 'border border-white/15 shadow-[0_28px_64px_rgba(15,23,42,0.28)]'
           : 'apple-glass-card hover:border-white'
@@ -4240,7 +4634,7 @@ const CaseStudyModal = ({
 
         {/* Footer Navigation Between Filtered Roles */}
         {total > 1 && (
-          <div className="flex items-center justify-between px-6 sm:px-8 py-3.5 border-t border-black/[0.06] bg-[#FAFAFC] shrink-0">
+          <div className="safe-bottom flex items-center justify-between px-4 sm:px-8 py-3 border-t border-black/[0.06] bg-[#FAFAFC] shrink-0">
             <button
               type="button"
               onClick={() => onNavigate(-1)}
@@ -4807,6 +5201,7 @@ const DesignLightbox = ({
   onClose,
   onNavigate,
 }) => {
+  const touchStartRef = useRef(null);
   const isOpen =
     currentIndex !== null && Boolean(assets && assets[currentIndex]);
 
@@ -4857,7 +5252,29 @@ const DesignLightbox = ({
         </div>
       </div>
 
-      <div className="relative flex-1 flex items-center justify-center p-2 sm:p-4 min-h-0">
+      <div
+        onTouchStart={(e) => {
+          const t = e.touches?.[0];
+          if (t) touchStartRef.current = { x: t.clientX, y: t.clientY };
+        }}
+        onTouchEnd={(e) => {
+          if (!touchStartRef.current) return;
+          const t = e.changedTouches?.[0];
+          if (!t) {
+            touchStartRef.current = null;
+            return;
+          }
+          const dx = t.clientX - touchStartRef.current.x;
+          const dy = t.clientY - touchStartRef.current.y;
+          touchStartRef.current = null;
+          if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.15 && assets.length > 1) {
+            onNavigate(dx < 0 ? 1 : -1);
+          } else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.4) {
+            onClose();
+          }
+        }}
+        className="relative flex-1 flex items-center justify-center p-2 sm:p-4 min-h-0 touch-none"
+      >
         {assets.length > 1 && (
           <button
             type="button"
@@ -4895,7 +5312,7 @@ const DesignLightbox = ({
         )}
       </div>
 
-      <div className="px-4 sm:px-6 py-2.5 border-t border-white/10 bg-black/80 text-center shrink-0">
+      <div className="safe-bottom px-4 sm:px-6 py-2.5 border-t border-white/10 bg-black/80 text-center shrink-0">
         <p className="text-xs sm:text-sm text-white/75 max-w-2xl mx-auto text-pretty">
           {asset.caption}
         </p>
@@ -5068,11 +5485,17 @@ const renderPdfPageToImage = (src, pageNum, targetWidth = 960) => {
 // ============================================================================
 
 const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
+  const isCompact = useCompactTouchViewport();
   const [totalPages, setTotalPages] = useState(asset.pageCount || 30);
   const [isBookOpen, setIsBookOpen] = useState(false);
   const [isCoverHovered, setIsCoverHovered] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [flipState, setFlipState] = useState(null); // { direction: 'next' | 'prev', fromStep, toStep }
+  // Mobile/Tablet single-page state
+  const [mobilePage, setMobilePage] = useState(1);
+  const [mobileTurn, setMobileTurn] = useState(null); // { dir: 'next' | 'prev', fromPage, toPage }
+  const [mobileDragX, setMobileDragX] = useState(0);
+
   const [pageTextures, setPageTextures] = useState({});
   const [pageAspect, setPageAspect] = useState(0.707); // Auto-updated from real PDF page 1
   const [isInView, setIsInView] = useState(true);
@@ -5084,7 +5507,9 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
   const lastManualRef = useRef(0);
   const lastAutoFlipRef = useRef(Date.now());
   const flipTimerRef = useRef(null);
+  const mobileTurnTimerRef = useRef(null);
   const pointerStartXRef = useRef(null);
+  const mobileTouchRef = useRef(null);
 
   const accentSecondary = project?.accentSecondary || '#FDA4AF';
 
@@ -5099,8 +5524,12 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
     setIsCoverHovered(false);
     setCurrentStep(0);
     setFlipState(null);
+    setMobilePage(1);
+    setMobileTurn(null);
+    setMobileDragX(0);
     setLoadFailed(false);
     if (flipTimerRef.current) clearTimeout(flipTimerRef.current);
+    if (mobileTurnTimerRef.current) clearTimeout(mobileTurnTimerRef.current);
   }, [asset?.src, asset?.pageCount]);
 
   useEffect(() => {
@@ -5133,6 +5562,7 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
   useEffect(() => {
     return () => {
       if (flipTimerRef.current) clearTimeout(flipTimerRef.current);
+      if (mobileTurnTimerRef.current) clearTimeout(mobileTurnTimerRef.current);
     };
   }, []);
 
@@ -5167,9 +5597,22 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
     ensurePagesLoaded([1, 2, 3, 4], renderResolution);
   }, [asset?.src]);
 
-  // Preload current + next 2 + previous spread while reading for zero-stutter page turns
+  // Preload current + adjacent pages/spreads for zero-stutter turns (desktop & mobile)
   useEffect(() => {
     if (!isBookOpen) return;
+    if (isCompact) {
+      ensurePagesLoaded(
+        [
+          mobilePage,
+          Math.min(totalPages, mobilePage + 1),
+          Math.min(totalPages, mobilePage + 2),
+          Math.max(1, mobilePage - 1),
+          Math.max(1, mobilePage - 2),
+        ],
+        960
+      );
+      return;
+    }
     const next1 = (currentStep + 1) % totalSteps;
     const next2 = (currentStep + 2) % totalSteps;
     const prev1 = (currentStep - 1 + totalSteps) % totalSteps;
@@ -5187,7 +5630,7 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
       ],
       renderResolution
     );
-  }, [isBookOpen, currentStep, totalSteps, ensurePagesLoaded]);
+  }, [isBookOpen, isCompact, mobilePage, totalPages, currentStep, totalSteps, ensurePagesLoaded]);
 
   const triggerFlip = useCallback(
     (direction, isAuto = false) => {
@@ -5220,9 +5663,9 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
     [flipState, totalSteps, currentStep, ensurePagesLoaded]
   );
 
-  // Smooth auto-flip that pauses automatically when hovered, scrolled out, hidden tab, or overlay open
+  // Smooth auto-flip on desktop only (mobile/tablet readers flip manually at their own pace)
   useEffect(() => {
-    if (!isBookOpen || !isInView || isPaused || totalSteps <= 1) return;
+    if (isCompact || !isBookOpen || !isInView || isPaused || totalSteps <= 1) return;
     const interval = setInterval(() => {
       if (document.hidden || isHoveringBookRef.current || flipState) return;
       const now = Date.now();
@@ -5240,10 +5683,48 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
     isCoverHoveredRef.current = false;
     setIsCoverHovered(false);
     setCurrentStep(0);
+    setMobilePage(1);
+    setMobileTurn(null);
+    setMobileDragX(0);
     lastManualRef.current = 0;
     lastAutoFlipRef.current = Date.now() - 800;
     setIsBookOpen(true);
   };
+
+  const turnMobilePage = useCallback(
+    (delta) => {
+      if (mobileTurn || totalPages <= 1) return;
+      const target = Math.min(totalPages, Math.max(1, mobilePage + delta));
+      if (target === mobilePage) return;
+      const dir = target > mobilePage ? 'next' : 'prev';
+      ensurePagesLoaded(
+        [target, Math.min(totalPages, target + 1), Math.max(1, target - 1)],
+        960
+      );
+      setMobileTurn({ dir, fromPage: mobilePage, toPage: target });
+      if (mobileTurnTimerRef.current) clearTimeout(mobileTurnTimerRef.current);
+      mobileTurnTimerRef.current = setTimeout(() => {
+        setMobilePage(target);
+        setMobileTurn(null);
+      }, 360);
+    },
+    [mobileTurn, mobilePage, totalPages, ensurePagesLoaded]
+  );
+
+  const jumpMobilePage = useCallback(
+    (targetRaw) => {
+      const target = Math.min(totalPages, Math.max(1, Number(targetRaw) || 1));
+      if (mobileTurnTimerRef.current) clearTimeout(mobileTurnTimerRef.current);
+      setMobileTurn(null);
+      setMobileDragX(0);
+      setMobilePage(target);
+      ensurePagesLoaded(
+        [target, Math.min(totalPages, target + 1), Math.max(1, target - 1)],
+        960
+      );
+    },
+    [totalPages, ensurePagesLoaded]
+  );
 
   // Map each open spread strictly to two whole consecutive PDF pages
   const getPageNum = (stepIdx, side) =>
@@ -5356,6 +5837,7 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
           <button
             type="button"
             onPointerEnter={(e) => {
+              if (e?.pointerType === 'touch' || isCompact) return;
               updatePointerFromEvent(e);
               if (!isCoverHoveredRef.current) {
                 isCoverHoveredRef.current = true;
@@ -5363,6 +5845,7 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
               }
             }}
             onPointerMove={(e) => {
+              if (e?.pointerType === 'touch' || isCompact) return;
               updatePointerFromEvent(e);
               if (!isCoverHoveredRef.current) {
                 isCoverHoveredRef.current = true;
@@ -5438,7 +5921,11 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
 
             <span className="mt-6 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/[0.08] group-hover:bg-white group-hover:text-[#08080A] border border-white/15 font-mono-tech text-[11px] font-semibold text-white/90 transition-colors">
               <BookOpen className="w-3.5 h-3.5" />
-              <span>Open handbook ({totalPages} pages · 2-page spread)</span>
+              <span>
+                {isCompact
+                  ? `Tap to read (${totalPages} pages · 1-page view)`
+                  : `Open handbook (${totalPages} pages · 2-page spread)`}
+              </span>
             </span>
           </button>
 
@@ -5450,6 +5937,219 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
             caption={asset.caption}
             accentSecondary={accentSecondary}
           />
+        </div>
+      ) : isCompact ? (
+        /* MOBILE / TABLET: Grows bigger & anchors right with bound left spine, 1 large page at a time */
+        <div className="flex flex-col items-end w-full anim-book-mobile-open">
+          {/* Top Reader Header Bar */}
+          <div className="w-full flex items-center justify-between gap-2 mb-3 px-1">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.08] border border-white/12 font-mono-tech text-[10.5px] font-semibold text-white">
+              <span>
+                Page {String(mobileTurn ? mobileTurn.toPage : mobilePage).padStart(2, '0')} / {totalPages}
+              </span>
+            </span>
+            <span className="font-mono-tech text-[10px] text-white/55">
+              Swipe left/right to flip
+            </span>
+          </div>
+
+          {/* Right-Anchored Expanded Single-Page Book Frame */}
+          <div className="w-full flex justify-end pl-3 sm:pl-6">
+            <div
+              onTouchStart={(e) => {
+                const t = e.touches?.[0];
+                if (!t) return;
+                mobileTouchRef.current = {
+                  x: t.clientX,
+                  y: t.clientY,
+                  time: Date.now(),
+                  locked: null,
+                };
+              }}
+              onTouchMove={(e) => {
+                const st = mobileTouchRef.current;
+                const t = e.touches?.[0];
+                if (!st || !t) return;
+                const dx = t.clientX - st.x;
+                const dy = t.clientY - st.y;
+                if (st.locked === null) {
+                  if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+                    st.locked = 'x';
+                  } else if (Math.abs(dy) > 10) {
+                    st.locked = 'y';
+                  }
+                }
+                if (st.locked === 'x') {
+                  // Dampen live drag offset for tactile 3D bend feedback
+                  const clamped = Math.max(-130, Math.min(130, dx));
+                  setMobileDragX(clamped);
+                }
+              }}
+              onTouchEnd={(e) => {
+                const st = mobileTouchRef.current;
+                mobileTouchRef.current = null;
+                setMobileDragX(0);
+                if (!st || st.locked !== 'x') return;
+                const t = e.changedTouches?.[0];
+                if (!t) return;
+                const dx = t.clientX - st.x;
+                const dt = Math.max(1, Date.now() - st.time);
+                const velocity = Math.abs(dx) / dt;
+                if (Math.abs(dx) > 34 || (Math.abs(dx) > 18 && velocity > 0.35)) {
+                  turnMobilePage(dx < 0 ? 1 : -1);
+                }
+              }}
+              onTouchCancel={() => {
+                mobileTouchRef.current = null;
+                setMobileDragX(0);
+              }}
+              style={{
+                aspectRatio: `${pageAspect}`,
+                width: `min(96%, 540px, calc(68dvh * ${pageAspect}))`,
+              }}
+              className="book-stage-perspective relative rounded-r-[14px] rounded-l-[5px] bg-gradient-to-b from-[#23252E] via-[#15161D] to-[#0E0F14] p-[5px] pl-[7px] shadow-[0_28px_72px_rgba(0,0,0,0.88)] ring-1 ring-white/18 touch-pan-y"
+            >
+              {/* Left Turned-Page Stack Peek (gives realistic open-book right-page depth) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-[6px] bottom-[6px] -left-[10px] w-[10px] rounded-l-[4px] border-y border-l border-white/15 shadow-lg"
+                style={{
+                  background:
+                    mobilePage > 1
+                      ? 'repeating-linear-gradient(90deg, #4B5563 0px, #D1D5DB 1.5px, #9CA3AF 3px)'
+                      : 'linear-gradient(90deg, #1E202B 0%, #2D3040 100%)',
+                }}
+              />
+              {/* Right Remaining-Page Stack Edge */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-[6px] bottom-[6px] -right-[7px] w-[7px] rounded-r-[3px] border-y border-r border-black/30"
+                style={{
+                  background:
+                    'repeating-linear-gradient(90deg, #F9FAFB 0px, #E5E7EB 1.5px, #D1D5DB 3px)',
+                }}
+              />
+
+              {/* Single Crisp Full-Size Page Stage */}
+              <div className="relative w-full h-full rounded-r-[9px] rounded-l-[3px] overflow-hidden bg-white">
+                {/* Base / Destination Page */}
+                <div className="absolute inset-0">
+                  {renderBookFace(
+                    mobileTurn?.dir === 'next' ? mobileTurn.toPage : mobilePage,
+                    'right'
+                  )}
+                </div>
+
+                {/* Live Interactive Drag Curl Overlay (follows finger while swiping) */}
+                {!mobileTurn && mobileDragX !== 0 && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-20"
+                    style={{
+                      transformOrigin: 'left center',
+                      transform: `rotateY(${Math.max(
+                        -28,
+                        Math.min(18, mobileDragX * 0.22)
+                      ).toFixed(1)}deg)`,
+                      boxShadow:
+                        mobileDragX < 0
+                          ? 'inset -18px 0 28px rgba(0,0,0,0.16)'
+                          : 'inset 18px 0 28px rgba(0,0,0,0.14)',
+                    }}
+                  />
+                )}
+
+                {/* Animated Turning Page Leaf */}
+                {mobileTurn && (
+                  <div
+                    key={`${mobileTurn.dir}-${mobileTurn.fromPage}-${mobileTurn.toPage}`}
+                    className={`pointer-events-none absolute inset-0 z-20 shadow-[0_14px_34px_rgba(0,0,0,0.45)] ${
+                      mobileTurn.dir === 'next'
+                        ? 'anim-single-turn-next'
+                        : 'anim-single-turn-prev'
+                    }`}
+                  >
+                    {renderBookFace(
+                      mobileTurn.dir === 'next'
+                        ? mobileTurn.fromPage
+                        : mobileTurn.toPage,
+                      'right'
+                    )}
+                  </div>
+                )}
+
+                {/* Subtle Tap Zones: Left 28% = Prev Page, Right 72% = Next Page */}
+                <button
+                  type="button"
+                  onClick={() => turnMobilePage(-1)}
+                  disabled={mobilePage <= 1}
+                  aria-label="Previous page"
+                  className="absolute inset-y-0 left-0 w-[28%] z-30 bg-transparent border-0 cursor-pointer disabled:cursor-default focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => turnMobilePage(1)}
+                  disabled={mobilePage >= totalPages}
+                  aria-label="Next page"
+                  className="absolute inset-y-0 right-0 w-[72%] z-30 bg-transparent border-0 cursor-pointer disabled:cursor-default focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Thumb Page Scrubber + Navigation Controls */}
+          <div className="w-full mt-4 space-y-3 px-1">
+            <div className="flex items-center gap-3">
+              <span className="font-mono-tech text-[10px] text-white/50 shrink-0">01</span>
+              <input
+                type="range"
+                min={1}
+                max={totalPages}
+                value={mobileTurn ? mobileTurn.toPage : mobilePage}
+                onChange={(e) => jumpMobilePage(e.target.value)}
+                aria-label="Flip through handbook pages"
+                className="handbook-scrubber flex-1"
+              />
+              <span className="font-mono-tech text-[10px] text-white/50 shrink-0">
+                {String(totalPages).padStart(2, '0')}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => turnMobilePage(-1)}
+                disabled={mobilePage <= 1}
+                className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-white/[0.08] active:bg-white/20 disabled:opacity-35 border border-white/12 font-mono-tech text-xs text-white cursor-pointer"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                <span>Prev</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsBookOpen(false);
+                  setMobileTurn(null);
+                  setMobileDragX(0);
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.05] active:bg-white/15 border border-white/10 font-mono-tech text-[11px] text-white/75 cursor-pointer"
+              >
+                <X className="w-3 h-3" />
+                <span>Close</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => turnMobilePage(1)}
+                disabled={mobilePage >= totalPages}
+                className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-white/[0.08] active:bg-white/20 disabled:opacity-35 border border-white/12 font-mono-tech text-xs text-white cursor-pointer"
+              >
+                <span>Next</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
         </div>
       ) : (
         <div
@@ -5664,6 +6364,7 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
 // ============================================================================
 
 const LedStageDeckShowcase = ({ asset, project, isPaused = false }) => {
+  const isCompact = useCompactTouchViewport();
   const [totalSlides, setTotalSlides] = useState(asset.pageCount || 6);
   const [currentSlide, setCurrentSlide] = useState(1);
   const [slideDir, setSlideDir] = useState('next');
@@ -5673,6 +6374,7 @@ const LedStageDeckShowcase = ({ asset, project, isPaused = false }) => {
   const [loadFailed, setLoadFailed] = useState(false);
 
   const stageRef = useRef(null);
+  const mobileRailRef = useRef(null);
   const isHoveringRef = useRef(false);
   const lastManualRef = useRef(0);
   const lastAutoStepRef = useRef(Date.now());
@@ -5726,13 +6428,17 @@ const LedStageDeckShowcase = ({ asset, project, isPaused = false }) => {
     [asset?.src, totalSlides]
   );
 
-  // Preload active slide + adjacent slides for instant transitions
+  // Preload active slide + adjacent slides (and all slides for short mobile decks)
   useEffect(() => {
+    if (isCompact && totalSlides <= 10) {
+      ensureSlidesLoaded(Array.from({ length: totalSlides }, (_, i) => i + 1));
+      return;
+    }
     const nextSlide = (currentSlide % totalSlides) + 1;
     const next2 = ((currentSlide + 1) % totalSlides) + 1;
     const prevSlide = ((currentSlide - 2 + totalSlides) % totalSlides) + 1;
     ensureSlidesLoaded([1, currentSlide, nextSlide, next2, prevSlide]);
-  }, [currentSlide, totalSlides, ensureSlidesLoaded]);
+  }, [isCompact, currentSlide, totalSlides, ensureSlidesLoaded]);
 
   const goSlide = useCallback(
     (delta, isAuto = false) => {
@@ -5756,9 +6462,9 @@ const LedStageDeckShowcase = ({ asset, project, isPaused = false }) => {
     [currentSlide]
   );
 
-  // Snappy auto-advance slides when on screen, unpaused, and idle
+  // Snappy auto-advance slides on desktop only (mobile uses smooth native swipe rail)
   useEffect(() => {
-    if (!isInView || isPaused || totalSlides <= 1) return;
+    if (isCompact || !isInView || isPaused || totalSlides <= 1) return;
     const timer = setInterval(() => {
       if (document.hidden || isHoveringRef.current) return;
       const now = Date.now();
@@ -5771,6 +6477,130 @@ const LedStageDeckShowcase = ({ asset, project, isPaused = false }) => {
 
     return () => clearInterval(timer);
   }, [isInView, isPaused, totalSlides, goSlide]);
+
+  const scrollMobileSlideTo = useCallback((slideNum) => {
+    const rail = mobileRailRef.current;
+    if (!rail) return;
+    const targetCard = rail.children[slideNum - 1];
+    if (targetCard) {
+      targetCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+    setCurrentSlide(slideNum);
+  }, []);
+
+  const handleMobileRailScroll = useCallback(() => {
+    const rail = mobileRailRef.current;
+    if (!rail || totalSlides <= 1) return;
+    const center = rail.scrollLeft + rail.clientWidth / 2;
+    let best = 1;
+    let bestDist = Infinity;
+    Array.from(rail.children).forEach((child, idx) => {
+      const mid = child.offsetLeft + child.offsetWidth / 2;
+      const dist = Math.abs(mid - center);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = idx + 1;
+      }
+    });
+    if (best !== currentSlide) setCurrentSlide(best);
+  }, [currentSlide, totalSlides]);
+
+  if (isCompact) {
+    return (
+      <div
+        ref={stageRef}
+        onContextMenu={(e) => e.preventDefault()}
+        className="space-y-3 select-none"
+      >
+        <div className="flex items-center justify-between gap-2 px-1">
+          <span
+            className="px-2.5 py-0.5 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
+            style={{ backgroundColor: accentSecondary }}
+          >
+            Slide {String(currentSlide).padStart(2, '0')} / {String(totalSlides).padStart(2, '0')}
+          </span>
+          <span className="font-mono-tech text-[10px] text-white/55">
+            Swipe slides ↔ · View only
+          </span>
+        </div>
+
+        <div
+          ref={mobileRailRef}
+          onScroll={handleMobileRailScroll}
+          className="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar touch-pan-x pb-1 -mx-1 px-1"
+        >
+          {Array.from({ length: totalSlides }, (_, idx) => {
+            const sNum = idx + 1;
+            const tex = slideTextures[sNum];
+            return (
+              <div
+                key={sNum}
+                style={{ aspectRatio: `${slideAspect}` }}
+                className="w-[92%] sm:w-[84%] shrink-0 snap-center rounded-2xl overflow-hidden bg-black border border-white/14 shadow-[0_12px_32px_rgba(0,0,0,0.55)] relative"
+              >
+                {tex ? (
+                  <img
+                    src={tex}
+                    alt={`${asset.title} - Slide ${sNum}`}
+                    draggable={false}
+                    className="w-full h-full object-contain bg-black"
+                  />
+                ) : loadFailed ? (
+                  <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center text-white/75">
+                    <FileText className="w-6 h-6 mb-1.5 text-[#FDA4AF]" />
+                    <p className="font-mono-tech text-[11px]">Slide {sNum} / {totalSlides}</p>
+                  </div>
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-white/60">
+                    <Loader2 className="w-5 h-5 animate-spin text-[#F4EF81]" />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {totalSlides > 1 && (
+          <div className="flex items-center justify-between gap-2 px-1">
+            <button
+              type="button"
+              onClick={() => scrollMobileSlideTo(currentSlide <= 1 ? totalSlides : currentSlide - 1)}
+              aria-label="Previous slide"
+              className="w-8 h-8 rounded-full bg-white/[0.08] active:bg-white/20 border border-white/12 text-white flex items-center justify-center cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+
+            <div className="flex items-center gap-1.5">
+              {Array.from({ length: totalSlides }, (_, idx) => {
+                const sNum = idx + 1;
+                return (
+                  <button
+                    key={sNum}
+                    type="button"
+                    onClick={() => scrollMobileSlideTo(sNum)}
+                    aria-label={`Slide ${sNum}`}
+                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                      currentSlide === sNum ? 'w-5 bg-white' : 'w-1.5 bg-white/25'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => scrollMobileSlideTo(currentSlide >= totalSlides ? 1 : currentSlide + 1)}
+              aria-label="Next slide"
+              className="w-8 h-8 rounded-full bg-white/[0.08] active:bg-white/20 border border-white/12 text-white flex items-center justify-center cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   const activeTex = slideTextures[currentSlide];
 
@@ -6460,6 +7290,7 @@ const VideoCinemaModal = ({
   onClose,
   onNavigate,
 }) => {
+  const swipeStartRef = useRef(null);
   const isOpen =
     currentIndex !== null && Boolean(videos && videos[currentIndex]);
   const video = isOpen ? videos[currentIndex] : null;
@@ -6525,7 +7356,27 @@ const VideoCinemaModal = ({
       </div>
 
       {/* Cinema Video Stage */}
-      <div className="relative flex-1 flex items-center justify-center p-2 sm:p-4 min-h-0">
+      <div
+        onTouchStart={(e) => {
+          const t = e.touches?.[0];
+          if (t) swipeStartRef.current = { x: t.clientX, y: t.clientY };
+        }}
+        onTouchEnd={(e) => {
+          if (!swipeStartRef.current) return;
+          const t = e.changedTouches?.[0];
+          if (!t) {
+            swipeStartRef.current = null;
+            return;
+          }
+          const dx = t.clientX - swipeStartRef.current.x;
+          const dy = t.clientY - swipeStartRef.current.y;
+          swipeStartRef.current = null;
+          if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.2 && videos.length > 1) {
+            onNavigate(dx < 0 ? 1 : -1);
+          }
+        }}
+        className="relative flex-1 flex items-center justify-center p-2 sm:p-4 min-h-0"
+      >
         {videos.length > 1 && (
           <button
             type="button"
@@ -6673,10 +7524,22 @@ const AdjacentLayerTooltip = ({
 );
 
 const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }) => {
+  const isCompact = useCompactTouchViewport();
   const [hoveredSlot, setHoveredSlot] = useState(null);
+  const [mobileSelectedSlot, setMobileSelectedSlot] = useState(null);
+  const [mobileDismissed, setMobileDismissed] = useState(false);
   const [isInView, setIsInView] = useState(true);
   const stageRef = useRef(null);
   const hoveredSlotRef = useRef(null);
+
+  const isScrollResting = useScrollRestFocus(stageRef, isCompact && !isPaused, 400);
+
+  // Reset dismissed flag whenever the user scrolls away/moves so stopping again brings it back
+  useEffect(() => {
+    if (!isScrollResting) {
+      setMobileDismissed(false);
+    }
+  }, [isScrollResting]);
 
   const setActiveLayer = useCallback((nextSlot) => {
     if (hoveredSlotRef.current === nextSlot) return;
@@ -6723,44 +7586,113 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
 
   const accentSecondary = project?.accentSecondary || '#FFD147';
 
+  const interactiveSlots = useMemo(() => {
+    const list = (chapter.assets || []).filter((a) => {
+      if (!a.slot) return false;
+      if (chapter.sceneType === 'ftu-brand-burst' && a.slot === 'billboard') return false;
+      return true;
+    });
+    return list.map((a) => ({
+      key: a.slot,
+      shortLabel: a.creditBadge || a.title,
+      title: a.title,
+      caption: a.caption,
+      badge: a.creditBadge,
+      src: a.src,
+    }));
+  }, [chapter.assets, chapter.sceneType]);
+
+  const effectiveMobileSlot =
+    mobileSelectedSlot && bySlot[mobileSelectedSlot]
+      ? mobileSelectedSlot
+      : interactiveSlots[0]?.key || null;
+
+  const activeMobileLayer =
+    isCompact && !isPaused && isScrollResting && !mobileDismissed && effectiveMobileSlot
+      ? bySlot[effectiveMobileSlot]
+      : null;
+
+  const highlightedSlot = isCompact
+    ? activeMobileLayer
+      ? effectiveMobileSlot
+      : null
+    : hoveredSlot;
+
   const getLayerProps = (slot) => ({
     onPointerEnter: (e) => {
+      if (e?.pointerType === 'touch' || isCompact) return;
       updatePointerFromEvent(e);
       setActiveLayer(slot);
     },
     onPointerMove: (e) => {
+      if (e?.pointerType === 'touch' || isCompact) return;
       updatePointerFromEvent(e);
       if (hoveredSlotRef.current !== slot) {
         setActiveLayer(slot);
       }
     },
     onPointerLeave: () => {
+      if (isCompact) return;
       if (hoveredSlotRef.current === slot) {
         setActiveLayer(null);
       }
     },
     onFocus: (e) => {
+      if (isCompact) return;
       updatePointerFromElement(e.currentTarget);
       setActiveLayer(slot);
     },
     onBlur: () => {
+      if (isCompact) return;
       if (hoveredSlotRef.current === slot) {
         setActiveLayer(null);
       }
     },
     onClick: () => {
-      setActiveLayer(null);
       const target = bySlot[slot];
-      if (target) onInspectAsset(target.src);
+      if (!target) return;
+      if (isCompact) {
+        if (mobileSelectedSlot === slot && !mobileDismissed && isScrollResting) {
+          onInspectAsset(target.src);
+        } else {
+          setMobileSelectedSlot(slot);
+          setMobileDismissed(false);
+        }
+        return;
+      }
+      setActiveLayer(null);
+      onInspectAsset(target.src);
     },
   });
 
   // GPU-only pure opacity dimming (zero filter rasterization spikes on weak/mid GPUs)
   const dimClass = (slot) => {
-    if (!hoveredSlot) return 'opacity-100';
-    if (hoveredSlot === slot) return 'opacity-100 z-30';
-    return 'opacity-40';
+    if (!highlightedSlot) return 'opacity-100';
+    if (highlightedSlot === slot) return 'opacity-100 z-30';
+    return isCompact ? 'opacity-65' : 'opacity-40';
   };
+
+  const renderMobileSmartInfo = () => (
+    <SmartMobileInfoBox
+      visible={Boolean(activeMobileLayer)}
+      badge={activeMobileLayer?.creditBadge || 'Layer'}
+      title={activeMobileLayer?.title}
+      caption={activeMobileLayer?.caption}
+      accentSecondary={accentSecondary}
+      items={interactiveSlots}
+      activeKey={effectiveMobileSlot}
+      onSelectKey={(k) => {
+        setMobileSelectedSlot(k);
+        setMobileDismissed(false);
+      }}
+      onZoom={
+        activeMobileLayer
+          ? () => onInspectAsset(activeMobileLayer.src)
+          : undefined
+      }
+      onDismiss={() => setMobileDismissed(true)}
+    />
+  );
 
   // Locks the stage strictly to 16:9 across every viewport height so height-based layers never clip
   const locked16x9Style = {
@@ -6916,13 +7848,14 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
             </button>
           )}
 
-          {/* Cursor-Following Hover Tooltip */}
-          {!isPaused && hoveredSlot && bySlot[hoveredSlot] && (
+          {/* Cursor-Following Hover Tooltip (Desktop) + Scroll-Stop Smart Info Box (Mobile/Tablet) */}
+          {!isPaused && !isCompact && hoveredSlot && bySlot[hoveredSlot] && (
             <AdjacentLayerTooltip
               asset={bySlot[hoveredSlot]}
               accentSecondary={accentSecondary}
             />
           )}
+          {renderMobileSmartInfo()}
         </div>
       </div>
     );
@@ -7045,12 +7978,13 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
             </button>
           )}
 
-          {!isPaused && hoveredSlot && bySlot[hoveredSlot] && (
+          {!isPaused && !isCompact && hoveredSlot && bySlot[hoveredSlot] && (
             <AdjacentLayerTooltip
               asset={bySlot[hoveredSlot]}
               accentSecondary={accentSecondary}
             />
           )}
+          {renderMobileSmartInfo()}
         </div>
       </div>
     );
@@ -7110,12 +8044,13 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
             </button>
           )}
 
-          {!isPaused && hoveredSlot === 'popwordmark' && bySlot.popwordmark && (
+          {!isPaused && !isCompact && hoveredSlot === 'popwordmark' && bySlot.popwordmark && (
             <AdjacentLayerTooltip
               asset={bySlot.popwordmark}
               accentSecondary={accentSecondary}
             />
           )}
+          {renderMobileSmartInfo()}
         </div>
       </div>
     );
@@ -7836,8 +8771,12 @@ const FacebookFeedDevice = ({
 };
 
 const FacebookMockupShowcase = ({ chapter, project, onInspectAsset, isPaused = false }) => {
+  const isCompact = useCompactTouchViewport();
   const containerRef = useRef(null);
+  const carouselRef = useRef(null);
   const [isInView, setIsInView] = useState(true);
+  const [mobileFilter, setMobileFilter] = useState('all'); // all | mobile | desktop
+  const [mobileIdx, setMobileIdx] = useState(0);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -7858,6 +8797,179 @@ const FacebookMockupShowcase = ({ chapter, project, onInspectAsset, isPaused = f
     () => (chapter.assets || []).filter((a) => a.device === 'desktop'),
     [chapter.assets]
   );
+
+  const compactPosts = useMemo(() => {
+    const all = chapter.assets || [];
+    if (mobileFilter === 'mobile') return mobilePosts;
+    if (mobileFilter === 'desktop') return desktopPosts;
+    return all;
+  }, [chapter.assets, mobileFilter, mobilePosts, desktopPosts]);
+
+  useEffect(() => {
+    setMobileIdx(0);
+    if (carouselRef.current) {
+      carouselRef.current.scrollTo({ left: 0, behavior: 'auto' });
+    }
+  }, [mobileFilter, chapter.index]);
+
+  const scrollCompactTo = useCallback((idx) => {
+    const rail = carouselRef.current;
+    if (!rail) return;
+    const target = rail.children[idx];
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+    setMobileIdx(idx);
+  }, []);
+
+  const handleCompactScroll = useCallback(() => {
+    const rail = carouselRef.current;
+    if (!rail || compactPosts.length <= 1) return;
+    const center = rail.scrollLeft + rail.clientWidth / 2;
+    let best = 0;
+    let bestDist = Infinity;
+    Array.from(rail.children).forEach((child, idx) => {
+      const mid = child.offsetLeft + child.offsetWidth / 2;
+      const dist = Math.abs(mid - center);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = idx;
+      }
+    });
+    if (best !== mobileIdx) setMobileIdx(best);
+  }, [mobileIdx, compactPosts.length]);
+
+  if (isCompact) {
+    const accentSecondary = project?.accentSecondary || '#FFD147';
+    const hasBothFormats = mobilePosts.length > 0 && desktopPosts.length > 0;
+    return (
+      <div ref={containerRef} className="space-y-3 select-none">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div className="flex items-center gap-1.5">
+            {hasBothFormats ? (
+              [
+                { id: 'all', label: `All (${(chapter.assets || []).length})` },
+                { id: 'mobile', label: `Square (${mobilePosts.length})` },
+                { id: 'desktop', label: `Wide (${desktopPosts.length})` },
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setMobileFilter(opt.id)}
+                  className={`px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-semibold transition-colors cursor-pointer ${
+                    mobileFilter === opt.id
+                      ? 'text-[#0E1017]'
+                      : 'bg-white/[0.08] text-white/75'
+                  }`}
+                  style={
+                    mobileFilter === opt.id
+                      ? { backgroundColor: accentSecondary }
+                      : undefined
+                  }
+                >
+                  {opt.label}
+                </button>
+              ))
+            ) : (
+              <span className="font-mono-tech text-[10.5px] text-white/65">
+                {chapter.fbPage?.name || 'Social Posts'}
+              </span>
+            )}
+          </div>
+
+          <span className="font-mono-tech text-[10px] text-white/55">
+            {Math.min(mobileIdx + 1, compactPosts.length)} / {compactPosts.length} · Swipe ↔
+          </span>
+        </div>
+
+        <div
+          ref={carouselRef}
+          onScroll={handleCompactScroll}
+          className="flex gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar touch-pan-x pb-1 -mx-1 px-1"
+        >
+          {compactPosts.map((post) => (
+            <article
+              key={post.src}
+              className="w-[86%] sm:w-[66%] shrink-0 snap-center rounded-2xl overflow-hidden bg-[#141722] border border-white/12 flex flex-col justify-between shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+            >
+              <button
+                type="button"
+                onClick={() => onInspectAsset(post.src)}
+                aria-label={`Inspect ${post.title}`}
+                className="relative block w-full bg-[#090B11] text-left focus:outline-none cursor-pointer"
+              >
+                <DesignAssetImage
+                  src={post.src}
+                  alt={post.title}
+                  projectId={project?.id}
+                  accent={project?.accent}
+                  accentSecondary={project?.accentSecondary}
+                  fit="natural"
+                  bg="#090B11"
+                  eager
+                />
+                <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 border border-white/15 font-mono-tech text-[9.5px] text-white/90">
+                  <Maximize2 className="w-2.5 h-2.5" />
+                  <span>Zoom</span>
+                </span>
+              </button>
+
+              <div className="p-3.5 border-t border-white/[0.08] space-y-1">
+                <p className="font-syne text-xs sm:text-sm font-bold text-[#FAF8F5] leading-snug text-balance">
+                  {post.title}
+                </p>
+                {post.caption && (
+                  <p className="text-[11px] text-[#CBD0E0] leading-relaxed line-clamp-2 text-pretty">
+                    {post.caption}
+                  </p>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {compactPosts.length > 1 && (
+          <div className="flex items-center justify-between gap-2 px-1">
+            <button
+              type="button"
+              onClick={() =>
+                scrollCompactTo(
+                  (mobileIdx - 1 + compactPosts.length) % compactPosts.length
+                )
+              }
+              aria-label="Previous post"
+              className="w-8 h-8 rounded-full bg-white/[0.08] active:bg-white/20 border border-white/12 text-white flex items-center justify-center cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+
+            <div className="flex items-center gap-1.5">
+              {compactPosts.map((post, idx) => (
+                <button
+                  key={post.src}
+                  type="button"
+                  onClick={() => scrollCompactTo(idx)}
+                  aria-label={`Post ${idx + 1}`}
+                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                    mobileIdx === idx ? 'w-5 bg-white' : 'w-1.5 bg-white/25'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => scrollCompactTo((mobileIdx + 1) % compactPosts.length)}
+              aria-label="Next post"
+              className="w-8 h-8 rounded-full bg-white/[0.08] active:bg-white/20 border border-white/12 text-white flex items-center justify-center cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -7974,10 +9086,29 @@ const TrimmedLayerImg = ({ src, alt, className = '' }) => {
 };
 
 const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false }) => {
+  const isCompact = useCompactTouchViewport();
   const [activeSlot, setActiveSlot] = useState(null);
+  const [mobileOverrideSlot, setMobileOverrideSlot] = useState(null);
+  const [mobileDismissed, setMobileDismissed] = useState(false);
   const [isInView, setIsInView] = useState(true);
   const containerRef = useRef(null);
+  const itemNodesRef = useRef({});
   const activeSlotRef = useRef(null);
+
+  const restCenteredSlot = useScrollRestCenteredKey(
+    containerRef,
+    itemNodesRef,
+    isCompact && !isPaused,
+    400
+  );
+
+  // Immediately clear manual override & dismissed state when user scrolls again
+  useEffect(() => {
+    if (!restCenteredSlot) {
+      setMobileOverrideSlot(null);
+      setMobileDismissed(false);
+    }
+  }, [restCenteredSlot]);
 
   const setHoveredItem = useCallback((nextSlot) => {
     if (activeSlotRef.current === nextSlot) return;
@@ -8025,43 +9156,112 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
   const accent = project?.accent || '#FF5E3A';
   const accentSecondary = project?.accentSecondary || '#FFD147';
 
+  const showcaseItemsList = useMemo(
+    () =>
+      assets
+        .filter((a) => a.slot && a.slot !== 'stationery')
+        .map((a) => ({
+          key: a.slot,
+          shortLabel: a.title,
+          title: a.title,
+          caption: a.caption,
+          badge: a.scaleTag || a.creditBadge || 'Item',
+          src: a.src,
+        })),
+    [assets]
+  );
+
+  const effectiveMobileItemKey = !isPaused && isCompact && !mobileDismissed
+    ? mobileOverrideSlot || restCenteredSlot
+    : null;
+
+  const activeMobileItem =
+    effectiveMobileItemKey && bySlot[effectiveMobileItemKey]
+      ? bySlot[effectiveMobileItemKey]
+      : null;
+
+  const highlightedSlot = isCompact ? effectiveMobileItemKey : activeSlot;
+
   const getItemHandlers = (slot) => ({
     onPointerEnter: (e) => {
+      if (e?.pointerType === 'touch' || isCompact) return;
       updatePointerFromEvent(e);
       setHoveredItem(slot);
     },
     onPointerMove: (e) => {
+      if (e?.pointerType === 'touch' || isCompact) return;
       updatePointerFromEvent(e);
       if (activeSlotRef.current !== slot) {
         setHoveredItem(slot);
       }
     },
     onPointerLeave: () => {
+      if (isCompact) return;
       if (activeSlotRef.current === slot) {
         setHoveredItem(null);
       }
     },
     onFocus: (e) => {
+      if (isCompact) return;
       updatePointerFromElement(e.currentTarget);
       setHoveredItem(slot);
     },
     onBlur: () => {
+      if (isCompact) return;
       if (activeSlotRef.current === slot) {
         setHoveredItem(null);
       }
     },
     onClick: () => {
-      setHoveredItem(null);
       const target = bySlot[slot];
-      if (target) onInspectAsset(target.src);
+      if (!target) return;
+      if (isCompact) {
+        if (effectiveMobileItemKey === slot) {
+          onInspectAsset(target.src);
+        } else {
+          setMobileOverrideSlot(slot);
+          setMobileDismissed(false);
+        }
+        return;
+      }
+      setHoveredItem(null);
+      onInspectAsset(target.src);
     },
   });
 
   const getDimClass = (slot) => {
-    if (!activeSlot) return 'opacity-100';
-    if (activeSlot === slot) return 'opacity-100 z-30';
-    return 'opacity-40';
+    if (!highlightedSlot) return 'opacity-100';
+    if (highlightedSlot === slot) return 'opacity-100 z-30';
+    return isCompact ? 'opacity-70' : 'opacity-40';
   };
+
+  const renderMobileItemInfo = () => (
+    <SmartMobileInfoBox
+      visible={Boolean(activeMobileItem)}
+      badge={
+        activeMobileItem
+          ? activeMobileItem.scaleTag || activeMobileItem.creditBadge || 'Item'
+          : ''
+      }
+      title={activeMobileItem?.title}
+      caption={activeMobileItem?.caption}
+      accentSecondary={accentSecondary}
+      items={showcaseItemsList}
+      activeKey={effectiveMobileItemKey}
+      onSelectKey={(k) => {
+        setMobileOverrideSlot(k);
+        setMobileDismissed(false);
+        const node = itemNodesRef.current[k];
+        if (node) {
+          node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }}
+      onZoom={
+        activeMobileItem ? () => onInspectAsset(activeMobileItem.src) : undefined
+      }
+      onDismiss={() => setMobileDismissed(true)}
+    />
+  );
 
   // Floating Collectible Object (Auto-Trimmed to Real Object Bounds, Zero Shine, Inline Tooltip)
   const renderCollectibleItem = ({
@@ -8076,11 +9276,15 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
   }) => {
     const item = bySlot[slot];
     if (!item) return null;
-    const isSelected = activeSlot === slot;
+    const isSelected = highlightedSlot === slot;
 
     return (
       <button
         key={slot}
+        ref={(el) => {
+          if (el) itemNodesRef.current[slot] = el;
+          else delete itemNodesRef.current[slot];
+        }}
         type="button"
         {...getItemHandlers(slot)}
         aria-label={`${item.title} - ${item.scaleTag || 'Inspect item'}`}
@@ -8192,7 +9396,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
         </div>
 
         <CursorFollowTooltip
-          visible={!isPaused && Boolean(activeSlot && bySlot[activeSlot])}
+          visible={!isPaused && !isCompact && Boolean(activeSlot && bySlot[activeSlot])}
           badge={
             activeSlot && bySlot[activeSlot]
               ? bySlot[activeSlot].scaleTag ||
@@ -8205,6 +9409,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
           caption={activeSlot && bySlot[activeSlot]?.caption}
           accentSecondary={accentSecondary}
         />
+        {renderMobileItemInfo()}
       </div>
     );
   }
@@ -8372,7 +9577,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
         </div>
 
         <CursorFollowTooltip
-          visible={!isPaused && Boolean(activeSlot && bySlot[activeSlot])}
+          visible={!isPaused && !isCompact && Boolean(activeSlot && bySlot[activeSlot])}
           badge={
             activeSlot && bySlot[activeSlot]
               ? bySlot[activeSlot].scaleTag ||
@@ -8385,6 +9590,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
           caption={activeSlot && bySlot[activeSlot]?.caption}
           accentSecondary={accentSecondary}
         />
+        {renderMobileItemInfo()}
       </div>
     );
   }
@@ -8878,9 +10084,9 @@ const CreativeProjectModal = ({
                                   <span>Zoom</span>
                                 </span>
 
-                                {/* Hover-Reveal Info Overlay (Full-Bleed & Social Bleed Grids) */}
+                                {/* Hover-Reveal Info Overlay (Desktop >= 1024px) */}
                                 {(isHoverBleed || isSocialBleed) && (
-                                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-4 bg-gradient-to-t from-black/92 via-black/72 to-transparent translate-y-2 opacity-90 sm:opacity-0 sm:translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
+                                  <div className="hidden lg:block pointer-events-none absolute inset-x-0 bottom-0 z-20 p-4 bg-gradient-to-t from-black/92 via-black/72 to-transparent opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
                                     <p className="text-xs sm:text-sm font-semibold text-white leading-snug text-balance">
                                       {asset.title}
                                     </p>
@@ -8891,7 +10097,17 @@ const CreativeProjectModal = ({
                                 )}
                               </button>
 
-                              {!isHoverBleed && !isSocialBleed && (
+                              {/* Clean below-image caption on mobile/tablet so artwork is never covered */}
+                              {(isHoverBleed || isSocialBleed) ? (
+                                <figcaption className="lg:hidden px-3.5 py-3 bg-[#101015] border-t border-white/[0.07]">
+                                  <p className="text-xs font-semibold text-white text-balance">
+                                    {asset.title}
+                                  </p>
+                                  <p className="mt-0.5 text-[11px] text-white/65 leading-relaxed line-clamp-2 text-pretty">
+                                    {asset.caption}
+                                  </p>
+                                </figcaption>
+                              ) : (
                                 <figcaption className="px-4 py-3.5 bg-[#101015] border-t border-white/[0.07]">
                                   <p className="text-xs sm:text-sm font-semibold text-white text-balance">
                                     {asset.title}
@@ -8914,7 +10130,7 @@ const CreativeProjectModal = ({
           </div>
 
           {/* Slim Sticky Footer Project Switcher */}
-          <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-2.5 border-t border-[#FAF8F5]/10 bg-[#151822] shrink-0">
+          <div className="safe-bottom flex items-center justify-between gap-3 px-4 sm:px-6 py-2.5 border-t border-[#FAF8F5]/10 bg-[#151822] shrink-0">
             <button
               type="button"
               onClick={() => onNavigateProject(-1)}
@@ -9308,7 +10524,7 @@ const CreativePortfolioView = ({
         {/* ====================================================================
             1. EDITORIAL CREATIVE HERO (ENERGETIC, FUN, HIGH-CONTRAST)
         ==================================================================== */}
-        <section id="creative-hero" className="pt-14 sm:pt-20 pb-12 sm:pb-16">
+        <section id="creative-hero" className="pt-10 sm:pt-20 pb-10 sm:pb-16">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#161924] border border-[#FF5E3A]/35 font-mono-tech text-[11px] tracking-wide text-[#FAF8F5]">
               <span className="w-2 h-2 rounded-full bg-[#FF5E3A]" />
@@ -9449,7 +10665,7 @@ const CreativePortfolioView = ({
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-2 -mx-1 px-1 pb-1 sm:pb-0">
               {DESIGN_FILTER_CATEGORIES.map((cat) => {
                 const isActive = selectedCategory === cat.id;
                 return (
@@ -9465,7 +10681,7 @@ const CreativePortfolioView = ({
                         });
                       }
                     }}
-                    className={`px-3.5 py-2 rounded-full font-mono-tech text-[11px] font-semibold tracking-wide transition-colors active:scale-[0.97] cursor-pointer ${
+                    className={`shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full font-mono-tech text-[11px] font-semibold tracking-wide transition-colors active:scale-[0.97] cursor-pointer ${
                       isActive
                         ? 'bg-[#FFD147] text-[#11131C] shadow-[0_6px_18px_rgba(255,209,71,0.28)]'
                         : 'bg-[#161924] hover:bg-[#1E2232] text-[#CBD0E0] border border-[#FAF8F5]/12'
@@ -10465,7 +11681,7 @@ export default function App() {
             {/* ====================================================================
                 2. MINIMAL APPLE HERO SECTION
             ==================================================================== */}
-            <section id="biz-hero" className="pt-16 sm:pt-24 pb-12 sm:pb-16">
+            <section id="biz-hero" className="pt-12 sm:pt-24 pb-10 sm:pb-16">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full apple-glass text-xs font-medium text-[#424245] mb-6">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
                 <span>{PROFILE.title}</span>
@@ -10516,7 +11732,10 @@ export default function App() {
                   </h2>
                 </div>
                 <p className="text-xs text-[#6E6E73]">
-                  Hover a card to preview · Click for full 3-part breakdown
+                  <span className="lg:hidden">Tap any card for full 3-part breakdown</span>
+                  <span className="hidden lg:inline">
+                    Hover a card to preview · Click for full 3-part breakdown
+                  </span>
                 </p>
               </div>
 
@@ -10561,7 +11780,7 @@ export default function App() {
                 </div>
 
                 {/* Highlighted Selectable Competency Keyword Pills */}
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-2 -mx-1 px-1 pb-0.5 sm:pb-0">
                   {COMPETENCY_TAGS.map((tag) => {
                     const isSelected = selectedTagIds.includes(tag.id);
                     return (
@@ -10569,7 +11788,7 @@ export default function App() {
                         key={tag.id}
                         type="button"
                         onClick={() => toggleSelectTag(tag.id)}
-                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-[13px] font-medium transition-all active:scale-[0.98] cursor-pointer ${
+                        className={`shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-[13px] font-medium transition-all active:scale-[0.98] cursor-pointer ${
                           isSelected
                             ? 'bg-[#4F46E5] text-white shadow-[0_8px_20px_rgba(79,70,229,0.3)]'
                             : 'bg-indigo-50/70 hover:bg-indigo-50 text-[#1D1D1F] border border-indigo-200/70'
