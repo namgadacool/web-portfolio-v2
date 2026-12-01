@@ -204,6 +204,12 @@ const Play = (p) => (
     <polygon points="6 3 20 12 6 21 6 3" />
   </SvgIcon>
 );
+const Pause = (p) => (
+  <SvgIcon {...p}>
+    <rect x="6" y="4" width="4" height="16" rx="1" />
+    <rect x="14" y="4" width="4" height="16" rx="1" />
+  </SvgIcon>
+);
 const Film = (p) => (
   <SvgIcon {...p}>
     <rect width="18" height="18" x="3" y="3" rx="2" />
@@ -590,66 +596,96 @@ const CREATIVE_PROJECTS = [
     chapters: [
       {
         index: '01',
-        title: 'Social Campaign Rollout',
+        title: 'Social Campaign Rollout - Live Facebook Previews',
         description:
-          'Six social assets I designed from the official campaign visual system - covering registration ads, finalist perks, Q&A channels, rules notices, and preliminary recaps.',
-        layout: 'featured-grid',
+          'Interactive mobile (1:1 posts) and MacBook (16:9 notices) Facebook feed simulation. Let it auto-glide, scroll manually, or click any post to inspect full-size.',
+        layout: 'facebook-mockups',
+        fbPage: {
+          name: 'Viettel Careers',
+          badge: 'VC',
+          accent: '#EE0033',
+          urlPath: 'facebook.com/ViettelCareers',
+          mobileLabel: 'Mobile Feed · Square Posts (1:1)',
+          desktopLabel: 'MacBook Feed · Widescreen Notices (16:9)',
+        },
         assets: [
           {
+            device: 'mobile',
             src: '/viettel/viettelairace2026-ads_post.jpg',
             title: 'Registration Ad - 780M\u00A0VND Prize Pool',
             caption:
               'Square acquisition visual highlighting the NLP, CV, and LLM tracks alongside the QR code and 30/07/2026 deadline.',
+            fbTime: 'Sponsored · Global',
+            fbText:
+              'Viettel AI Race 2026 is open for registration - 780M\u00A0VND total prize pool across NLP, CV, and LLM tracks. Deadline: 30/07/2026.',
+            fbStats: { likes: '1.8K', comments: '142', shares: '316' },
             fit: 'cover',
             bg: '#120306',
-            aspect: 'aspect-square',
           },
           {
+            device: 'mobile',
             src: '/viettel/viettelairace2026-post1.jpg',
             title: 'Team Benefits - Semi-Finals & Finals',
             caption:
               'Two-column breakdown covering NVIDIA\u00A0H200\u00A0GPU access, real Viettel datasets, and sponsored travel for the Da\u00A0Nang finals.',
+            fbTime: '2d · Public',
+            fbText:
+              'Perks for teams advancing to Semi-Finals & Finals: dedicated NVIDIA\u00A0H200\u00A0GPU, real Viettel datasets, and fully sponsored Da\u00A0Nang hackathon trip.',
+            fbStats: { likes: '1.2K', comments: '89', shares: '204' },
             fit: 'cover',
             bg: '#120306',
-            aspect: 'aspect-square',
           },
           {
+            device: 'mobile',
             src: '/viettel/viettelairace2026-post5.jpg',
             title: 'Journey Recap - From\u00A0The\u00A0Start',
             caption:
               'Preliminary milestone card visualizing 2,893 contestants, 1,628 teams, 138 national/international awardees, and 14\u00A0countries.',
+            fbTime: '5d · Public',
+            fbText:
+              'Looking back from the start: 2,893 contestants, 1,628 teams, 138 awardees, and participants from 14\u00A0countries.',
+            fbStats: { likes: '2.1K', comments: '164', shares: '278' },
             fit: 'cover',
             bg: '#120306',
-            aspect: 'aspect-square',
           },
           {
+            device: 'mobile',
             src: '/viettel/viettelairace2026-post4.jpg',
             title: 'Weekly Top-1 Reward Announcement',
             caption:
               'Bold 3D display lettering spotlighting weekly leaderboard prizes for Week\u00A002 and Week\u00A003 of the preliminary round.',
+            fbTime: '1w · Public',
+            fbText:
+              'Leaderboard boost rewards for Top\u00A01 teams in Week\u00A002 (16/07) and Week\u00A003 (23/07) of the Preliminary Round.',
+            fbStats: { likes: '940', comments: '67', shares: '112' },
             fit: 'cover',
             bg: '#120306',
-            aspect: 'aspect-square',
           },
           {
+            device: 'desktop',
             src: '/viettel/viettelairace2026-post3.jpg',
             title: 'Official Q&A & Support Channels',
             caption:
               'Widescreen guide directing contestants to the Competition Forum, Facebook Group, and Viettel Careers Fanpage.',
+            fbTime: '3d · Public',
+            fbText:
+              'Need technical or rule support? Reach the organizing team via our 3 official channels: competition.viettel.com, Viettel AI Race Group, or Viettel Careers Fanpage.',
+            fbStats: { likes: '760', comments: '54', shares: '138' },
             fit: 'cover',
             bg: '#120306',
-            span: 'sm:col-span-2',
-            aspect: 'aspect-[16/9]',
           },
           {
+            device: 'desktop',
             src: '/viettel/viettelairace2026-post2.jpg',
             title: 'Competition Rules Notice',
             caption:
               'Clean white announcement card framed by the campaign visual system for quick, readable rule clarifications.',
+            fbTime: '6d · Public',
+            fbText:
+              'Official Notice: Data standardization and medical entity recognition methods fall within the exam evaluation scope and will not be answered further to ensure fairness.',
+            fbStats: { likes: '615', comments: '41', shares: '95' },
             fit: 'cover',
             bg: '#120306',
-            span: 'sm:col-span-2',
-            aspect: 'aspect-[16/9]',
           },
         ],
       },
@@ -964,9 +1000,9 @@ const CREATIVE_PROJECTS = [
       },
       {
         index: '02',
-        title: 'Final Key Visuals & Social Rollout',
+        title: 'Key Visuals & Digital Rollout',
         description:
-          'Completed campaign formats and live campus rollout. Hover any frame for notes or click to inspect full-screen.',
+          'Completed campaign key visuals and digital social rollout. Hover any frame for notes or click to zoom.',
         layout: 'hover-bleed',
         assets: [
           {
@@ -974,7 +1010,7 @@ const CREATIVE_PROJECTS = [
             title: 'Widescreen Recruitment Cover',
             caption:
               'Collaborative campaign banner uniting my mecha mascot and dart with the shattered dartboard and recruitment timeline.',
-            creditBadge: 'Collab KV',
+            creditBadge: 'Collab KV · 16:9',
             fit: 'cover',
             bg: '#08080C',
             span: 'sm:col-span-2 lg:col-span-8',
@@ -985,7 +1021,7 @@ const CREATIVE_PROJECTS = [
             title: 'Square Key Visual & Event Avatar',
             caption:
               'Compact square lockup tailored for social announcements and event profile thumbnails.',
-            creditBadge: 'Collab KV',
+            creditBadge: 'Collab KV · 1:1',
             fit: 'cover',
             bg: '#08080C',
             span: 'sm:col-span-2 lg:col-span-4',
@@ -996,7 +1032,7 @@ const CREATIVE_PROJECTS = [
             title: 'Social Media & Campus Booth Highlights',
             caption:
               'Instagram feed visuals, interview schedule cards, application reminders, and live campus booth snapshots I designed solo.',
-            creditBadge: 'Solo design · Social',
+            creditBadge: 'Solo design · Digital',
             fit: 'stage',
             stageBg:
               'radial-gradient(circle at 50% 20%, rgba(29,53,87,0.52) 0%, rgba(231,16,36,0.22) 55%, #08090D 100%)',
@@ -1007,9 +1043,9 @@ const CREATIVE_PROJECTS = [
       },
       {
         index: '03',
-        title: 'Print POSM & Merch Loadout (Solo)',
+        title: 'Offline Print POSM & Merch (Solo)',
         description:
-          'Unified collectible showcase scaled to real-world proportions - hover any item to inspect its details, or click to zoom.',
+          'Auto-trimmed print and merch collectibles grounded on one baseline at realistic physical scale. Hover any item for notes or click to zoom.',
         layout: 'item-showcase',
         sceneType: 'bullseye-armory',
         assets: [
@@ -1105,9 +1141,63 @@ const CREATIVE_PROJECTS = [
       },
       {
         index: '02',
-        title: 'Event Space, Print & Merch Showcase',
+        title: 'Key Visuals & Digital Rollout',
         description:
-          'All physical signage, printed handbook spreads, digital portal, and handheld gifts arranged in one unified space at realistic relative scale. Hover any piece to inspect.',
+          'Final widescreen and square key visuals paired with the online registration portal and social avatar activation.',
+        layout: 'hover-bleed',
+        assets: [
+          {
+            src: '/forum/nhts2025-kv-back.jpg',
+            title: 'Widescreen Event Key Visual',
+            caption:
+              'Full event banner combining the crimson container ship, bridge skyline, and 30/03/2025 schedule lockup.',
+            creditBadge: 'Solo KV · 16:9',
+            fit: 'cover',
+            bg: '#080B12',
+            span: 'sm:col-span-2 lg:col-span-8',
+            aspect: 'aspect-[16/9]',
+          },
+          {
+            src: '/forum/nhts2025-kv-avt.jpg',
+            title: 'Square Key Visual & Event Avatar',
+            caption:
+              'Centered square crop with official FTU crests for event announcements and social profiles.',
+            creditBadge: 'Solo KV · 1:1',
+            fit: 'cover',
+            bg: '#080B12',
+            span: 'sm:col-span-2 lg:col-span-4',
+            aspect: 'aspect-square lg:aspect-auto lg:h-full',
+          },
+          {
+            src: '/forum/nhts2025-laptop.png',
+            title: 'Digital Widescreen Portal',
+            caption:
+              'Clean screen adaptation used across online registration portals and event previews.',
+            creditBadge: 'Digital rollout',
+            fit: 'stage',
+            stageBg:
+              'radial-gradient(circle at 50% 42%, rgba(56,189,248,0.24) 0%, rgba(59,130,246,0.14) 50%, #070A12 100%)',
+            span: 'sm:col-span-1 lg:col-span-6',
+            aspect: 'aspect-[16/10]',
+          },
+          {
+            src: '/forum/nhts2025-avatarframe.png',
+            title: 'Event Avatar Frame',
+            caption:
+              'Iridescent geometric frame used by organizers and volunteers ahead of event day.',
+            creditBadge: 'Social activation',
+            fit: 'cover',
+            bg: '#0A0A0D',
+            span: 'sm:col-span-1 lg:col-span-6',
+            aspect: 'aspect-[16/10]',
+          },
+        ],
+      },
+      {
+        index: '03',
+        title: 'Offline Venue Signage, Handbook & Merch',
+        description:
+          'All physical touchpoints auto-trimmed to true object bounds and arranged by real-world scale - from campus signage down to printed handbook and handheld gift bags.',
         layout: 'item-showcase',
         sceneType: 'nhts-ecosystem',
         assets: [
@@ -1122,15 +1212,6 @@ const CREATIVE_PROJECTS = [
             creditHighlight: true,
           },
           {
-            slot: 'flagbanner',
-            src: '/forum/nhts2025-flagbanner.png',
-            title: 'Double-Sided Street Pole Flags',
-            scaleTag: 'Tall Campus Avenue Flags',
-            caption:
-              'Vertical street flags featuring student ambassadors and FTU core values: Integrity, Resilience, Innovation, and Excellence.',
-            creditBadge: 'Campus flags',
-          },
-          {
             slot: 'backdrop',
             src: '/forum/nhts2025-backdrop.png',
             title: 'L-Shaped Check-In Backdrop',
@@ -1140,13 +1221,13 @@ const CREATIVE_PROJECTS = [
             creditBadge: 'Venue POSM',
           },
           {
-            slot: 'laptop',
-            src: '/forum/nhts2025-laptop.png',
-            title: 'Digital Widescreen Portal',
-            scaleTag: 'Web & Registration Screen',
+            slot: 'flagbanner',
+            src: '/forum/nhts2025-flagbanner.png',
+            title: 'Double-Sided Street Pole Flags',
+            scaleTag: 'Tall Campus Avenue Flags',
             caption:
-              'Clean screen adaptation used across online registration portals and event previews.',
-            creditBadge: 'Digital rollout',
+              'Vertical street flags featuring student ambassadors and FTU core values: Integrity, Resilience, Innovation, and Excellence.',
+            creditBadge: 'Campus flags',
           },
           {
             slot: 'brochure_front',
@@ -1194,58 +1275,14 @@ const CREATIVE_PROJECTS = [
               'Clean horizon artwork anchored by the Foreign Trade University logo.',
             creditBadge: 'Event merch',
           },
-        ],
-      },
-      {
-        index: '03',
-        title: 'Key Visual Formats & Campaign Flatlays',
-        description:
-          'Final widescreen and square KV composites paired with the stationery flatlay and social avatar activation.',
-        layout: 'hover-bleed',
-        assets: [
           {
-            src: '/forum/nhts2025-kv-back.jpg',
-            title: 'Widescreen Event Key Visual',
-            caption:
-              'Full event banner combining the crimson container ship, bridge skyline, and 30/03/2025 schedule lockup.',
-            creditBadge: 'Solo KV',
-            fit: 'cover',
-            bg: '#080B12',
-            span: 'sm:col-span-2 lg:col-span-8',
-            aspect: 'aspect-[16/9]',
-          },
-          {
-            src: '/forum/nhts2025-kv-avt.jpg',
-            title: 'Square Key Visual & Event Avatar',
-            caption:
-              'Centered square crop with official FTU crests for event announcements and social profiles.',
-            creditBadge: 'Solo KV',
-            fit: 'cover',
-            bg: '#080B12',
-            span: 'sm:col-span-2 lg:col-span-4',
-            aspect: 'aspect-square lg:aspect-auto lg:h-full',
-          },
-          {
+            slot: 'stationery',
             src: '/forum/nhts2025-stationeryset.png',
             title: 'POSM & Stationery Flatlay',
+            scaleTag: 'Complete Tabletop Kit',
             caption:
               'Campus map, stamp cards, printed handbook, event flyer, custom NHTS tape, and mascot keychain.',
             creditBadge: 'Stationery flatlay',
-            fit: 'cover',
-            bg: '#E5E7EB',
-            span: 'sm:col-span-1 lg:col-span-6',
-            aspect: 'aspect-[16/10]',
-          },
-          {
-            src: '/forum/nhts2025-avatarframe.png',
-            title: 'Event Avatar Frame',
-            caption:
-              'Iridescent geometric frame used by organizers and volunteers ahead of event day.',
-            creditBadge: 'Social activation',
-            fit: 'cover',
-            bg: '#0A0A0D',
-            span: 'sm:col-span-1 lg:col-span-6',
-            aspect: 'aspect-[16/10]',
           },
         ],
       },
@@ -1309,64 +1346,96 @@ const CREATIVE_PROJECTS = [
       },
       {
         index: '02',
-        title: '2025 Enrollment Social Suite',
+        title: '2025 Enrollment Social Suite - Live Facebook Previews',
         description:
-          'Six full-bleed campaign posts covering official announcements, registration countdowns, consultation webinars, and the K64 incoming student group launch.',
-        layout: 'social-bleed',
+          'Interactive mobile and MacBook Facebook feed simulation featuring all six 2025 enrollment posts. Auto-scrolls smoothly or scroll freely yourself - click any post to zoom.',
+        layout: 'facebook-mockups',
+        fbPage: {
+          name: 'Tuyển sinh Đại học Ngoại thương',
+          badge: 'FTU',
+          accent: '#DC2626',
+          urlPath: 'facebook.com/FTUAdmissions',
+          mobileLabel: 'Mobile Feed · Outreach & Events',
+          desktopLabel: 'MacBook Feed · Official Notices',
+        },
         assets: [
           {
+            device: 'mobile',
             src: '/forum/ftu-social1.png',
             title: 'K64 Incoming Group Launch - Brave\u00A0The\u00A0Storm',
             caption:
               'Playful textured crimson card welcoming the 2007 cohort into FTU’s official freshman community.',
+            fbTime: '1d · Public',
+            fbText:
+              'Welcome K64 (2007 cohort)! Join the official Foreign Trade University freshman community - Brave\u00A0The\u00A0Storm.',
+            fbStats: { likes: '2.4K', comments: '312', shares: '420' },
             fit: 'cover',
             bg: '#09090C',
-            aspect: 'aspect-[16/10]',
           },
           {
-            src: '/forum/ftu-social6.png',
-            title: '2025 Undergraduate Admission Methods',
-            caption:
-              '3D geometric crystal accents framing key admission method disclosures with bold readability.',
-            fit: 'cover',
-            bg: '#09090C',
-            aspect: 'aspect-[16/10]',
-          },
-          {
+            device: 'mobile',
             src: '/forum/ftu-social2.png',
             title: 'Portal Closing 1-Week Countdown',
             caption:
               'High-urgency frosted crimson layout spotlighting the PT\u00A01, 3, 4 registration deadline.',
+            fbTime: '4d · Public',
+            fbText:
+              'Only 1 week left before the PT\u00A01, 3, 4 undergraduate registration portal closes. Double-check your application details today!',
+            fbStats: { likes: '1.5K', comments: '198', shares: '385' },
             fit: 'cover',
             bg: '#09090C',
-            aspect: 'aspect-[16/10]',
           },
           {
-            src: '/forum/ftu-social3.png',
-            title: 'Trial Registration System Launch',
-            caption:
-              'High-contrast inverted pill tags drawing immediate eye focus to critical system open status.',
-            fit: 'cover',
-            bg: '#09090C',
-            aspect: 'aspect-[16/10]',
-          },
-          {
-            src: '/forum/ftu-social4.png',
-            title: 'Official 2025 Admissions Disclosure',
-            caption:
-              'Clean white-centered editorial card with metallic institution pill for formal announcements.',
-            fit: 'cover',
-            bg: '#09090C',
-            aspect: 'aspect-[16/10]',
-          },
-          {
+            device: 'mobile',
             src: '/forum/ftu-social5.png',
             title: 'Admissions Consultation Webinar',
             caption:
               'Date-forward card hierarchy optimizing webinar registration clarity across Facebook and Zalo.',
+            fbTime: '1w · Public',
+            fbText:
+              'Join our live 2025 Admissions Consultation Webinar with FTU faculty and advisors to answer all your major and application questions.',
+            fbStats: { likes: '1.1K', comments: '124', shares: '190' },
             fit: 'cover',
             bg: '#09090C',
-            aspect: 'aspect-[16/10]',
+          },
+          {
+            device: 'desktop',
+            src: '/forum/ftu-social6.png',
+            title: '2025 Undergraduate Admission Methods',
+            caption:
+              '3D geometric crystal accents framing key admission method disclosures with bold readability.',
+            fbTime: '2d · Public',
+            fbText:
+              'Official overview of Foreign Trade University 2025 undergraduate admission methods, eligibility criteria, and timeline.',
+            fbStats: { likes: '3.2K', comments: '410', shares: '890' },
+            fit: 'cover',
+            bg: '#09090C',
+          },
+          {
+            device: 'desktop',
+            src: '/forum/ftu-social3.png',
+            title: 'Trial Registration System Launch',
+            caption:
+              'High-contrast inverted pill tags drawing immediate eye focus to critical system open status.',
+            fbTime: '5d · Public',
+            fbText:
+              'The trial online registration portal is now open. Applicants can log in and practice submitting documents ahead of the official window.',
+            fbStats: { likes: '1.9K', comments: '246', shares: '510' },
+            fit: 'cover',
+            bg: '#09090C',
+          },
+          {
+            device: 'desktop',
+            src: '/forum/ftu-social4.png',
+            title: 'Official 2025 Admissions Disclosure',
+            caption:
+              'Clean white-centered editorial card with metallic institution pill for formal announcements.',
+            fbTime: '2w · Public',
+            fbText:
+              'Official 2025 Undergraduate Admissions Information published by the Office of Training Management - Foreign Trade University.',
+            fbStats: { likes: '2.7K', comments: '285', shares: '740' },
+            fit: 'cover',
+            bg: '#09090C',
           },
         ],
       },
@@ -1564,6 +1633,8 @@ const formatIndex = (idx) => String(idx + 1).padStart(2, '0');
 
 const loadedImageUrls = new Set();
 const inflightImagePreloads = new Set();
+const trimmedImageUrlCache = new Map();
+const trimmedImagePromiseCache = new Map();
 
 const getImageCandidates = (src) => {
   if (!src) return [];
@@ -1604,6 +1675,195 @@ const preloadImageUrl = (src) => {
     inflightImagePreloads.delete(src);
   };
   img.src = src;
+};
+
+// Automatically trims transparent or uniform solid margins around cutout mockups
+// so CSS heights reflect the REAL physical object rather than empty canvas padding.
+const getAutoTrimmedImageUrl = (src) => {
+  if (typeof window === 'undefined' || !src) return Promise.resolve(src);
+  if (trimmedImageUrlCache.has(src)) {
+    return Promise.resolve(trimmedImageUrlCache.get(src));
+  }
+  if (trimmedImagePromiseCache.has(src)) {
+    return trimmedImagePromiseCache.get(src);
+  }
+
+  const task = new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.decoding = 'async';
+    img.onload = () => {
+      try {
+        const natW = img.naturalWidth || img.width;
+        const natH = img.naturalHeight || img.height;
+        if (!natW || !natH) {
+          resolve(src);
+          return;
+        }
+
+        // Fast scan canvas (capped at 600px for <15ms scan)
+        const scanMax = 600;
+        const scanScale = Math.min(1, scanMax / Math.max(natW, natH));
+        const sw = Math.max(1, Math.round(natW * scanScale));
+        const sh = Math.max(1, Math.round(natH * scanScale));
+
+        const scanCanvas = document.createElement('canvas');
+        scanCanvas.width = sw;
+        scanCanvas.height = sh;
+        const sctx = scanCanvas.getContext('2d', { willReadFrequently: true });
+        if (!sctx) {
+          resolve(src);
+          return;
+        }
+        sctx.drawImage(img, 0, 0, sw, sh);
+        const { data } = sctx.getImageData(0, 0, sw, sh);
+
+        // Check corner pixels to decide between alpha-trim vs uniform-solid-border trim
+        const cornerIdx = [
+          0,
+          (sw - 1) * 4,
+          (sh - 1) * sw * 4,
+          ((sh - 1) * sw + (sw - 1)) * 4,
+        ];
+        const hasTransparentCorners = cornerIdx.some(
+          (i) => data[i + 3] < 24
+        );
+
+        let bgR = 0;
+        let bgG = 0;
+        let bgB = 0;
+        let useSolidBgTrim = false;
+
+        if (!hasTransparentCorners) {
+          bgR = data[cornerIdx[0]];
+          bgG = data[cornerIdx[0] + 1];
+          bgB = data[cornerIdx[0] + 2];
+          const allCornersMatch = cornerIdx.every(
+            (i) =>
+              Math.abs(data[i] - bgR) +
+                Math.abs(data[i + 1] - bgG) +
+                Math.abs(data[i + 2] - bgB) <=
+              24
+          );
+          if (allCornersMatch) {
+            useSolidBgTrim = true;
+          }
+        }
+
+        if (!hasTransparentCorners && !useSolidBgTrim) {
+          trimmedImageUrlCache.set(src, src);
+          resolve(src);
+          return;
+        }
+
+        let minX = sw;
+        let minY = sh;
+        let maxX = -1;
+        let maxY = -1;
+
+        for (let y = 0; y < sh; y += 1) {
+          const row = y * sw;
+          for (let x = 0; x < sw; x += 1) {
+            const idx = (row + x) * 4;
+            let isContent = false;
+            if (hasTransparentCorners) {
+              isContent = data[idx + 3] >= 18;
+            } else {
+              const diff =
+                Math.abs(data[idx] - bgR) +
+                Math.abs(data[idx + 1] - bgG) +
+                Math.abs(data[idx + 2] - bgB);
+              isContent = diff > 28;
+            }
+            if (isContent) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+
+        if (maxX <= minX || maxY <= minY) {
+          trimmedImageUrlCache.set(src, src);
+          resolve(src);
+          return;
+        }
+
+        const trimW = maxX - minX + 1;
+        const trimH = maxY - minY + 1;
+        const areaRatio = (trimW * trimH) / (sw * sh);
+
+        // Only crop if there is meaningful empty margin (>6% saved) and valid content (>10%)
+        if (areaRatio > 0.94 || areaRatio < 0.08) {
+          trimmedImageUrlCache.set(src, src);
+          resolve(src);
+          return;
+        }
+
+        // Map bounding box back to crisp HD source pixels with a tiny 2px safety bleed
+        const pad = 2;
+        const sx = Math.max(0, Math.floor(minX / scanScale) - pad);
+        const sy = Math.max(0, Math.floor(minY / scanScale) - pad);
+        const ex = Math.min(natW, Math.ceil((maxX + 1) / scanScale) + pad);
+        const ey = Math.min(natH, Math.ceil((maxY + 1) / scanScale) + pad);
+        const cropW = Math.max(1, ex - sx);
+        const cropH = Math.max(1, ey - sy);
+
+        const outMax = 1280;
+        const outScale = Math.min(1, outMax / Math.max(cropW, cropH));
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = Math.max(1, Math.round(cropW * outScale));
+        outCanvas.height = Math.max(1, Math.round(cropH * outScale));
+        const octx = outCanvas.getContext('2d');
+        if (!octx) {
+          resolve(src);
+          return;
+        }
+
+        octx.drawImage(
+          img,
+          sx,
+          sy,
+          cropW,
+          cropH,
+          0,
+          0,
+          outCanvas.width,
+          outCanvas.height
+        );
+
+        if (typeof outCanvas.toBlob === 'function') {
+          outCanvas.toBlob(
+            (blob) => {
+              if (blob) {
+                const blobUrl = URL.createObjectURL(blob);
+                trimmedImageUrlCache.set(src, blobUrl);
+                loadedImageUrls.add(blobUrl);
+                resolve(blobUrl);
+              } else {
+                resolve(src);
+              }
+            },
+            'image/png'
+          );
+        } else {
+          const dataUrl = outCanvas.toDataURL('image/png');
+          trimmedImageUrlCache.set(src, dataUrl);
+          loadedImageUrls.add(dataUrl);
+          resolve(dataUrl);
+        }
+      } catch {
+        trimmedImageUrlCache.set(src, src);
+        resolve(src);
+      }
+    };
+    img.onerror = () => resolve(src);
+    img.src = src;
+  });
+
+  trimmedImagePromiseCache.set(src, task);
+  return task;
 };
 
 const preloadProjectImages = (project) => {
@@ -4368,7 +4628,7 @@ const DesignPdfDeckCard = ({ asset, project, onOpenReader }) => {
         <button
           type="button"
           onClick={() => onOpenReader(asset, 1)}
-          className="design-shine-surface lg:col-span-5 relative aspect-[16/10] lg:aspect-auto lg:min-h-[260px] w-full overflow-hidden group cursor-pointer text-left focus:outline-none border-b lg:border-b-0 lg:border-r border-white/10"
+          className="lg:col-span-5 relative aspect-[16/10] lg:aspect-auto lg:min-h-[260px] w-full overflow-hidden group cursor-pointer text-left focus:outline-none border-b lg:border-b-0 lg:border-r border-white/10"
         >
           <PdfCoverPreview
             src={asset.src}
@@ -4813,909 +5073,505 @@ const PdfDocumentModal = ({ docState, project, onClose }) => {
 };
 
 // ============================================================================
-// 5D-3. ZERO-LAG YOUTUBE VIDEO CARDS & CINEMA MODAL (16:9 & 9:16 READY)
+// 5D-5. INTERACTIVE FACEBOOK FEED MOCKUPS (IPHONE + MACBOOK PRO SIMULATION)
+// Supports smooth auto-glide OR manual scrolling + click any post to inspect
 // ============================================================================
 
-const DesignVideoCard = ({
-  video,
-  indexLabel,
-  compact = false,
-  onHover,
-  onPlay,
+const FacebookFeedDevice = ({
+  device,
+  posts,
+  pageInfo,
+  project,
+  isInView,
+  onInspectAsset,
 }) => {
-  const ytId = useMemo(() => extractYouTubeId(video?.url), [video?.url]);
-  const thumbCandidates = useMemo(() => {
-    if (!ytId) return [];
-    return [
-      `https://i.ytimg.com/vi/${ytId}/maxresdefault.jpg`,
-      `https://i.ytimg.com/vi/${ytId}/sddefault.jpg`,
-      `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
-    ];
-  }, [ytId]);
+  const scrollerRef = useRef(null);
+  const postRefs = useRef([]);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [autoPlay, setAutoPlay] = useState(true);
+  const [isPausedByHover, setIsPausedByHover] = useState(false);
 
-  const [thumbIdx, setThumbIdx] = useState(0);
-  const activeThumb = thumbCandidates[thumbIdx];
-  const isVertical = video?.orientation === 'vertical';
+  const isMobile = device === 'mobile';
 
+  const scrollToPost = useCallback((idx) => {
+    const scroller = scrollerRef.current;
+    const node = postRefs.current[idx];
+    if (!scroller || !node) return;
+    const targetTop = Math.max(0, node.offsetTop - 8);
+    scroller.scrollTo({ top: targetTop, behavior: 'smooth' });
+    setActiveIdx(idx);
+  }, []);
+
+  // Gentle auto-scroll step between posts (pauses immediately when user hovers or scrolls)
   useEffect(() => {
-    setThumbIdx(0);
-  }, [ytId]);
-
-  if (!video) return null;
-
-  return (
-    <article
-      role="button"
-      tabIndex={0}
-      onMouseEnter={() => onHover && onHover(video.accent)}
-      onClick={onPlay}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onPlay();
+    if (!autoPlay || isPausedByHover || !isInView || posts.length <= 1) return;
+    const timer = setInterval(() => {
+      setActiveIdx((prev) => {
+        const next = (prev + 1) % posts.length;
+        const scroller = scrollerRef.current;
+        const node = postRefs.current[next];
+        if (scroller && node) {
+          scroller.scrollTo({
+            top: Math.max(0, node.offsetTop - 8),
+            behavior: 'smooth',
+          });
         }
-      }}
-      className="perf-card group relative rounded-[24px] bg-[#101015] border border-white/12 hover:border-white/35 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_64px_rgba(0,0,0,0.72)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F4EF81]"
-    >
-      {/* Thumbnail Stage (Loads lightweight YouTube thumbnail; iframe only mounts in modal) */}
-      <div
-        className={`design-shine-surface relative w-full overflow-hidden bg-black ${
-          isVertical ? 'aspect-[9/16]' : 'aspect-video'
+        return next;
+      });
+    }, isMobile ? 3400 : 4100);
+    return () => clearInterval(timer);
+  }, [autoPlay, isPausedByHover, isInView, posts.length, isMobile]);
+
+  // Keep active post indicator synced when user scrolls manually
+  const handleManualScroll = useCallback(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller || posts.length <= 1) return;
+    const scrollMid = scroller.scrollTop + scroller.clientHeight * 0.35;
+    let closest = 0;
+    let minDiff = Infinity;
+    postRefs.current.forEach((node, idx) => {
+      if (!node) return;
+      const diff = Math.abs(node.offsetTop - scrollMid);
+      if (diff < minDiff) {
+        minDiff = diff;
+        closest = idx;
+      }
+    });
+    setActiveIdx(closest);
+  }, [posts.length]);
+
+  const renderFeedPosts = () => (
+    <div className={isMobile ? 'space-y-2.5 p-2.5' : 'space-y-4 p-4 max-w-[540px] mx-auto'}>
+      {posts.map((post, idx) => (
+        <article
+          key={post.src}
+          ref={(el) => {
+            postRefs.current[idx] = el;
+          }}
+          className="rounded-xl bg-white border border-black/[0.08] shadow-[0_1px_3px_rgba(0,0,0,0.06)] overflow-hidden text-[#1C1E21]"
+        >
+          {/* Facebook Post Header */}
+          <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <span
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-extrabold text-white shrink-0"
+                style={{ backgroundColor: pageInfo?.accent || '#EE0033' }}
+              >
+                {pageInfo?.badge || 'FB'}
+              </span>
+              <div className="min-w-0">
+                <p className="text-[12px] font-bold leading-tight text-[#050505] truncate">
+                  {pageInfo?.name || project?.client}
+                </p>
+                <p className="text-[10px] text-[#65676B] leading-tight mt-0.5">
+                  {post.fbTime || 'Public'}
+                </p>
+              </div>
+            </div>
+            <span className="text-[11px] font-mono-tech text-[#65676B] shrink-0">
+              {idx + 1}/{posts.length}
+            </span>
+          </div>
+
+          {/* Post Caption */}
+          {post.fbText && (
+            <p className="px-3 pb-2.5 text-[11.5px] leading-snug text-[#1C1E21] text-pretty">
+              {post.fbText}
+            </p>
+          )}
+
+          {/* Clickable Full Post Graphic */}
+          <button
+            type="button"
+            onClick={() => onInspectAsset(post.src)}
+            className="group relative block w-full bg-[#F0F2F5] cursor-zoom-in focus:outline-none overflow-hidden"
+            aria-label={`Inspect ${post.title}`}
+          >
+            <DesignAssetImage
+              src={post.src}
+              alt={post.title}
+              projectId={project?.id}
+              accent={project?.accent}
+              accentSecondary={project?.accentSecondary}
+              fit="natural"
+              bg="#F0F2F5"
+              eager
+            />
+            <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 text-white font-mono-tech text-[9.5px] opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+              <Maximize2 className="w-2.5 h-2.5" />
+              <span>Zoom</span>
+            </span>
+          </button>
+
+          {/* Realistic Facebook Engagement Footer */}
+          <div className="px-3 py-2 flex items-center justify-between text-[10.5px] text-[#65676B] border-b border-black/[0.06]">
+            <span className="inline-flex items-center gap-1">
+              <span className="w-4 h-4 rounded-full bg-[#1877F2] text-white text-[9px] flex items-center justify-center font-bold">
+                👍
+              </span>
+              <span>{post.fbStats?.likes || '1.2K'}</span>
+            </span>
+            <span>
+              {post.fbStats?.comments || '84'} comments ·{' '}
+              {post.fbStats?.shares || '150'} shares
+            </span>
+          </div>
+          <div className="grid grid-cols-3 py-1.5 text-center text-[11px] font-semibold text-[#65676B]">
+            <span>Like</span>
+            <span>Comment</span>
+            <span>Share</span>
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+
+  // Controls Strip (Auto-scroll toggle + Prev/Next + Post Dots)
+  const renderControls = () => (
+    <div className="mt-3.5 flex items-center justify-between gap-2 px-1">
+      <button
+        type="button"
+        onClick={() => setAutoPlay((p) => !p)}
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-mono-tech text-[10px] transition-colors cursor-pointer ${
+          autoPlay
+            ? 'bg-white/10 border-white/20 text-white'
+            : 'bg-white/[0.04] border-white/10 text-white/55'
         }`}
       >
-        {activeThumb ? (
-          <img
-            src={activeThumb}
-            alt={video.title}
-            loading="lazy"
-            decoding="async"
-            onError={() => setThumbIdx((prev) => prev + 1)}
-            className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
-          />
+        {autoPlay ? (
+          <Pause className="w-2.5 h-2.5" />
         ) : (
-          <div
-            className="w-full h-full flex items-center justify-center"
-            style={{
-              background: `radial-gradient(circle at 50% 45%, ${
-                video.accent || '#EE0033'
-              }45 0%, #09090D 75%)`,
-            }}
-          >
-            <Film className="w-10 h-10 text-white/40" />
-          </div>
+          <Play className="w-2.5 h-2.5 fill-current" />
         )}
+        <span>{autoPlay ? 'Auto' : 'Manual'}</span>
+      </button>
 
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-black/35"
-        />
-
-        {/* Top Badges */}
-        <div className="absolute top-3.5 left-3.5 right-3.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {indexLabel && (
-              <span
-                className="px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A]"
-                style={{ backgroundColor: video.accentSecondary || '#F4EF81' }}
-              >
-                {indexLabel}
-              </span>
-            )}
-            {video.orgBadge && (
-              <span className="px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/15 font-mono-tech text-[10px] font-semibold text-white">
-                {video.orgBadge}
-              </span>
-            )}
-          </div>
-
-          {video.ownershipBadge && (
-            <span className="px-2.5 py-1 rounded-full bg-[#09090E]/85 border border-white/20 font-mono-tech text-[10px] font-semibold text-[#F4EF81]">
-              {video.ownershipBadge}
-            </span>
-          )}
-        </div>
-
-        {/* Center Play Trigger */}
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/95 group-hover:bg-[#F4EF81] text-[#08080A] flex items-center justify-center shadow-[0_14px_36px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:scale-110">
-            <Play className="w-6 h-6 fill-current ml-0.5" />
-          </span>
-        </div>
-      </div>
-
-      {/* Video Metadata */}
-      <div className={`${compact ? 'p-4 sm:p-5' : 'p-5 sm:p-6'} flex flex-col gap-3 flex-1`}>
-        <div>
-          <div className="flex items-center justify-between gap-2 font-mono-tech text-[11px] text-white/50 mb-1.5">
-            <span className="truncate">{video.role || video.program}</span>
-            <span className="shrink-0">{video.year}</span>
-          </div>
-          <h3 className="font-syne text-lg sm:text-xl font-extrabold text-white group-hover:text-[#F4EF81] transition-colors text-balance">
-            {video.title}
-          </h3>
-          {video.program && (
-            <p className="text-xs text-white/55 mt-0.5">{video.program}</p>
-          )}
-          <p className="mt-2.5 text-xs sm:text-sm text-white/70 leading-relaxed line-clamp-2 text-pretty">
-            {video.caption}
-          </p>
-        </div>
-
-        {video.deliverables && video.deliverables.length > 0 && (
-          <div className="pt-3 mt-auto border-t border-white/10 flex flex-wrap gap-1.5">
-            {video.deliverables.map((tag) => (
-              <span
-                key={tag}
-                className="px-2.5 py-1 rounded-full bg-white/[0.06] text-[10px] font-mono-tech text-white/75"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
-    </article>
-  );
-};
-
-const VideoCinemaModal = ({
-  videos,
-  currentIndex,
-  contextLabel = 'Video Production',
-  onClose,
-  onNavigate,
-}) => {
-  const isOpen =
-    currentIndex !== null && Boolean(videos && videos[currentIndex]);
-  const video = isOpen ? videos[currentIndex] : null;
-  const ytId = useMemo(() => extractYouTubeId(video?.url), [video?.url]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKey = (e) => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowRight' && videos.length > 1) onNavigate(1);
-      if (e.key === 'ArrowLeft' && videos.length > 1) onNavigate(-1);
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [isOpen, videos?.length, onClose, onNavigate]);
-
-  if (!isOpen || !video) return null;
-
-  const isVertical = video.orientation === 'vertical';
-  const embedSrc = ytId
-    ? `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1`
-    : '';
-
-  return (
-    <div
-      className="fixed inset-0 z-[85] flex flex-col bg-black/96 text-white animate-modal-in"
-      role="dialog"
-      aria-modal="true"
-      aria-label={video.title}
-    >
-      {/* Top Cinema Bar */}
-      <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-4 border-b border-white/10 shrink-0">
-        <div className="min-w-0">
-          <p className="font-mono-tech text-[11px] tracking-wide text-white/55 truncate">
-            {contextLabel} · {video.program || video.year}
-          </p>
-          <p className="font-syne text-sm sm:text-base font-bold text-white truncate">
-            {video.title}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5 shrink-0">
-          {video.url && (
-            <a
-              href={video.url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 font-mono-tech text-[11px] text-white transition-colors"
-            >
-              <span className="hidden sm:inline">YouTube</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          )}
+      {/* Post Jump Dots */}
+      <div className="flex items-center gap-1.5">
+        {posts.map((post, idx) => (
           <button
+            key={post.src}
             type="button"
-            onClick={onClose}
-            aria-label="Close video player"
-            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+            onClick={() => scrollToPost(idx)}
+            aria-label={`Jump to post ${idx + 1}: ${post.title}`}
+            className={`h-1.5 rounded-full transition-all cursor-pointer ${
+              activeIdx === idx
+                ? 'w-5 bg-white'
+                : 'w-1.5 bg-white/25 hover:bg-white/55'
+            }`}
+          />
+        ))}
       </div>
 
-      {/* Responsive Player Stage */}
-      <div className="relative flex-1 flex items-center justify-center p-4 sm:p-8 min-h-0">
-        {videos.length > 1 && (
-          <button
-            type="button"
-            onClick={() => onNavigate(-1)}
-            aria-label="Previous video"
-            className="absolute left-3 sm:left-6 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-all cursor-pointer"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-        )}
-
-        <div
-          className={`w-full rounded-2xl overflow-hidden border border-white/15 bg-black shadow-[0_24px_80px_rgba(0,0,0,0.85)] ${
-            isVertical
-              ? 'max-w-[380px] aspect-[9/16] max-h-[76vh]'
-              : 'max-w-5xl aspect-video max-h-[76vh]'
-          }`}
+      {/* Stepper */}
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() =>
+            scrollToPost((activeIdx - 1 + posts.length) % posts.length)
+          }
+          aria-label="Previous post"
+          className="w-6 h-6 rounded-full bg-white/[0.07] hover:bg-white/18 border border-white/12 flex items-center justify-center text-white transition-colors cursor-pointer"
         >
-          {embedSrc ? (
-            <iframe
-              key={ytId}
-              src={embedSrc}
-              title={video.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-              className="w-full h-full border-0"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-sm text-white/60">
-              Video link unavailable
-            </div>
-          )}
-        </div>
-
-        {videos.length > 1 && (
-          <button
-            type="button"
-            onClick={() => onNavigate(1)}
-            aria-label="Next video"
-            className="absolute right-3 sm:right-6 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-all cursor-pointer"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-        )}
-      </div>
-
-      {/* Bottom Film Credits Bar */}
-      <div className="px-5 sm:px-8 py-4 border-t border-white/10 bg-black/85 text-center shrink-0">
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-1">
-          {video.ownershipBadge && (
-            <span className="px-2.5 py-0.5 rounded-full bg-[#F4EF81] text-[#08080A] font-mono-tech text-[10px] font-bold">
-              {video.ownershipBadge}
-            </span>
-          )}
-          <span className="font-mono-tech text-[11px] text-white/50">
-            {currentIndex + 1} / {videos.length}
-          </span>
-        </div>
-        <p className="text-xs sm:text-sm text-white/75 max-w-2xl mx-auto text-pretty">
-          {video.caption}
-        </p>
+          <ChevronLeft className="w-3.5 h-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => scrollToPost((activeIdx + 1) % posts.length)}
+          aria-label="Next post"
+          className="w-6 h-6 rounded-full bg-white/[0.07] hover:bg-white/18 border border-white/12 flex items-center justify-center text-white transition-colors cursor-pointer"
+        >
+          <ChevronRight className="w-3.5 h-3.5" />
+        </button>
       </div>
     </div>
   );
-};
 
-// ============================================================================
-// 5D-4. INTERACTIVE NARRATIVE KEY VISUAL STAGES (NO-FREEZE + ADJACENT TOOLTIP)
-// ============================================================================
+  // --------------------------------------------------------------------------
+  // IPHONE FACEBOOK MOBILE APP MOCKUP
+  // --------------------------------------------------------------------------
+  if (isMobile) {
+    return (
+      <div
+        onMouseEnter={() => setIsPausedByHover(true)}
+        onMouseLeave={() => setIsPausedByHover(false)}
+        className="flex flex-col items-center w-full"
+      >
+        <div className="w-full max-w-[330px]">
+          <div className="flex items-center justify-between mb-2.5 px-1">
+            <span className="font-mono-tech text-[10.5px] text-white/70">
+              {pageInfo?.mobileLabel || 'Mobile Feed'}
+            </span>
+            <span className="font-mono-tech text-[10px] text-white/40">
+              Scroll inside
+            </span>
+          </div>
 
-// Extension-safe eager image loader for Narrative Stage layers (zero pop-in / zero lag)
-const SmartLayerImg = ({ src, alt, className = '' }) => {
-  const candidates = useMemo(() => getImageCandidates(src), [src]);
-  const [idx, setIdx] = useState(0);
-  const activeSrc = candidates[idx];
-  const imgRef = useRef(null);
-  const [loaded, setLoaded] = useState(() =>
-    Boolean(activeSrc && loadedImageUrls.has(activeSrc))
-  );
+          {/* Titanium Smartphone Outer Chassis */}
+          <div className="rounded-[40px] p-[9px] bg-gradient-to-b from-[#3A3A44] via-[#1C1C22] to-[#2B2B34] shadow-[0_24px_60px_rgba(0,0,0,0.72)] border border-white/15">
+            <div className="rounded-[32px] bg-[#F0F2F5] overflow-hidden flex flex-col h-[520px] sm:h-[550px]">
+              {/* iOS Status Bar + Dynamic Island */}
+              <div className="relative bg-white px-5 pt-2.5 pb-2 flex items-center justify-between text-[10px] font-semibold text-[#111827] shrink-0">
+                <span>9:41</span>
+                <span className="w-20 h-[18px] rounded-full bg-[#09090D]" />
+                <span className="font-mono-tech text-[9.5px]">5G · 100%</span>
+              </div>
 
-  useEffect(() => {
-    setIdx(0);
-  }, [src]);
+              {/* Facebook Mobile App Bar */}
+              <div className="bg-white px-3.5 pb-2.5 pt-1 border-b border-black/[0.08] flex items-center justify-between shrink-0">
+                <span className="text-[17px] font-extrabold tracking-tight text-[#1877F2]">
+                  facebook
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-6 h-6 rounded-full bg-[#F0F2F5] flex items-center justify-center text-[#1C1E21]">
+                    <Search className="w-3 h-3" />
+                  </span>
+                </div>
+              </div>
 
-  useEffect(() => {
-    if (activeSrc && (loadedImageUrls.has(activeSrc) || imgRef.current?.complete)) {
-      loadedImageUrls.add(activeSrc);
-      setLoaded(true);
-    } else {
-      setLoaded(false);
-    }
-  }, [activeSrc]);
+              {/* Real Scrollable Mobile Feed Viewport */}
+              <div
+                ref={scrollerRef}
+                onScroll={handleManualScroll}
+                className="modal-scroll-area flex-1 overflow-y-auto bg-[#E4E6EB]"
+              >
+                {renderFeedPosts()}
+              </div>
 
-  useEffect(() => {
-    if (imgRef.current) {
-      imgRef.current.setAttribute('fetchpriority', 'high');
-    }
-  }, [activeSrc]);
+              {/* iOS Home Indicator */}
+              <div className="bg-white py-2 flex justify-center border-t border-black/[0.06] shrink-0">
+                <span className="w-24 h-1 rounded-full bg-black/25" />
+              </div>
+            </div>
+          </div>
 
-  if (!activeSrc) return null;
+          {renderControls()}
+        </div>
+      </div>
+    );
+  }
 
-  return (
-    <img
-      ref={imgRef}
-      src={activeSrc}
-      alt={alt}
-      loading="eager"
-      decoding="async"
-      onLoad={() => {
-        loadedImageUrls.add(activeSrc);
-        setLoaded(true);
-      }}
-      onError={() => setIdx((prev) => prev + 1)}
-      className={`${loaded ? 'opacity-100' : 'opacity-0 transition-opacity duration-200'} ${className}`}
-    />
-  );
-};
-
-// Contextual floating tooltip rendered directly adjacent to the hovered/selected layer
-const AdjacentLayerTooltip = ({ asset, positionClass, project }) => {
-  if (!asset) return null;
-
+  // --------------------------------------------------------------------------
+  // MACBOOK PRO FACEBOOK DESKTOP FEED MOCKUP
+  // --------------------------------------------------------------------------
   return (
     <div
-      role="status"
-      aria-live="polite"
-      className={`pointer-events-none absolute z-40 w-[235px] sm:w-[290px] rounded-2xl bg-[#0A0A10]/94 border border-white/20 p-3.5 shadow-[0_20px_48px_rgba(0,0,0,0.82)] anim-tooltip-in ${positionClass}`}
+      onMouseEnter={() => setIsPausedByHover(true)}
+      onMouseLeave={() => setIsPausedByHover(false)}
+      className="flex flex-col w-full"
     >
-      <div className="flex items-center justify-between gap-2 mb-1.5">
-        {asset.creditBadge ? (
-          <span
-            className={`px-2 py-0.5 rounded-full font-mono-tech text-[9.5px] font-bold tracking-wide ${
-              asset.creditHighlight
-                ? 'text-[#08080A]'
-                : 'bg-white/14 text-white/95'
-            }`}
-            style={
-              asset.creditHighlight
-                ? { backgroundColor: project.accentSecondary || '#F4EF81' }
-                : undefined
-            }
-          >
-            {asset.creditBadge}
-          </span>
-        ) : (
-          <span />
-        )}
-        <span className="font-mono-tech text-[9.5px] text-white/45">
-          Click to zoom
+      <div className="flex items-center justify-between mb-2.5 px-1">
+        <span className="font-mono-tech text-[10.5px] text-white/70">
+          {pageInfo?.desktopLabel || 'MacBook Feed'}
+        </span>
+        <span className="font-mono-tech text-[10px] text-white/40">
+          Scroll inside · Click post to zoom
         </span>
       </div>
 
-      <p className="font-syne text-xs sm:text-[13px] font-bold text-white leading-snug">
-        {asset.title}
-      </p>
-      <p className="mt-1 text-[11px] sm:text-xs text-white/75 leading-relaxed text-pretty">
-        {asset.caption}
-      </p>
+      {/* MacBook Pro Display Lid */}
+      <div className="rounded-t-[20px] rounded-b-[8px] p-[9px] pb-[11px] bg-gradient-to-b from-[#2A2A32] to-[#121217] border border-white/15 shadow-[0_24px_65px_rgba(0,0,0,0.72)]">
+        {/* Webcam Bezel Top */}
+        <div className="flex justify-center pb-1.5">
+          <span className="w-2 h-2 rounded-full bg-[#09090D] ring-1 ring-white/15" />
+        </div>
+
+        {/* macOS Browser + Facebook Desktop Viewport */}
+        <div className="rounded-[10px] bg-[#F0F2F5] overflow-hidden flex flex-col h-[460px] sm:h-[500px]">
+          {/* Safari / Chrome Address Bar */}
+          <div className="bg-[#E5E7EB] px-3 py-2 border-b border-black/[0.08] flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F]" />
+            </div>
+            <div className="flex-1 max-w-md mx-auto px-3 py-1 rounded-md bg-white/90 text-[10.5px] font-mono-tech text-[#4B5563] truncate text-center">
+              {pageInfo?.urlPath || 'facebook.com'}
+            </div>
+            <span className="w-10 hidden sm:inline-block" />
+          </div>
+
+          {/* Facebook Desktop Top Navigation */}
+          <div className="bg-white px-4 py-2 border-b border-black/[0.08] flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-2">
+              <span className="w-7 h-7 rounded-full bg-[#1877F2] text-white font-extrabold text-sm flex items-center justify-center">
+                f
+              </span>
+              <span className="px-3 py-1 rounded-full bg-[#F0F2F5] text-[11px] text-[#65676B] hidden sm:inline">
+                Search Facebook
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span
+                className="w-6 h-6 rounded-full text-[9px] font-bold text-white flex items-center justify-center"
+                style={{ backgroundColor: pageInfo?.accent || '#EE0033' }}
+              >
+                {pageInfo?.badge || 'FB'}
+              </span>
+              <span className="text-[11px] font-semibold text-[#1C1E21] hidden sm:inline">
+                {pageInfo?.name}
+              </span>
+            </div>
+          </div>
+
+          {/* Scrollable Desktop Feed */}
+          <div
+            ref={scrollerRef}
+            onScroll={handleManualScroll}
+            className="modal-scroll-area flex-1 overflow-y-auto bg-[#F0F2F5]"
+          >
+            {renderFeedPosts()}
+          </div>
+        </div>
+      </div>
+
+      {/* Realistic Aluminum MacBook Pro Base Deck */}
+      <div className="relative mx-auto w-[98%] h-3.5 rounded-b-[14px] bg-gradient-to-b from-[#4B4D58] via-[#2C2D36] to-[#1A1B22] border-x border-b border-white/15 shadow-[0_14px_30px_rgba(0,0,0,0.6)]">
+        <span className="absolute top-0 left-1/2 -translate-x-1/2 w-20 h-1.5 rounded-b-md bg-[#111218]" />
+      </div>
+
+      {renderControls()}
     </div>
   );
 };
 
-// Crisp selection indicator dot + pulse ring shown on the hovered element
-const SelectedBeacon = ({ color = '#F4EF81', className = 'top-2 right-2' }) => (
-  <span
-    aria-hidden="true"
-    className={`pointer-events-none absolute z-30 flex items-center justify-center w-4 h-4 ${className}`}
-  >
-    <span
-      className="anim-beacon-ring absolute inset-0 rounded-full"
-      style={{ backgroundColor: color }}
-    />
-    <span
-      className="relative w-2 h-2 rounded-full ring-2 ring-black/70"
-      style={{ backgroundColor: color }}
-    />
-  </span>
-);
-
-const NarrativeKVStage = ({ chapter, project, onInspectAsset }) => {
-  // Non-freezing hover with short intent delay + auto-clear on scroll so tooltips NEVER flash while scrolling
-  const [activeSlot, setActiveSlot] = useState(null);
-  const [replayTick, setReplayTick] = useState(0);
+const FacebookMockupShowcase = ({ chapter, project, onInspectAsset }) => {
+  const containerRef = useRef(null);
   const [isInView, setIsInView] = useState(true);
-  const stageRef = useRef(null);
-  const hoverIntentRef = useRef(null);
 
-  // Pause offscreen stage animations automatically to save GPU while scrolling down the modal
   useEffect(() => {
-    const el = stageRef.current;
+    const el = containerRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
     const io = new IntersectionObserver(
       ([entry]) => setIsInView(entry.isIntersecting),
-      { threshold: 0.05 }
+      { threshold: 0.1 }
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
-  // Dismiss any tooltip/pending hover immediately when the user scrolls the modal
-  useEffect(() => {
-    const el = stageRef.current;
-    const scroller = el?.closest('.modal-scroll-area');
-    if (!scroller) return;
-    const onModalScroll = () => {
-      if (hoverIntentRef.current) {
-        clearTimeout(hoverIntentRef.current);
-        hoverIntentRef.current = null;
-      }
-      setActiveSlot(null);
-    };
-    scroller.addEventListener('scroll', onModalScroll, { passive: true });
-    return () => {
-      scroller.removeEventListener('scroll', onModalScroll);
-      if (hoverIntentRef.current) clearTimeout(hoverIntentRef.current);
-    };
-  }, []);
+  const mobilePosts = useMemo(
+    () => (chapter.assets || []).filter((a) => a.device === 'mobile'),
+    [chapter.assets]
+  );
+  const desktopPosts = useMemo(
+    () => (chapter.assets || []).filter((a) => a.device === 'desktop'),
+    [chapter.assets]
+  );
 
-  const bySlot = useMemo(() => {
-    const map = {};
-    (chapter.assets || []).forEach((item) => {
-      if (item.slot) map[item.slot] = item;
-    });
-    return map;
-  }, [chapter.assets]);
-
-  const activeAsset = activeSlot ? bySlot[activeSlot] : null;
-  const sceneType = chapter.sceneType;
-
-  const interactiveWrapProps = (slot) => ({
-    onMouseEnter: () => {
-      if (hoverIntentRef.current) clearTimeout(hoverIntentRef.current);
-      hoverIntentRef.current = setTimeout(() => {
-        setActiveSlot(slot);
-      }, 140);
-    },
-    onMouseLeave: () => {
-      if (hoverIntentRef.current) {
-        clearTimeout(hoverIntentRef.current);
-        hoverIntentRef.current = null;
-      }
-      setActiveSlot((prev) => (prev === slot ? null : prev));
-    },
-    onFocus: () => setActiveSlot(slot),
-    onBlur: () =>
-      setActiveSlot((prev) => (prev === slot ? null : prev)),
-    onClick: () => {
-      const target = bySlot[slot];
-      if (target) onInspectAsset(target.src);
-    },
-    'aria-label': bySlot[slot]?.title || slot,
-  });
-
-  // Pure GPU opacity/scale emphasis (no per-frame drop-shadow blur rasterization)
-  const getLayerVisualClass = (slot) => {
-    if (!activeSlot) return 'opacity-100';
-    if (activeSlot === slot) {
-      return 'opacity-100 scale-[1.03] brightness-110';
-    }
-    return 'opacity-45 brightness-[0.8]';
-  };
-
-  // Compact cinema stage wrapper so the entire animation fits cleanly inside the viewport at once
-  const stageContainerClass =
-    `relative w-full max-w-[920px] mx-auto rounded-[22px] overflow-hidden border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.55)] ${
-      isInView ? '' : 'stage-paused'
-    }`;
-  const stageViewportClass =
-    'relative w-full aspect-[16/9] max-h-[56vh] min-h-[260px] overflow-hidden select-none';
-
-  // --------------------------------------------------------------------------
-  // SCENE 1: BULLSEYE IN S19HT - METALLIC KV, CORNER DARTBOARD & IMPACT FX
-  // --------------------------------------------------------------------------
-  if (sceneType === 'bullseye-throw') {
-    const bullseyeTooltipPos = {
-      title: 'left-[48%] top-[8%]',
-      mecha: 'right-[37%] top-[18%]',
-      dart: 'left-[38%] top-[12%]',
-      dartboard: 'left-[47%] bottom-[8%]',
-    };
-
-    return (
-      <div ref={stageRef} className={`${stageContainerClass} bg-[#090C12]`}>
-        <div
-          key={replayTick}
-          className={`${stageViewportClass} bg-[#0D1624]`}
-        >
-          {/* 1. AUTHENTIC BRUSHED STEEL GRUNGE KV BACKGROUND */}
-          {chapter.bgSrc && (
-            <SmartLayerImg
-              src={chapter.bgSrc}
-              alt="Bullseye metallic steel backdrop"
-              className="pointer-events-none absolute inset-0 w-full h-full object-cover"
+  return (
+    <div
+      ref={containerRef}
+      className="relative rounded-[26px] border border-white/12 bg-[#0A0A0F] p-5 sm:p-8 overflow-hidden"
+      style={{
+        backgroundImage: `radial-gradient(ellipse 65% 45% at 22% 18%, ${
+          project?.accent || '#EE0033'
+        }18 0%, transparent 65%), radial-gradient(ellipse 55% 45% at 82% 80%, rgba(24,119,242,0.12) 0%, transparent 65%)`,
+      }}
+    >
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-9 items-start">
+        {mobilePosts.length > 0 && (
+          <div className="lg:col-span-5 flex justify-center">
+            <FacebookFeedDevice
+              device="mobile"
+              posts={mobilePosts}
+              pageInfo={chapter.fbPage}
+              project={project}
+              isInView={isInView}
+              onInspectAsset={onInspectAsset}
             />
-          )}
-
-          {/* Lightweight GPU Metallic Gleam & Clean Dark Vignette */}
-          <div
-            aria-hidden="true"
-            className="anim-steel-gleam pointer-events-none absolute inset-y-0 left-0 w-[34%] bg-gradient-to-r from-transparent via-white/14 to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(circle at 64% 44%, rgba(255,255,255,0.04) 0%, rgba(9,16,28,0.14) 56%, rgba(4,7,14,0.52) 100%)',
-            }}
-          />
-
-          {/* 2. UPPER-LEFT BALANCED: GAORANGER EVENT WORDMARK */}
-          {bySlot.title && (
-            <button
-              type="button"
-              {...interactiveWrapProps('title')}
-              className={`absolute top-[6.5%] left-[9%] sm:left-[10%] z-20 w-[43%] sm:w-[40%] max-w-[380px] bg-transparent border-0 p-0 cursor-zoom-in transition-[opacity,transform] duration-200 focus:outline-none ${getLayerVisualClass(
-                'title'
-              )}`}
-            >
-              <div className="relative animate-typo-float">
-                {activeSlot === 'title' && (
-                  <SelectedBeacon color="#F4EF81" className="-top-1 -right-1" />
-                )}
-                <SmartLayerImg
-                  src={bySlot.title.src}
-                  alt={bySlot.title.title}
-                  className="w-full h-auto object-contain"
-                />
-              </div>
-            </button>
-          )}
-
-          {/* 3. BOTTOM-LEFT CORNER: UNCROPPED SHATTERED DARTBOARD + IMPACT SMOKE/SHOCKWAVE */}
-          {bySlot.dartboard && (
-            <button
-              type="button"
-              {...interactiveWrapProps('dartboard')}
-              className={`absolute bottom-0 left-0 z-10 w-[52%] sm:w-[47%] max-w-[460px] bg-transparent border-0 p-0 cursor-zoom-in transition-[opacity,transform] duration-200 focus:outline-none ${getLayerVisualClass(
-                'dartboard'
-              )}`}
-            >
-              <div className="relative anim-board-recoil">
-                {activeSlot === 'dartboard' && (
-                  <SelectedBeacon color="#F4EF81" className="top-[18%] right-[16%]" />
-                )}
-                <SmartLayerImg
-                  src={bySlot.dartboard.src}
-                  alt={bySlot.dartboard.title}
-                  className="w-full h-auto object-contain object-left-bottom"
-                />
-                {/* Pure Radial-Gradient Impact Puff (Zero Blur Cost) */}
-                <span
-                  aria-hidden="true"
-                  className="anim-impact-smoke pointer-events-none absolute left-[42%] top-[54%] w-36 h-36 rounded-full"
-                  style={{
-                    background:
-                      'radial-gradient(circle, rgba(254,240,138,0.82) 0%, rgba(231,16,36,0.48) 38%, transparent 72%)',
-                  }}
-                />
-                {/* Dual Expanding Shockwave Rings */}
-                <span
-                  aria-hidden="true"
-                  className="anim-impact-ring pointer-events-none absolute left-[42%] top-[54%] w-24 h-24 rounded-full border-[3px] border-[#F4EF81]"
-                />
-                <span
-                  aria-hidden="true"
-                  className="anim-impact-ring pointer-events-none absolute left-[42%] top-[54%] w-16 h-16 rounded-full border-2 border-white/80"
-                  style={{ animationDelay: '120ms' }}
-                />
-              </div>
-            </button>
-          )}
-
-          {/* 4. RIGHT HERO: CLEAN CUTOUT MECHA MASCOT IN THROWING STANCE (MY CRAFT) */}
-          {bySlot.mecha && (
-            <button
-              type="button"
-              {...interactiveWrapProps('mecha')}
-              className={`absolute right-[5%] sm:right-[7.5%] bottom-[-1%] z-20 h-[86%] sm:h-[92%] bg-transparent border-0 p-0 cursor-zoom-in transition-[opacity,transform] duration-200 focus:outline-none ${getLayerVisualClass(
-                'mecha'
-              )}`}
-            >
-              <div className="relative h-full anim-mecha-throw">
-                {activeSlot === 'mecha' && (
-                  <SelectedBeacon color="#F4EF81" className="top-[8%] left-[12%]" />
-                )}
-                <SmartLayerImg
-                  src={bySlot.mecha.src}
-                  alt={bySlot.mecha.title}
-                  className="relative z-10 h-full w-auto object-contain"
-                />
-              </div>
-            </button>
-          )}
-
-          {/* 5. FOREGROUND HERO PROJECTILE: LARGE MISSILE DART (MY CRAFT) */}
-          {bySlot.dart && (
-            <button
-              type="button"
-              {...interactiveWrapProps('dart')}
-              className={`absolute left-[22%] sm:left-[21%] top-[44%] sm:top-[43%] z-30 w-[39%] sm:w-[36%] max-w-[350px] bg-transparent border-0 p-0 cursor-zoom-in transition-[opacity,transform] duration-200 focus:outline-none ${getLayerVisualClass(
-                'dart'
-              )}`}
-            >
-              <div className="relative anim-dart-launch">
-                {activeSlot === 'dart' && (
-                  <SelectedBeacon color="#F4EF81" className="top-[10%] right-[14%]" />
-                )}
-                <SmartLayerImg
-                  src={bySlot.dart.src}
-                  alt={bySlot.dart.title}
-                  className="relative z-10 w-full h-auto object-contain"
-                />
-              </div>
-            </button>
-          )}
-
-          {/* Floating Adjacent Info Tooltip (Appears Right Beside Hovered Element) */}
-          <AdjacentLayerTooltip
-            asset={activeAsset}
-            positionClass={
-              (activeSlot && bullseyeTooltipPos[activeSlot]) ||
-              'left-[4%] bottom-[6%]'
-            }
-            project={project}
-          />
-
-          {/* Compact Corner Controls (Replay + Subtle Hint) */}
-          <div className="absolute top-3 right-3 z-30 flex items-center gap-2">
-            {!activeSlot && (
-              <span className="pointer-events-none hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/68 border border-white/15 font-mono-tech text-[10px] text-white/80">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#F4EF81]" />
-                <span>Hover elements to inspect</span>
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => setReplayTick((t) => t + 1)}
-              title="Replay dart throw"
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E71024] hover:bg-[#ff283c] text-white font-mono-tech text-[10px] font-bold shadow-md transition-colors cursor-pointer"
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>Replay</span>
-            </button>
           </div>
-        </div>
-      </div>
-    );
-  }
+        )}
 
-  // --------------------------------------------------------------------------
-  // SCENE 2: FTU OPEN DAY 2025 - MAJESTIC OCEAN SURGE, GOD RAYS, WIND & SPRAY
-  // --------------------------------------------------------------------------
-  if (sceneType === 'nhts-voyage') {
-    const nhtsTooltipPos = {
-      ship: 'left-[53%] bottom-[8%]',
-      title: 'left-[4%] top-[10%]',
-    };
-
-    return (
-      <div ref={stageRef} className={`${stageContainerClass} bg-[#BBE1FF]`}>
-        <div className={`${stageViewportClass} bg-[#8BC8FF]`}>
-          {/* 1. OFFICIAL SUNLIT SKYLINE, BRIDGE & OCEAN HORIZON */}
-          {chapter.bgSrc && (
-            <SmartLayerImg
-              src={chapter.bgSrc}
-              alt="FTU Open Day 2025 sunlit bridge and ocean backdrop"
-              className="anim-nhts-sky pointer-events-none absolute inset-0 w-full h-full object-cover"
-            />
-          )}
-
-          {/* 2. VOLUMETRIC PRISM GOD-RAYS (Pure Gradient, No Blend/Blur Bottleneck) */}
+        {desktopPosts.length > 0 && (
           <div
-            aria-hidden="true"
-            className="anim-nhts-prism pointer-events-none absolute inset-y-0 left-[12%] w-[62%]"
-            style={{
-              background:
-                'linear-gradient(115deg, transparent 0%, rgba(255,255,255,0.42) 34%, rgba(186,230,253,0.34) 50%, rgba(244,114,182,0.18) 64%, transparent 100%)',
-            }}
-          />
-
-          {/* 3. OCEAN BREEZE & WIND RIBBONS STREAMING ACROSS THE HORIZON */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-hidden"
+            className={
+              mobilePosts.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'
+            }
           >
-            <span
-              className="anim-nhts-wind absolute top-[20%] left-0 w-[34%] h-[2px] rounded-full bg-gradient-to-r from-transparent via-white/80 to-transparent"
-              style={{ animationDelay: '0s' }}
-            />
-            <span
-              className="anim-nhts-wind absolute top-[34%] left-0 w-[26%] h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#E0F2FE]/85 to-transparent"
-              style={{ animationDelay: '1.9s' }}
-            />
-            <span
-              className="anim-nhts-wind absolute top-[62%] left-0 w-[30%] h-[2.5px] rounded-full bg-gradient-to-r from-transparent via-white/75 to-transparent"
-              style={{ animationDelay: '3.6s' }}
+            <FacebookFeedDevice
+              device="desktop"
+              posts={desktopPosts}
+              pageInfo={chapter.fbPage}
+              project={project}
+              isInView={isInView}
+              onInspectAsset={onInspectAsset}
             />
           </div>
-
-          {/* 4. COLOSSAL CONTAINER SHIP SURGING CONFIDENTLY INTO THE OPEN SEA */}
-          {bySlot.ship && (
-            <button
-              type="button"
-              {...interactiveWrapProps('ship')}
-              className={`absolute left-[3%] sm:left-[5%] bottom-[7%] sm:bottom-[8%] z-20 w-[54%] sm:w-[50%] max-w-[490px] cursor-zoom-in transition-[opacity,transform] duration-200 focus:outline-none ${getLayerVisualClass(
-                'ship'
-              )}`}
-            >
-              <div className="relative anim-ship-sail">
-                {activeSlot === 'ship' && (
-                  <SelectedBeacon color="#F97316" className="top-[10%] right-[14%]" />
-                )}
-                {/* Broad Sunlit Ocean Wake Under Hull (Pure Radial Gradient) */}
-                <div
-                  aria-hidden="true"
-                  className="anim-water-wake pointer-events-none absolute -bottom-3 left-[4%] right-[4%] h-10 rounded-full"
-                  style={{
-                    background:
-                      'radial-gradient(ellipse at center, rgba(255,255,255,0.88) 0%, rgba(125,211,252,0.52) 48%, transparent 78%)',
-                  }}
-                />
-                {/* Energetic Bow Wave & Sea Spray Burst */}
-                <div
-                  aria-hidden="true"
-                  className="anim-bow-spray pointer-events-none absolute bottom-[4%] right-[10%] w-28 h-20 rounded-full"
-                  style={{
-                    background:
-                      'radial-gradient(circle, rgba(255,255,255,0.88) 0%, rgba(186,230,253,0.48) 48%, transparent 76%)',
-                  }}
-                />
-                <div
-                  aria-hidden="true"
-                  className="anim-bow-spray pointer-events-none absolute bottom-[3%] left-[10%] w-24 h-16 rounded-full"
-                  style={{
-                    animationDelay: '1.1s',
-                    background:
-                      'radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(125,211,252,0.4) 48%, transparent 76%)',
-                  }}
-                />
-                <SmartLayerImg
-                  src={bySlot.ship.src}
-                  alt={bySlot.ship.title}
-                  className="relative z-10 w-full h-auto object-contain"
-                />
-              </div>
-            </button>
-          )}
-
-          {/* 5. RIGHT HERO: 3D CRYSTAL RING TYPOGRAPHY */}
-          {bySlot.title && (
-            <button
-              type="button"
-              {...interactiveWrapProps('title')}
-              className={`absolute right-[3.5%] sm:right-[5%] top-[13%] sm:top-[15%] z-20 w-[44%] sm:w-[41%] max-w-[410px] cursor-zoom-in transition-[opacity,transform] duration-200 focus:outline-none ${getLayerVisualClass(
-                'title'
-              )}`}
-            >
-              <div className="relative animate-typo-float">
-                {activeSlot === 'title' && (
-                  <SelectedBeacon color="#F97316" className="top-1 left-2" />
-                )}
-                <SmartLayerImg
-                  src={bySlot.title.src}
-                  alt={bySlot.title.title}
-                  className="w-full h-auto object-contain"
-                />
-              </div>
-            </button>
-          )}
-
-          {/* Soft Atmospheric Horizon Sea-Mist */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#38BDF8]/28 via-white/10 to-transparent z-20"
-          />
-
-          {/* Floating Adjacent Info Tooltip */}
-          <AdjacentLayerTooltip
-            asset={activeAsset}
-            positionClass={
-              (activeSlot && nhtsTooltipPos[activeSlot]) ||
-              'left-[4%] bottom-[6%]'
-            }
-            project={project}
-          />
-
-          {!activeSlot && (
-            <div className="pointer-events-none absolute bottom-3 left-3.5 z-30 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0F172A]/72 border border-white/25 font-mono-tech text-[10px] text-white">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8]" />
-              <span>Hover vessel or title to inspect</span>
-            </div>
-          )}
-        </div>
+        )}
       </div>
-    );
-  }
-
-  // --------------------------------------------------------------------------
-  // SCENE 3: FTU BRAND EXPRESSION - STREET BILLBOARD + BURSTING 3D POP TYPE
-  // --------------------------------------------------------------------------
-  if (sceneType === 'ftu-brand-burst') {
-    const ftuTooltipPos = {
-      billboard: 'left-[4%] bottom-[7%]',
-      popwordmark: 'right-[43%] bottom-[9%]',
-    };
-
-    return (
-      <div ref={stageRef} className={`${stageContainerClass} bg-[#120608]`}>
-        <div className={stageViewportClass}>
-          {bySlot.billboard && (
-            <button
-              type="button"
-              {...interactiveWrapProps('billboard')}
-              className={`absolute inset-0 w-full h-full cursor-zoom-in transition-[opacity,transform] duration-250 focus:outline-none ${
-                activeSlot === 'popwordmark'
-                  ? 'opacity-55'
-                  : activeSlot === 'billboard'
-                  ? 'scale-[1.02]'
-                  : 'opacity-95'
-              }`}
-            >
-              <SmartLayerImg
-                src={bySlot.billboard.src}
-                alt={bySlot.billboard.title}
-                className="w-full h-full object-cover"
-              />
-            </button>
-          )}
-
-          {/* Warm Architectural Sunlight Sweep Across Billboard */}
-          <div
-            aria-hidden="true"
-            className="anim-steel-gleam pointer-events-none absolute inset-y-0 left-0 w-[34%] bg-gradient-to-r from-transparent via-amber-200/18 to-transparent"
-          />
-
-          {bySlot.popwordmark && (
-            <button
-              type="button"
-              {...interactiveWrapProps('popwordmark')}
-              className={`absolute right-[4%] bottom-[8%] z-20 w-[42%] sm:w-[37%] max-w-[340px] cursor-zoom-in transition-[opacity,transform] duration-200 focus:outline-none ${getLayerVisualClass(
-                'popwordmark'
-              )}`}
-            >
-              <div className="relative anim-pop-burst">
-                {activeSlot === 'popwordmark' && (
-                  <SelectedBeacon color="#FCA5A5" className="top-1 left-2" />
-                )}
-                <SmartLayerImg
-                  src={bySlot.popwordmark.src}
-                  alt={bySlot.popwordmark.title}
-                  className="w-full h-auto object-contain"
-                />
-              </div>
-            </button>
-          )}
-
-          {/* Floating Adjacent Info Tooltip */}
-          <AdjacentLayerTooltip
-            asset={activeAsset}
-            positionClass={
-              (activeSlot && ftuTooltipPos[activeSlot]) ||
-              'left-[4%] bottom-[7%]'
-            }
-            project={project}
-          />
-
-          {!activeSlot && (
-            <div className="pointer-events-none absolute top-3.5 left-3.5 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/72 border border-white/15 font-mono-tech text-[10px] text-white/90">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#EF4444]" />
-              <span>Hover billboard or 3D badge to inspect</span>
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  return null;
+    </div>
+  );
 };
 
 // ============================================================================
-// 5D-5. UNIFIED OPEN-SPACE COLLECTIBLE ITEM SHOWCASE (IN-GAME HOVER DISPLAY)
-// Zero sub-card borders, realistic physical proportions, specular hover shine
+// 5D-6. UNIFIED OPEN-SPACE COLLECTIBLE ITEM SHOWCASE (AUTO-TRIMMED REAL SCALE)
+// Zero shining inside modal, zero bottom explanation dock, inline hover tooltip
 // ============================================================================
+
+const TrimmedLayerImg = ({ src, alt, className = '' }) => {
+  const candidates = useMemo(() => getImageCandidates(src), [src]);
+  const [candidateIdx, setCandidateIdx] = useState(0);
+  const rawSrc = candidates[candidateIdx];
+  const [displaySrc, setDisplaySrc] = useState(
+    () => (rawSrc && trimmedImageUrlCache.get(rawSrc)) || rawSrc
+  );
+  const [loaded, setLoaded] = useState(() =>
+    Boolean(displaySrc && loadedImageUrls.has(displaySrc))
+  );
+
+  useEffect(() => {
+    setCandidateIdx(0);
+  }, [src]);
+
+  useEffect(() => {
+    if (!rawSrc) return;
+    let cancelled = false;
+
+    if (trimmedImageUrlCache.has(rawSrc)) {
+      const cached = trimmedImageUrlCache.get(rawSrc);
+      setDisplaySrc(cached);
+      setLoaded(loadedImageUrls.has(cached));
+      return;
+    }
+
+    setDisplaySrc(rawSrc);
+    getAutoTrimmedImageUrl(rawSrc).then((trimmed) => {
+      if (!cancelled && trimmed) {
+        setDisplaySrc(trimmed);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [rawSrc]);
+
+  if (!displaySrc) return null;
+
+  return (
+    <img
+      src={displaySrc}
+      alt={alt}
+      loading="eager"
+      decoding="async"
+      onLoad={() => {
+        loadedImageUrls.add(displaySrc);
+        setLoaded(true);
+      }}
+      onError={() => {
+        if (displaySrc !== rawSrc && rawSrc) {
+          setDisplaySrc(rawSrc);
+        } else {
+          setCandidateIdx((prev) => prev + 1);
+        }
+      }}
+      className={`${
+        loaded ? 'opacity-100' : 'opacity-0 transition-opacity duration-200'
+      } ${className}`}
+    />
+  );
+};
 
 const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
   const [activeSlot, setActiveSlot] = useState(null);
@@ -5734,7 +5590,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
     return () => io.disconnect();
   }, []);
 
-  // Dismiss floating hover info immediately while scrolling the modal
+  // Dismiss floating hover tooltip immediately while scrolling the modal
   useEffect(() => {
     const el = containerRef.current;
     const scroller = el?.closest('.modal-scroll-area');
@@ -5762,7 +5618,6 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
     return map;
   }, [assets]);
 
-  const activeAsset = activeSlot ? bySlot[activeSlot] : null;
   const accent = project?.accent || '#E71024';
   const accentSecondary = project?.accentSecondary || '#F4EF81';
 
@@ -5771,7 +5626,7 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
       if (hoverIntentRef.current) clearTimeout(hoverIntentRef.current);
       hoverIntentRef.current = setTimeout(() => {
         setActiveSlot(slot);
-      }, 90);
+      }, 95);
     },
     onMouseLeave: () => {
       if (hoverIntentRef.current) {
@@ -5794,14 +5649,15 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
     return 'opacity-45 brightness-[0.78]';
   };
 
-  // Reusable Floating Collectible Item Pedestal (No Box Border, Floor Shadow, Hover Shine)
+  // Floating Collectible Object (Auto-Trimmed to Real Object Bounds, Zero Shine, Inline Tooltip)
   const renderCollectibleItem = ({
     slot,
     wrapperClass = '',
-    imgMaxClass = '',
+    imgSizeClass = '',
     floatVariant = 'a',
     floatDelay = '0s',
     floorWidth = 'w-[68%]',
+    tooltipAlign = 'left-1/2 -translate-x-1/2',
   }) => {
     const item = bySlot[slot];
     if (!item) return null;
@@ -5813,39 +5669,65 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
         type="button"
         {...getItemHandlers(slot)}
         aria-label={`${item.title} - ${item.scaleTag || 'Inspect item'}`}
-        className={`group relative flex flex-col items-center justify-end bg-transparent border-0 p-2 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-250 ${getDimClass(
+        className={`group relative flex flex-col items-center justify-end bg-transparent border-0 p-1.5 cursor-zoom-in focus:outline-none transition-[opacity,filter] duration-200 ${getDimClass(
           slot
         )} ${wrapperClass}`}
       >
-        {/* Levitating Item Visual + Specular Shine Sweep */}
+        {/* Contextual Inline Hover Tooltip (No Separate Bottom Dock Bar) */}
+        {isSelected && (
+          <div
+            role="status"
+            className={`pointer-events-none absolute bottom-full mb-2.5 z-40 w-[225px] sm:w-[255px] rounded-xl bg-[#090A10]/96 border border-white/20 p-3 text-left shadow-[0_18px_42px_rgba(0,0,0,0.8)] anim-tooltip-in ${tooltipAlign}`}
+          >
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <span
+                className="px-2 py-0.5 rounded-full font-mono-tech text-[9.5px] font-bold text-[#08080A]"
+                style={{ backgroundColor: accentSecondary }}
+              >
+                {item.scaleTag || item.creditBadge || 'Item'}
+              </span>
+              <span className="font-mono-tech text-[9px] text-white/45">
+                Click to zoom
+              </span>
+            </div>
+            <p className="font-syne text-xs font-bold text-white leading-snug">
+              {item.title}
+            </p>
+            <p className="mt-0.5 text-[11px] text-white/70 leading-relaxed text-pretty">
+              {item.caption}
+            </p>
+          </div>
+        )}
+
+        {/* Auto-Trimmed Levitating Object (Pure Scale Lift, Zero Shine) */}
         <div
-          className={`relative w-full flex items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`relative flex items-end justify-center transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             isSelected
-              ? '-translate-y-2.5 scale-[1.06]'
-              : 'group-hover:-translate-y-2 group-hover:scale-[1.04]'
+              ? '-translate-y-2 scale-[1.04]'
+              : 'group-hover:-translate-y-1.5 group-hover:scale-[1.03]'
           }`}
         >
           <div
-            className={`design-shine-surface rounded-2xl p-1 flex items-center justify-center ${
+            className={`relative flex items-end justify-center ${
               floatVariant === 'a' ? 'anim-collectible-a' : 'anim-collectible-b'
             }`}
             style={{ animationDelay: floatDelay }}
           >
             {isSelected && (
-              <SelectedBeacon color={accentSecondary} className="top-1 right-1" />
+              <SelectedBeacon color={accentSecondary} className="-top-1 -right-1" />
             )}
-            <SmartLayerImg
+            <TrimmedLayerImg
               src={item.src}
               alt={item.title}
-              className={`w-auto h-auto object-contain select-none ${imgMaxClass}`}
+              className={`w-auto object-contain select-none ${imgSizeClass}`}
             />
           </div>
         </div>
 
-        {/* Soft Studio Ground Reflection Ellipse (Lights up when selected) */}
+        {/* Soft Ground Contact Shadow */}
         <span
           aria-hidden="true"
-          className={`pointer-events-none mt-2 h-3 rounded-full transition-all duration-300 ${floorWidth} ${
+          className={`pointer-events-none mt-2 h-2.5 rounded-full transition-all duration-300 ${floorWidth} ${
             isSelected ? 'scale-110 opacity-95' : 'opacity-55'
           }`}
           style={{
@@ -5855,326 +5737,230 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset }) => {
           }}
         />
 
-        {/* Minimal Floating In-Game Item Tag */}
-        <div className="mt-2 flex flex-col items-center text-center pointer-events-none">
-          <span
-            className={`font-syne text-xs sm:text-[13px] font-bold transition-colors duration-200 ${
-              isSelected ? 'text-[#F4EF81]' : 'text-white/90'
-            }`}
-          >
-            {item.title}
-          </span>
-          {item.scaleTag && (
-            <span className="font-mono-tech text-[10px] text-white/45 mt-0.5">
-              {item.scaleTag}
-            </span>
-          )}
-        </div>
+        {/* Minimal Floating Item Name */}
+        <span
+          className={`mt-2 font-syne text-xs font-bold text-center transition-colors duration-200 pointer-events-none ${
+            isSelected ? 'text-[#F4EF81]' : 'text-white/85'
+          }`}
+        >
+          {item.title}
+        </span>
       </button>
     );
   };
 
-  // Shared Bottom Quick-Inspect Bar + Live Item Info Dock (Never Clips, Works on Touch & Desktop)
-  const renderInspectDock = () => (
-    <div className="relative z-30 border-t border-white/10 bg-[#08090E]/92 px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-      {/* Live Selected Item Details */}
-      <div className="min-w-0 flex-1">
-        {activeAsset ? (
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 anim-tooltip-in">
-            <span
-              className="px-2 py-0.5 rounded-full font-mono-tech text-[10px] font-bold text-[#08080A] shrink-0"
-              style={{ backgroundColor: accentSecondary }}
-            >
-              {activeAsset.scaleTag || activeAsset.creditBadge || 'Selected'}
-            </span>
-            <span className="font-syne text-xs sm:text-sm font-bold text-white">
-              {activeAsset.title}
-            </span>
-            <span className="text-xs text-white/65 text-pretty">
-              - {activeAsset.caption}
-            </span>
-          </div>
-        ) : (
-          <p className="font-mono-tech text-[11px] text-white/50 flex items-center gap-2">
-            <span
-              className="w-1.5 h-1.5 rounded-full shrink-0"
-              style={{ backgroundColor: accentSecondary }}
-            />
-            <span>
-              Hover any floating item to inspect proportions &amp; craft notes ·
-              Click to zoom full-screen
-            </span>
-          </p>
-        )}
-      </div>
-
-      {/* Quick Item Switcher Pills */}
-      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-        {assets.map((item) => {
-          const isSelected = activeSlot === item.slot;
-          return (
-            <button
-              key={item.slot || item.src}
-              type="button"
-              onMouseEnter={() => setActiveSlot(item.slot)}
-              onMouseLeave={() =>
-                setActiveSlot((prev) => (prev === item.slot ? null : prev))
-              }
-              onClick={() => onInspectAsset(item.src)}
-              className={`px-2.5 py-1 rounded-full font-mono-tech text-[10px] transition-colors cursor-pointer ${
-                isSelected
-                  ? 'text-[#08080A] font-bold'
-                  : 'bg-white/[0.06] hover:bg-white/15 text-white/70 border border-white/10'
-              }`}
-              style={
-                isSelected ? { backgroundColor: accentSecondary } : undefined
-              }
-            >
-              {item.title.split(' - ')[0].split(' (')[0]}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-
   // --------------------------------------------------------------------------
-  // SHOWCASE A: BULLSEYE IN S19HT - UNIFIED MERCH & POSM LOADOUT SPACE
-  // Realistic Scale: Tri-Fold Flyer (Large) > Sticker Pack (Mid) > Keychains (Compact)
+  // SHOWCASE A: BULLSEYE IN S19HT - OFFLINE PRINT & MERCH (SINGLE BASELINE)
+  // Auto-trimmed real scale: Tri-Fold Flyer (A4) > Sticker Pack > 5cm Keychains
   // --------------------------------------------------------------------------
   if (chapter.sceneType === 'bullseye-armory') {
     return (
       <div
         ref={containerRef}
-        className={`relative rounded-[26px] overflow-hidden border border-white/12 bg-[#07080C] shadow-[0_24px_64px_rgba(0,0,0,0.65)] ${
+        className={`relative rounded-[26px] border border-white/12 bg-[#07080C] shadow-[0_24px_64px_rgba(0,0,0,0.65)] ${
           isInView ? '' : 'stage-paused'
         }`}
       >
-        {/* Seamless Dark Mecha Armory Lighting Backdrop (No Inner Card Frames) */}
         <div
-          className="relative px-4 sm:px-8 pt-8 pb-6 sm:pt-10 sm:pb-8 overflow-hidden"
+          className="relative rounded-[26px] px-5 sm:px-10 pt-10 pb-8 sm:pt-12 sm:pb-10"
           style={{
             backgroundImage: `
-              radial-gradient(ellipse 68% 54% at 32% 46%, rgba(56,189,248,0.16) 0%, transparent 68%),
-              radial-gradient(ellipse 52% 48% at 78% 44%, rgba(231,16,36,0.22) 0%, transparent 66%),
-              radial-gradient(ellipse 90% 34% at 50% 96%, rgba(255,255,255,0.06) 0%, transparent 72%)
+              radial-gradient(ellipse 66% 52% at 32% 48%, rgba(56,189,248,0.14) 0%, transparent 68%),
+              radial-gradient(ellipse 50% 48% at 76% 48%, rgba(231,16,36,0.2) 0%, transparent 66%),
+              radial-gradient(ellipse 88% 28% at 50% 95%, rgba(255,255,255,0.06) 0%, transparent 72%)
             `,
           }}
         >
-          {/* Subtle Architectural Floor Grid */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-25"
-            style={{
-              backgroundImage:
-                'linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px)',
-              backgroundSize: '42px 42px',
-            }}
-          />
-
-          {/* Top Studio Header Stamp */}
-          <div className="relative z-20 flex items-center justify-between gap-3 mb-5">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/12 font-mono-tech text-[10px] text-white/80">
-              <Sparkles className="w-3 h-3 text-[#F4EF81]" />
-              <span>Collectible Loadout · Proportional Scale</span>
-            </span>
-            <span className="font-mono-tech text-[10px] text-white/45 hidden sm:inline">
-              Flyer &gt; Sticker Pack &gt; Keychains
-            </span>
-          </div>
-
-          {/* Unified Spatial Composition (Flyer Dominant -> Sticker Pack Medium -> Keychains Compact) */}
-          <div className="relative z-20 grid grid-cols-1 md:grid-cols-12 items-end gap-6 sm:gap-8 min-h-[300px] sm:min-h-[360px]">
-            {/* 1. Tri-Fold Flyer — Largest Hero Print Item (6 cols) */}
+          {/* Single Grounded Display Floor */}
+          <div className="relative z-20 flex flex-col md:flex-row items-center md:items-end justify-center gap-10 lg:gap-16 min-h-[280px]">
+            {/* 1. Tri-Fold Flyer — Largest Real-World Print Piece */}
             {renderCollectibleItem({
               slot: 'flyer',
-              wrapperClass: 'md:col-span-6',
-              imgMaxClass: 'max-h-[255px] sm:max-h-[310px] max-w-full',
+              imgSizeClass: 'h-[200px] sm:h-[245px] max-w-[380px]',
               floatVariant: 'a',
               floatDelay: '0s',
-              floorWidth: 'w-[76%]',
+              floorWidth: 'w-[78%]',
+              tooltipAlign: 'left-1/2 -translate-x-1/2 md:left-0 md:translate-x-0',
             })}
 
-            {/* 2. Die-Cut Sticker Pack — Medium Collectible Pouch (3.5 -> 4 cols) */}
+            {/* 2. Die-Cut Sticker Pack — Medium Pouch Scale */}
             {renderCollectibleItem({
               slot: 'sticker',
-              wrapperClass: 'md:col-span-4 md:pb-3',
-              imgMaxClass: 'max-h-[195px] sm:max-h-[225px] max-w-[235px]',
+              imgSizeClass: 'h-[145px] sm:h-[172px] max-w-[210px]',
               floatVariant: 'b',
-              floatDelay: '0.8s',
-              floorWidth: 'w-[58%]',
+              floatDelay: '0.7s',
+              floorWidth: 'w-[62%]',
             })}
 
-            {/* 3. Acrylic Dart Keychains — Compact Handheld Charms (2 cols) */}
+            {/* 3. Acrylic Dart Keychains — Realistic Compact 5cm Scale */}
             {renderCollectibleItem({
               slot: 'keychain',
-              wrapperClass: 'md:col-span-2 md:pb-4',
-              imgMaxClass: 'max-h-[130px] sm:max-h-[150px] max-w-[140px]',
+              imgSizeClass: 'h-[95px] sm:h-[115px] max-w-[140px]',
               floatVariant: 'a',
-              floatDelay: '1.5s',
-              floorWidth: 'w-[54%]',
+              floatDelay: '1.4s',
+              floorWidth: 'w-[56%]',
+              tooltipAlign:
+                'left-1/2 -translate-x-1/2 md:left-auto md:right-0 md:translate-x-0',
             })}
           </div>
         </div>
-
-        {renderInspectDock()}
       </div>
     );
   }
 
   // --------------------------------------------------------------------------
-  // SHOWCASE B: FTU OPEN DAY 2025 - UNIFIED EVENT ECOSYSTEM (ONE OPEN SPACE)
-  // Realistic Hierarchy:
-  //   Upper Horizon: Overhead Banner + Tall Pole Flags + Check-In Backdrop + Portal Screen
-  //   Lower Tabletop: Editorial Handbook Trio + Compact Handheld Paper Gift Bags
+  // SHOWCASE B: FTU OPEN DAY 2025 - OFFLINE VENUE & TABLETOP (REAL SCALE)
+  // Auto-trimmed true object bounds:
+  //   Tier 1 (Venue Meters): Overhead Banner + Check-In Wall + Tall Pole Flags
+  //   Tier 2 (Tabletop cm): Printed Handbook Trio + Handheld Paper Gift Bags
+  //   Tier 3 (Grounded Kit): Complete POSM & Stationery Flatlay
   // --------------------------------------------------------------------------
   if (chapter.sceneType === 'nhts-ecosystem') {
     return (
       <div
         ref={containerRef}
-        className={`relative rounded-[26px] overflow-hidden border border-white/12 bg-[#060912] shadow-[0_24px_64px_rgba(0,0,0,0.65)] ${
+        className={`relative rounded-[26px] border border-white/12 bg-[#060912] shadow-[0_24px_64px_rgba(0,0,0,0.65)] ${
           isInView ? '' : 'stage-paused'
         }`}
       >
         <div
-          className="relative px-4 sm:px-8 pt-7 pb-6 sm:pt-9 sm:pb-8 overflow-hidden space-y-8 sm:space-y-10"
+          className="relative rounded-[26px] px-5 sm:px-9 pt-9 pb-8 sm:pt-11 sm:pb-10 space-y-10"
           style={{
             backgroundImage: `
-              radial-gradient(ellipse 75% 42% at 50% 10%, rgba(56,189,248,0.22) 0%, transparent 66%),
-              radial-gradient(ellipse 55% 42% at 24% 58%, rgba(59,130,246,0.16) 0%, transparent 68%),
-              radial-gradient(ellipse 50% 40% at 80% 76%, rgba(249,115,22,0.13) 0%, transparent 68%)
+              radial-gradient(ellipse 75% 38% at 50% 8%, rgba(56,189,248,0.2) 0%, transparent 66%),
+              radial-gradient(ellipse 52% 38% at 24% 52%, rgba(59,130,246,0.14) 0%, transparent 68%),
+              radial-gradient(ellipse 48% 36% at 80% 74%, rgba(249,115,22,0.12) 0%, transparent 68%)
             `,
           }}
         >
-          {/* Subtle Open-Space Horizon Grid */}
+          {/* TIER 1: LARGE-FORMAT VENUE SIGNAGE (METERS SCALE) */}
+          <div className="relative z-20 space-y-8">
+            {/* Suspended Overhead Venue Banner — Widest Panoramic Span */}
+            <div className="flex justify-center">
+              {renderCollectibleItem({
+                slot: 'banner',
+                wrapperClass: 'w-full max-w-[780px]',
+                imgSizeClass: 'max-h-[145px] sm:max-h-[185px] max-w-full',
+                floatVariant: 'a',
+                floatDelay: '0s',
+                floorWidth: 'w-[72%]',
+              })}
+            </div>
+
+            {/* Grounded Campus Structures: Check-In Backdrop + Tall Street Pole Flags */}
+            <div className="flex flex-col md:flex-row items-center md:items-end justify-center gap-8 lg:gap-16">
+              {renderCollectibleItem({
+                slot: 'backdrop',
+                imgSizeClass: 'h-[205px] sm:h-[250px] max-w-[460px]',
+                floatVariant: 'b',
+                floatDelay: '0.6s',
+                floorWidth: 'w-[76%]',
+                tooltipAlign:
+                  'left-1/2 -translate-x-1/2 md:left-0 md:translate-x-0',
+              })}
+
+              {renderCollectibleItem({
+                slot: 'flagbanner',
+                imgSizeClass: 'h-[220px] sm:h-[270px] max-w-[340px]',
+                floatVariant: 'a',
+                floatDelay: '1.1s',
+                floorWidth: 'w-[58%]',
+                tooltipAlign:
+                  'left-1/2 -translate-x-1/2 md:left-auto md:right-0 md:translate-x-0',
+              })}
+            </div>
+          </div>
+
+          {/* Subtle Horizon Divider Between Campus Architecture & Tabletop Merch */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-20"
-            style={{
-              backgroundImage:
-                'linear-gradient(to right, rgba(186,230,253,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(186,230,253,0.06) 1px, transparent 1px)',
-              backgroundSize: '48px 48px',
-            }}
+            className="h-px w-full bg-gradient-to-r from-transparent via-white/14 to-transparent"
           />
 
-          {/* Top Space Label */}
-          <div className="relative z-20 flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/12 font-mono-tech text-[10px] text-white/85">
-              <Layers className="w-3 h-3 text-[#38BDF8]" />
-              <span>Unified Event Space · Realistic Relative Proportions</span>
-            </span>
-            <span className="font-mono-tech text-[10px] text-white/45 hidden sm:inline">
-              Venue Signage &amp; Flags &gt; Check-In Wall &gt; Print Handbook &amp; Handheld Bags
-            </span>
-          </div>
-
-          {/* ZONE 1 (SEAMLESS): LARGE-FORMAT VENUE ARCHITECTURE & SIGNAGE */}
-          <div className="relative z-20 grid grid-cols-1 md:grid-cols-12 items-end gap-6 sm:gap-7">
-            {/* Overhead Hanging Banner — Broadest Panoramic Span (7 cols) */}
-            {renderCollectibleItem({
-              slot: 'banner',
-              wrapperClass: 'md:col-span-7 md:self-center',
-              imgMaxClass: 'max-h-[210px] sm:max-h-[260px] max-w-full',
-              floatVariant: 'a',
-              floatDelay: '0s',
-              floorWidth: 'w-[80%]',
-            })}
-
-            {/* Double-Sided Street Pole Flags — Towering Vertical Scale (5 cols) */}
-            {renderCollectibleItem({
-              slot: 'flagbanner',
-              wrapperClass: 'md:col-span-5',
-              imgMaxClass: 'max-h-[270px] sm:max-h-[330px] max-w-full',
-              floatVariant: 'b',
-              floatDelay: '0.6s',
-              floorWidth: 'w-[52%]',
-            })}
-          </div>
-
-          {/* ZONE 2 (SEAMLESS): MAIN CHECK-IN BACKDROP & DIGITAL PORTAL */}
-          <div className="relative z-20 grid grid-cols-1 md:grid-cols-12 items-end gap-6 sm:gap-7">
-            {/* L-Shaped Main Check-In Wall — Large Spatial Presence (7 cols) */}
-            {renderCollectibleItem({
-              slot: 'backdrop',
-              wrapperClass: 'md:col-span-7',
-              imgMaxClass: 'max-h-[250px] sm:max-h-[305px] max-w-full',
-              floatVariant: 'b',
-              floatDelay: '1.1s',
-              floorWidth: 'w-[74%]',
-            })}
-
-            {/* Digital Registration Portal on Laptop — Desk Scale (5 cols) */}
-            {renderCollectibleItem({
-              slot: 'laptop',
-              wrapperClass: 'md:col-span-5 md:pb-2',
-              imgMaxClass: 'max-h-[195px] sm:max-h-[235px] max-w-full',
-              floatVariant: 'a',
-              floatDelay: '0.4s',
-              floorWidth: 'w-[66%]',
-            })}
-          </div>
-
-          {/* Subtle Ambient Horizon Hairline Separating Venue Space & Handheld Print/Merch */}
-          <div
-            aria-hidden="true"
-            className="relative z-10 h-px w-full bg-gradient-to-r from-transparent via-white/12 to-transparent"
-          />
-
-          {/* ZONE 3 (SEAMLESS): PRINTED HANDBOOK TRIO & COMPACT HANDHELD GIFT BAGS */}
-          <div className="relative z-20 grid grid-cols-2 sm:grid-cols-12 items-end gap-4 sm:gap-5">
-            {/* Handbook Front Cover — Compact Print Book (2 cols) */}
+          {/* TIER 2: PRINTED HANDBOOK & HANDHELD GIFT BAGS (CENTIMETERS SCALE) */}
+          <div className="relative z-20 flex flex-wrap items-end justify-center gap-6 sm:gap-9 lg:gap-11">
             {renderCollectibleItem({
               slot: 'brochure_front',
-              wrapperClass: 'col-span-1 sm:col-span-2',
-              imgMaxClass: 'max-h-[145px] sm:max-h-[170px] max-w-full',
+              imgSizeClass: 'h-[118px] sm:h-[138px] max-w-[140px]',
               floatVariant: 'a',
               floatDelay: '0.2s',
-              floorWidth: 'w-[64%]',
+              floorWidth: 'w-[66%]',
+              tooltipAlign:
+                'left-1/2 -translate-x-1/2 lg:left-0 lg:translate-x-0',
             })}
 
-            {/* Handbook Open Spread — Center Editorial Focus (4 cols) */}
             {renderCollectibleItem({
               slot: 'brochure_open',
-              wrapperClass: 'col-span-2 sm:col-span-4 order-first sm:order-none',
-              imgMaxClass: 'max-h-[175px] sm:max-h-[205px] max-w-full',
+              imgSizeClass: 'h-[124px] sm:h-[146px] max-w-[270px]',
               floatVariant: 'b',
-              floatDelay: '0.9s',
+              floatDelay: '0.8s',
               floorWidth: 'w-[76%]',
             })}
 
-            {/* Handbook Back Cover — Compact Print Book (2 cols) */}
             {renderCollectibleItem({
               slot: 'brochure_back',
-              wrapperClass: 'col-span-1 sm:col-span-2',
-              imgMaxClass: 'max-h-[145px] sm:max-h-[170px] max-w-full',
+              imgSizeClass: 'h-[118px] sm:h-[138px] max-w-[140px]',
               floatVariant: 'a',
-              floatDelay: '1.4s',
-              floorWidth: 'w-[64%]',
+              floatDelay: '1.3s',
+              floorWidth: 'w-[66%]',
             })}
 
-            {/* Paper Gift Bag Front — Realistic Compact Handheld Scale (2 cols, much smaller than Flags & Banner) */}
             {renderCollectibleItem({
               slot: 'bag_front',
-              wrapperClass: 'col-span-1 sm:col-span-2',
-              imgMaxClass: 'max-h-[140px] sm:max-h-[162px] max-w-full',
+              imgSizeClass: 'h-[134px] sm:h-[156px] max-w-[145px]',
               floatVariant: 'b',
               floatDelay: '0.5s',
-              floorWidth: 'w-[58%]',
+              floorWidth: 'w-[60%]',
             })}
 
-            {/* Paper Gift Bag Back — Realistic Compact Handheld Scale (2 cols) */}
             {renderCollectibleItem({
               slot: 'bag_back',
-              wrapperClass: 'col-span-1 sm:col-span-2',
-              imgMaxClass: 'max-h-[140px] sm:max-h-[162px] max-w-full',
+              imgSizeClass: 'h-[134px] sm:h-[156px] max-w-[145px]',
               floatVariant: 'a',
-              floatDelay: '1.2s',
-              floorWidth: 'w-[58%]',
+              floatDelay: '1.1s',
+              floorWidth: 'w-[60%]',
+              tooltipAlign:
+                'left-1/2 -translate-x-1/2 lg:left-auto lg:right-0 lg:translate-x-0',
             })}
           </div>
-        </div>
 
-        {renderInspectDock()}
+          {/* TIER 3: COMPLETE TABLETOP STATIONERY FLATLAY */}
+          {bySlot.stationery && (
+            <div className="relative z-20 pt-2">
+              <button
+                type="button"
+                onClick={() => onInspectAsset(bySlot.stationery.src)}
+                className="group relative block w-full max-w-[920px] mx-auto rounded-2xl overflow-hidden border border-white/12 hover:border-white/30 bg-[#0A0C12] cursor-zoom-in text-left focus:outline-none transition-colors"
+              >
+                <div className="aspect-[16/9] w-full overflow-hidden">
+                  <DesignAssetImage
+                    src={bySlot.stationery.src}
+                    alt={bySlot.stationery.title}
+                    projectId={project?.id}
+                    accent={accent}
+                    accentSecondary={accentSecondary}
+                    fit="cover"
+                    bg="#E5E7EB"
+                    eager
+                    className="transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]"
+                  />
+                </div>
+                <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/20 font-mono-tech text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                  <Maximize2 className="w-3 h-3" />
+                  <span>Zoom</span>
+                </span>
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/90 via-black/65 to-transparent opacity-90 sm:opacity-0 sm:translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                  <p className="text-xs sm:text-sm font-semibold text-white">
+                    {bySlot.stationery.title}
+                  </p>
+                  <p className="mt-0.5 text-[11px] sm:text-xs text-white/75">
+                    {bySlot.stationery.caption}
+                  </p>
+                </div>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     );
   }
@@ -6516,6 +6302,8 @@ const CreativeProjectModal = ({
               {project.chapters.map((chapter) => {
                 const isNarrative = chapter.layout === 'narrative';
                 const isItemShowcase = chapter.layout === 'item-showcase';
+                const isFacebookMockups =
+                  chapter.layout === 'facebook-mockups';
                 const isHoverBleed = chapter.layout === 'hover-bleed';
                 const isSocialBleed = chapter.layout === 'social-bleed';
                 const gridColsClass = isSocialBleed
@@ -6555,6 +6343,12 @@ const CreativeProjectModal = ({
                         project={project}
                         onInspectAsset={openAssetInLightbox}
                       />
+                    ) : isFacebookMockups ? (
+                      <FacebookMockupShowcase
+                        chapter={chapter}
+                        project={project}
+                        onInspectAsset={openAssetInLightbox}
+                      />
                     ) : (
                       <div className={`grid ${gridColsClass}`}>
                         {chapter.assets.map((asset) =>
@@ -6587,7 +6381,7 @@ const CreativeProjectModal = ({
                               <button
                                 type="button"
                                 onClick={() => openAssetInLightbox(asset.src)}
-                                className={`design-shine-surface relative w-full ${
+                                className={`relative w-full ${
                                   asset.aspect || 'aspect-[16/10]'
                                 } overflow-hidden cursor-zoom-in text-left focus:outline-none flex-1`}
                               >
