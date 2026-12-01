@@ -3337,33 +3337,14 @@ const AppleStyleSystem = React.memo(() => {
       box-shadow: none !important;
     }
 
-    /* Stretched Link Architecture:
-       Keeps native Apple Haptic Touch across 100% of every card while limiting iOS UIKit's
-       retraction snapshot to the compact title text (eliminates giant duplicate card ghosting). */
-    .stretched-card {
-      position: relative;
-    }
-
-    .stretched-link {
-      text-decoration: none;
-      color: inherit;
-    }
-
-    .stretched-link::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: 30;
-      border-radius: inherit;
-    }
-
-    /* Crisp, unclipped inset keyboard focus ring strictly on :focus-visible */
-    .stretched-card-dark:has(.stretched-link:focus-visible) {
+    /* Crisp, unclipped inset keyboard focus ring strictly on :focus-visible
+       (never appears on touch taps or when returning from external tabs like YouTube) */
+    .card-focus-dark:focus-visible {
       outline: 2px solid #FFD147;
       outline-offset: -2px;
     }
 
-    .stretched-card-light:has(.stretched-link:focus-visible) {
+    .card-focus-light:focus-visible {
       outline: 2px solid #4F46E5;
       outline-offset: -2px;
     }
@@ -4002,17 +3983,25 @@ const ExperienceCard = React.memo(({
   const expHref = `/business?exp=${encodeURIComponent(exp.id)}`;
 
   return (
-    <article
+    <a
       ref={cardRef}
+      href={expHref}
+      aria-label={`Open case study for ${exp.role} at ${exp.company}`}
       onPointerEnter={handleIntentEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       onBlur={handlePointerLeave}
+      onClick={(e) => {
+        if (!shouldInterceptLinkClick(e)) return;
+        e.preventDefault();
+        e.currentTarget.blur();
+        onOpen();
+      }}
       style={{
         '--exp-grow': expGrow,
         '--spot-color': exp.spotlightColor,
       }}
-      className={`exp-card-shell stretched-card stretched-card-light isolate group min-w-0 rounded-[26px] sm:rounded-[28px] overflow-hidden cursor-pointer lg:h-[495px] flex flex-col p-5 sm:p-7 ${
+      className={`exp-card-shell card-focus-light isolate group min-w-0 rounded-[26px] sm:rounded-[28px] overflow-hidden cursor-pointer no-underline text-inherit focus:outline-none lg:h-[495px] flex flex-col p-5 sm:p-7 ${
         isExpanded
           ? 'border border-white/15 shadow-[0_28px_64px_rgba(15,23,42,0.28)]'
           : 'apple-glass-card lg:hover:border-white'
@@ -4063,7 +4052,7 @@ const ExperienceCard = React.memo(({
         </span>
       </div>
 
-      {/* Top-Aligned Title Block (No position:relative so stretched-link::after covers full <article>) */}
+      {/* Top-Aligned Title Block (Strictly Aligned Top-to-Top Across All Panels) */}
       <div className="mt-4 sm:mt-5 flex flex-col justify-start shrink-0 lg:min-h-[108px]">
         <p
           className={`text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] mb-1.5 transition-colors duration-300 ${
@@ -4078,19 +4067,7 @@ const ExperienceCard = React.memo(({
             isExpanded ? 'text-white' : 'text-[#1D1D1F]'
           }`}
         >
-          <a
-            href={expHref}
-            aria-label={`Open case study for ${exp.role} at ${exp.company}`}
-            onClick={(e) => {
-              if (!shouldInterceptLinkClick(e)) return;
-              e.preventDefault();
-              e.currentTarget.blur();
-              onOpen();
-            }}
-            className="stretched-link inline focus:outline-none"
-          >
-            {exp.role}
-          </a>
+          {exp.role}
         </h3>
 
         <p
@@ -4214,7 +4191,7 @@ const ExperienceCard = React.memo(({
           </span>
         </div>
       </div>
-    </article>
+    </a>
   );
 });
 
@@ -7088,8 +7065,40 @@ const DesignVideoCard = React.memo(({ video, indexLabel, compact = false, onPlay
     });
   };
 
+  const CardTag = safeYoutubeUrl ? 'a' : 'article';
+  const linkAttrs = safeYoutubeUrl
+    ? {
+        href: safeYoutubeUrl,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        onClick: (e) => {
+          trackVideoPlay();
+          e.currentTarget.blur();
+        },
+      }
+    : {
+        role: 'button',
+        tabIndex: 0,
+        onClick: (e) => {
+          trackVideoPlay();
+          e.currentTarget.blur();
+          if (onPlay) onPlay();
+        },
+        onKeyDown: (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            trackVideoPlay();
+            if (onPlay) onPlay();
+          }
+        },
+      };
+
   return (
-    <article className="perf-card stretched-card stretched-card-dark group relative rounded-[24px] bg-[#161924] border border-[#FAF8F5]/[0.09] lg:hover:border-[#FF7A45]/50 overflow-hidden flex flex-col justify-between transition-[transform,border-color] duration-200 lg:hover:-translate-y-1 cursor-pointer">
+    <CardTag
+      {...linkAttrs}
+      aria-label={`Watch ${video.title} on YouTube`}
+      className="perf-card card-focus-dark group relative rounded-[24px] bg-[#161924] border border-[#FAF8F5]/[0.09] lg:hover:border-[#FF7A45]/50 overflow-hidden flex flex-col justify-between transition-[transform,border-color] duration-200 lg:hover:-translate-y-1 cursor-pointer no-underline text-inherit focus:outline-none"
+    >
       <div
         className={`${
           compact ? '' : 'design-shine-surface'
@@ -7171,34 +7180,7 @@ const DesignVideoCard = React.memo(({ video, indexLabel, compact = false, onPlay
             {video.program || video.orgBadge} · {video.role}
           </p>
           <h3 className="mt-1 font-syne text-lg sm:text-xl font-bold tracking-tight text-[#FAF8F5] lg:group-hover:text-[#FFD147] transition-colors text-balance">
-            {safeYoutubeUrl ? (
-              <a
-                href={safeYoutubeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Watch ${video.title} on YouTube`}
-                onClick={(e) => {
-                  trackVideoPlay();
-                  e.currentTarget.blur();
-                }}
-                className="stretched-link inline focus:outline-none"
-              >
-                {video.title}
-              </a>
-            ) : (
-              <button
-                type="button"
-                aria-label={`Watch ${video.title}`}
-                onClick={(e) => {
-                  trackVideoPlay();
-                  e.currentTarget.blur();
-                  if (onPlay) onPlay();
-                }}
-                className="stretched-link inline text-left bg-transparent border-0 p-0 font-inherit text-inherit cursor-pointer focus:outline-none"
-              >
-                {video.title}
-              </button>
-            )}
+            {video.title}
           </h3>
           <p className="mt-2 text-xs sm:text-sm text-[#CBD0E0] leading-relaxed line-clamp-2 text-pretty">
             {video.caption}
@@ -7218,7 +7200,7 @@ const DesignVideoCard = React.memo(({ video, indexLabel, compact = false, onPlay
           </div>
         )}
       </div>
-    </article>
+    </CardTag>
   );
 });
 
@@ -10720,8 +10702,10 @@ const CreativePortfolioView = ({
               const projectHref = `/portfolio?project=${encodeURIComponent(project.id)}`;
 
               return (
-                <article
+                <a
                   key={project.id}
+                  href={projectHref}
+                  aria-label={`Open case study: ${project.title}`}
                   onPointerEnter={(e) => {
                     if (e?.pointerType === 'touch') return;
                     scheduleProjectPreload(project);
@@ -10732,7 +10716,13 @@ const CreativePortfolioView = ({
                       preloadTimerRef.current = null;
                     }
                   }}
-                  className={`${gridSpan} perf-card stretched-card stretched-card-dark group relative rounded-[26px] bg-[#161924] border border-[#FAF8F5]/[0.09] lg:hover:border-[#FF7A45]/50 overflow-hidden flex flex-col justify-between transition-[transform,border-color] duration-200 lg:hover:-translate-y-1 cursor-pointer`}
+                  onClick={(e) => {
+                    if (!shouldInterceptLinkClick(e)) return;
+                    e.preventDefault();
+                    e.currentTarget.blur();
+                    openProjectModal(project.id);
+                  }}
+                  className={`${gridSpan} perf-card card-focus-dark group relative rounded-[26px] bg-[#161924] border border-[#FAF8F5]/[0.09] lg:hover:border-[#FF7A45]/50 overflow-hidden flex flex-col justify-between transition-[transform,border-color] duration-200 lg:hover:-translate-y-1 cursor-pointer no-underline text-inherit focus:outline-none`}
                 >
                   {/* Uniform 16:9 Full-Bleed Cover Pedestal */}
                   <div className="design-shine-surface relative aspect-[16/9] w-full overflow-hidden bg-[#10131C]">
@@ -10788,19 +10778,7 @@ const CreativePortfolioView = ({
                       </div>
 
                       <h3 className="font-syne text-xl sm:text-2xl font-extrabold tracking-tight text-[#FAF8F5] lg:group-hover:text-[#FFD147] transition-colors text-balance">
-                        <a
-                          href={projectHref}
-                          aria-label={`Open case study: ${project.title}`}
-                          onClick={(e) => {
-                            if (!shouldInterceptLinkClick(e)) return;
-                            e.preventDefault();
-                            e.currentTarget.blur();
-                            openProjectModal(project.id);
-                          }}
-                          className="stretched-link inline focus:outline-none"
-                        >
-                          {project.title}
-                        </a>
+                        {project.title}
                       </h3>
 
                       <p className="text-xs font-medium text-[#A9B0C6] mt-0.5 text-balance">
@@ -10836,7 +10814,7 @@ const CreativePortfolioView = ({
                       </div>
                     </div>
                   </div>
-                </article>
+                </a>
               );
             })}
           </div>
@@ -10960,9 +10938,17 @@ const CreativePortfolioView = ({
               };
 
               return (
-                <article
+                <a
                   key={item.id}
-                  className="perf-card stretched-card stretched-card-dark group relative block rounded-[24px] bg-[#161924] border border-[#FAF8F5]/[0.09] lg:hover:border-[#34D399]/45 overflow-hidden transition-[transform,border-color] duration-200 lg:hover:-translate-y-1 cursor-pointer"
+                  href={otherHref}
+                  aria-label={`View ${item.title}`}
+                  onClick={(e) => {
+                    if (!shouldInterceptLinkClick(e)) return;
+                    e.preventDefault();
+                    e.currentTarget.blur();
+                    handleOpenOther();
+                  }}
+                  className="perf-card card-focus-dark group relative block rounded-[24px] bg-[#161924] border border-[#FAF8F5]/[0.09] lg:hover:border-[#34D399]/45 overflow-hidden transition-[transform,border-color] duration-200 lg:hover:-translate-y-1 cursor-pointer no-underline text-inherit focus:outline-none"
                 >
                   {/* Full Uncropped Natural Aspect Image */}
                   <div className="design-shine-surface relative w-full overflow-hidden bg-[#10131C]">
@@ -10984,26 +10970,14 @@ const CreativePortfolioView = ({
                     </span>
                   </div>
 
-                  {/* Single Clean Line Caption with Stretched Link */}
+                  {/* Single Clean Line Caption */}
                   <div className="px-5 py-3.5 border-t border-[#FAF8F5]/[0.08] bg-[#161924] flex items-center justify-between gap-4">
-                    <a
-                      href={otherHref}
-                      aria-label={`View ${item.title}`}
-                      onClick={(e) => {
-                        if (!shouldInterceptLinkClick(e)) return;
-                        e.preventDefault();
-                        e.currentTarget.blur();
-                        handleOpenOther();
-                      }}
-                      className="stretched-link min-w-0 flex-1 text-xs sm:text-sm text-[#E2E6F3] lg:group-hover:text-[#FFD147] transition-colors focus:outline-none"
-                    >
-                      <span className="block truncate">
-                        {item.oneLiner || item.title}
-                      </span>
-                    </a>
+                    <p className="text-xs sm:text-sm text-[#E2E6F3] lg:group-hover:text-[#FFD147] transition-colors truncate">
+                      {item.oneLiner || item.title}
+                    </p>
                     <ArrowUpRight className="w-4 h-4 text-[#949BB2] lg:group-hover:text-[#FFD147] shrink-0 transition-colors" />
                   </div>
-                </article>
+                </a>
               );
             })}
           </div>
