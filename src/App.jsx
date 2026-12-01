@@ -1,10 +1,12 @@
 import React, {
   useState,
   useEffect,
+  useLayoutEffect,
   useRef,
   useMemo,
   useCallback,
 } from 'react';
+import { createPortal } from 'react-dom';
 
 // ============================================================================
 // 0. SELF-CONTAINED LUCIDE-STYLE SVG ICONS (IMMUNE TO REACT 18/19 MISMATCHES)
@@ -349,7 +351,7 @@ const EXPERIENCES = [
       'radial-gradient(circle at 82% 18%, rgba(56, 189, 248, 0.34) 0%, rgba(79, 70, 229, 0.24) 42%, transparent 72%)',
     spotlightColor: 'rgba(99, 102, 241, 0.24)',
     previewSummary:
-      'Executed multi-channel recruitment content and end-to-end event communications for Viettel Talent 2026 and Viettel AI Race 2026.',
+      'Co-executed 134 recruitment assets (24.9M+ views & impressions) and end-to-end event communications for Viettel Talent 2026 and Viettel AI Race 2026.',
     channels: ['Facebook', 'LinkedIn', 'YouTube'],
     highlights: ['Viettel Talent 2026', 'Viettel AI Race 2026'],
     whoIWorkFor: {
@@ -387,12 +389,46 @@ const EXPERIENCES = [
     },
     whatIsMyImpact: {
       metrics: [
-        { value: '2', label: 'Flagship National Programs' },
-        { value: '3', label: 'Digital Channels Managed' },
-        { value: '[Update]', label: 'Campaign Reach / Applicants' },
+        {
+          value: '24.9M+',
+          label: 'Views & Impressions',
+          subtext: 'Viettel Careers FB & LinkedIn',
+        },
+        {
+          value: '+52.6K',
+          label: 'New Followers',
+          subtext: '97.1% organic · 6.20% LinkedIn ER',
+        },
+        {
+          value: '12,000+',
+          label: 'Viettel Talent 2026 Apps',
+          subtext: '14.9M+ views · 800+ selected',
+        },
+        {
+          value: '2,863',
+          label: 'AI Race 2026 Contestants',
+          subtext: '2.23x YoY · 39 press/TV features',
+        },
+      ],
+      highlights: [
+        {
+          label: 'Core Employer Branding Ecosystem (FB & LinkedIn)',
+          detail:
+            'Co-executed 134 content assets across Viettel Careers (Facebook) and Viettel Group (LinkedIn), driving 24.9M+ views & impressions, 388.5K+ page visits, 186.3K+ clicks, and +52.6K followers (97.1% organic; 6.20% organic ER on LinkedIn).',
+        },
+        {
+          label: 'Viettel Talent 2026',
+          detail:
+            'Supported multi-wave recruitment communications generating 14.9M+ views and converting interest into 12,000+ applications with 800+ fellows selected nationwide.',
+        },
+        {
+          label: 'Viettel AI Race 2026 & Live Event Execution',
+          detail:
+            'Delivered 5.16M+ campaign views and 39 press/TV features to attract 2,863 contestants (2.23x YoY), alongside end-to-end event planning, stage screening videos, and live technical/LED execution.',
+        },
       ],
       qualitative:
-        'Ensured cohesive brand messaging and reliable cross-functional delivery across recruitment campaigns and live events for Viettel’s flagship youth programs.',
+        'Quantified performance spotlights our primary acquisition ecosystem (Viettel Careers on Facebook and Viettel Group on LinkedIn), complemented by supporting YouTube event films and live stage/LED production.',
     },
   },
   {
@@ -407,7 +443,7 @@ const EXPERIENCES = [
       'radial-gradient(circle at 82% 18%, rgba(99, 102, 241, 0.36) 0%, rgba(168, 85, 247, 0.22) 45%, transparent 72%)',
     spotlightColor: 'rgba(129, 140, 248, 0.24)',
     previewSummary:
-      'Coordinated university admissions campaigns, prospective student outreach events, and multimedia promotional content across Facebook, YouTube, and Zalo.',
+      'Managed official admissions communications (3.06M+ views, 45.3K+ link clicks) and co-organized FTU Open Day 2025 for 1,000+ on-site attendees.',
     channels: ['Facebook', 'YouTube', 'Zalo'],
     highlights: ['Admissions Outreach', 'Multimedia Campaigns'],
     whoIWorkFor: {
@@ -445,12 +481,46 @@ const EXPERIENCES = [
     },
     whatIsMyImpact: {
       metrics: [
-        { value: '12 mo', label: 'Full Admissions Cycle' },
-        { value: '3', label: 'Official University Platforms' },
-        { value: '[Update]', label: 'Prospective Students Reached' },
+        {
+          value: '3.06M+',
+          label: 'Admissions Fanpage Views',
+          subtext: 'Tuyển sinh ĐH Ngoại thương',
+        },
+        {
+          value: '567.5K+',
+          label: 'Page Visits',
+          subtext: '18.57% visit-to-view rate',
+        },
+        {
+          value: '45.3K+',
+          label: 'Application Link Clicks',
+          subtext: '1.48% CTR · 90.9% May–Aug peak',
+        },
+        {
+          value: '1,000+',
+          label: 'FTU Open Day Attendees',
+          subtext: 'Co-organized on-campus event',
+        },
+      ],
+      highlights: [
+        {
+          label: 'Official Admissions Fanpage Growth',
+          detail:
+            'Managed content execution on Tuyển sinh Trường Đại học Ngoại thương to 3.06M+ views, 567.5K+ page visits (18.57% Visit/View), and 45.3K+ outbound link clicks (1.48% CTR).',
+        },
+        {
+          label: 'Peak Enrollment Conversion',
+          detail:
+            'Concentrated 90.9% of total link clicks during the May–August admissions peak, routing prospective students directly to official application portals.',
+        },
+        {
+          label: 'On-Campus Outreach (FTU Open Day 2025)',
+          detail:
+            'Co-organized FTU Open Day 2025, engaging 1,000+ in-person prospective students and parents alongside aligned updates on YouTube and Zalo.',
+        },
       ],
       qualitative:
-        'Maintained consistent official messaging and smooth on-ground operations throughout key university admissions outreach milestones.',
+        'Digital metrics reflect the official Facebook admissions hub—our primary driver of applicant portal traffic—supported by cross-channel communications on YouTube, Zalo, and live campus events.',
     },
   },
   {
@@ -465,7 +535,7 @@ const EXPERIENCES = [
       'radial-gradient(circle at 82% 18%, rgba(14, 165, 233, 0.34) 0%, rgba(16, 185, 129, 0.2) 45%, transparent 72%)',
     spotlightColor: 'rgba(14, 165, 233, 0.24)',
     previewSummary:
-      'Led content planning, visual/video creative coordination, and cross-team publishing schedules for student community engagement campaigns.',
+      'Led creative & content operations to 6.24M+ organic views and +11.1K followers, scaling quarterly views by 4.55x and followers by 4.60x.',
     channels: ['Facebook', 'YouTube'],
     highlights: ['Media Leadership', 'Community Campaigns'],
     whoIWorkFor: {
@@ -503,12 +573,41 @@ const EXPERIENCES = [
     },
     whatIsMyImpact: {
       metrics: [
-        { value: '1 yr', label: 'Department Leadership' },
-        { value: '2', label: 'Core Social Platforms' },
-        { value: '[Update]', label: 'Engagement / Views Growth' },
+        {
+          value: '6.24M+',
+          label: 'Organic Fanpage Views',
+          subtext: '100% organic community reach',
+        },
+        {
+          value: '641.3K+',
+          label: 'Page Visits',
+          subtext: '10.62% visit-to-view rate',
+        },
+        {
+          value: '+11.1K',
+          label: 'New Organic Followers',
+          subtext: '4.60x quarterly follower growth',
+        },
+        {
+          value: '4.55x',
+          label: 'Quarterly Views Scaling',
+          subtext: 'Sustained YoY cadence lift',
+        },
+      ],
+      highlights: [
+        {
+          label: 'Flagship Community Platform (FTU Forum Fanpage)',
+          detail:
+            'Led creative and editorial execution on Diễn đàn sinh viên Trường Đại học Ngoại thương FTU Forum to 6.24M+ organic views, 641.3K+ visits (10.62% Visit/View), and +11.1K followers.',
+        },
+        {
+          label: 'Quarterly Growth Acceleration',
+          detail:
+            'Established structured content calendars and visual direction across the media team, scaling quarterly views by 4.55x and quarterly follower acquisition by 4.60x.',
+        },
       ],
       qualitative:
-        'Streamlined cross-team creative delivery and maintained consistent publication cadences to strengthen student community engagement.',
+        'Quantified results capture our flagship Facebook community page—the central hub for student engagement—supplemented by supporting video and cross-platform visual deliverables.',
     },
   },
 ];
@@ -1520,14 +1619,23 @@ const CREATIVE_DISCIPLINES = [
 // 2. HELPERS & GLOBAL DESIGN SYSTEM STYLES
 // ============================================================================
 
-const normalizeText = (str) =>
-  String(str || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
-
 const formatIndex = (idx) => String(idx + 1).padStart(2, '0');
+
+// Strict client-side URL & local asset path guards (prevents javascript:/data: or protocol-relative injection)
+const isSafeHttpUrl = (url) => {
+  if (!url) return false;
+  try {
+    const parsed = new URL(String(url).trim());
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+};
+
+const isSafeAssetPath = (path) => {
+  const s = String(path || '').trim();
+  return s.startsWith('/') && !s.startsWith('//') && !s.includes('..');
+};
 
 // ============================================================================
 // 2A. ZERO-LAG IMAGE PRELOAD & DECODE CACHE (PREVENTS POP-IN & SCROLL STUTTER)
@@ -1934,6 +2042,183 @@ const BrandLogo = ({ mode = 'business' }) => {
   );
 };
 
+
+// Global pointer coordinate store (ref-like, zero React re-renders on mousemove)
+const sharedPointerPos = { x: 0, y: 0, initialized: false };
+
+const updatePointerFromEvent = (e) => {
+  if (!e) return;
+  if (typeof e.clientX === 'number' && typeof e.clientY === 'number') {
+    sharedPointerPos.x = e.clientX;
+    sharedPointerPos.y = e.clientY;
+    sharedPointerPos.initialized = true;
+  }
+};
+
+const updatePointerFromElement = (el) => {
+  if (!el || typeof el.getBoundingClientRect !== 'function') return;
+  const rect = el.getBoundingClientRect();
+  sharedPointerPos.x = rect.left + rect.width * 0.55;
+  sharedPointerPos.y = rect.top + rect.height * 0.35;
+  sharedPointerPos.initialized = true;
+};
+
+// Viewport-safe, 120fps cursor-following floating info box (rendered via portal)
+const CursorFollowTooltip = ({
+  visible,
+  badge,
+  actionLabel = 'Click to zoom',
+  title,
+  caption,
+  accentSecondary = '#F4EF81',
+}) => {
+  const outerRef = useRef(null);
+  const sizeRef = useRef({ w: 276, h: 124 });
+  const rafRef = useRef(null);
+
+  const positionTooltip = useCallback((cx, cy) => {
+    const node = outerRef.current;
+    if (!node || typeof window === 'undefined') return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const { w, h } = sizeRef.current;
+    const offset = 18;
+    const margin = 14;
+
+    let x = cx + offset;
+    let y = cy + offset;
+
+    if (x + w > vw - margin) {
+      x = cx - w - offset;
+    }
+    if (y + h > vh - margin) {
+      y = cy - h - offset;
+    }
+
+    x = Math.max(margin, Math.min(x, vw - w - margin));
+    y = Math.max(margin, Math.min(y, vh - h - margin));
+
+    node.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(
+      y
+    )}px, 0)`;
+  }, []);
+
+  // Measure actual rendered box & snap to cursor before paint (zero jump from 0,0)
+  useLayoutEffect(() => {
+    if (!visible) return;
+    const node = outerRef.current;
+    if (!node) return;
+    const rect = node.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      sizeRef.current = { w: rect.width, h: rect.height };
+    }
+    const initX = sharedPointerPos.initialized
+      ? sharedPointerPos.x
+      : window.innerWidth / 2;
+    const initY = sharedPointerPos.initialized
+      ? sharedPointerPos.y
+      : window.innerHeight / 2;
+    positionTooltip(initX, initY);
+  }, [visible, title, caption, badge, positionTooltip]);
+
+  // Track pointer smoothly in rAF with zero React state re-renders
+  useEffect(() => {
+    if (!visible) return;
+    const handleMove = (e) => {
+      sharedPointerPos.x = e.clientX;
+      sharedPointerPos.y = e.clientY;
+      sharedPointerPos.initialized = true;
+      if (rafRef.current !== null) return;
+      rafRef.current = window.requestAnimationFrame(() => {
+        rafRef.current = null;
+        positionTooltip(sharedPointerPos.x, sharedPointerPos.y);
+      });
+    };
+    window.addEventListener('pointermove', handleMove, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', handleMove);
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
+  }, [visible, positionTooltip]);
+
+  if (!visible || !title || typeof document === 'undefined') return null;
+
+  return createPortal(
+    <div
+      ref={outerRef}
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        transform: 'translate3d(-9999px, -9999px, 0)',
+      }}
+      className="pointer-events-none z-[95] will-change-transform"
+    >
+      <div
+        role="status"
+        className="w-[245px] sm:w-[285px] rounded-xl bg-[#090A10]/96 backdrop-blur-md border border-white/20 p-3.5 text-left shadow-[0_18px_42px_rgba(0,0,0,0.85)] anim-tooltip-in"
+      >
+        <div className="flex items-center justify-between gap-2 mb-1">
+          {badge && (
+            <span
+              className="px-2 py-0.5 rounded-full font-mono-tech text-[9.5px] font-bold text-[#08080A] shrink-0"
+              style={{ backgroundColor: accentSecondary }}
+            >
+              {badge}
+            </span>
+          )}
+          <span className="font-mono-tech text-[9px] text-white/50 ml-auto shrink-0">
+            {actionLabel}
+          </span>
+        </div>
+        <p className="font-syne text-xs sm:text-[13px] font-bold text-white leading-snug text-balance">
+          {title}
+        </p>
+        {caption && (
+          <p className="mt-1 text-[11px] text-white/72 leading-relaxed text-pretty">
+            {caption}
+          </p>
+        )}
+      </div>
+    </div>,
+    document.body
+  );
+};
+
+
+// Periodic gently-pulsing hint pill below SWITCH button (fades in, stays, fades out, repeats)
+const SwitchHintBubble = ({ text, mode = 'business', hidden = false }) => {
+  if (hidden || !text) return null;
+  const isCreative = mode === 'creative';
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute top-full right-0 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 mt-2.5 z-50 transition-opacity duration-200 group-hover/switch:opacity-0"
+    >
+      <div
+        className={`switch-hint-cycle relative whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] font-medium shadow-lg ${
+          isCreative
+            ? 'bg-[#14141B]/95 text-[#F4EF81] border border-[#F4EF81]/35 shadow-[0_10px_28px_rgba(0,0,0,0.6)] font-mono-tech'
+            : 'bg-[#1D1D1F]/92 text-white border border-white/15 shadow-[0_10px_28px_rgba(15,23,42,0.22)]'
+        }`}
+      >
+        <span
+          className={`absolute -top-1 right-6 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 w-2 h-2 rotate-45 ${
+            isCreative
+              ? 'bg-[#14141B] border-l border-t border-[#F4EF81]/35'
+              : 'bg-[#1D1D1F] border-l border-t border-white/15'
+          }`}
+        />
+        <span className="relative z-10">{text}</span>
+      </div>
+    </div>
+  );
+};
+
 const AppleStyleSystem = () => (
   <style>{`
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
@@ -2008,7 +2293,7 @@ const AppleStyleSystem = () => (
     }
 
     .animate-modal-in {
-      animation: modalIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: modalIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
     }
 
     @keyframes toastSlideUp {
@@ -2820,6 +3105,33 @@ const AppleStyleSystem = () => (
     .switch-sheen:hover::after {
       animation: switchBtnSheen 680ms ease forwards;
     }
+
+    @keyframes switchHintCycle {
+      0%, 10% {
+        opacity: 0;
+        transform: translate3d(0, -4px, 0) scale(0.96);
+      }
+      16%, 54% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      62%, 100% {
+        opacity: 0;
+        transform: translate3d(0, -3px, 0) scale(0.97);
+      }
+    }
+
+    .switch-hint-cycle {
+      will-change: transform, opacity;
+      animation: switchHintCycle 8.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .switch-hint-cycle {
+        animation: none !important;
+        opacity: 0.92;
+      }
+    }
   `}</style>
 );
 
@@ -3086,7 +3398,9 @@ function printCleanResumeDocument(tags) {
     String(s || '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -3184,30 +3498,28 @@ function printCleanResumeDocument(tags) {
   iframe.style.width = '0';
   iframe.style.height = '0';
   iframe.style.border = '0';
+  // Sandbox blocks any script execution inside the print iframe while allowing printing
+  iframe.setAttribute('sandbox', 'allow-modals allow-same-origin');
   iframe.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(iframe);
 
-  const doc = iframe.contentWindow?.document;
-  if (!doc) {
-    document.body.removeChild(iframe);
-    window.print();
-    return;
-  }
-
-  doc.open();
-  doc.write(html);
-  doc.close();
-
-  setTimeout(() => {
+  let printed = false;
+  const triggerPrint = () => {
+    if (printed) return;
+    printed = true;
     try {
-      iframe.contentWindow.focus();
-      iframe.contentWindow.print();
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
     } finally {
       setTimeout(() => {
         if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
       }, 1000);
     }
-  }, 150);
+  };
+
+  iframe.onload = () => setTimeout(triggerPrint, 80);
+  iframe.srcdoc = html;
+  document.body.appendChild(iframe);
+  setTimeout(triggerPrint, 450);
 }
 
 // ============================================================================
@@ -3805,23 +4117,59 @@ const CaseStudyModal = ({
                 03 / WHAT IS MY IMPACT
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div
+                className={`grid gap-3 ${
+                  experience.whatIsMyImpact.metrics.length >= 4
+                    ? 'grid-cols-2 lg:grid-cols-4'
+                    : 'grid-cols-1 sm:grid-cols-3'
+                }`}
+              >
                 {experience.whatIsMyImpact.metrics.map((metric) => (
                   <div
                     key={metric.label}
-                    className="rounded-xl bg-white/[0.06] border border-white/10 p-4"
+                    className="rounded-xl bg-white/[0.06] border border-white/10 p-4 flex flex-col justify-between"
                   >
-                    <p className="font-mono-tech text-xl sm:text-2xl font-bold text-white">
+                    <p className="font-mono-tech text-xl sm:text-2xl font-bold text-white tracking-tight">
                       {metric.value}
                     </p>
-                    <p className="mt-1 text-[11px] text-white/65 leading-snug">
-                      {metric.label}
-                    </p>
+                    <div className="mt-1.5">
+                      <p className="text-xs font-medium text-white/85 leading-snug">
+                        {metric.label}
+                      </p>
+                      {metric.subtext && (
+                        <p className="mt-0.5 font-mono-tech text-[10px] text-indigo-200/75 leading-snug">
+                          {metric.subtext}
+                        </p>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
 
-              <p className="text-sm text-white/80 leading-relaxed border-t border-white/10 pt-4">
+              {experience.whatIsMyImpact.highlights &&
+                experience.whatIsMyImpact.highlights.length > 0 && (
+                  <ul className="space-y-2.5 pt-1">
+                    {experience.whatIsMyImpact.highlights.map((item) => (
+                      <li
+                        key={item.label}
+                        className="flex items-start gap-2.5 text-xs sm:text-sm text-white/85 leading-relaxed"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="mt-1.5 w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0"
+                        />
+                        <span>
+                          <strong className="font-semibold text-white">
+                            {item.label}:
+                          </strong>{' '}
+                          {item.detail}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+              <p className="text-xs sm:text-sm text-white/65 leading-relaxed border-t border-white/10 pt-4">
                 {experience.whatIsMyImpact.qualitative}
               </p>
             </section>
@@ -3886,7 +4234,7 @@ const ResumePreviewModal = ({ isOpen, onClose, tags, onNotify }) => {
       const fileName = PROFILE.resumeFileName || 'Resume_HoangNamLe.pdf';
       let usedStaticPdf = false;
 
-      if (PROFILE.resumePdfUrl) {
+      if (isSafeAssetPath(PROFILE.resumePdfUrl)) {
         try {
           const res = await fetch(PROFILE.resumePdfUrl, { method: 'HEAD' });
           const contentType = res.headers.get('content-type') || '';
@@ -4527,6 +4875,8 @@ const loadPdfJs = () => {
     const script = document.createElement('script');
     script.src = PDFJS_CDN_SCRIPT;
     script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.referrerPolicy = 'no-referrer';
     script.dataset.pdfjs = 'true';
     script.onload = () => {
       if (window.pdfjsLib) {
@@ -4548,13 +4898,16 @@ const loadPdfJs = () => {
 };
 
 const getCachedPdfDocument = (src) => {
-  if (!src) return Promise.reject(new Error('Missing PDF source'));
+  if (!isSafeAssetPath(src)) {
+    return Promise.reject(new Error('Blocked unsafe PDF source path'));
+  }
   if (pdfDocPromiseCache.has(src)) return pdfDocPromiseCache.get(src);
 
   const promise = loadPdfJs()
     .then((pdfjsLib) =>
       pdfjsLib.getDocument({
         url: src,
+        isEvalSupported: false,
         disableAutoFetch: false,
         disableStream: false,
       }).promise
@@ -4931,12 +5284,14 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
         <div className="flex flex-col items-center justify-center min-h-[420px] sm:min-h-[540px]">
           <button
             type="button"
-            onMouseEnter={() => {
+            onMouseEnter={(e) => {
+              updatePointerFromEvent(e);
               if (hoverIntentRef.current) clearTimeout(hoverIntentRef.current);
               hoverIntentRef.current = setTimeout(() => {
                 setIsCoverHovered(true);
-              }, 95);
+              }, 85);
             }}
+            onMouseMove={updatePointerFromEvent}
             onMouseLeave={() => {
               if (hoverIntentRef.current) {
                 clearTimeout(hoverIntentRef.current);
@@ -4944,36 +5299,15 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
               }
               setIsCoverHovered(false);
             }}
-            onFocus={() => setIsCoverHovered(true)}
+            onFocus={(e) => {
+              updatePointerFromElement(e.currentTarget);
+              setIsCoverHovered(true);
+            }}
             onBlur={() => setIsCoverHovered(false)}
             onClick={handleOpenBook}
             aria-label={`Open ${asset.title}`}
             className="group relative flex flex-col items-center bg-transparent border-0 p-2 cursor-pointer focus:outline-none"
           >
-            {isCoverHovered && (
-              <div
-                role="status"
-                className="pointer-events-none absolute bottom-full mb-3 z-40 w-[260px] sm:w-[300px] rounded-xl bg-[#090A10]/96 border border-white/20 p-3.5 text-left shadow-[0_18px_42px_rgba(0,0,0,0.85)] anim-tooltip-in left-1/2 -translate-x-1/2"
-              >
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <span
-                    className="px-2 py-0.5 rounded-full font-mono-tech text-[9.5px] font-bold text-[#08080A] shrink-0"
-                    style={{ backgroundColor: accentSecondary }}
-                  >
-                    {totalPages} pages · View only
-                  </span>
-                  <span className="font-mono-tech text-[9px] text-white/55 shrink-0">
-                    Click to open
-                  </span>
-                </div>
-                <p className="font-syne text-xs sm:text-[13px] font-bold text-white leading-snug text-balance">
-                  {asset.title}
-                </p>
-                <p className="mt-1 text-[11px] text-white/72 leading-relaxed text-pretty">
-                  {asset.caption}
-                </p>
-              </div>
-            )}
 
             <div className="relative transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-2 group-hover:scale-[1.03]">
               <div
@@ -5027,6 +5361,15 @@ const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
               <span>Open handbook ({totalPages} pages · 2-page spread)</span>
             </span>
           </button>
+
+          <CursorFollowTooltip
+            visible={isCoverHovered && !isBookOpen && !isPaused}
+            badge={`${totalPages} pages · View only`}
+            actionLabel="Click to open"
+            title={asset.title}
+            caption={asset.caption}
+            accentSecondary={accentSecondary}
+          />
         </div>
       ) : (
         <div
@@ -6079,11 +6422,11 @@ const VideoCinemaModal = ({
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          {video.url && (
+          {isSafeHttpUrl(video.url) && (
             <a
               href={video.url}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 font-mono-tech text-[11px] text-white transition-colors"
             >
               <span>YouTube</span>
@@ -6126,6 +6469,7 @@ const VideoCinemaModal = ({
               key={ytId}
               src={embedUrl}
               title={video.title}
+              referrerPolicy="strict-origin-when-cross-origin"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
               className="w-full h-full border-0"
@@ -6237,36 +6581,16 @@ const SmartLayerImg = ({ src, alt, priority = false, className = '' }) => {
 const AdjacentLayerTooltip = ({
   asset,
   accentSecondary = '#F4EF81',
-  positionClass = 'top-4 left-4',
-}) => {
-  if (!asset) return null;
-  return (
-    <div
-      role="status"
-      className={`pointer-events-none absolute z-40 w-[230px] sm:w-[270px] rounded-xl bg-[#090A10]/94 border border-white/20 p-3.5 text-left shadow-[0_18px_42px_rgba(0,0,0,0.82)] anim-tooltip-in ${positionClass}`}
-    >
-      <div className="flex items-center justify-between gap-2 mb-1">
-        {asset.creditBadge && (
-          <span
-            className="px-2 py-0.5 rounded-full font-mono-tech text-[9.5px] font-bold text-[#08080A] shrink-0"
-            style={{ backgroundColor: accentSecondary }}
-          >
-            {asset.creditBadge}
-          </span>
-        )}
-        <span className="font-mono-tech text-[9px] text-white/45 ml-auto shrink-0">
-          Click to zoom
-        </span>
-      </div>
-      <p className="font-syne text-xs sm:text-[13px] font-bold text-white leading-snug text-balance">
-        {asset.title}
-      </p>
-      <p className="mt-1 text-[11px] text-white/72 leading-relaxed text-pretty">
-        {asset.caption}
-      </p>
-    </div>
-  );
-};
+}) => (
+  <CursorFollowTooltip
+    visible={Boolean(asset)}
+    badge={asset?.creditBadge}
+    actionLabel="Click to zoom"
+    title={asset?.title}
+    caption={asset?.caption}
+    accentSecondary={accentSecondary}
+  />
+);
 
 const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }) => {
   const [hoveredSlot, setHoveredSlot] = useState(null);
@@ -6316,12 +6640,14 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
   const accentSecondary = project?.accentSecondary || '#F4EF81';
 
   const getLayerProps = (slot) => ({
-    onMouseEnter: () => {
+    onMouseEnter: (e) => {
+      updatePointerFromEvent(e);
       if (hoverIntentRef.current) clearTimeout(hoverIntentRef.current);
       hoverIntentRef.current = setTimeout(() => {
         setHoveredSlot(slot);
-      }, 120);
+      }, 85);
     },
+    onMouseMove: updatePointerFromEvent,
     onMouseLeave: () => {
       if (hoverIntentRef.current) {
         clearTimeout(hoverIntentRef.current);
@@ -6329,9 +6655,13 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
       }
       setHoveredSlot((prev) => (prev === slot ? null : prev));
     },
-    onFocus: () => setHoveredSlot(slot),
+    onFocus: (e) => {
+      updatePointerFromElement(e.currentTarget);
+      setHoveredSlot(slot);
+    },
     onBlur: () => setHoveredSlot((prev) => (prev === slot ? null : prev)),
     onClick: () => {
+      setHoveredSlot(null);
       const target = bySlot[slot];
       if (target) onInspectAsset(target.src);
     },
@@ -6353,13 +6683,6 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
   // SCENE 1: BULLSEYE IN S19HT — MECHA LAUNCHING MISSILE DART INTO DARTBOARD
   // --------------------------------------------------------------------------
   if (chapter.sceneType === 'bullseye-throw') {
-    const tooltipPositions = {
-      title: 'top-[38%] left-[7%]',
-      mecha: 'top-[12%] right-[38%]',
-      dart: 'bottom-[44%] left-[25%]',
-      dartboard: 'bottom-[34%] left-[44%]',
-    };
-
     return (
       <div
         ref={stageRef}
@@ -6505,12 +6828,11 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
             </button>
           )}
 
-          {/* Inline Adjacent Hover Tooltip */}
-          {hoveredSlot && bySlot[hoveredSlot] && (
+          {/* Cursor-Following Hover Tooltip */}
+          {!isPaused && hoveredSlot && bySlot[hoveredSlot] && (
             <AdjacentLayerTooltip
               asset={bySlot[hoveredSlot]}
               accentSecondary={accentSecondary}
-              positionClass={tooltipPositions[hoveredSlot] || 'top-4 left-4'}
             />
           )}
         </div>
@@ -6522,11 +6844,6 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
   // SCENE 2: FTU OPEN DAY 2025 — MAJESTIC VOYAGE TO THE OPEN SEA
   // --------------------------------------------------------------------------
   if (chapter.sceneType === 'nhts-voyage') {
-    const tooltipPositions = {
-      ship: 'top-[14%] left-[46%]',
-      title: 'bottom-[14%] right-[8%]',
-    };
-
     return (
       <div
         ref={stageRef}
@@ -6640,11 +6957,10 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
             </button>
           )}
 
-          {hoveredSlot && bySlot[hoveredSlot] && (
+          {!isPaused && hoveredSlot && bySlot[hoveredSlot] && (
             <AdjacentLayerTooltip
               asset={bySlot[hoveredSlot]}
               accentSecondary={accentSecondary}
-              positionClass={tooltipPositions[hoveredSlot] || 'top-4 left-4'}
             />
           )}
         </div>
@@ -6706,11 +7022,10 @@ const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }
             </button>
           )}
 
-          {hoveredSlot === 'popwordmark' && bySlot.popwordmark && (
+          {!isPaused && hoveredSlot === 'popwordmark' && bySlot.popwordmark && (
             <AdjacentLayerTooltip
               asset={bySlot.popwordmark}
               accentSecondary={accentSecondary}
-              positionClass="bottom-5 left-5"
             />
           )}
         </div>
@@ -7619,12 +7934,14 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
   const accentSecondary = project?.accentSecondary || '#F4EF81';
 
   const getItemHandlers = (slot) => ({
-    onMouseEnter: () => {
+    onMouseEnter: (e) => {
+      updatePointerFromEvent(e);
       if (hoverIntentRef.current) clearTimeout(hoverIntentRef.current);
       hoverIntentRef.current = setTimeout(() => {
         setActiveSlot(slot);
-      }, 95);
+      }, 85);
     },
+    onMouseMove: updatePointerFromEvent,
     onMouseLeave: () => {
       if (hoverIntentRef.current) {
         clearTimeout(hoverIntentRef.current);
@@ -7632,9 +7949,13 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
       }
       setActiveSlot((prev) => (prev === slot ? null : prev));
     },
-    onFocus: () => setActiveSlot(slot),
+    onFocus: (e) => {
+      updatePointerFromElement(e.currentTarget);
+      setActiveSlot(slot);
+    },
     onBlur: () => setActiveSlot((prev) => (prev === slot ? null : prev)),
     onClick: () => {
+      setActiveSlot(null);
       const target = bySlot[slot];
       if (target) onInspectAsset(target.src);
     },
@@ -7671,32 +7992,6 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
           slot
         )} ${wrapperClass}`}
       >
-        {/* Contextual Inline Hover Tooltip (No Separate Bottom Dock Bar) */}
-        {isSelected && (
-          <div
-            role="status"
-            className={`pointer-events-none absolute bottom-full mb-2.5 z-40 w-[235px] sm:w-[265px] rounded-xl bg-[#090A10]/96 border border-white/20 p-3 text-left shadow-[0_18px_42px_rgba(0,0,0,0.8)] anim-tooltip-in ${tooltipAlign}`}
-          >
-            <div className="flex items-center justify-between gap-2 mb-1">
-              <span
-                className="px-2 py-0.5 rounded-full font-mono-tech text-[9.5px] font-bold text-[#08080A] shrink-0"
-                style={{ backgroundColor: accentSecondary }}
-              >
-                {item.scaleTag || item.creditBadge || 'Item'}
-              </span>
-              <span className="font-mono-tech text-[9px] text-white/45 shrink-0">
-                Click to zoom
-              </span>
-            </div>
-            <p className="font-syne text-xs font-bold text-white leading-snug text-balance">
-              {item.title}
-            </p>
-            <p className="mt-0.5 text-[11px] text-white/70 leading-relaxed text-pretty">
-              {item.caption}
-            </p>
-          </div>
-        )}
-
         {/* Auto-Trimmed Levitating Object (Pure Scale Lift, Zero Shine) */}
         <div
           className={`relative flex items-end justify-center transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
@@ -7796,11 +8091,24 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
               floatVariant: 'a',
               floatDelay: '1.4s',
               floorWidth: 'w-[56%]',
-              tooltipAlign:
-                'left-1/2 -translate-x-1/2 md:left-auto md:right-0 md:translate-x-0',
             })}
           </div>
         </div>
+
+        <CursorFollowTooltip
+          visible={!isPaused && Boolean(activeSlot && bySlot[activeSlot])}
+          badge={
+            activeSlot && bySlot[activeSlot]
+              ? bySlot[activeSlot].scaleTag ||
+                bySlot[activeSlot].creditBadge ||
+                'Item'
+              : ''
+          }
+          actionLabel="Click to zoom"
+          title={activeSlot && bySlot[activeSlot]?.title}
+          caption={activeSlot && bySlot[activeSlot]?.caption}
+          accentSecondary={accentSecondary}
+        />
       </div>
     );
   }
@@ -7966,6 +8274,21 @@ const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false 
             </div>
           )}
         </div>
+
+        <CursorFollowTooltip
+          visible={!isPaused && Boolean(activeSlot && bySlot[activeSlot])}
+          badge={
+            activeSlot && bySlot[activeSlot]
+              ? bySlot[activeSlot].scaleTag ||
+                bySlot[activeSlot].creditBadge ||
+                'Item'
+              : ''
+          }
+          actionLabel="Click to zoom"
+          title={activeSlot && bySlot[activeSlot]?.title}
+          caption={activeSlot && bySlot[activeSlot]?.caption}
+          accentSecondary={accentSecondary}
+        />
       </div>
     );
   }
@@ -8525,7 +8848,6 @@ const CreativeProjectModal = ({
 const CreativePortfolioView = ({
   onSwitchMode,
   isSwitching,
-  onOpenResume,
   onCopy,
   copiedKey,
   isExternalOverlayOpen = false,
@@ -8750,30 +9072,29 @@ const CreativePortfolioView = ({
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <a
-              href="/business"
-              onClick={(e) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                e.preventDefault();
-                if (!isSwitching) onSwitchMode(e);
-              }}
-              title="Switch back to Business Minimal Portfolio (/business)"
-              className={`switch-sheen group relative overflow-hidden inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#F4EF81] hover:bg-[#FAF6A2] active:scale-[0.96] text-[#08080A] font-mono-tech text-[11px] sm:text-xs font-bold tracking-wider shadow-[0_0_24px_rgba(244,239,129,0.35)] transition-all cursor-pointer ${
-                isSwitching ? 'pointer-events-none opacity-75' : ''
-              }`}
-            >
-              <Zap className="w-3.5 h-3.5 fill-current transition-transform duration-300 group-hover:rotate-12" />
-              <span>SWITCH</span>
-            </a>
+            <div className="relative group/switch">
+              <a
+                href="/business"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  if (!isSwitching) onSwitchMode(e);
+                }}
+                title="Switch back to Business Minimal Resume (/business)"
+                className={`switch-sheen group relative overflow-hidden inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#F4EF81] hover:bg-[#FAF6A2] active:scale-[0.96] text-[#08080A] font-mono-tech text-[11px] sm:text-xs font-bold tracking-wider shadow-[0_0_24px_rgba(244,239,129,0.35)] transition-all cursor-pointer ${
+                  isSwitching ? 'pointer-events-none opacity-75' : ''
+                }`}
+              >
+                <Zap className="w-3.5 h-3.5 fill-current transition-transform duration-300 group-hover:rotate-12" />
+                <span>SWITCH</span>
+              </a>
 
-            <button
-              type="button"
-              onClick={onOpenResume}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-[0.97] border border-white/15 text-white text-xs font-medium transition-all cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Resume</span>
-            </button>
+              <SwitchHintBubble
+                text="Click here to switch to my resume!"
+                mode="creative"
+                hidden={isSwitching || hasAnyModalOpen}
+              />
+            </div>
           </div>
         </div>
       </header>
@@ -8825,7 +9146,7 @@ const CreativePortfolioView = ({
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/18 text-white font-mono-tech text-xs font-semibold tracking-wide transition-all cursor-pointer"
                 >
                   <Film className="w-3.5 h-3.5 text-[#F4EF81]" />
-                  <span>Watch films</span>
+                  <span>Watch videos</span>
                 </button>
               </div>
             </div>
@@ -9432,8 +9753,7 @@ export default function App() {
   const [copiedKey, setCopiedKey] = useState('');
   const [toast, setToast] = useState('');
 
-  // Search & Read-Only Competency Filter State
-  const [searchQuery, setSearchQuery] = useState('');
+  // Highlighted Competency Keyword Filter State
   const [selectedTagIds, setSelectedTagIds] = useState([]);
   const [matchMode, setMatchMode] = useState('any'); // 'any' | 'all'
 
@@ -9519,20 +9839,41 @@ export default function App() {
 
   const handleCopy = useCallback(
     (value, label, key) => {
-      const triggerToast = () => {
+      const markCopied = () => {
         setCopiedKey(key);
         showToast(`${label} copied to clipboard`, 2200);
         if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
         copiedTimerRef.current = setTimeout(() => setCopiedKey(''), 1800);
       };
 
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = String(value || '');
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) {
+            markCopied();
+          } else {
+            showToast(`Could not copy ${label}`, 2200);
+          }
+        } catch {
+          showToast(`Could not copy ${label}`, 2200);
+        }
+      };
+
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard
           .writeText(value)
-          .then(triggerToast)
-          .catch(triggerToast);
+          .then(markCopied)
+          .catch(fallbackCopy);
       } else {
-        triggerToast();
+        fallbackCopy();
       }
     },
     [showToast]
@@ -9553,53 +9894,20 @@ export default function App() {
     );
   };
 
-  // Filter experiences by keyword search AND selected competency tags
+  // Filter experiences by selected highlighted competency keywords
   const filteredExperiences = useMemo(() => {
-    const normalizedQuery = normalizeText(searchQuery);
     const activeTags = COMPETENCY_TAGS.filter((t) =>
       selectedTagIds.includes(t.id)
     );
 
-    return EXPERIENCES.filter((exp) => {
-      if (activeTags.length > 0) {
-        const tagPass =
-          matchMode === 'all'
-            ? activeTags.every((t) => t.roleIds.includes(exp.id))
-            : activeTags.some((t) => t.roleIds.includes(exp.id));
-        if (!tagPass) return false;
-      }
+    if (activeTags.length === 0) return EXPERIENCES;
 
-      if (!normalizedQuery) return true;
-
-      const linkedTagLabels = COMPETENCY_TAGS.filter((t) =>
-        t.roleIds.includes(exp.id)
-      ).map((t) => t.label);
-
-      const searchableCorpus = normalizeText(
-        [
-          exp.company,
-          exp.subUnit,
-          exp.role,
-          exp.period,
-          exp.previewSummary,
-          ...exp.channels,
-          ...exp.highlights,
-          exp.whoIWorkFor.organization,
-          exp.whoIWorkFor.sector,
-          exp.whoIWorkFor.context,
-          exp.whatIDid.overview,
-          ...exp.whatIDid.responsibilities.map(
-            (r) => `${r.title} ${r.detail}`
-          ),
-          ...exp.whatIDid.deliverables,
-          exp.whatIsMyImpact.qualitative,
-          ...linkedTagLabels,
-        ].join(' ')
-      );
-
-      return searchableCorpus.includes(normalizedQuery);
-    });
-  }, [searchQuery, selectedTagIds, matchMode]);
+    return EXPERIENCES.filter((exp) =>
+      matchMode === 'all'
+        ? activeTags.every((t) => t.roleIds.includes(exp.id))
+        : activeTags.some((t) => t.roleIds.includes(exp.id))
+    );
+  }, [selectedTagIds, matchMode]);
 
   const activeModalList =
     filteredExperiences.length > 0 ? filteredExperiences : EXPERIENCES;
@@ -9676,8 +9984,7 @@ export default function App() {
     };
   }, []);
 
-  const hasActiveFilters =
-    searchQuery.trim().length > 0 || selectedTagIds.length > 0;
+  const hasActiveFilters = selectedTagIds.length > 0;
 
   return (
     <>
@@ -9687,7 +9994,6 @@ export default function App() {
         <CreativePortfolioView
           onSwitchMode={handleSwitchMode}
           isSwitching={Boolean(switchTransition)}
-          onOpenResume={() => setCvOpen(true)}
           onCopy={handleCopy}
           copiedKey={copiedKey}
           isExternalOverlayOpen={cvOpen}
@@ -9753,21 +10059,29 @@ export default function App() {
               </nav>
 
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <a
-                  href="/portfolio"
-                  onClick={(e) => {
-                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                    e.preventDefault();
-                    if (!switchTransition) handleSwitchMode(e);
-                  }}
-                  title="Switch to Design Portfolio (/portfolio)"
-                  className={`switch-sheen group relative overflow-hidden inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#4F46E5] via-[#6366F1] to-[#0EA5E9] hover:brightness-110 active:scale-[0.96] text-white text-[11px] sm:text-xs font-semibold tracking-wide shadow-[0_6px_18px_rgba(79,70,229,0.32)] transition-all cursor-pointer ${
-                    switchTransition ? 'pointer-events-none opacity-75' : ''
-                  }`}
-                >
-                  <Zap className="w-3.5 h-3.5 fill-current transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" />
-                  <span>SWITCH</span>
-                </a>
+                <div className="relative group/switch">
+                  <a
+                    href="/portfolio"
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                      e.preventDefault();
+                      if (!switchTransition) handleSwitchMode(e);
+                    }}
+                    title="Switch to Design Portfolio (/portfolio)"
+                    className={`switch-sheen group relative overflow-hidden inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#4F46E5] via-[#6366F1] to-[#0EA5E9] hover:brightness-110 active:scale-[0.96] text-white text-[11px] sm:text-xs font-semibold tracking-wide shadow-[0_6px_18px_rgba(79,70,229,0.32)] transition-all cursor-pointer ${
+                      switchTransition ? 'pointer-events-none opacity-75' : ''
+                    }`}
+                  >
+                    <Zap className="w-3.5 h-3.5 fill-current transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" />
+                    <span>SWITCH</span>
+                  </a>
+
+                  <SwitchHintBubble
+                    text="Click here to switch to my portfolio!"
+                    mode="business"
+                    hidden={Boolean(switchTransition || modalExperience || cvOpen)}
+                  />
+                </div>
 
                 <button
                   type="button"
@@ -9792,9 +10106,9 @@ export default function App() {
                 <span>{PROFILE.title}</span>
               </div>
 
-              <h1 className="text-4xl sm:text-6xl md:text-[64px] font-bold tracking-[-0.03em] leading-[1.06] text-[#1D1D1F] max-w-4xl">
+              <h1 className="text-5xl sm:text-6xl md:text-[72px] font-bold tracking-[-0.035em] leading-[1.03] text-[#1D1D1F] max-w-4xl">
                 {PROFILE.name}.
-                <span className="block text-[#6E6E73] font-semibold mt-1">
+                <span className="block text-xl sm:text-2xl md:text-[26px] text-[#6E6E73] font-medium tracking-[-0.015em] leading-snug mt-3">
                   Integrated marketing, campaigns &amp; brand communications.
                 </span>
               </h1>
@@ -9841,12 +10155,12 @@ export default function App() {
                 </p>
               </div>
 
-              {/* CORE COMPETENCIES, KEYWORD SEARCH & READ-ONLY FILTER TAGS */}
-              <div className="rounded-[26px] apple-glass-card p-5 sm:p-6 space-y-4">
+              {/* HIGHLIGHTED COMPETENCY KEYWORDS */}
+              <div className="rounded-[26px] apple-glass-card p-5 sm:p-6 space-y-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#424245]">
-                      Core Competencies &amp; Filter
+                      Highlighted Keywords
                     </span>
                     <span className="px-2 py-0.5 rounded-full bg-black/[0.05] text-[11px] font-mono-tech text-[#515154]">
                       {filteredExperiences.length} / {EXPERIENCES.length} roles
@@ -9881,29 +10195,7 @@ export default function App() {
                   )}
                 </div>
 
-                {/* Keyword Search Input */}
-                <div className="relative">
-                  <Search className="w-4 h-4 text-[#6E6E73] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search keywords across roles (e.g., Viettel, campus, YouTube, Zalo, video, event...)"
-                    className="w-full pl-11 pr-10 py-3 rounded-2xl bg-white/90 border border-black/[0.08] focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 outline-none text-xs sm:text-sm text-[#1D1D1F] placeholder:text-[#86868B] transition-all"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery('')}
-                      aria-label="Clear search"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/[0.06] hover:bg-black/[0.12] flex items-center justify-center text-[#515154] cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-
-                {/* Suggested / Selectable Competency Tag Pills */}
+                {/* Highlighted Selectable Competency Keyword Pills */}
                 <div className="flex flex-wrap items-center gap-2">
                   {COMPETENCY_TAGS.map((tag) => {
                     const isSelected = selectedTagIds.includes(tag.id);
@@ -9912,18 +10204,24 @@ export default function App() {
                         key={tag.id}
                         type="button"
                         onClick={() => toggleSelectTag(tag.id)}
-                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all active:scale-[0.98] cursor-pointer ${
+                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-[13px] font-medium transition-all active:scale-[0.98] cursor-pointer ${
                           isSelected
-                            ? 'bg-[#4F46E5] text-white shadow-[0_6px_16px_rgba(79,70,229,0.28)]'
-                            : 'bg-white/90 hover:bg-white text-[#424245] border border-black/[0.08]'
+                            ? 'bg-[#4F46E5] text-white shadow-[0_8px_20px_rgba(79,70,229,0.3)]'
+                            : 'bg-indigo-50/70 hover:bg-indigo-50 text-[#1D1D1F] border border-indigo-200/70'
                         }`}
                       >
+                        <span
+                          aria-hidden="true"
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            isSelected ? 'bg-white' : 'bg-[#4F46E5]'
+                          }`}
+                        />
                         <span>{tag.label}</span>
                         <span
-                          className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono-tech ${
+                          className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono-tech ${
                             isSelected
                               ? 'bg-white/20 text-white'
-                              : 'bg-black/[0.05] text-[#6E6E73]'
+                              : 'bg-white/90 text-[#4F46E5]'
                           }`}
                         >
                           {tag.roleIds.length}
@@ -9935,14 +10233,11 @@ export default function App() {
                   {hasActiveFilters && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setSearchQuery('');
-                        setSelectedTagIds([]);
-                      }}
+                      onClick={() => setSelectedTagIds([])}
                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-[#6E6E73] hover:text-[#1D1D1F] transition-colors cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
-                      <span>Clear filters</span>
+                      <span>Clear</span>
                     </button>
                   )}
                 </div>
@@ -9984,14 +10279,11 @@ export default function App() {
                     No matching work experience found
                   </p>
                   <p className="text-xs sm:text-sm text-[#6E6E73]">
-                    Try another keyword or clear your selected competency tags.
+                    No role matches all selected keywords simultaneously.
                   </p>
                   <button
                     type="button"
-                    onClick={() => {
-                      setSearchQuery('');
-                      setSelectedTagIds([]);
-                    }}
+                    onClick={() => setSelectedTagIds([])}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1D1D1F] text-white text-xs font-medium cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
