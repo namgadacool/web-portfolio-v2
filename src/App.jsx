@@ -3287,6 +3287,25 @@ const AppleStyleSystem = React.memo(() => {
       touch-action: manipulation;
     }
 
+    /* Keep Native Apple Haptic Touch Link Preview intact while preventing iOS Safari
+       from painting ::selection tint (blue/yellow) over card images on long-press */
+    a {
+      -webkit-touch-callout: default;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    img, picture, svg {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    img::selection,
+    a::selection,
+    a *::selection {
+      background: transparent !important;
+    }
+
     .no-scrollbar {
       -ms-overflow-style: none;
       scrollbar-width: none;
