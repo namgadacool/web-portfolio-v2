@@ -2410,7 +2410,7 @@ const AppleStyleSystem = React.memo(() => {
     body {
       margin: 0;
       padding: 0;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     .apple-glass {
@@ -2431,16 +2431,21 @@ const AppleStyleSystem = React.memo(() => {
         inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
 
-    /* Dynamic Expanding Experience Card (GPU-accelerated, zero layout jitter) */
+    /* Dynamic Expanding Experience Card: lightweight on mobile/touch, 3D tilt on desktop hover */
     .exp-card-shell {
       position: relative;
-      transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px));
-      transition:
-        flex-grow 520ms cubic-bezier(0.22, 1, 0.36, 1),
-        transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 360ms ease;
-      will-change: flex-grow, transform;
+    }
+
+    @media (min-width: 1024px) and (hover: hover) {
+      .exp-card-shell {
+        transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px));
+        transition:
+          flex-grow 520ms cubic-bezier(0.22, 1, 0.36, 1),
+          transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 360ms ease;
+        will-change: flex-grow, transform;
+      }
     }
 
     .exp-spotlight {
@@ -2528,8 +2533,10 @@ const AppleStyleSystem = React.memo(() => {
       animation-play-state: paused !important;
     }
 
-    .perf-card {
-      transform: translateZ(0);
+    @media (min-width: 1024px) and (hover: hover) {
+      .perf-card {
+        transform: translateZ(0);
+      }
     }
 
     .modal-scroll-area {
@@ -2929,9 +2936,17 @@ const AppleStyleSystem = React.memo(() => {
       will-change: transform, opacity;
     }
 
-    .group:hover .design-shine-surface::after,
-    .design-shine-surface:hover::after {
-      animation: designCardShine 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    @media (hover: hover) and (pointer: fine) {
+      .group:hover .design-shine-surface::after,
+      .design-shine-surface:hover::after {
+        animation: designCardShine 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      .design-shine-surface::after {
+        display: none !important;
+      }
     }
 
     /* In-Game Collectible Item Levitation (Smooth GPU-only Float) */
@@ -3282,17 +3297,19 @@ const AppleStyleSystem = React.memo(() => {
     }
 
     /* Mobile & Tablet Touch Ergonomics + Scrollbars + Single-Page Book Animations */
-    button, a, [role="button"] {
+    button, [role="button"] {
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
     }
 
-    /* Keep Native Apple Haptic Touch Link Preview intact while preventing iOS Safari
-       from painting ::selection tint (blue/yellow) over card images on long-press */
+    /* Keep Native Apple Haptic Touch Link Preview intact, prevent ::selection tint,
+       and allow immediate vertical pan-y scrolling right after Haptic Touch dismissal */
     a {
+      -webkit-tap-highlight-color: transparent;
       -webkit-touch-callout: default;
       -webkit-user-select: none;
       user-select: none;
+      touch-action: pan-y;
     }
 
     img, picture, svg {
@@ -3956,7 +3973,7 @@ const ExperienceCard = React.memo(({
         ...flexStyle,
         '--spot-color': exp.spotlightColor,
       }}
-      className={`exp-card-shell group min-w-0 rounded-[26px] sm:rounded-[28px] overflow-hidden cursor-pointer no-underline text-inherit focus:outline-none focus:ring-2 focus:ring-[#4F46E5] active:scale-[0.985] lg:active:scale-100 lg:h-[495px] flex flex-col p-5 sm:p-7 ${
+      className={`exp-card-shell group min-w-0 rounded-[26px] sm:rounded-[28px] overflow-hidden cursor-pointer no-underline text-inherit focus:outline-none focus:ring-2 focus:ring-[#4F46E5] lg:h-[495px] flex flex-col p-5 sm:p-7 ${
         isExpanded
           ? 'border border-white/15 shadow-[0_28px_64px_rgba(15,23,42,0.28)]'
           : 'apple-glass-card hover:border-white'
@@ -7046,7 +7063,7 @@ const DesignVideoCard = React.memo(({ video, indexLabel, compact = false, onPlay
     <CardTag
       {...linkAttrs}
       aria-label={`Watch ${video.title} on YouTube`}
-      className="perf-card group relative rounded-[24px] bg-[#161924] border border-[#FAF8F5]/[0.09] hover:border-[#FF7A45]/50 overflow-hidden flex flex-col justify-between transition-[transform,border-color] duration-200 hover:-translate-y-1 cursor-pointer no-underline text-inherit focus:outline-none focus:ring-2 focus:ring-[#FFD147]"
+      className="perf-card group relative rounded-[24px] bg-[#161924] border border-[#FAF8F5]/[0.09] hover:border-[#FF7A45]/50 overflow-hidden flex flex-col justify-between transition-[transform,border-color] duration-200 lg:hover:-translate-y-1 cursor-pointer no-underline text-inherit focus:outline-none focus:ring-2 focus:ring-[#FFD147]"
     >
       <div
         className={`${
@@ -10593,7 +10610,7 @@ const CreativePortfolioView = ({
                     openProjectModal(project.id);
                   }}
                   aria-label={`Open case study: ${project.title}`}
-                  className={`${gridSpan} perf-card group relative rounded-[26px] bg-[#161924] border border-[#FAF8F5]/[0.09] hover:border-[#FF7A45]/50 overflow-hidden flex flex-col justify-between transition-[transform,border-color] duration-200 hover:-translate-y-1 cursor-pointer no-underline text-inherit focus:outline-none focus:ring-2 focus:ring-[#FFD147]`}
+                  className={`${gridSpan} perf-card group relative rounded-[26px] bg-[#161924] border border-[#FAF8F5]/[0.09] hover:border-[#FF7A45]/50 overflow-hidden flex flex-col justify-between transition-[transform,border-color] duration-200 lg:hover:-translate-y-1 cursor-pointer no-underline text-inherit focus:outline-none focus:ring-2 focus:ring-[#FFD147]`}
                 >
                   {/* Uniform 16:9 Full-Bleed Cover Pedestal */}
                   <div className="design-shine-surface relative aspect-[16/9] w-full overflow-hidden bg-[#10131C]">
@@ -10815,7 +10832,7 @@ const CreativePortfolioView = ({
                     handleOpenOther();
                   }}
                   aria-label={`View ${item.title}`}
-                  className="perf-card group relative block rounded-[24px] bg-[#161924] border border-[#FAF8F5]/[0.09] hover:border-[#34D399]/45 overflow-hidden transition-[transform,border-color] duration-200 hover:-translate-y-1 cursor-pointer no-underline text-inherit focus:outline-none focus:ring-2 focus:ring-[#FFD147]"
+                  className="perf-card group relative block rounded-[24px] bg-[#161924] border border-[#FAF8F5]/[0.09] hover:border-[#34D399]/45 overflow-hidden transition-[transform,border-color] duration-200 lg:hover:-translate-y-1 cursor-pointer no-underline text-inherit focus:outline-none focus:ring-2 focus:ring-[#FFD147]"
                 >
                   {/* Full Uncropped Natural Aspect Image */}
                   <div className="design-shine-surface relative w-full overflow-hidden bg-[#10131C]">
