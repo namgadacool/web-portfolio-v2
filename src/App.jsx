@@ -11263,8 +11263,8 @@ export default function App() {
     if (isAdminRoute) return;
     document.title =
       portfolioMode === 'creative'
-        ? 'Nam Hoang - Design Portfolio'
-        : `${PROFILE.name} - Business Portfolio`;
+        ? 'Nam Hoang - Design'
+        : `${PROFILE.name} - Business`;
 
     if (PROFILE.logoUrl) {
       let link = document.querySelector("link[rel~='icon']");
@@ -11938,17 +11938,17 @@ export default function App() {
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_224px] gap-4 sm:gap-5">
                 {PROFILE.education.map((edu) => (
                   <div
                     key={edu.school}
-                    className="md:col-span-6 lg:col-span-5 rounded-[26px] apple-glass-card p-6 flex flex-col justify-between gap-4"
+                    className="rounded-[26px] apple-glass-card p-6 flex flex-col justify-between gap-4 min-w-0"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-[#4F46E5] flex items-center justify-center shrink-0">
                         <GraduationCap className="w-5 h-5" />
                       </div>
-                      <span className="text-xs font-medium text-[#6E6E73]">
+                      <span className="text-xs font-medium text-[#6E6E73] text-right">
                         {edu.period}
                       </span>
                     </div>
@@ -11974,15 +11974,15 @@ export default function App() {
                   </div>
                 ))}
 
-                <div className="md:col-span-12 lg:col-span-2 rounded-[26px] bg-[#161619] text-white p-6 flex flex-row lg:flex-col items-center lg:items-start justify-between gap-4 shadow-[0_14px_34px_rgba(15,23,42,0.16)]">
+                <div className="md:col-span-2 lg:col-span-1 rounded-[26px] bg-[#161619] text-white p-6 flex flex-row lg:flex-col items-center lg:items-start justify-start lg:justify-between gap-4 shadow-[0_14px_34px_rgba(15,23,42,0.16)] min-w-0">
                   <div className="w-10 h-10 rounded-2xl bg-white/10 text-indigo-300 flex items-center justify-center shrink-0">
                     <Award className="w-5 h-5" />
                   </div>
-                  <div className="text-right lg:text-left">
+                  <div className="text-left min-w-0">
                     <p className="text-[11px] uppercase tracking-wider text-white/60">
                       Language
                     </p>
-                    <p className="font-mono-tech text-xl xl:text-2xl font-bold mt-1 whitespace-nowrap">
+                    <p className="font-mono-tech text-2xl font-bold mt-0.5 lg:mt-1 whitespace-nowrap">
                       IELTS 8.0
                     </p>
                   </div>
