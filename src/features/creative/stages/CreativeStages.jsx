@@ -29,7 +29,7 @@ import {
   TrimmedLayerImg,
 } from '../creativeShared';
 
-export const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }) => {
+export const InteractiveHandbookShowcase = ({ asset, project, isPaused = false, onOpenPdf }) => {
   const isCompact = useCompactTouchViewport();
   const [totalPages, setTotalPages] = useState(asset.pageCount || 30);
   const [isBookOpen, setIsBookOpen] = useState(false);
@@ -898,6 +898,17 @@ export const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }
               <X className="w-3 h-3" />
               <span>Close book</span>
             </button>
+            {onOpenPdf && (
+              <button
+                type="button"
+                onClick={() => onOpenPdf(asset, isCompact ? mobilePage : Math.max(1, currentStep))}
+                aria-label={`Open full PDF reader for ${asset.title}`}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 font-mono-tech text-[11px] text-white transition-colors cursor-pointer"
+              >
+                <Maximize2 className="w-3 h-3" />
+                <span>Reader</span>
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -910,7 +921,7 @@ export const InteractiveHandbookShowcase = ({ asset, project, isPaused = false }
 // Balanced stage LED display scale, snappy auto-advance + manual swipe/arrows
 // ============================================================================
 
-export const LedStageDeckShowcase = ({ asset, project, isPaused = false }) => {
+export const LedStageDeckShowcase = ({ asset, project, isPaused = false, onOpenPdf }) => {
   const isCompact = useCompactTouchViewport();
   const [totalSlides, setTotalSlides] = useState(asset.pageCount || 6);
   const [currentSlide, setCurrentSlide] = useState(1);
@@ -1304,34 +1315,47 @@ export const LedStageDeckShowcase = ({ asset, project, isPaused = false }) => {
           {asset.title}
         </p>
 
-        {totalSlides > 1 && (
-          <div className="flex items-center gap-1.5">
-            {Array.from({ length: totalSlides }, (_, idx) => {
-              const sNum = idx + 1;
-              const isActive = currentSlide === sNum;
-              return (
-                <button
-                  key={sNum}
-                  type="button"
-                  onClick={() => jumpToSlide(sNum)}
-                  aria-label={`Slide ${sNum}`}
-                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                    isActive
-                      ? 'w-6 bg-white'
-                      : 'w-1.5 bg-white/25 hover:bg-white/55'
-                  }`}
-                />
-              );
-            })}
-          </div>
-        )}
+        <div className="flex items-center gap-3">
+          {onOpenPdf && (
+            <button
+              type="button"
+              onClick={() => onOpenPdf(asset, currentSlide)}
+              aria-label={`Open full PDF reader for ${asset.title}`}
+              className="inline-flex items-center gap-1.5 px-3 min-h-[36px] py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 font-tabular-mono text-[11px] text-white transition-colors cursor-pointer"
+            >
+              <Maximize2 className="w-3 h-3" />
+              <span>Reader</span>
+            </button>
+          )}
+          {totalSlides > 1 && (
+            <div className="flex items-center gap-1.5">
+              {Array.from({ length: totalSlides }, (_, idx) => {
+                const sNum = idx + 1;
+                const isActive = currentSlide === sNum;
+                return (
+                  <button
+                    key={sNum}
+                    type="button"
+                    onClick={() => jumpToSlide(sNum)}
+                    aria-label={`Slide ${sNum}`}
+                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                      isActive
+                        ? 'w-6 bg-white'
+                        : 'w-1.5 bg-white/25 hover:bg-white/55'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
 };
 
 // Dispatcher choosing between 3D Flipbook Handbook vs Stage LED Deck
-export const DesignPdfDeckCard = ({ asset, project, isPaused = false }) => {
+export const DesignPdfDeckCard = ({ asset, project, isPaused = false, onOpenPdf }) => {
   if (asset.renderMode === 'handbook') {
     return (
       <div className={asset.span || 'sm:col-span-2'}>
@@ -1339,6 +1363,7 @@ export const DesignPdfDeckCard = ({ asset, project, isPaused = false }) => {
           asset={asset}
           project={project}
           isPaused={isPaused}
+          onOpenPdf={onOpenPdf}
         />
       </div>
     );
@@ -1349,6 +1374,7 @@ export const DesignPdfDeckCard = ({ asset, project, isPaused = false }) => {
         asset={asset}
         project={project}
         isPaused={isPaused}
+        onOpenPdf={onOpenPdf}
       />
     </div>
   );

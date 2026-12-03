@@ -69,7 +69,7 @@ const Sparkles = (p) => (
 );
 
 const GOOGLE_FONTS_HREF =
-  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap';
+  'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap';
 
 const AppleStyleSystem = React.memo(() => {
   useEffect(() => {
@@ -199,7 +199,7 @@ const AppleStyleSystem = React.memo(() => {
        CREATIVE / ENERGETIC STUDIO MODE & CINEMATIC SWITCH PORTAL TRANSITION
     ====================================================================== */
     .font-syne {
-      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', 'Inter', sans-serif;
     }
 
     .font-mono-tech {

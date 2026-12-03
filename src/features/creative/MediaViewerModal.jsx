@@ -18,34 +18,45 @@ import {
 import { useModalBodyLock } from '../../lib/useModalBodyLock';
 import { DesignAssetImage } from './creativeShared';
 
+const createSwipeHandlers = (touchStartRef, { enabled, threshold = 48, onSwipeHorizontal, onSwipeDown }) => ({
+  onTouchStart: (e) => {
+    const t = e.touches?.[0];
+    if (t) touchStartRef.current = { x: t.clientX, y: t.clientY };
+  },
+  onTouchEnd: (e) => {
+    if (!touchStartRef.current) return;
+    const t = e.changedTouches?.[0];
+    if (!t) {
+      touchStartRef.current = null;
+      return;
+    }
+    const dx = t.clientX - touchStartRef.current.x;
+    const dy = t.clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+    if (enabled && Math.abs(dx) > threshold && Math.abs(dx) > Math.abs(dy) * 1.15) {
+      onSwipeHorizontal(dx < 0 ? 1 : -1);
+    } else if (onSwipeDown && dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.4) {
+      onSwipeDown();
+    }
+  },
+});
+
 const ImageStageView = ({ assets, currentIndex, project, onClose, onNavigate }) => {
   const touchStartRef = useRef(null);
   const asset = assets?.[currentIndex] || null;
   if (!asset) return null;
 
+  const swipeHandlers = createSwipeHandlers(touchStartRef, {
+    enabled: assets.length > 1,
+    threshold: 46,
+    onSwipeHorizontal: onNavigate,
+    onSwipeDown: onClose,
+  });
+
   return (
     <>
       <div
-        onTouchStart={(e) => {
-          const t = e.touches?.[0];
-          if (t) touchStartRef.current = { x: t.clientX, y: t.clientY };
-        }}
-        onTouchEnd={(e) => {
-          if (!touchStartRef.current) return;
-          const t = e.changedTouches?.[0];
-          if (!t) {
-            touchStartRef.current = null;
-            return;
-          }
-          const dx = t.clientX - touchStartRef.current.x;
-          const dy = t.clientY - touchStartRef.current.y;
-          touchStartRef.current = null;
-          if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.15 && assets.length > 1) {
-            onNavigate(dx < 0 ? 1 : -1);
-          } else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.4) {
-            onClose();
-          }
-        }}
+        {...swipeHandlers}
         className="relative flex-1 flex items-center justify-center p-2 sm:p-4 min-h-0 touch-none"
       >
         {assets.length > 1 && (
@@ -124,9 +135,7 @@ const PdfCanvasView = ({ docState }) => {
       .catch(() => {
         if (cancelled) return;
         setRenderStatus('error');
-        setErrorMessage(
-          'Unable to render this PDF in the current preview environment.'
-        );
+        setErrorMessage('Unable to render this PDF in the current preview environment.');
       });
 
     return () => {
@@ -281,28 +290,16 @@ const VideoCinemaStageView = ({ videos, currentIndex, onNavigate }) => {
   const embedUrl = ytId
     ? `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1`
     : '';
+  const swipeHandlers = createSwipeHandlers(swipeStartRef, {
+    enabled: videos.length > 1,
+    threshold: 54,
+    onSwipeHorizontal: onNavigate,
+  });
 
   return (
     <>
       <div
-        onTouchStart={(e) => {
-          const t = e.touches?.[0];
-          if (t) swipeStartRef.current = { x: t.clientX, y: t.clientY };
-        }}
-        onTouchEnd={(e) => {
-          if (!swipeStartRef.current) return;
-          const t = e.changedTouches?.[0];
-          if (!t) {
-            swipeStartRef.current = null;
-            return;
-          }
-          const dx = t.clientX - swipeStartRef.current.x;
-          const dy = t.clientY - swipeStartRef.current.y;
-          swipeStartRef.current = null;
-          if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.2 && videos.length > 1) {
-            onNavigate(dx < 0 ? 1 : -1);
-          }
-        }}
+        {...swipeHandlers}
         className="relative flex-1 flex items-center justify-center p-2 sm:p-4 min-h-0"
       >
         {videos.length > 1 && (
@@ -364,47 +361,57 @@ const VideoCinemaStageView = ({ videos, currentIndex, onNavigate }) => {
   );
 };
 
+const MEDIA_VIEWER_DESCRIPTORS = {
+  image: {
+    getMeta: (media) => {
+      const asset = media.assets?.[media.currentIndex];
+      return {
+        dialogTitle: asset?.title || '',
+        contextLine: [media.project?.title, asset?.chapterTitle].filter(Boolean).join(' · '),
+        countBadge: media.assets?.length ? `${media.currentIndex + 1} / ${media.assets.length}` : '',
+        externalHref: '',
+        canNavigate: media.assets?.length > 1,
+      };
+    },
+  },
+  pdf: {
+    getMeta: (media) => ({
+      dialogTitle: media.docState?.asset?.title || '',
+      contextLine: media.project?.title || 'Document Viewer',
+      countBadge: '',
+      externalHref: '',
+      canNavigate: false,
+      blockSaveShortcut: true,
+    }),
+  },
+  video: {
+    getMeta: (media) => {
+      const video = media.videos?.[media.currentIndex];
+      return {
+        dialogTitle: video?.title || '',
+        contextLine: [media.contextLabel || 'Video Production', video?.ownershipBadge || video?.role]
+          .filter(Boolean)
+          .join(' · '),
+        countBadge: media.videos?.length ? `${media.currentIndex + 1} / ${media.videos.length}` : '',
+        externalHref: isSafeHttpUrl(video?.url) ? video.url : '',
+        canNavigate: media.videos?.length > 1,
+      };
+    },
+  },
+};
+
 /**
  * Unified MediaViewerModal shell handling image lightboxes, PDF canvas decks,
  * and YouTube cinema overlays inside tall mobile sheets / full viewport drawers.
  */
 export default function MediaViewerModal({ media, instant = false, onClose }) {
-  const isOpen = Boolean(media);
-
-  let dialogTitle = '';
-  let contextLine = '';
-  let countBadge = '';
-  let externalHref = '';
-
-  if (media?.kind === 'image') {
-    const asset = media.assets?.[media.currentIndex];
-    dialogTitle = asset?.title || '';
-    contextLine = [media.project?.title, asset?.chapterTitle].filter(Boolean).join(' · ');
-    if (media.assets?.length) {
-      countBadge = `${media.currentIndex + 1} / ${media.assets.length}`;
-    }
-  } else if (media?.kind === 'pdf') {
-    const asset = media.docState?.asset;
-    dialogTitle = asset?.title || '';
-    contextLine = media.project?.title || 'Document Viewer';
-  } else if (media?.kind === 'video') {
-    const video = media.videos?.[media.currentIndex];
-    dialogTitle = video?.title || '';
-    contextLine = [media.contextLabel || 'Video Production', video?.ownershipBadge || video?.role]
-      .filter(Boolean)
-      .join(' · ');
-    if (isSafeHttpUrl(video?.url)) {
-      externalHref = video.url;
-    }
-    if (media.videos?.length) {
-      countBadge = `${media.currentIndex + 1} / ${media.videos.length}`;
-    }
-  }
+  const descriptor = media ? MEDIA_VIEWER_DESCRIPTORS[media.kind] : null;
+  const meta = descriptor ? descriptor.getMeta(media) : { dialogTitle: '' };
 
   const handleKeyDown = useCallback(
     (e) => {
-      if (!media) return;
-      if (media.kind === 'pdf' && (e.metaKey || e.ctrlKey) && ['s', 'p'].includes(e.key.toLowerCase())) {
+      if (!media || !meta) return;
+      if (meta.blockSaveShortcut && (e.metaKey || e.ctrlKey) && ['s', 'p'].includes(e.key.toLowerCase())) {
         e.preventDefault();
         return;
       }
@@ -412,27 +419,22 @@ export default function MediaViewerModal({ media, instant = false, onClose }) {
         onClose();
         return;
       }
-      if (media.kind === 'image' && media.assets?.length > 1) {
-        if (e.key === 'ArrowRight') media.onNavigate?.(1);
-        if (e.key === 'ArrowLeft') media.onNavigate?.(-1);
-      } else if (media.kind === 'video' && media.videos?.length > 1) {
-        if (e.key === 'ArrowRight') media.onNavigate?.(1);
-        if (e.key === 'ArrowLeft') media.onNavigate?.(-1);
-      }
+      if (meta.canNavigate && e.key === 'ArrowRight') media.onNavigate?.(1);
+      if (meta.canNavigate && e.key === 'ArrowLeft') media.onNavigate?.(-1);
     },
-    [media, onClose]
+    [media, meta, onClose]
   );
 
-  useModalBodyLock(isOpen, handleKeyDown);
+  useModalBodyLock(Boolean(media), handleKeyDown);
 
-  if (!media || !dialogTitle) return null;
+  if (!media || !meta.dialogTitle) return null;
 
   return (
     <div
       className="fixed inset-0 z-[85] flex items-end sm:items-stretch justify-center bg-black/75"
       role="dialog"
       aria-modal="true"
-      aria-label={dialogTitle}
+      aria-label={meta.dialogTitle}
     >
       <div
         className={`w-full h-[94dvh] sm:h-[100dvh] flex flex-col rounded-t-[24px] sm:rounded-none bg-[#090B10]/98 text-white border-t sm:border-t-0 border-white/12 overflow-hidden ${
@@ -442,22 +444,22 @@ export default function MediaViewerModal({ media, instant = false, onClose }) {
         <div className="flex items-center justify-between gap-4 px-4 sm:px-6 py-2.5 border-b border-white/10 shrink-0">
           <div className="min-w-0">
             <p className="font-tabular-mono text-[10.5px] tracking-wide text-white/60 truncate">
-              {contextLine}
+              {meta.contextLine}
             </p>
             <p className="font-syne-display text-sm sm:text-base font-bold text-white truncate">
-              {dialogTitle}
+              {meta.dialogTitle}
             </p>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {countBadge && (
+            {meta.countBadge && (
               <span className="px-2.5 py-1 rounded-full bg-white/10 font-tabular-mono text-xs text-white/85">
-                {countBadge}
+                {meta.countBadge}
               </span>
             )}
-            {externalHref && (
+            {meta.externalHref && (
               <a
-                href={externalHref}
+                href={meta.externalHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hidden sm:inline-flex items-center gap-1.5 px-3 min-h-[36px] py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 font-tabular-mono text-[11px] text-white transition-colors"

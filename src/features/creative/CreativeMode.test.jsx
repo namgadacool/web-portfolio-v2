@@ -58,16 +58,23 @@ describe('Creative Mode public surface seam', () => {
     const works = await screen.findByText('Featured Works');
     expect(works).toBeInTheDocument();
 
-    // Category filtering
+    // Category filtering actually updates rendered project cards in #creative-works
+    const worksSection = container.querySelector('#creative-works');
+    expect(within(worksSection).getByText('Viettel AI Race 2026')).toBeInTheDocument();
+    expect(within(worksSection).getByText('Viettel Talent 2026')).toBeInTheDocument();
+
     const socialBtn = screen.getByRole('button', { name: 'Social' });
     fireEvent.click(socialBtn);
     expect(telemetryAdapter.trackAction).toHaveBeenCalledWith('category_filter', {
       targetId: 'social',
       targetLabel: 'Social',
     });
+    expect(within(worksSection).getByText('Viettel AI Race 2026')).toBeInTheDocument();
+    expect(within(worksSection).queryByText('Viettel Talent 2026')).not.toBeInTheDocument();
 
-    // Reset back to All works
+    // Reset back to All works restores filtered cards
     fireEvent.click(screen.getByRole('button', { name: 'All works' }));
+    expect(within(worksSection).getByText('Viettel Talent 2026')).toBeInTheDocument();
 
     // Every project, video, and standalone item renders as real <a href> trigger
     const projectLink = container.querySelector('a[href="/portfolio?project=viettel-ai-race-2026"]');
@@ -106,7 +113,7 @@ describe('Creative Mode public surface seam', () => {
     });
     expect(imageDialog).toBeInTheDocument();
 
-    // Primary project link click opens CreativeProjectModal and closes cleanly on popstate Back
+    // Primary project link click opens CreativeProjectModal and its Reader button opens MediaViewerModal in pdf mode
     act(() => {
       window.history.replaceState(null, '', '/portfolio');
       window.dispatchEvent(new PopStateEvent('popstate'));
@@ -118,6 +125,17 @@ describe('Creative Mode public surface seam', () => {
     expect(projectDialog).toBeInTheDocument();
     expect(window.location.search).toBe('?project=viettel-ai-race-2026');
 
+    const pdfReaderBtn = await within(projectDialog).findByRole('button', {
+      name: 'Open full PDF reader for Viettel AI Race 2026 - Press Conference Deck',
+    });
+    fireEvent.click(pdfReaderBtn);
+    const pdfDialog = await screen.findByRole('dialog', {
+      name: 'Viettel AI Race 2026 - Press Conference Deck',
+    });
+    expect(within(pdfDialog).getByText(/View-only Canvas/i)).toBeInTheDocument();
+    expect(within(pdfDialog).getByRole('button', { name: /Zoom in PDF/i })).toBeInTheDocument();
+    fireEvent.click(within(pdfDialog).getByRole('button', { name: /Close media viewer/i }));
+
     act(() => {
       window.history.replaceState(null, '', '/portfolio');
       window.dispatchEvent(new PopStateEvent('popstate'));
@@ -125,7 +143,7 @@ describe('Creative Mode public surface seam', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('opens initial ?project= and ?video= deep links in instant Haptic Touch mode without animate-modal-in or eager image preloads', async () => {
+  it('opens initial ?project=, ?video=, and ?other= deep links in instant Haptic Touch mode without animate-modal-in or eager image preloads', async () => {
     const preloadProjectSpy = vi
       .spyOn(mediaPipeline, 'preloadProjectImages')
       .mockImplementation(() => {});
@@ -140,11 +158,20 @@ describe('Creative Mode public surface seam', () => {
     unmount();
 
     window.history.replaceState(null, '', '/portfolio?video=vfc-2024-changemakers-recap');
-    render(<App />);
+    const videoRender = render(<App />);
     const videoDialog = await screen.findByRole('dialog', {
       name: 'Changemakers Competition Recap',
     });
     expect(videoDialog.className).not.toMatch(/animate-modal-in/);
     expect(videoDialog.querySelector('.animate-modal-in')).toBeNull();
+    videoRender.unmount();
+
+    window.history.replaceState(null, '', '/portfolio?other=ves-scholarship');
+    render(<App />);
+    const otherDialog = await screen.findByRole('dialog', {
+      name: 'Viettel Excellence Scholarship',
+    });
+    expect(otherDialog.className).not.toMatch(/animate-modal-in/);
+    expect(otherDialog.querySelector('.animate-modal-in')).toBeNull();
   });
 });

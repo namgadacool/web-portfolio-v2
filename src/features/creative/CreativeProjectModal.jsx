@@ -76,18 +76,19 @@ export default function CreativeProjectModal({
     return project.chapters.reduce((sum, ch) => sum + ch.assets.length, 0);
   }, [project]);
 
+  const applyScrollProgress = useCallback((scrollTop, maxScroll) => {
+    const bar = progressBarRef.current;
+    if (!bar) return;
+    const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 1;
+    bar.style.transform = `translate3d(0,0,0) scaleX(${ratio})`;
+  }, []);
+
   const syncScrollMetrics = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
     maxScrollRef.current = Math.max(0, el.scrollHeight - el.clientHeight);
-    if (progressBarRef.current) {
-      const ratio =
-        maxScrollRef.current > 0
-          ? Math.min(1, Math.max(0, el.scrollTop / maxScrollRef.current))
-          : 1;
-      progressBarRef.current.style.transform = `translate3d(0,0,0) scaleX(${ratio})`;
-    }
-  }, []);
+    applyScrollProgress(el.scrollTop, maxScrollRef.current);
+  }, [applyScrollProgress]);
 
   useEffect(() => {
     if (!project) return undefined;
@@ -190,13 +191,11 @@ export default function CreativeProjectModal({
     rafIdRef.current = window.requestAnimationFrame(() => {
       rafIdRef.current = null;
       const el = scrollRef.current;
-      const bar = progressBarRef.current;
-      if (!el || !bar) return;
+      if (!el) return;
       const max = maxScrollRef.current || Math.max(0, el.scrollHeight - el.clientHeight);
-      const ratio = max > 0 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 1;
-      bar.style.transform = `translate3d(0,0,0) scaleX(${ratio})`;
+      applyScrollProgress(el.scrollTop, max);
     });
-  }, []);
+  }, [applyScrollProgress]);
 
   if (!project) return null;
 
@@ -502,6 +501,9 @@ export default function CreativeProjectModal({
                                   asset={asset}
                                   project={project}
                                   isPaused={isChildOverlayOpen}
+                                  onOpenPdf={(targetAsset, page = 1) =>
+                                    setActivePdfState({ asset: targetAsset, initialPage: page })
+                                  }
                                 />
                               ) : asset.type === 'video' ? (
                                 <DesignVideoCard

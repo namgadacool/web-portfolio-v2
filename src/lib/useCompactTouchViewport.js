@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
 
+const getCompactMediaQuery = () =>
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(max-width: 1023px)')
+    : null;
+
 export const useCompactTouchViewport = () => {
-  const [isCompact, setIsCompact] = useState(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(max-width: 1023px)').matches
-      : false
-  );
+  const [isCompact, setIsCompact] = useState(() => Boolean(getCompactMediaQuery()?.matches));
 
   useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-    const mq = window.matchMedia('(max-width: 1023px)');
+    const mq = getCompactMediaQuery();
+    if (!mq) return undefined;
     const onChange = (e) => setIsCompact(e.matches);
     setIsCompact(mq.matches);
     if (mq.addEventListener) mq.addEventListener('change', onChange);

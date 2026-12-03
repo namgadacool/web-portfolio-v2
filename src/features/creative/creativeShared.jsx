@@ -9,8 +9,54 @@ import {
   loadedImageUrls,
   trimmedImageUrlCache,
 } from '../../lib/mediaPipeline';
-import { sharedPointerPos } from '../../lib/pointerTracker';
+import { sharedPointerPos, updatePointerFromEvent } from '../../lib/pointerTracker';
+import { shouldInterceptLinkClick } from '../../lib/router';
 import { telemetryAdapter } from '../../lib/telemetryAdapter';
+import { useCompactTouchViewport } from '../../lib/useCompactTouchViewport';
+
+const useCandidateImageSrc = (src, priority = false) => {
+  const candidates = useMemo(() => getImageCandidates(src), [src]);
+  const [candidateState, setCandidateState] = useState({ src, index: 0 });
+  const candidateIdx = candidateState.src === src ? candidateState.index : 0;
+  const activeSrc = candidates[candidateIdx];
+  const imgRef = useRef(null);
+  const [loadedSrc, setLoadedSrc] = useState(() =>
+    activeSrc && loadedImageUrls.has(activeSrc) ? activeSrc : ''
+  );
+  const loaded = Boolean(activeSrc && (loadedSrc === activeSrc || loadedImageUrls.has(activeSrc)));
+
+  useEffect(() => {
+    if (!activeSrc || loaded) return undefined;
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      loadedImageUrls.add(activeSrc);
+      const id = window.requestAnimationFrame(() => setLoadedSrc(activeSrc));
+      return () => window.cancelAnimationFrame(id);
+    }
+    return undefined;
+  }, [activeSrc, loaded]);
+
+  useEffect(() => {
+    if (priority && imgRef.current) {
+      imgRef.current.setAttribute('fetchpriority', 'high');
+    }
+  }, [priority, activeSrc]);
+
+  const handleLoad = useCallback(() => {
+    if (activeSrc) {
+      loadedImageUrls.add(activeSrc);
+      setLoadedSrc(activeSrc);
+    }
+  }, [activeSrc]);
+
+  const handleError = useCallback(() => {
+    setCandidateState((prev) => ({
+      src,
+      index: (prev.src === src ? prev.index : 0) + 1,
+    }));
+  }, [src]);
+
+  return { activeSrc, imgRef, loaded, handleLoad, handleError };
+};
 
 export const CursorFollowTooltip = ({
   visible,
@@ -20,6 +66,7 @@ export const CursorFollowTooltip = ({
   caption,
   accentSecondary = '#FFD147',
 }) => {
+  const isCompact = useCompactTouchViewport();
   const outerRef = useRef(null);
   const sizeRef = useRef({ w: 276, h: 122 });
   const rafRef = useRef(null);
@@ -62,9 +109,7 @@ export const CursorFollowTooltip = ({
     if (!visible) return undefined;
     const handleMove = (e) => {
       if (e.pointerType === 'touch') return;
-      sharedPointerPos.x = e.clientX;
-      sharedPointerPos.y = e.clientY;
-      sharedPointerPos.initialized = true;
+      updatePointerFromEvent(e);
       if (rafRef.current !== null) return;
       rafRef.current = window.requestAnimationFrame(() => {
         rafRef.current = null;
@@ -81,14 +126,7 @@ export const CursorFollowTooltip = ({
     };
   }, [visible, positionTooltip]);
 
-  if (
-    !visible ||
-    !title ||
-    typeof document === 'undefined' ||
-    (typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(max-width: 1023px)').matches)
-  ) {
+  if (!visible || !title || isCompact || typeof document === 'undefined') {
     return null;
   }
 
@@ -148,37 +186,8 @@ export const DesignAssetImage = React.memo(({
   imgClassName = '',
   className = '',
 }) => {
-  const candidates = useMemo(() => getImageCandidates(src), [src]);
-  const [candidateIdx, setCandidateIdx] = useState(0);
-  const activeSrc = candidates[candidateIdx];
-  const imgRef = useRef(null);
-  const [loaded, setLoaded] = useState(() =>
-    Boolean(activeSrc && loadedImageUrls.has(activeSrc))
-  );
-
-  useEffect(() => {
-    setCandidateIdx(0);
-  }, [src]);
-
-  useEffect(() => {
-    if (activeSrc && (loadedImageUrls.has(activeSrc) || imgRef.current?.complete)) {
-      loadedImageUrls.add(activeSrc);
-      setLoaded(true);
-    } else {
-      setLoaded(false);
-    }
-  }, [activeSrc]);
-
-  useEffect(() => {
-    if (priority && imgRef.current) {
-      imgRef.current.setAttribute('fetchpriority', 'high');
-    }
-  }, [priority, activeSrc]);
-
-  const handleImgLoad = () => {
-    if (activeSrc) loadedImageUrls.add(activeSrc);
-    setLoaded(true);
-  };
+  const { activeSrc, imgRef, loaded, handleLoad, handleError } =
+    useCandidateImageSrc(src, priority);
 
   const imgLoading = eager || priority ? 'eager' : 'lazy';
   const fadeClass = loaded
@@ -198,8 +207,8 @@ export const DesignAssetImage = React.memo(({
             alt={alt}
             loading={imgLoading}
             decoding="async"
-            onLoad={handleImgLoad}
-            onError={() => setCandidateIdx((prev) => prev + 1)}
+            onLoad={handleLoad}
+            onError={handleError}
             className={`w-full h-auto block ${fadeClass} ${imgClassName}`}
           />
         </div>
@@ -240,8 +249,8 @@ export const DesignAssetImage = React.memo(({
             alt={alt}
             loading={imgLoading}
             decoding="async"
-            onLoad={handleImgLoad}
-            onError={() => setCandidateIdx((prev) => prev + 1)}
+            onLoad={handleLoad}
+            onError={handleError}
             className={`relative z-10 max-w-[96%] max-h-[95%] w-auto h-auto object-contain ${
               fit === 'typo' || floatMotion ? 'animate-typo-float' : ''
             } ${fadeClass} ${imgClassName}`}
@@ -261,8 +270,8 @@ export const DesignAssetImage = React.memo(({
           alt={alt}
           loading={imgLoading}
           decoding="async"
-          onLoad={handleImgLoad}
-          onError={() => setCandidateIdx((prev) => prev + 1)}
+          onLoad={handleLoad}
+          onError={handleError}
           className={`w-full h-full ${
             fit === 'contain' ? 'object-contain p-3 sm:p-5' : 'object-cover'
           } ${fadeClass} ${imgClassName}`}
@@ -341,7 +350,7 @@ export const DesignVideoCard = React.memo(({ video, indexLabel, compact = false,
     <a
       href={`/portfolio?video=${encodeURIComponent(video.id)}`}
       onClick={(e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        if (!shouldInterceptLinkClick(e)) return;
         e.preventDefault();
         trackVideoPlay();
         if (onPlay) onPlay();
@@ -469,32 +478,8 @@ export const SelectedBeacon = ({ color = '#F4EF81', className = '' }) => (
 );
 
 export const SmartLayerImg = ({ src, alt, priority = false, className = '' }) => {
-  const candidates = useMemo(() => getImageCandidates(src), [src]);
-  const [candidateIdx, setCandidateIdx] = useState(0);
-  const activeSrc = candidates[candidateIdx];
-  const imgRef = useRef(null);
-  const [loaded, setLoaded] = useState(() =>
-    Boolean(activeSrc && loadedImageUrls.has(activeSrc))
-  );
-
-  useEffect(() => {
-    setCandidateIdx(0);
-  }, [src]);
-
-  useEffect(() => {
-    if (activeSrc && (loadedImageUrls.has(activeSrc) || imgRef.current?.complete)) {
-      loadedImageUrls.add(activeSrc);
-      setLoaded(true);
-    } else {
-      setLoaded(false);
-    }
-  }, [activeSrc]);
-
-  useEffect(() => {
-    if (priority && imgRef.current) {
-      imgRef.current.setAttribute('fetchpriority', 'high');
-    }
-  }, [priority, activeSrc]);
+  const { activeSrc, imgRef, loaded, handleLoad, handleError } =
+    useCandidateImageSrc(src, priority);
 
   if (!activeSrc) return null;
 
@@ -505,11 +490,8 @@ export const SmartLayerImg = ({ src, alt, priority = false, className = '' }) =>
       alt={alt}
       loading="eager"
       decoding="async"
-      onLoad={() => {
-        loadedImageUrls.add(activeSrc);
-        setLoaded(true);
-      }}
-      onError={() => setCandidateIdx((prev) => prev + 1)}
+      onLoad={handleLoad}
+      onError={handleError}
       className={`${
         loaded ? 'opacity-100' : 'opacity-0 transition-opacity duration-200'
       } ${className}`}

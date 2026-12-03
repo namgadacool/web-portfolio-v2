@@ -323,12 +323,14 @@ export default function CreativeModeView({
         accent: '#EE0033',
         accentSecondary: '#FDA4AF',
       },
-      onNavigate: (delta) =>
-        setOtherLightboxIndex((prev) =>
-          prev === null || otherImageAssets.length <= 1
-            ? prev
-            : (prev + delta + otherImageAssets.length) % otherImageAssets.length
-        ),
+      onNavigate: (delta) => {
+        if (otherLightboxIndex === null || otherImageAssets.length <= 1) return;
+        const nextIdx =
+          (otherLightboxIndex + delta + otherImageAssets.length) % otherImageAssets.length;
+        setOtherLightboxIndex(nextIdx);
+        const nextId = otherImageAssets[nextIdx]?.id;
+        if (nextId) syncBrowserUrl('creative', 'replace', { other: nextId });
+      },
     };
     activeTopInstant = isInstantOther;
     onCloseTopMedia = closeOtherModal;
@@ -671,39 +673,54 @@ export default function CreativeModeView({
                 <p className="font-tabular-mono text-[11px] uppercase tracking-[0.16em] text-emerald-400">
                   03 · Standalone
                 </p>
-                {OTHER_CREATIVE_PROJECTS.map((item) => (
-                  <a
-                    key={item.id}
-                    href={`/portfolio?other=${encodeURIComponent(item.id)}`}
-                    onClick={(e) => {
-                      if (!shouldInterceptLinkClick(e)) return;
-                      e.preventDefault();
-                      openOtherModal(item);
-                    }}
-                    className="group block rounded-2xl bg-[#141722] border border-white/[0.09] hover:border-emerald-400/50 overflow-hidden no-underline text-inherit transition-colors"
-                  >
-                    <div className="relative bg-[#0A0C12] overflow-hidden">
-                      <img
-                        src={item.src}
-                        alt={item.title}
-                        className="w-full h-56 object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                      />
-                      <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#0C0E14]/85 border border-white/15 font-tabular-mono text-[10px]">
-                        <Maximize2 className="w-3 h-3" />
-                        <span>Inspect</span>
-                      </span>
-                    </div>
-                    <div className="p-4">
-                      <h3 className="font-syne-display text-base font-bold">{item.title}</h3>
-                      <p className="text-xs text-[#CBD0E0] mt-1">{item.caption}</p>
-                    </div>
-                  </a>
-                ))}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {OTHER_CREATIVE_PROJECTS.map((item) => (
+                    <a
+                      key={item.id}
+                      href={`/portfolio?other=${encodeURIComponent(item.id)}`}
+                      onClick={(e) => {
+                        if (!shouldInterceptLinkClick(e)) return;
+                        e.preventDefault();
+                        openOtherModal(item);
+                      }}
+                      className="group block rounded-2xl bg-[var(--surface-elevated,#141722)] border border-white/[0.09] hover:border-emerald-400/50 overflow-hidden no-underline text-inherit transition-colors"
+                    >
+                      <div className="relative bg-[#0A0C12] overflow-hidden">
+                        {item.type === 'pdf' && !item.coverSrc ? (
+                          <div className="w-full h-44 sm:h-48 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#141722] to-[#0A0C12] px-4 text-center">
+                            <span className="px-2.5 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/35 font-tabular-mono text-[10px] uppercase tracking-[0.14em] text-emerald-300">
+                              PDF Deck · {item.pageCount || 'Multi-page'}
+                            </span>
+                            <span className="font-syne-display text-sm font-bold text-[#FAF8F5] line-clamp-2">
+                              {item.title}
+                            </span>
+                          </div>
+                        ) : (
+                          <img
+                            src={item.coverSrc || item.src}
+                            alt={item.title}
+                            className="w-full h-44 sm:h-48 object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                          />
+                        )}
+                        <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--surface-canvas,#0C0E14)]/85 border border-white/15 font-tabular-mono text-[10px]">
+                          <Maximize2 className="w-3 h-3" />
+                          <span>{item.type === 'pdf' ? 'Read PDF' : 'Inspect'}</span>
+                        </span>
+                      </div>
+                      <div className="p-4">
+                        <h3 className="font-syne-display text-base font-bold">{item.title}</h3>
+                        <p className="text-xs text-[var(--ink-secondary,#CBD0E0)] mt-1">
+                          {item.caption}
+                        </p>
+                      </div>
+                    </a>
+                  ))}
+                </div>
               </div>
 
               <div
                 id="creative-craft"
-                className="scroll-mt-20 lg:col-span-7 rounded-2xl bg-[#141722] border border-white/[0.09] p-6 space-y-5"
+                className="scroll-mt-20 lg:col-span-7 rounded-2xl bg-[var(--surface-elevated,#141722)] border border-white/[0.09] p-6 space-y-5"
               >
                 <div>
                   <p className="font-tabular-mono text-[11px] uppercase tracking-[0.16em] text-[#C4B5FD]">
@@ -719,7 +736,7 @@ export default function CreativeModeView({
                   {DESIGN_PROFILE.tools.map((tool) => (
                     <div
                       key={tool.code}
-                      className="rounded-xl bg-[#1B1F2E] border border-white/[0.08] p-4 flex items-start gap-3.5"
+                      className="rounded-xl bg-[var(--surface-subtle,#1B1F2E)] border border-white/[0.08] p-4 flex items-start gap-3.5"
                     >
                       <span
                         className="w-10 h-10 rounded-lg flex items-center justify-center font-syne-display font-extrabold text-sm text-[#11131C] shrink-0"
@@ -729,7 +746,7 @@ export default function CreativeModeView({
                       </span>
                       <div>
                         <h3 className="font-syne-display text-sm font-bold">{tool.name}</h3>
-                        <p className="text-xs text-[#CBD0E0] mt-0.5 leading-relaxed">
+                        <p className="text-xs text-[var(--ink-secondary,#CBD0E0)] mt-0.5 leading-relaxed">
                           {tool.role}
                         </p>
                       </div>
@@ -742,10 +759,10 @@ export default function CreativeModeView({
             {/* 5. STUDIO CONTACT */}
             <footer
               id="creative-contact"
-              className="scroll-mt-20 rounded-2xl bg-[#141722] border border-white/[0.1] p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+              className="scroll-mt-20 rounded-2xl bg-[var(--surface-elevated,#141722)] border border-white/[0.1] p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
             >
               <div>
-                <p className="font-tabular-mono text-[11px] uppercase tracking-[0.16em] text-[#FFD147]">
+                <p className="font-tabular-mono text-[11px] uppercase tracking-[0.16em] text-[var(--accent-primary,#FFD147)]">
                   05 · Say Hello
                 </p>
                 <h2 className="font-syne-display text-2xl sm:text-4xl font-extrabold mt-1">
