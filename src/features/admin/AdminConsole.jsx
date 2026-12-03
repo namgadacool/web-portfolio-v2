@@ -78,6 +78,30 @@ const GoogleLogo = () => (
   </svg>
 );
 
+const SectionDwellPanel = ({ title, avgMs, sections, accentClass, barClass }) => (
+  <div className="rounded-xl bg-[#131722] border border-white/[0.08] p-5 space-y-3">
+    <div className="flex items-center justify-between">
+      <h2 className="text-sm font-bold">{title}</h2>
+      <span className={`font-tabular-mono text-[11px] ${accentClass}`}>
+        Avg {formatDuration(avgMs)}
+      </span>
+    </div>
+    {sections.map((sec) => (
+      <div key={sec.id} className="space-y-1">
+        <div className="flex justify-between text-xs">
+          <span className="text-[#CBD5E1]">{sec.label}</span>
+          <span className="font-tabular-mono text-[#94A3B8]">
+            <strong className="text-white">{sec.sharePct}%</strong> · avg {formatDuration(sec.avgMs)}
+          </span>
+        </div>
+        <div className="h-2 rounded-full bg-white/[0.06] overflow-hidden">
+          <div className={`h-full ${barClass} rounded-full`} style={{ width: `${sec.sharePct}%` }} />
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
 /**
  * Dark Slate Operator Admin Console (`/admin`) with URL-synced sidebar navigation,
  * visitor section-dwell inspector drawer, endpoint health probes, and offline-safe Supabase recovery.
@@ -105,6 +129,7 @@ export default function AdminConsole() {
 
   const [loadingData, setLoadingData] = useState(false);
   const [dataError, setDataError] = useState('');
+  const [dataPausedError, setDataPausedError] = useState(false);
   const [sessions, setSessions] = useState([]);
   const [events, setEvents] = useState([]);
   const [admins, setAdmins] = useState([]);
@@ -134,9 +159,18 @@ export default function AdminConsole() {
   const [copiedId, setCopiedId] = useState('');
 
   const debounceFetchRef = useRef(null);
+  const copyTimerRef = useRef(null);
   const sessionRef = useRef(null);
+  const authStatusRef = useRef(authStatus);
+  useEffect(() => {
+    authStatusRef.current = authStatus;
+  }, [authStatus]);
 
   useEffect(() => {
+    const prevTitle = document.title;
+    const prevHtmlBg = document.documentElement.style.backgroundColor;
+    const prevBodyBg = document.body.style.backgroundColor;
+
     document.title = 'Admin Console · Portfolio Analytics';
     document.documentElement.style.backgroundColor = '#0B0D12';
     document.body.style.backgroundColor = '#0B0D12';
@@ -152,11 +186,15 @@ export default function AdminConsole() {
     meta.content = 'noindex, nofollow';
 
     return () => {
+      document.title = prevTitle;
+      document.documentElement.style.backgroundColor = prevHtmlBg;
+      document.body.style.backgroundColor = prevBodyBg;
       if (createdMeta && !prevContent) {
         meta.remove();
       } else if (prevContent) {
         meta.content = prevContent;
       }
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
 
@@ -178,84 +216,84 @@ export default function AdminConsole() {
     syncAdminTabUrl(nextTab, 'push');
   }, []);
 
-  const verifyAdminSession = useCallback(async (session) => {
-    sessionRef.current = session || null;
-    if (!supabase || !session?.user) {
-      setUser(null);
-      setSessionToken('');
-      setAuthStatus('signed_out');
-      return;
-    }
+  const rejectUnauthorized = useCallback(async (email) => {
+    authStatusRef.current = 'unauthorized';
+    setUser(null);
+    setSessionToken('');
+    setAuthError(
+      `Account "${email || 'unknown'}" is not authorized to access this admin console.`
+    );
+    setAuthStatus('unauthorized');
+    await supabase?.auth?.signOut();
+  }, []);
 
-    setSessionToken(session.provider_token || session.access_token || '');
-    const email = (session.user.email || '').toLowerCase().trim();
-    const provider = session.user.app_metadata?.provider || '';
+  const verifyAdminSession = useCallback(
+    async (session) => {
+      sessionRef.current = session || null;
+      if (!supabase || !session?.user) {
+        if (authStatusRef.current === 'unauthorized') return;
+        setUser(null);
+        setSessionToken('');
+        setAuthStatus('signed_out');
+        return;
+      }
 
-    try {
-      const { data, error } = await supabase
-        .from('admin_allowlist')
-        .select('email, is_primary, added_by, created_at')
-        .order('is_primary', { ascending: false })
-        .order('created_at', { ascending: true });
+      setSessionToken(session.provider_token || session.access_token || '');
+      const email = (session.user.email || '').toLowerCase().trim();
+      const provider = session.user.app_metadata?.provider || '';
 
-      if (error) {
-        if (isPausedDatabaseError(error)) {
-          setUser(session.user);
-          setAuthError(error.message || 'Database is paused or unreachable.');
-          setAuthStatus('paused');
-          setIsAutoPollingDb(true);
+      try {
+        const { data, error } = await supabase
+          .from('admin_allowlist')
+          .select('email, is_primary, added_by, created_at')
+          .order('is_primary', { ascending: false })
+          .order('created_at', { ascending: true });
+
+        if (error) {
+          if (isPausedDatabaseError(error)) {
+            setUser(session.user);
+            setAuthError(error.message || 'Database is paused or unreachable.');
+            setAuthStatus('paused');
+            setIsAutoPollingDb(true);
+            return;
+          }
+          await rejectUnauthorized(email);
           return;
         }
-        await supabase.auth.signOut();
-        setUser(null);
-        setAuthError(
-          `Account "${email || 'unknown'}" is not authorized to access this admin console.`
-        );
-        setAuthStatus('unauthorized');
-        return;
-      }
 
-      const isAllowed =
-        Array.isArray(data) &&
-        provider === 'google' &&
-        data.some((row) => row.email === email);
+        const isAllowed =
+          Array.isArray(data) &&
+          provider === 'google' &&
+          data.some((row) => row.email === email);
 
-      if (!isAllowed) {
-        await supabase.auth.signOut();
-        setUser(null);
-        setAuthError(
-          `Account "${email || 'unknown'}" is not authorized to access this admin console.`
-        );
-        setAuthStatus('unauthorized');
-        return;
-      }
+        if (!isAllowed) {
+          await rejectUnauthorized(email);
+          return;
+        }
 
-      if (!isAnalyticsIgnored()) {
-        setAnalyticsIgnored(true);
-        setIgnoreSelf(true);
-      }
+        if (!isAnalyticsIgnored()) {
+          setAnalyticsIgnored(true);
+          setIgnoreSelf(true);
+        }
 
-      setUser(session.user);
-      setAdmins(data);
-      setAuthError('');
-      setIsAutoPollingDb(false);
-      setAuthStatus('authorized');
-    } catch (err) {
-      if (isPausedDatabaseError(err)) {
         setUser(session.user);
-        setAuthError(err?.message || 'Database is paused or unreachable.');
-        setAuthStatus('paused');
-        setIsAutoPollingDb(true);
-      } else {
-        await supabase.auth.signOut();
-        setUser(null);
-        setAuthError(
-          `Account "${email || 'unknown'}" is not authorized to access this admin console.`
-        );
-        setAuthStatus('unauthorized');
+        setAdmins(data);
+        setAuthError('');
+        setIsAutoPollingDb(false);
+        setAuthStatus('authorized');
+      } catch (err) {
+        if (isPausedDatabaseError(err)) {
+          setUser(session.user);
+          setAuthError(err?.message || 'Database is paused or unreachable.');
+          setAuthStatus('paused');
+          setIsAutoPollingDb(true);
+        } else {
+          await rejectUnauthorized(email);
+        }
       }
-    }
-  }, []);
+    },
+    [rejectUnauthorized]
+  );
 
   useEffect(() => {
     if (!supabase) return undefined;
@@ -266,8 +304,9 @@ export default function AdminConsole() {
       verifyAdminSession(data?.session || null);
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
+      if (event === 'SIGNED_OUT' && authStatusRef.current === 'unauthorized') return;
       verifyAdminSession(session || null);
     });
 
@@ -285,6 +324,7 @@ export default function AdminConsole() {
       if (!supabase || authStatus !== 'authorized' || customRangeInvalid) return;
       if (!silent) setLoadingData(true);
       setDataError('');
+      setDataPausedError(false);
 
       try {
         const { fromIso, toIso } = resolveDateWindow(range, customStart, customEnd);
@@ -326,7 +366,11 @@ export default function AdminConsole() {
         setSessions(sessRes.data || []);
         setEvents(evRes.data || []);
         if (!admRes.error && admRes.data) setAdmins(admRes.data);
+        setDataPausedError(false);
       } catch (err) {
+        const paused = isPausedDatabaseError(err);
+        setDataPausedError(paused);
+        if (paused) setIsAutoPollingDb(true);
         setDataError(err?.message || 'Could not load analytics data.');
       } finally {
         if (!silent) setLoadingData(false);
@@ -489,8 +533,8 @@ export default function AdminConsole() {
     };
 
     const checks = await Promise.all([
-      probeUrl('Business Page (/business)', '/business', 'GET'),
-      probeUrl('Portfolio Page (/portfolio)', '/portfolio', 'GET'),
+      probeUrl('Business Mode (/business)', '/business', 'GET'),
+      probeUrl('Creative Mode (/portfolio)', '/portfolio', 'GET'),
       probeUrl('Geo & Bot API (/api/visit-context)', '/api/visit-context', 'GET', 'json'),
       probeUrl('Resume PDF Download', '/Resume_HoangNamLe.pdf', 'HEAD', 'pdf'),
       probeUrl('Brand Logo Asset', '/logo.svg', 'HEAD'),
@@ -701,7 +745,8 @@ export default function AdminConsole() {
   const copyText = (text, id) => {
     navigator.clipboard?.writeText(text).catch(() => {});
     setCopiedId(id);
-    window.setTimeout(() => setCopiedId(''), 1600);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopiedId(''), 1600);
   };
 
   const stats = useMemo(() => computeAdminStats(sessions, events), [sessions, events]);
@@ -747,9 +792,7 @@ export default function AdminConsole() {
     return 'operational';
   }, [healthReport, stats.clientErrors.length]);
 
-  const effectivePausedInHealth = Boolean(
-    healthReport?.supabasePaused || isPausedDatabaseError(dataError)
-  );
+  const effectivePausedInHealth = Boolean(healthReport?.supabasePaused || dataPausedError);
 
   // ==========================================================================
   // RENDER: DARK SLATE AUTH GATES & PAUSED-DB RECOVERY
@@ -939,8 +982,9 @@ VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY`}
                 <button
                   key={item.id}
                   type="button"
+                  aria-current={active ? 'page' : undefined}
                   onClick={() => selectTab(item.id)}
-                  className={`w-full flex items-center justify-between gap-2 px-3 min-h-[38px] py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                  className={`w-full flex items-center justify-between gap-2 px-3 min-h-[44px] py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#191E2B] text-white border border-white/[0.09]'
                       : 'text-[#94A3B8] hover:text-white hover:bg-white/[0.04]'
@@ -987,9 +1031,9 @@ VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY`}
               onClick={handleSignOut}
               aria-label="Sign out"
               title="Sign out"
-              className="text-[#94A3B8] hover:text-rose-400 cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-[#94A3B8] hover:text-rose-400 hover:bg-white/[0.04] cursor-pointer"
             >
-              <LogOut className="w-3.5 h-3.5" />
+              <LogOut className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -997,102 +1041,151 @@ VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY`}
 
       {/* MAIN OPERATOR WORKSPACE */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 bg-[#0B0D12]/90 backdrop-blur-md border-b border-white/[0.08] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <h1 className="text-sm sm:text-base font-bold tracking-tight">
-              {NAV_ITEMS.find((i) => i.id === activeTab)?.label || 'Command Center'}
-            </h1>
-            {loadingData && (
-              <span className="font-tabular-mono text-[10px] text-indigo-300">Syncing...</span>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg bg-[#131722] border border-white/[0.08] p-0.5 text-[11px]">
-              {RANGE_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setRange(opt.id)}
-                  className={`px-2.5 py-1 rounded-md cursor-pointer ${
-                    range === opt.id
-                      ? 'bg-indigo-500 text-white font-semibold'
-                      : 'text-[#94A3B8] hover:text-white'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
+        <header className="sticky top-0 z-30 bg-[#0B0D12]/95 backdrop-blur-md border-b border-white/[0.08]">
+          <div className="px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-center gap-3">
+              <h1 className="text-sm sm:text-base font-bold tracking-tight">
+                {NAV_ITEMS.find((i) => i.id === activeTab)?.label || 'Command Center'}
+              </h1>
+              {loadingData && (
+                <span className="font-tabular-mono text-[10px] text-indigo-300">Syncing...</span>
+              )}
             </div>
 
-            {range === 'custom' && (
-              <div className="flex items-center gap-1.5 text-[11px]">
-                <input
-                  type="date"
-                  aria-label="Custom start date"
-                  value={customStart}
-                  onChange={(e) => setCustomStart(e.target.value)}
-                  className="px-2 py-1 rounded bg-[#131722] border border-white/10 text-[#CBD5E1]"
-                />
-                <input
-                  type="date"
-                  aria-label="Custom end date"
-                  value={customEnd}
-                  onChange={(e) => setCustomEnd(e.target.value)}
-                  className="px-2 py-1 rounded bg-[#131722] border border-white/10 text-[#CBD5E1]"
-                />
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="group"
+                aria-label="Date range presets"
+                className="inline-flex rounded-lg bg-[#131722] border border-white/[0.08] p-0.5 text-[11px]"
+              >
+                {RANGE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={range === opt.id}
+                    onClick={() => setRange(opt.id)}
+                    className={`min-h-[44px] sm:min-h-[34px] px-2.5 py-1 rounded-md cursor-pointer ${
+                      range === opt.id
+                        ? 'bg-indigo-500 text-white font-semibold'
+                        : 'text-[#94A3B8] hover:text-white'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
               </div>
-            )}
 
-            <button
-              type="button"
-              onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#131722] border border-white/[0.08] text-xs text-[#CBD5E1] hover:text-white cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">CSV</span>
-            </button>
+              {range === 'custom' && (
+                <div className="flex items-center gap-1.5 text-[11px]">
+                  <input
+                    type="date"
+                    aria-label="Custom start date"
+                    value={customStart}
+                    onChange={(e) => setCustomStart(e.target.value)}
+                    className="min-h-[44px] sm:min-h-[36px] px-2 py-1 rounded bg-[#131722] border border-white/10 text-[#CBD5E1]"
+                  />
+                  <input
+                    type="date"
+                    aria-label="Custom end date"
+                    value={customEnd}
+                    onChange={(e) => setCustomEnd(e.target.value)}
+                    className="min-h-[44px] sm:min-h-[36px] px-2 py-1 rounded bg-[#131722] border border-white/10 text-[#CBD5E1]"
+                  />
+                </div>
+              )}
 
-            <button
-              type="button"
-              aria-label="Refresh analytics"
-              onClick={() => {
-                fetchAnalytics({ silent: false });
-                if (activeTab === 'health') runHealthChecks();
-              }}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#131722] border border-white/[0.08] text-xs text-[#CBD5E1] hover:text-white cursor-pointer"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loadingData ? 'animate-spin' : ''}`} />
-            </button>
+              <button
+                type="button"
+                aria-pressed={liveEnabled}
+                aria-label="Toggle live realtime sync"
+                onClick={() =>
+                  setLiveEnabled((prev) => {
+                    if (!prev) setRealtimeStatus('connecting');
+                    return !prev;
+                  })
+                }
+                className="lg:hidden inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-lg bg-[#131722] border border-white/[0.08] font-tabular-mono text-[11px] text-[#CBD5E1] cursor-pointer"
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    !liveEnabled
+                      ? 'bg-slate-400'
+                      : realtimeStatus === 'live'
+                      ? 'bg-emerald-400'
+                      : 'bg-amber-400 animate-pulse'
+                  }`}
+                />
+                <span>{liveEnabled ? 'Live' : 'Paused'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3 rounded-lg bg-[#131722] border border-white/[0.08] text-xs text-[#CBD5E1] hover:text-white cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">CSV</span>
+              </button>
+
+              <button
+                type="button"
+                aria-label="Refresh analytics"
+                onClick={() => {
+                  fetchAnalytics({ silent: false });
+                  if (activeTab === 'health') runHealthChecks();
+                }}
+                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] px-2.5 rounded-lg bg-[#131722] border border-white/[0.08] text-xs text-[#CBD5E1] hover:text-white cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loadingData ? 'animate-spin' : ''}`} />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSignOut}
+                aria-label="Sign out (mobile)"
+                className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-2.5 rounded-lg bg-[#131722] border border-white/[0.08] text-xs text-[#CBD5E1] hover:text-rose-400 cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
+
+          {/* COMPACT MOBILE VIEW SWITCHER (inside same sticky header so wrapped controls never overlap) */}
+          <nav
+            aria-label="Mobile admin views"
+            className="lg:hidden bg-[#0E1118] border-t border-white/[0.08] px-4 py-1.5 flex gap-1.5 overflow-x-auto"
+          >
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-current={activeTab === item.id ? 'page' : undefined}
+                onClick={() => selectTab(item.id)}
+                className={`shrink-0 min-h-[44px] px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer ${
+                  activeTab === item.id
+                    ? 'bg-indigo-500 text-white'
+                    : 'bg-[#131722] text-[#94A3B8]'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
         </header>
 
-        {/* COMPACT MOBILE VIEW SWITCHER */}
-        <div className="lg:hidden sticky top-[53px] z-20 bg-[#0E1118] border-b border-white/[0.08] px-4 py-2 flex gap-1.5 overflow-x-auto">
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => selectTab(item.id)}
-              className={`shrink-0 px-3 py-1 rounded-md text-xs font-medium cursor-pointer ${
-                activeTab === item.id
-                  ? 'bg-indigo-500 text-white'
-                  : 'bg-[#131722] text-[#94A3B8]'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
         <main className="p-4 sm:p-6 space-y-5 max-w-6xl w-full">
+          {customRangeInvalid && (
+            <div className="rounded-xl bg-amber-950/35 border border-amber-500/35 px-4 py-3 text-xs text-amber-200">
+              Start date must be on or before end date. Adjust the custom range to refresh metrics.
+            </div>
+          )}
           {dataError && (
             <div className="rounded-xl bg-rose-950/35 border border-rose-500/35 px-4 py-3 text-xs text-rose-200 flex items-center justify-between gap-3">
               <span>{dataError}</span>
               <button
                 type="button"
                 onClick={() => selectTab('health')}
-                className="px-2.5 py-1 rounded bg-rose-500/20 text-rose-200 font-semibold cursor-pointer shrink-0"
+                className="min-h-[36px] px-3 py-1 rounded bg-rose-500/20 text-rose-200 font-semibold cursor-pointer shrink-0"
               >
                 Inspect Status
               </button>
@@ -1129,13 +1222,14 @@ VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY`}
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap gap-1.5">
+                  <div role="group" aria-label="Visitor filters" className="flex flex-wrap gap-1.5">
                     {SESSION_FILTERS.map(([id, label]) => (
                       <button
                         key={id}
                         type="button"
+                        aria-pressed={sessionFilter === id}
                         onClick={() => setSessionFilter(id)}
-                        className={`px-2.5 py-1 rounded-md text-[11px] font-medium cursor-pointer ${
+                        className={`min-h-[36px] px-2.5 py-1 rounded-md text-[11px] font-medium cursor-pointer ${
                           sessionFilter === id
                             ? 'bg-indigo-500 text-white'
                             : 'bg-[#191E2B] text-[#94A3B8] hover:text-white'
@@ -1222,61 +1316,20 @@ VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY`}
           {activeTab === 'traffic' && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div className="rounded-xl bg-[#131722] border border-white/[0.08] p-5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-bold">
-                      Where Users Stay · Business Mode (/business)
-                    </h2>
-                    <span className="font-tabular-mono text-[11px] text-indigo-300">
-                      Avg {formatDuration(stats.avgBizMs)}
-                    </span>
-                  </div>
-                  {stats.businessSections.map((sec) => (
-                    <div key={sec.id} className="space-y-1">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-[#CBD5E1]">{sec.label}</span>
-                        <span className="font-tabular-mono text-[#94A3B8]">
-                          <strong className="text-white">{sec.sharePct}%</strong> · avg{' '}
-                          {formatDuration(sec.avgMs)}
-                        </span>
-                      </div>
-                      <div className="h-2 rounded-full bg-white/[0.06] overflow-hidden">
-                        <div
-                          className="h-full bg-indigo-500 rounded-full"
-                          style={{ width: `${sec.sharePct}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="rounded-xl bg-[#131722] border border-white/[0.08] p-5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-bold">
-                      Where Users Stay · Creative Mode (/portfolio)
-                    </h2>
-                    <span className="font-tabular-mono text-[11px] text-amber-300">
-                      Avg {formatDuration(stats.avgPortMs)}
-                    </span>
-                  </div>
-                  {stats.portfolioSections.map((sec) => (
-                    <div key={sec.id} className="space-y-1">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-[#CBD5E1]">{sec.label}</span>
-                        <span className="font-tabular-mono text-[#94A3B8]">
-                          <strong className="text-white">{sec.sharePct}%</strong> · avg{' '}
-                          {formatDuration(sec.avgMs)}
-                        </span>
-                      </div>
-                      <div className="h-2 rounded-full bg-white/[0.06] overflow-hidden">
-                        <div
-                          className="h-full bg-amber-400 rounded-full"
-                          style={{ width: `${sec.sharePct}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <SectionDwellPanel
+                  title="Where Users Stay · Business Mode (/business)"
+                  avgMs={stats.avgBizMs}
+                  sections={stats.businessSections}
+                  accentClass="text-indigo-300"
+                  barClass="bg-indigo-500"
+                />
+                <SectionDwellPanel
+                  title="Where Users Stay · Creative Mode (/portfolio)"
+                  avgMs={stats.avgPortMs}
+                  sections={stats.portfolioSections}
+                  accentClass="text-amber-300"
+                  barClass="bg-amber-400"
+                />
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -1447,8 +1500,9 @@ VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY`}
                     <button
                       key={pg}
                       type="button"
+                      aria-pressed={utmPage === pg}
                       onClick={() => setUtmPage(pg)}
-                      className={`flex-1 py-2 rounded-lg text-xs font-medium border cursor-pointer ${
+                      className={`flex-1 min-h-[44px] py-2 rounded-lg text-xs font-medium border cursor-pointer ${
                         utmPage === pg
                           ? 'bg-indigo-500 text-white border-indigo-400'
                           : 'bg-[#0B0D12] text-[#94A3B8] border-white/10'
@@ -1537,9 +1591,9 @@ VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY`}
                             type="button"
                             onClick={() => handleRemoveAdmin(adm.email)}
                             aria-label={`Remove ${adm.email}`}
-                            className="text-[#7C8599] hover:text-rose-400 cursor-pointer"
+                            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-[#7C8599] hover:text-rose-400 hover:bg-white/[0.05] cursor-pointer"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         )}
                       </div>
@@ -1548,16 +1602,20 @@ VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY`}
                 </div>
 
                 <form onSubmit={handleAddAdmin} className="flex gap-2">
+                  <label htmlFor="admin-add-email" className="sr-only">
+                    Add Google admin email
+                  </label>
                   <input
+                    id="admin-add-email"
                     type="email"
                     value={newAdminEmail}
                     onChange={(e) => setNewAdminEmail(e.target.value)}
                     placeholder="Add Google email..."
-                    className="flex-1 px-3 py-2 rounded-lg bg-[#0B0D12] border border-white/10 text-xs text-[#F1F5F9] outline-none focus:border-indigo-400"
+                    className="flex-1 min-h-[44px] px-3 py-2 rounded-lg bg-[#0B0D12] border border-white/10 text-xs text-[#F1F5F9] outline-none focus:border-indigo-400"
                   />
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add</span>
@@ -1576,8 +1634,9 @@ VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY`}
                     </div>
                     <button
                       type="button"
+                      aria-pressed={ignoreSelf}
                       onClick={handleToggleIgnoreSelf}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${
+                      className={`min-h-[44px] px-4 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${
                         ignoreSelf
                           ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
                           : 'bg-white/10 text-[#CBD5E1]'
@@ -1597,7 +1656,7 @@ VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY`}
                     <button
                       type="button"
                       onClick={handleClearAllAnalytics}
-                      className="px-3 py-1.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-400/25 text-xs font-medium cursor-pointer"
+                      className="min-h-[44px] px-4 py-1.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-400/25 text-xs font-medium cursor-pointer"
                     >
                       Clear All
                     </button>

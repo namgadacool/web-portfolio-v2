@@ -283,8 +283,22 @@ describe('Admin Console public surface seam', () => {
     vi.restoreAllMocks();
   });
 
-  it('distinguishes unauthorized Google accounts from paused Supabase DB on /admin auth gate and triggers recovery + auto-polling', async () => {
-    // 1. Unauthorized Google account still triggers sign-out + unauthorized error
+  it('distinguishes unauthorized Google accounts from paused Supabase DB on /admin auth gate, prevents SIGNED_OUT race, and restores DOM state on unmount', async () => {
+    document.title = 'Original App Title';
+    document.body.style.backgroundColor = 'rgb(247, 247, 245)';
+
+    // 1. Signed-out state triggers Google OAuth login
+    mockState.session = null;
+    const signedOutRender = render(<AdminConsole />);
+    const googleBtn = await screen.findByRole('button', { name: /Continue with Google/i });
+    expect(document.title).toBe('Admin Console · Portfolio Analytics');
+    fireEvent.click(googleBtn);
+    expect(mockState.signInWithOAuthMock).toHaveBeenCalledTimes(1);
+    signedOutRender.unmount();
+    expect(document.title).toBe('Original App Title');
+    expect(document.body.style.backgroundColor).toBe('rgb(247, 247, 245)');
+
+    // 2. Unauthorized Google account still triggers sign-out + unauthorized error even when SIGNED_OUT fires
     mockState.session = {
       access_token: 'jwt',
       user: { email: 'intruder@example.com', app_metadata: { provider: 'google' } },
@@ -299,9 +313,15 @@ describe('Admin Console public surface seam', () => {
       await screen.findByText(/intruder@example\.com.*not authorized/i)
     ).toBeInTheDocument();
     expect(mockState.signOutMock).toHaveBeenCalledTimes(1);
+    act(() => {
+      mockState.authListener?.('SIGNED_OUT', null);
+    });
+    expect(
+      screen.getByText(/intruder@example\.com.*not authorized/i)
+    ).toBeInTheDocument();
     unmount();
 
-    // 2. Paused/unreachable Supabase DB does NOT treat owner as unauthorized — renders Reactivate card & auto-polls
+    // 3. Paused/unreachable Supabase DB does NOT treat owner as unauthorized — renders Reactivate card, sends Bearer header & auto-polls
     mockState.signOutMock.mockClear();
     mockState.session = {
       access_token: 'supabase-jwt',
@@ -335,6 +355,9 @@ describe('Admin Console public surface seam', () => {
       '/api/supabase-reactivate',
       expect.objectContaining({
         method: 'POST',
+        headers: expect.objectContaining({
+          Authorization: 'Bearer google-id-token',
+        }),
       })
     );
 
@@ -352,7 +375,7 @@ describe('Admin Console public surface seam', () => {
   });
 
   it('renders Dark Slate Operator shell across URL-synced views, filters visitors with Most stayed pills, and opens VisitorInspectorDrawer', async () => {
-    const { container } = render(<AdminConsole />);
+    render(<AdminConsole />);
 
     const surface = await screen.findByTestId('admin-surface');
     expect(surface).toHaveAttribute('data-surface', 'admin');
@@ -380,10 +403,18 @@ describe('Admin Console public surface seam', () => {
     expect(screen.getByText(/Most stayed: Work Experience/i)).toBeInTheDocument();
     expect(screen.queryByText(/Most stayed: Featured Works/i)).not.toBeInTheDocument();
 
+    fireEvent.click(within(journeysSection).getByRole('button', { name: 'High Intent' }));
+    expect(screen.getByText(/Most stayed: Work Experience/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Most stayed: Featured Works/i)).not.toBeInTheDocument();
+
+    fireEvent.click(within(journeysSection).getByRole('button', { name: 'Creative' }));
+    expect(screen.getByText(/Most stayed: Featured Works/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Most stayed: Work Experience/i)).not.toBeInTheDocument();
+
     fireEvent.click(within(journeysSection).getByRole('button', { name: 'All' }));
     expect(screen.getByText(/Most stayed: Featured Works/i)).toBeInTheDocument();
 
-    // Clicking a visitor row opens VisitorInspectorDrawer with ranked section dwell + timeline
+    // Clicking a visitor row opens VisitorInspectorDrawer with ranked section dwell + timeline, dismissible via Escape
     fireEvent.click(screen.getByText(/Most stayed: Work Experience/i).closest('button'));
     const drawer = await screen.findByRole('dialog', { name: /Visitor #2 Inspector/i });
     expect(within(drawer).getByText(/Where They Stayed \(Active Section Dwell\)/i)).toBeInTheDocument();
@@ -392,13 +423,23 @@ describe('Admin Console public surface seam', () => {
     expect(within(drawer).getByText(/Journey Timeline/i)).toBeInTheDocument();
     expect(within(drawer).getByText('Viettel Group')).toBeInTheDocument();
 
-    // Close drawer
-    fireEvent.click(within(drawer).getByRole('button', { name: /Close visitor inspector/i }));
+    fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-    // Switch to Traffic & Funnel (?tab=traffic) and verify side-by-side Business & Creative dwell sections
-    const sidebar = container.querySelector('aside');
-    fireEvent.click(within(sidebar).getByRole('button', { name: /Traffic & Funnel/i }));
+    // Custom date range validation surfaces explicit message when start > end
+    fireEvent.click(screen.getByRole('button', { name: 'Custom' }));
+    fireEvent.change(screen.getByLabelText('Custom start date'), {
+      target: { value: '2026-12-10' },
+    });
+    fireEvent.change(screen.getByLabelText('Custom end date'), {
+      target: { value: '2026-12-01' },
+    });
+    expect(screen.getByText(/Start date must be on or before end date/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '30d' }));
+
+    // Switch to Traffic & Funnel (?tab=traffic) via accessible navigation landmark
+    const desktopNav = screen.getByRole('navigation', { name: 'Admin views' });
+    fireEvent.click(within(desktopNav).getByRole('button', { name: /Traffic & Funnel/i }));
     expect(window.location.search).toBe('?tab=traffic');
     expect(
       await screen.findByText(/Where Users Stay · Business Mode/i)
@@ -407,7 +448,9 @@ describe('Admin Console public surface seam', () => {
       screen.getByText(/Where Users Stay · Creative Mode/i)
     ).toBeInTheDocument();
     expect(screen.getByText('Conversion Funnel')).toBeInTheDocument();
-    expect(screen.getByText(/Top Locations/i)).toBeInTheDocument();
+    expect(screen.getByText('Downloaded CV / Copied Contact')).toBeInTheDocument();
+    expect(screen.getByText(/Hanoi, VN/i)).toBeInTheDocument();
+    expect(screen.getByText(/Singapore/i)).toBeInTheDocument();
 
     // Browser popstate back to /admin switches back to Command Center
     act(() => {
@@ -417,13 +460,37 @@ describe('Admin Console public surface seam', () => {
     expect(await screen.findByText(/Visitor Journeys/i)).toBeInTheDocument();
   });
 
-  it('supports Site Status manual DB ping, paused-DB recovery in Site Status, and Settings UTM builder, allowlist, self-ignore & CSV export', async () => {
+  it('supports Site Status manual DB ping, paused-DB recovery in Site Status, and Settings UTM builder, allowlist add/remove, self-ignore, clear all & CSV export', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    mockState.eventsResult = {
+      data: [
+        ...SAMPLE_EVENTS,
+        {
+          id: 'ev-err-1',
+          session_id: 'sess-live-1',
+          visitor_id: 'vis-1',
+          created_at: ISO_30S_AGO,
+          page: 'portfolio',
+          event_type: 'client_error',
+          target_id: 'window.onerror',
+          target_label: 'TypeError: test telemetry capture',
+          duration_ms: 0,
+        },
+      ],
+      error: null,
+    };
+
     window.history.replaceState(null, '', '/admin?tab=health');
     render(<AdminConsole />);
 
     expect(
       await screen.findByText(/Supabase 7-Day Keepalive & Recovery/i)
     ).toBeInTheDocument();
+    expect(
+      await screen.findByText('TypeError: test telemetry capture')
+    ).toBeInTheDocument();
+    expect(screen.getByText('Business Mode (/business)')).toBeInTheDocument();
+    expect(screen.getByText('Creative Mode (/portfolio)')).toBeInTheDocument();
 
     // Manual Ping DB & Reset 7-Day Timer button works when healthy
     const pingBtn = screen.getByRole('button', { name: /Ping DB & Reset 7-Day Timer/i });
@@ -448,7 +515,12 @@ describe('Admin Console public surface seam', () => {
     });
     expect(globalThis.fetch).toHaveBeenCalledWith(
       '/api/supabase-reactivate',
-      expect.objectContaining({ method: 'POST' })
+      expect.objectContaining({
+        method: 'POST',
+        headers: expect.objectContaining({
+          Authorization: 'Bearer google-id-token',
+        }),
+      })
     );
     mockState.healthDbResult = { error: null };
 
@@ -460,19 +532,42 @@ describe('Admin Console public surface seam', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /Settings/i })[0]);
     expect(window.location.search).toBe('?tab=settings');
 
-    // UTM builder updates URL & copies cleanly
+    // UTM builder toggles page to /portfolio, updates source & copies cleanly
+    fireEvent.click(screen.getByRole('button', { name: '/portfolio' }));
     const sourceInput = screen.getByLabelText(/Source/i);
     fireEvent.change(sourceInput, { target: { value: 'recruiter_email' } });
-    expect(screen.getByText(/utm_source=recruiter_email/)).toBeInTheDocument();
+    expect(screen.getByText(/\/portfolio\?utm_source=recruiter_email/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Copy$/i }));
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-      expect.stringContaining('utm_source=recruiter_email')
+      expect.stringContaining('/portfolio?utm_source=recruiter_email')
     );
 
-    // Self-ignore toggle flips state in localStorage
+    // Admin allowlist add & remove
+    fireEvent.change(screen.getByLabelText(/Add Google admin email/i), {
+      target: { value: 'co-admin@example.com' },
+    });
+    await act(async () => {
+      fireEvent.submit(screen.getByLabelText(/Add Google admin email/i).closest('form'));
+      await Promise.resolve();
+    });
+    expect(screen.getByText(/Added co-admin@example\.com/i)).toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Remove reviewer@example.com' }));
+      await Promise.resolve();
+    });
+    expect(screen.getByText(/Removed reviewer@example\.com/i)).toBeInTheDocument();
+
+    // Self-ignore toggle & Clear All reset
     const ignoreBtn = screen.getByRole('button', { name: /Ignored|Tracking ON/i });
     const initialIgnored = isAnalyticsIgnored();
     fireEvent.click(ignoreBtn);
     expect(isAnalyticsIgnored()).toBe(!initialIgnored);
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Clear All' }));
+      await Promise.resolve();
+    });
+    expect(screen.getByText(/Cleared all recorded analytics sessions/i)).toBeInTheDocument();
   });
 });

@@ -1,6 +1,14 @@
 // @vitest-environment node
+import { createHmac } from 'node:crypto';
 import { describe, it, expect, vi } from 'vitest';
 import { createReactivateHandler } from './supabase-reactivate';
+
+const signTestJwt = (payload, secret) => {
+  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+  const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const sig = createHmac('sha256', secret).update(`${header}.${body}`).digest('base64url');
+  return `${header}.${body}.${sig}`;
+};
 
 describe('api/supabase-reactivate handler seam', () => {
   it('rejects requests without a Bearer Google OAuth token (401)', async () => {
@@ -149,5 +157,58 @@ describe('api/supabase-reactivate handler seam', () => {
     expect(restoreInit.method).toBe('POST');
     expect(restoreInit.headers.Authorization).toBe('Bearer sbp_secret_token');
     expect(fetchSpy.mock.calls.some(([u]) => String(u).includes('/rest/v1/'))).toBe(false);
+  });
+
+  it('verifies reloaded Supabase Auth JWT locally via SUPABASE_JWT_SECRET and Google access tokens via tokeninfo?access_token=', async () => {
+    const secret = 'test-jwt-secret';
+    const jwt = signTestJwt(
+      {
+        iss: 'https://projref123.supabase.co/auth/v1',
+        email: 'owner@example.com',
+        app_metadata: { provider: 'google' },
+        exp: Math.floor(Date.now() / 1000) + 300,
+      },
+      secret
+    );
+
+    const fetchSpy = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ status: 'RESTORING' }), { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ email: 'owner@example.com', email_verified: true }), {
+          status: 200,
+        })
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify({ status: 'RESTORING' }), { status: 200 }));
+
+    const handler = createReactivateHandler({
+      fetchFn: fetchSpy,
+      env: {
+        PRIMARY_ADMIN_EMAIL: 'owner@example.com',
+        SUPABASE_PROJECT_REF: 'projref123',
+        SUPABASE_ACCESS_TOKEN: 'sbp_secret',
+        SUPABASE_JWT_SECRET: secret,
+      },
+    });
+
+    const jwtRes = await handler(
+      new Request('https://example.vercel.app/api/supabase-reactivate', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${jwt}` },
+      })
+    );
+    expect(jwtRes.status).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    const accessRes = await handler(
+      new Request('https://example.vercel.app/api/supabase-reactivate', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ya29.google_access_token' },
+      })
+    );
+    expect(accessRes.status).toBe(200);
+    expect(String(fetchSpy.mock.calls[1][0])).toContain(
+      'oauth2.googleapis.com/tokeninfo?access_token='
+    );
   });
 });

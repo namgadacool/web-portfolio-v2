@@ -95,7 +95,7 @@ export default function SupabaseRecoveryBanner({
             type="button"
             onClick={onWakeDatabase}
             disabled={isWaking}
-            className="inline-flex items-center gap-1.5 px-4 min-h-[38px] py-2 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-semibold cursor-pointer disabled:opacity-60 transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 min-h-[44px] py-2 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-semibold cursor-pointer disabled:opacity-60 transition-colors"
           >
             <Zap className="w-3.5 h-3.5" />
             <span>{isWaking ? 'Waking Supabase Project...' : 'Reactivate Supabase DB'}</span>
@@ -105,7 +105,7 @@ export default function SupabaseRecoveryBanner({
             type="button"
             onClick={onPingDatabase}
             disabled={isPinging}
-            className="inline-flex items-center gap-1.5 px-4 min-h-[38px] py-2 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold cursor-pointer disabled:opacity-60 transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 min-h-[44px] py-2 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold cursor-pointer disabled:opacity-60 transition-colors"
           >
             <Zap className="w-3.5 h-3.5" />
             <span>
@@ -122,7 +122,7 @@ export default function SupabaseRecoveryBanner({
           href={dashboardUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 px-3.5 min-h-[38px] py-2 rounded-lg bg-[#0B0D12] border border-white/10 hover:border-white/25 text-xs text-[#CBD5E1] no-underline transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] py-2 rounded-lg bg-[#0B0D12] border border-white/10 hover:border-white/25 text-xs text-[#CBD5E1] no-underline transition-colors"
         >
           <span>Open Supabase Dashboard</span>
           <ExternalLink className="w-3.5 h-3.5" />

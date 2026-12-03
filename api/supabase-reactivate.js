@@ -1,3 +1,5 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
 const SUPABASE_DASHBOARD_BASE = 'https://supabase.com/dashboard';
 
 const jsonResponse = (body, status = 200) =>
@@ -46,11 +48,90 @@ const extractBearerToken = (request) => {
   return match && match[1].trim() ? match[1].trim() : '';
 };
 
-const verifyGoogleIdToken = async (token, { fetchFn, env }) => {
+const decodeJwtJson = (segment = '') => {
+  try {
+    return JSON.parse(Buffer.from(segment, 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+};
+
+const verifySupabaseJwt = async (token, { fetchFn, env }) => {
+  const parts = String(token || '').split('.');
+  if (parts.length !== 3) return null;
+
+  const [headerSeg, payloadSeg, sigSeg] = parts;
+  const header = decodeJwtJson(headerSeg);
+  const claims = decodeJwtJson(payloadSeg);
+  if (!claims || typeof claims.iss !== 'string' || !claims.iss.endsWith('/auth/v1')) {
+    return null;
+  }
+
+  const jwtSecret = String(env.SUPABASE_JWT_SECRET || '').trim();
+  if (jwtSecret) {
+    if (header?.alg !== 'HS256') {
+      return { ok: false, status: 401, error: 'Unsupported Supabase JWT algorithm' };
+    }
+    const expectedSig = createHmac('sha256', jwtSecret)
+      .update(`${headerSeg}.${payloadSeg}`)
+      .digest();
+    const actualSig = Buffer.from(sigSeg, 'base64url');
+    if (expectedSig.length !== actualSig.length || !timingSafeEqual(expectedSig, actualSig)) {
+      return { ok: false, status: 401, error: 'Invalid Supabase session token signature' };
+    }
+    if (claims.exp && claims.exp * 1000 <= Date.now()) {
+      return { ok: false, status: 401, error: 'Expired Supabase session token' };
+    }
+    const email = String(claims.email || '').toLowerCase().trim();
+    const provider = String(claims.app_metadata?.provider || 'google').toLowerCase();
+    if (!email || provider !== 'google') {
+      return { ok: false, status: 401, error: 'Supabase session must use verified Google login' };
+    }
+    return { ok: true, email };
+  }
+
+  const supabaseUrl = String(env.SUPABASE_URL || env.VITE_SUPABASE_URL || '')
+    .trim()
+    .replace(/\/+$/, '');
+  const anonKey = String(env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY || '').trim();
+  if (!supabaseUrl || !anonKey) {
+    return {
+      ok: false,
+      status: 401,
+      error: 'Cannot verify Supabase session token without SUPABASE_JWT_SECRET or GoTrue config',
+    };
+  }
+
+  try {
+    const authRes = await fetchFn(`${supabaseUrl}/auth/v1/user`, {
+      method: 'GET',
+      headers: { apikey: anonKey, Authorization: `Bearer ${token}` },
+    });
+    if (!authRes.ok) {
+      return { ok: false, status: 401, error: 'Invalid or expired Supabase session token' };
+    }
+    const userObj = await authRes.json().catch(() => null);
+    const email = String(userObj?.email || '').toLowerCase().trim();
+    if (!email) {
+      return { ok: false, status: 401, error: 'Supabase session has no verified email' };
+    }
+    return { ok: true, email };
+  } catch {
+    return { ok: false, status: 502, error: 'Failed to verify Supabase session token' };
+  }
+};
+
+const verifyCallerIdentity = async (token, { fetchFn, env }) => {
+  const supabaseIdentity = await verifySupabaseJwt(token, { fetchFn, env });
+  if (supabaseIdentity) return supabaseIdentity;
+
+  const isGoogleAccessToken = String(token || '').startsWith('ya29.');
+  const tokenParam = isGoogleAccessToken ? 'access_token' : 'id_token';
+
   let tokenRes;
   try {
     tokenRes = await fetchFn(
-      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(token)}`,
+      `https://oauth2.googleapis.com/tokeninfo?${tokenParam}=${encodeURIComponent(token)}`,
       { method: 'GET' }
     );
   } catch {
@@ -75,7 +156,7 @@ const verifyGoogleIdToken = async (token, { fetchFn, env }) => {
   }
 
   const expectedClientId = String(env.GOOGLE_OAUTH_CLIENT_ID || '').trim();
-  if (expectedClientId && claims?.aud !== expectedClientId) {
+  if (!isGoogleAccessToken && expectedClientId && claims?.aud !== expectedClientId) {
     return { ok: false, status: 401, error: 'Google OAuth client mismatch' };
   }
 
@@ -92,7 +173,7 @@ export const createReactivateHandler = ({
       return jsonResponse({ error: 'Missing Google OAuth Bearer token' }, 401);
     }
 
-    const identity = await verifyGoogleIdToken(token, { fetchFn, env });
+    const identity = await verifyCallerIdentity(token, { fetchFn, env });
     if (!identity.ok) {
       return jsonResponse({ error: identity.error }, identity.status);
     }

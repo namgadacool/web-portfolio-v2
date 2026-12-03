@@ -139,6 +139,11 @@ describe('router seam', () => {
     syncAdminTabUrl('health', 'replace');
     expect(window.location.pathname).toBe('/admin');
     expect(window.location.search).toBe('?tab=health');
+
+    syncAdminTabUrl('command', 'push');
+    expect(window.location.pathname).toBe('/admin');
+    expect(window.location.search).toBe('');
+    expect(parseDeepLinkState('/admin', '?tab=settings').adminTab).toBe('settings');
   });
 
   it('subscribes and cleans up popstate/hashchange navigation listeners', () => {
