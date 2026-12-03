@@ -70,7 +70,7 @@ const ImageStageView = ({ assets, currentIndex, project, onClose, onNavigate }) 
           </button>
         )}
 
-        <div className="w-full max-w-[96vw] h-full max-h-full rounded-xl overflow-hidden border border-white/10 bg-black flex items-center justify-center">
+        <div className="w-full max-w-[min(92vw,1220px)] h-full max-h-[76dvh] rounded-xl overflow-hidden border border-white/10 bg-black flex items-center justify-center">
           <DesignAssetImage
             src={asset.src}
             alt={asset.title}
@@ -316,8 +316,8 @@ const VideoCinemaStageView = ({ videos, currentIndex, onNavigate }) => {
         <div
           className={`w-full rounded-2xl overflow-hidden border border-white/15 bg-black shadow-[0_24px_80px_rgba(0,0,0,0.85)] ${
             isVertical
-              ? 'max-w-[440px] aspect-[9/16] max-h-[82dvh]'
-              : 'max-w-[min(95vw,1480px)] aspect-[16/9] max-h-[82dvh]'
+              ? 'max-w-[400px] aspect-[9/16] max-h-[76dvh]'
+              : 'max-w-[min(92vw,1220px)] aspect-[16/9] max-h-[76dvh]'
           }`}
         >
           {embedUrl ? (

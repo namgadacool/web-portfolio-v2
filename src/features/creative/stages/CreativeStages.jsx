@@ -29,6 +29,28 @@ import {
   TrimmedLayerImg,
 } from '../creativeShared';
 
+/**
+ * Tracks whether a stage container is near or inside the visible modal/viewport scroll area.
+ * Uses threshold 0 with rootMargin so tall stages (e.g. multi-tier showcases) never get stuck paused.
+ */
+const useStageInView = (ref) => {
+  const [isInView, setIsInView] = useState(true);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const scroller = el.closest?.('.modal-scroll-area') || null;
+    const io = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { root: scroller, threshold: 0, rootMargin: '120px 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref]);
+
+  return isInView;
+};
+
 export const InteractiveHandbookShowcase = ({ asset, project, isPaused = false, onOpenPdf }) => {
   const isCompact = useCompactTouchViewport();
   const [totalPages, setTotalPages] = useState(asset.pageCount || 30);
@@ -43,10 +65,10 @@ export const InteractiveHandbookShowcase = ({ asset, project, isPaused = false, 
 
   const [pageTextures, setPageTextures] = useState({});
   const [pageAspect, setPageAspect] = useState(0.707); // Auto-updated from real PDF page 1
-  const [isInView, setIsInView] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
 
   const containerRef = useRef(null);
+  const isInView = useStageInView(containerRef);
   const isCoverHoveredRef = useRef(false);
   const isHoveringBookRef = useRef(false);
   const lastManualRef = useRef(0);
@@ -76,17 +98,6 @@ export const InteractiveHandbookShowcase = ({ asset, project, isPaused = false, 
     if (flipTimerRef.current) clearTimeout(flipTimerRef.current);
     if (mobileTurnTimerRef.current) clearTimeout(mobileTurnTimerRef.current);
   }, [asset?.src, asset?.pageCount]);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(
-      ([entry]) => setIsInView(entry.isIntersecting),
-      { threshold: 0.1 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -378,7 +389,7 @@ export const InteractiveHandbookShowcase = ({ asset, project, isPaused = false, 
       }}
     >
       {!isBookOpen ? (
-        <div className="flex flex-col items-center justify-center min-h-[380px] sm:min-h-[470px] lg:min-h-[540px]">
+        <div className="flex flex-col items-center justify-center min-h-[340px] sm:min-h-[400px] lg:min-h-[430px]">
           <button
             type="button"
             onPointerEnter={(e) => {
@@ -436,8 +447,8 @@ export const InteractiveHandbookShowcase = ({ asset, project, isPaused = false, 
                 style={{
                   aspectRatio: `${pageAspect}`,
                   width: isCompact
-                    ? `min(72vw, 340px, calc(50dvh * ${pageAspect}))`
-                    : `min(82vw, 680px, calc(68dvh * ${pageAspect}))`,
+                    ? `min(70vw, 310px, calc(46dvh * ${pageAspect}))`
+                    : `min(76vw, 480px, calc(54dvh * ${pageAspect}))`,
                 }}
                 className="relative rounded-r-[12px] rounded-l-[4px] overflow-hidden bg-white shadow-[0_28px_68px_rgba(0,0,0,0.85)] ring-1 ring-white/25"
               >
@@ -488,7 +499,7 @@ export const InteractiveHandbookShowcase = ({ asset, project, isPaused = false, 
         </div>
       ) : isCompact ? (
         /* MOBILE / TABLET: Consistently LARGER than closed cover, right-anchored with bound left spine */
-        <div className="flex flex-col items-center justify-between w-full min-h-[460px] sm:min-h-[540px] anim-book-mobile-open">
+        <div className="flex flex-col items-center justify-between w-full min-h-[380px] sm:min-h-[440px] anim-book-mobile-open">
           {/* Top Reader Header Bar */}
           <div className="w-full flex items-center justify-between gap-2 mb-3 px-1">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.08] border border-white/12 font-mono-tech text-[10.5px] font-semibold text-white">
@@ -723,7 +734,7 @@ export const InteractiveHandbookShowcase = ({ asset, project, isPaused = false, 
             }}
             style={{
               aspectRatio: `${openSpreadAspect}`,
-              width: `min(100%, 1520px, calc(78dvh * ${openSpreadAspect}))`,
+              width: `min(100%, 1060px, calc(60dvh * ${openSpreadAspect}))`,
             }}
             className="book-stage-perspective relative rounded-[14px] bg-gradient-to-b from-[#23252E] via-[#15161D] to-[#0E0F14] p-[6px] sm:p-[9px] shadow-[0_34px_92px_rgba(0,0,0,0.9)] ring-1 ring-white/15"
           >
@@ -928,10 +939,10 @@ export const LedStageDeckShowcase = ({ asset, project, isPaused = false, onOpenP
   const [slideDir, setSlideDir] = useState('next');
   const [slideTextures, setSlideTextures] = useState({});
   const [slideAspect, setSlideAspect] = useState(16 / 9);
-  const [isInView, setIsInView] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
 
   const stageRef = useRef(null);
+  const isInView = useStageInView(stageRef);
   const mobileRailRef = useRef(null);
   const isHoveringRef = useRef(false);
   const lastManualRef = useRef(0);
@@ -948,17 +959,6 @@ export const LedStageDeckShowcase = ({ asset, project, isPaused = false, onOpenP
     setSlideAspect(16 / 9);
     setLoadFailed(false);
   }, [asset?.src, asset?.pageCount]);
-
-  useEffect(() => {
-    const el = stageRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(
-      ([entry]) => setIsInView(entry.isIntersecting),
-      { threshold: 0.1 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   const ensureSlidesLoaded = useCallback(
     (slides) => {
@@ -1185,7 +1185,7 @@ export const LedStageDeckShowcase = ({ asset, project, isPaused = false, onOpenP
       <div
         className="relative mx-auto"
         style={{
-          width: `min(100%, 1260px, calc(72dvh * ${slideAspect}))`,
+          width: `min(100%, 1060px, calc(60dvh * ${slideAspect}))`,
         }}
       >
         {/* Overhead Stage Truss Rigging Mounts */}
@@ -1310,7 +1310,7 @@ export const LedStageDeckShowcase = ({ asset, project, isPaused = false, onOpenP
       </div>
 
       {/* Stage Deck Slide Selector Strip */}
-      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 max-w-[1260px] mx-auto px-1">
+      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 max-w-[1060px] mx-auto px-1">
         <p className="font-syne text-xs sm:text-sm font-bold text-white/85 truncate">
           {asset.title}
         </p>
@@ -1383,26 +1383,14 @@ export const DesignPdfDeckCard = ({ asset, project, isPaused = false, onOpenPdf 
 export const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = false }) => {
   const isCompact = useCompactTouchViewport();
   const [hoveredSlot, setHoveredSlot] = useState(null);
-  const [isInView, setIsInView] = useState(true);
   const stageRef = useRef(null);
+  const isInView = useStageInView(stageRef);
   const hoveredSlotRef = useRef(null);
 
   const setActiveLayer = useCallback((nextSlot) => {
     if (hoveredSlotRef.current === nextSlot) return;
     hoveredSlotRef.current = nextSlot;
     setHoveredSlot(nextSlot);
-  }, []);
-
-  // Auto-pause offscreen animations to guarantee smooth scrolling
-  useEffect(() => {
-    const el = stageRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(
-      ([entry]) => setIsInView(entry.isIntersecting),
-      { threshold: 0.08 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
   }, []);
 
   // Dismiss desktop tooltip while scrolling
@@ -1482,7 +1470,7 @@ export const NarrativeKVStage = ({ chapter, project, onInspectAsset, isPaused = 
 
   // Locks the stage strictly to 16:9 across every viewport height so height-based layers never clip
   const locked16x9Style = {
-    width: 'min(100%, 1440px, calc(76dvh * 16 / 9))',
+    width: 'min(100%, 1100px, calc(62dvh * 16 / 9))',
   };
 
   // --------------------------------------------------------------------------
@@ -2238,7 +2226,7 @@ const FacebookFeedDevice = ({
             <div className="rounded-[48px] p-[3px] bg-gradient-to-br from-[#8E8E98] via-[#3A3A42] to-[#6A6A74] shadow-[0_28px_70px_rgba(0,0,0,0.8)]">
               {/* Inner Deep Black OLED Glass Border */}
               <div className="rounded-[45px] p-[8px] bg-[#070709] ring-1 ring-inset ring-white/10">
-                <div className="rounded-[38px] bg-[#E4E6EB] overflow-hidden flex flex-col h-[548px] sm:h-[580px]">
+                <div className="rounded-[38px] bg-[#E4E6EB] overflow-hidden flex flex-col h-[460px] sm:h-[490px]">
                   {/* iOS Status Bar + Realistic Dynamic Island */}
                   <div className="relative bg-white px-6 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-semibold tracking-tight text-[#050505] shrink-0">
                     <span>9:41</span>
@@ -2399,7 +2387,7 @@ const FacebookFeedDevice = ({
             </div>
 
             {/* macOS Display Screen */}
-            <div className="rounded-[8px] bg-[#F0F2F5] overflow-hidden flex flex-col h-[495px] sm:h-[530px]">
+            <div className="rounded-[8px] bg-[#F0F2F5] overflow-hidden flex flex-col h-[420px] sm:h-[460px]">
               {/* macOS Safari Browser Chrome */}
               <div className="bg-[#EFEFF2] px-3 pt-4 pb-2 border-b border-black/[0.09] flex items-center gap-3 shrink-0">
                 <div className="flex items-center gap-1.5 shrink-0">
@@ -2555,20 +2543,9 @@ export const FacebookMockupShowcase = ({ chapter, project, onInspectAsset, isPau
   const isCompact = useCompactTouchViewport();
   const containerRef = useRef(null);
   const carouselRef = useRef(null);
-  const [isInView, setIsInView] = useState(true);
+  const isInView = useStageInView(containerRef);
   const [mobileFilter, setMobileFilter] = useState('all'); // all | mobile | desktop
   const [mobileIdx, setMobileIdx] = useState(0);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(
-      ([entry]) => setIsInView(entry.isIntersecting),
-      { threshold: 0.1 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   const mobilePosts = useMemo(
     () => (chapter.assets || []).filter((a) => a.device === 'mobile'),
@@ -2800,8 +2777,8 @@ export const FacebookMockupShowcase = ({ chapter, project, onInspectAsset, isPau
 export const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused = false }) => {
   const isCompact = useCompactTouchViewport();
   const [activeSlot, setActiveSlot] = useState(null);
-  const [isInView, setIsInView] = useState(true);
   const containerRef = useRef(null);
+  const isInView = useStageInView(containerRef);
   const itemNodesRef = useRef({});
   const activeSlotRef = useRef(null);
 
@@ -2809,17 +2786,6 @@ export const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused =
     if (activeSlotRef.current === nextSlot) return;
     activeSlotRef.current = nextSlot;
     setActiveSlot(nextSlot);
-  }, []);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(
-      ([entry]) => setIsInView(entry.isIntersecting),
-      { threshold: 0.05 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
   }, []);
 
   useEffect(() => {
@@ -2986,7 +2952,7 @@ export const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused =
         }`}
       >
         <div
-          className="relative rounded-[26px] px-5 sm:px-10 pt-10 pb-8 sm:pt-12 sm:pb-10"
+          className="relative rounded-[26px] px-5 sm:px-8 pt-7 pb-6 sm:pt-9 sm:pb-8"
           style={{
             backgroundImage: `
               radial-gradient(ellipse 66% 52% at 32% 48%, rgba(56,189,248,0.14) 0%, transparent 68%),
@@ -2996,33 +2962,33 @@ export const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused =
           }}
         >
           {/* Single Grounded Display Floor */}
-          <div className="relative z-20 flex flex-col md:flex-row items-center md:items-end justify-center gap-8 sm:gap-12 lg:gap-16 min-h-[340px] sm:min-h-[400px]">
-            {/* 1. Tri-Fold Flyer — Largest Real-World Print Piece */}
+          <div className="relative z-20 flex flex-col md:flex-row items-center md:items-end justify-center gap-6 sm:gap-10 lg:gap-14 min-h-[260px] sm:min-h-[310px]">
+            {/* 1. Tri-Fold Flyer - Largest Real-World Print Piece */}
             {renderCollectibleItem({
               slot: 'flyer',
-              wrapperClass: 'min-w-[210px]',
-              imgSizeClass: 'h-[260px] sm:h-[350px] max-w-[520px]',
+              wrapperClass: 'min-w-[190px]',
+              imgSizeClass: 'h-[205px] sm:h-[265px] max-w-[420px]',
               floatVariant: 'a',
               floatDelay: '0s',
               floorWidth: 'w-[78%]',
               tooltipAlign: 'left-1/2 -translate-x-1/2 md:left-0 md:translate-x-0',
             })}
 
-            {/* 2. Die-Cut Sticker Pack — Medium Pouch Scale */}
+            {/* 2. Die-Cut Sticker Pack - Medium Pouch Scale */}
             {renderCollectibleItem({
               slot: 'sticker',
-              wrapperClass: 'min-w-[185px]',
-              imgSizeClass: 'h-[195px] sm:h-[255px] max-w-[300px]',
+              wrapperClass: 'min-w-[165px]',
+              imgSizeClass: 'h-[160px] sm:h-[200px] max-w-[240px]',
               floatVariant: 'b',
               floatDelay: '0.7s',
               floorWidth: 'w-[62%]',
             })}
 
-            {/* 3. Acrylic Dart Keychains — Realistic Compact 5cm Scale */}
+            {/* 3. Acrylic Dart Keychains - Realistic Compact 5cm Scale */}
             {renderCollectibleItem({
               slot: 'keychain',
-              wrapperClass: 'min-w-[165px]',
-              imgSizeClass: 'h-[130px] sm:h-[168px] max-w-[205px]',
+              wrapperClass: 'min-w-[145px]',
+              imgSizeClass: 'h-[110px] sm:h-[138px] max-w-[170px]',
               floatVariant: 'a',
               floatDelay: '1.4s',
               floorWidth: 'w-[56%]',
@@ -3065,7 +3031,7 @@ export const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused =
         }`}
       >
         <div
-          className="relative rounded-[26px] px-5 sm:px-9 pt-9 pb-8 sm:pt-11 sm:pb-10 space-y-12"
+          className="relative rounded-[26px] px-5 sm:px-8 pt-7 pb-6 sm:pt-8 sm:pb-8 space-y-8"
           style={{
             backgroundImage: `
               radial-gradient(ellipse 75% 38% at 50% 8%, rgba(56,189,248,0.2) 0%, transparent 66%),
@@ -3075,14 +3041,14 @@ export const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused =
           }}
         >
           {/* TIER 1: LARGE-FORMAT VENUE SIGNAGE (METERS SCALE) */}
-          <div className="relative z-20 space-y-10">
-            {/* Suspended Overhead Venue Banner — Bold Full-Span Scale */}
+          <div className="relative z-20 space-y-6">
+            {/* Suspended Overhead Venue Banner - Bold Full-Span Scale */}
             <div className="flex justify-center">
               {renderCollectibleItem({
                 slot: 'banner',
                 fullWidth: true,
-                wrapperClass: 'w-full max-w-[1260px]',
-                imgSizeClass: 'max-h-[300px] sm:max-h-[430px]',
+                wrapperClass: 'w-full max-w-[980px]',
+                imgSizeClass: 'max-h-[210px] sm:max-h-[290px]',
                 floatVariant: 'a',
                 floatDelay: '0s',
                 floorWidth: 'w-[80%]',
@@ -3090,11 +3056,11 @@ export const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused =
             </div>
 
             {/* Grounded Campus Structures: Check-In Backdrop + Tall Street Pole Flags */}
-            <div className="flex flex-col md:flex-row items-center md:items-end justify-center gap-8 lg:gap-14">
+            <div className="flex flex-col md:flex-row items-center md:items-end justify-center gap-6 lg:gap-12">
               {renderCollectibleItem({
                 slot: 'backdrop',
-                wrapperClass: 'min-w-[210px]',
-                imgSizeClass: 'h-[260px] sm:h-[335px] max-w-[600px]',
+                wrapperClass: 'min-w-[190px]',
+                imgSizeClass: 'h-[200px] sm:h-[250px] max-w-[460px]',
                 floatVariant: 'b',
                 floatDelay: '0.6s',
                 floorWidth: 'w-[76%]',
@@ -3104,8 +3070,8 @@ export const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused =
 
               {renderCollectibleItem({
                 slot: 'flagbanner',
-                wrapperClass: 'min-w-[200px]',
-                imgSizeClass: 'h-[280px] sm:h-[365px] max-w-[450px]',
+                wrapperClass: 'min-w-[180px]',
+                imgSizeClass: 'h-[215px] sm:h-[270px] max-w-[350px]',
                 floatVariant: 'a',
                 floatDelay: '1.1s',
                 floorWidth: 'w-[58%]',
@@ -3122,14 +3088,14 @@ export const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused =
           />
 
           {/* TIER 2: PRINTED HANDBOOK & HANDHELD GIFT BAGS (PAIRED SIDE-BY-SIDE ON MOBILE/TABLET) */}
-          <div className="relative z-20 flex flex-col lg:flex-row lg:flex-wrap items-center lg:items-end justify-center gap-8 sm:gap-10">
+          <div className="relative z-20 flex flex-col lg:flex-row lg:flex-wrap items-center lg:items-end justify-center gap-6 sm:gap-8">
             {/* Handbook Trio: Front & Back paired cleanly + Interior Spread */}
-            <div className="w-full lg:w-auto flex flex-col lg:flex-row items-center lg:items-end justify-center gap-6 lg:gap-9">
-              <div className="grid grid-cols-2 lg:contents gap-4 sm:gap-6 items-end justify-items-center w-full max-w-[420px] lg:max-w-none">
+            <div className="w-full lg:w-auto flex flex-col lg:flex-row items-center lg:items-end justify-center gap-5 lg:gap-7">
+              <div className="grid grid-cols-2 lg:contents gap-4 sm:gap-5 items-end justify-items-center w-full max-w-[400px] lg:max-w-none">
                 {renderCollectibleItem({
                   slot: 'brochure_front',
-                  wrapperClass: 'w-full lg:w-auto lg:min-w-[160px]',
-                  imgSizeClass: 'h-[155px] sm:h-[210px] lg:h-[225px] max-w-full lg:max-w-[215px]',
+                  wrapperClass: 'w-full lg:w-auto lg:min-w-[140px]',
+                  imgSizeClass: 'h-[140px] sm:h-[180px] lg:h-[190px] max-w-full lg:max-w-[180px]',
                   floatVariant: 'a',
                   floatDelay: '0.2s',
                   floorWidth: 'w-[66%]',
@@ -3140,8 +3106,8 @@ export const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused =
                 <div className="hidden lg:block">
                   {renderCollectibleItem({
                     slot: 'brochure_open',
-                    wrapperClass: 'min-w-[210px]',
-                    imgSizeClass: 'h-[240px] max-w-[420px]',
+                    wrapperClass: 'min-w-[190px]',
+                    imgSizeClass: 'h-[205px] max-w-[350px]',
                     floatVariant: 'b',
                     floatDelay: '0.8s',
                     floorWidth: 'w-[76%]',
@@ -3150,8 +3116,8 @@ export const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused =
 
                 {renderCollectibleItem({
                   slot: 'brochure_back',
-                  wrapperClass: 'w-full lg:w-auto lg:min-w-[160px]',
-                  imgSizeClass: 'h-[155px] sm:h-[210px] lg:h-[225px] max-w-full lg:max-w-[215px]',
+                  wrapperClass: 'w-full lg:w-auto lg:min-w-[140px]',
+                  imgSizeClass: 'h-[140px] sm:h-[180px] lg:h-[190px] max-w-full lg:max-w-[180px]',
                   floatVariant: 'a',
                   floatDelay: '1.3s',
                   floorWidth: 'w-[66%]',
@@ -3161,8 +3127,8 @@ export const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused =
               <div className="lg:hidden flex justify-center w-full">
                 {renderCollectibleItem({
                   slot: 'brochure_open',
-                  wrapperClass: 'w-full max-w-[360px]',
-                  imgSizeClass: 'h-[168px] sm:h-[220px] max-w-full',
+                  wrapperClass: 'w-full max-w-[340px]',
+                  imgSizeClass: 'h-[155px] sm:h-[195px] max-w-full',
                   floatVariant: 'b',
                   floatDelay: '0.8s',
                   floorWidth: 'w-[76%]',
@@ -3171,11 +3137,11 @@ export const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused =
             </div>
 
             {/* Paper Gift Bag Pair: Front & Back ALWAYS side-by-side on the exact same row */}
-            <div className="grid grid-cols-2 gap-4 sm:gap-7 lg:gap-9 items-end justify-items-center w-full max-w-[420px] lg:w-auto lg:max-w-none lg:flex">
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:gap-7 items-end justify-items-center w-full max-w-[400px] lg:w-auto lg:max-w-none lg:flex">
               {renderCollectibleItem({
                 slot: 'bag_front',
-                wrapperClass: 'w-full lg:w-auto lg:min-w-[165px]',
-                imgSizeClass: 'h-[175px] sm:h-[230px] lg:h-[255px] max-w-full lg:max-w-[225px]',
+                wrapperClass: 'w-full lg:w-auto lg:min-w-[145px]',
+                imgSizeClass: 'h-[155px] sm:h-[195px] lg:h-[215px] max-w-full lg:max-w-[190px]',
                 floatVariant: 'b',
                 floatDelay: '0.5s',
                 floorWidth: 'w-[60%]',
@@ -3183,8 +3149,8 @@ export const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused =
 
               {renderCollectibleItem({
                 slot: 'bag_back',
-                wrapperClass: 'w-full lg:w-auto lg:min-w-[165px]',
-                imgSizeClass: 'h-[175px] sm:h-[230px] lg:h-[255px] max-w-full lg:max-w-[225px]',
+                wrapperClass: 'w-full lg:w-auto lg:min-w-[145px]',
+                imgSizeClass: 'h-[155px] sm:h-[195px] lg:h-[215px] max-w-full lg:max-w-[190px]',
                 floatVariant: 'a',
                 floatDelay: '1.1s',
                 floorWidth: 'w-[60%]',
@@ -3196,11 +3162,11 @@ export const ItemShowcaseStage = ({ chapter, project, onInspectAsset, isPaused =
 
           {/* TIER 3: COMPLETE TABLETOP STATIONERY FLATLAY */}
           {bySlot.stationery && (
-            <div className="relative z-20 pt-2">
+            <div className="relative z-20 pt-1">
               <button
                 type="button"
                 onClick={() => onInspectAsset(bySlot.stationery.src)}
-                className="group relative block w-full max-w-[1140px] mx-auto rounded-2xl overflow-hidden border border-white/12 lg:hover:border-white/30 bg-[#0A0C12] cursor-pointer text-left focus:outline-none transition-colors"
+                className="design-shine-surface group relative block w-full max-w-[880px] mx-auto rounded-2xl overflow-hidden border border-white/12 lg:hover:border-white/30 bg-[#0A0C12] cursor-pointer text-left focus:outline-none transition-colors"
               >
                 <div className="relative aspect-[16/9] w-full overflow-hidden">
                   <DesignAssetImage

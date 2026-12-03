@@ -77,7 +77,7 @@ export const EXPERIENCES = [
     role: 'Employer Branding Intern',
     period: 'Mar 2026 – Oct 2026',
     workplaceImage: '/image_workplace/viettel.jpg',
-    workplaceCaption: 'Viettel Group — Talent Program Auditorium',
+    workplaceCaption: 'Viettel Group · Talent Program Auditorium',
     accentGlow:
       'radial-gradient(circle at 82% 18%, rgba(56, 189, 248, 0.34) 0%, rgba(79, 70, 229, 0.24) 42%, transparent 72%)',
     spotlightColor: 'rgba(99, 102, 241, 0.24)',
@@ -89,7 +89,7 @@ export const EXPERIENCES = [
       organization: 'Viettel Group',
       sector: 'Telecommunications, Technology & Digital Services',
       context:
-        'Viettel Group is Vietnam’s leading telecommunications and technology corporation, running flagship national talent acquisition initiatives—including Viettel Talent 2026 and Viettel AI Race 2026—to attract top young tech and business talent.',
+        'Viettel Group is Vietnam’s leading telecommunications and technology corporation, running flagship national talent acquisition initiatives (including Viettel Talent 2026 and Viettel AI Race 2026) to attract top young tech and business talent.',
     },
     whatIDid: {
       overview:
@@ -169,7 +169,7 @@ export const EXPERIENCES = [
     role: 'Campus Communications & Event Collaborator',
     period: 'Nov 2024 – Oct 2025',
     workplaceImage: '/image_workplace/qldt.jpg',
-    workplaceCaption: 'FTU Office of Training Management — Admissions Outreach Booth',
+    workplaceCaption: 'FTU Office of Training Management · Admissions Outreach Booth',
     accentGlow:
       'radial-gradient(circle at 82% 18%, rgba(99, 102, 241, 0.36) 0%, rgba(168, 85, 247, 0.22) 45%, transparent 72%)',
     spotlightColor: 'rgba(129, 140, 248, 0.24)',
@@ -251,7 +251,7 @@ export const EXPERIENCES = [
         },
       ],
       qualitative:
-        'Digital metrics reflect the official Facebook admissions hub—our primary driver of applicant portal traffic—supported by cross-channel communications on YouTube, Zalo, and live campus events.',
+        'Digital metrics reflect the official Facebook admissions hub, our primary driver of applicant portal traffic, supported by cross-channel communications on YouTube, Zalo, and live campus events.',
     },
   },
   {
@@ -261,7 +261,7 @@ export const EXPERIENCES = [
     role: 'Deputy of Media Department',
     period: 'Nov 2024 – Oct 2025',
     workplaceImage: '/image_workplace/nhts2025.jpeg',
-    workplaceCaption: 'FTU Community Forum — Organizing Crew at NHTS 2025',
+    workplaceCaption: 'FTU Community Forum · Organizing Crew at NHTS 2025',
     accentGlow:
       'radial-gradient(circle at 82% 18%, rgba(14, 165, 233, 0.34) 0%, rgba(16, 185, 129, 0.2) 45%, transparent 72%)',
     spotlightColor: 'rgba(14, 165, 233, 0.24)',
@@ -338,7 +338,7 @@ export const EXPERIENCES = [
         },
       ],
       qualitative:
-        'Quantified results capture our flagship Facebook community page—the central hub for student engagement—supplemented by supporting video and cross-platform visual deliverables.',
+        'Quantified results capture our flagship Facebook community page, the central hub for student engagement, supplemented by supporting video and cross-platform visual deliverables.',
     },
   },
 ];

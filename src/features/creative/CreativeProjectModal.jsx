@@ -146,7 +146,7 @@ export default function CreativeProjectModal({
         setChaptersReady(true);
         preloadProjectImages(project);
       },
-      instant ? 20 : 140
+      instant ? 16 : 32
     );
     return () => {
       window.cancelAnimationFrame(rafId);
@@ -308,12 +308,12 @@ export default function CreativeProjectModal({
           <div
             ref={scrollRef}
             onScroll={handleScroll}
-            className="modal-scroll-area flex-1 overflow-y-auto px-4 sm:px-8 lg:px-10 py-6 sm:py-8"
+            className="modal-scroll-area flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6"
           >
-            <div ref={contentRef} className="max-w-[1460px] mx-auto space-y-10">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div ref={contentRef} className="max-w-[1180px] mx-auto space-y-8">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 <div className="lg:col-span-5">
-                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                  <div className="flex flex-wrap items-center gap-2 mb-2.5">
                     <span
                       className="px-3 py-1 rounded-full font-tabular-mono text-[11px] font-bold text-[#08080A]"
                       style={{ backgroundColor: project.accentSecondary }}
@@ -325,7 +325,7 @@ export default function CreativeProjectModal({
                     </span>
                   </div>
 
-                  <h2 className="font-syne-display text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight text-balance">
+                  <h2 className="font-syne-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight text-balance">
                     {project.subtitle}
                   </h2>
 
@@ -389,19 +389,20 @@ export default function CreativeProjectModal({
                   )}
                 </div>
 
-                <figure className="lg:col-span-7 rounded-2xl overflow-hidden border border-white/10 bg-[#07070A]">
+                <figure className="lg:col-span-7 group rounded-2xl overflow-hidden border border-white/10 bg-[#07070A]">
                   <button
                     type="button"
                     onClick={() => openAssetInLightbox(project.coverSrc)}
-                    className="group relative w-full aspect-[16/9] block overflow-hidden cursor-pointer text-left"
+                    className="design-shine-surface relative w-full aspect-[16/9] block overflow-hidden cursor-pointer text-left"
                   >
                     <DesignAssetImage
                       src={project.coverSrc}
                       alt={project.coverLabel}
                       accent={project.accent}
                       accentSecondary={project.accentSecondary}
-                      fit="cover"
-                      bg="#07070A"
+                      fit={project.coverFit || 'cover'}
+                      bg={project.coverBg || '#07070A'}
+                      imgClassName={project.coverImgClass || ''}
                       priority
                     />
                     <span className="pointer-events-none absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#09090E]/82 border border-white/20 font-tabular-mono text-[10px] text-white opacity-90 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-200">
@@ -425,22 +426,25 @@ export default function CreativeProjectModal({
                   </div>
                 </div>
               ) : (
-                <div className="space-y-10">
+                <div className="space-y-8">
                   {project.chapters.map((chapter, chapterIdx) => {
-                    const isNarrativeKv = chapter.layout === 'narrative-kv';
+                    const isNarrativeKv =
+                      chapter.layout === 'narrative' || chapter.layout === 'narrative-kv';
                     const isItemShowcase = chapter.layout === 'item-showcase';
                     const isFacebookMockups = chapter.layout === 'facebook-mockups';
-                    const isHoverBleed = chapter.layout === 'grid-hover-bleed';
-                    const isSocialBleed = chapter.layout === 'grid-social';
+                    const isHoverBleed =
+                      chapter.layout === 'hover-bleed' || chapter.layout === 'grid-hover-bleed';
+                    const isSocialBleed =
+                      chapter.layout === 'social-bleed' || chapter.layout === 'grid-social';
 
                     const gridColsClass =
-                      chapter.layout === 'grid-3'
-                        ? 'grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5'
+                      chapter.layout === 'grid-3' || isSocialBleed
+                        ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4'
+                        : isHoverBleed
+                        ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4'
                         : chapter.layout === 'grid-pdf'
                         ? 'grid-cols-1 gap-5'
-                        : isHoverBleed || isSocialBleed
-                        ? 'grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-start'
-                        : 'grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5';
+                        : 'grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5';
 
                     return (
                       <section
@@ -522,7 +526,7 @@ export default function CreativeProjectModal({
                                   <button
                                     type="button"
                                     onClick={() => openAssetInLightbox(asset.src)}
-                                    className={`relative w-full ${
+                                    className={`design-shine-surface relative w-full ${
                                       asset.aspect || 'aspect-[16/10]'
                                     } overflow-hidden cursor-pointer text-left focus:outline-none flex-1`}
                                   >

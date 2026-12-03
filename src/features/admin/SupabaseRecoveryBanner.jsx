@@ -40,7 +40,7 @@ export default function SupabaseRecoveryBanner({
           <div>
             <h2 className="text-sm font-bold text-[#F1F5F9]">
               {isPaused
-                ? 'Supabase Database Paused — Reactivate Now'
+                ? 'Supabase Database Paused: Reactivate Now'
                 : 'Supabase 7-Day Keepalive & Recovery'}
             </h2>
             <p className="text-xs text-[#94A3B8] mt-0.5 max-w-2xl leading-relaxed">

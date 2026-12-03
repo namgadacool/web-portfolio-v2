@@ -32,6 +32,7 @@ import {
   syncBrowserUrl,
 } from '../../lib/router';
 import { telemetryAdapter } from '../../lib/telemetryAdapter';
+import { DesignAssetImage } from './creativeShared';
 
 const CreativeProjectModal = lazy(() => import('./CreativeProjectModal'));
 const MediaViewerModal = lazy(() => import('./MediaViewerModal'));
@@ -432,17 +433,17 @@ export default function CreativeModeView({
             </div>
           </header>
 
-          <main className="max-w-6xl mx-auto px-5 sm:px-8 pt-12 sm:pt-16 space-y-20">
+          <main className="max-w-6xl mx-auto px-5 sm:px-8 pt-8 sm:pt-12 space-y-14">
             {/* 1. GALLERY HERO + 3-COLOR-RIBBON STUDIO BIO */}
-            <section id="creative-hero" className="scroll-mt-20 space-y-8">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-                <div className="lg:col-span-8 space-y-5">
+            <section id="creative-hero" className="scroll-mt-20 space-y-6">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+                <div className="lg:col-span-8 space-y-4">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#141722] border border-[#FF5E3A]/35 font-tabular-mono text-[11px] uppercase tracking-[0.14em] text-[#FAF8F5]">
                     <span className="w-2 h-2 rounded-full bg-[#FF5E3A]" />
                     <span>Visual &amp; Campaign Archive · 2024–2026</span>
                   </div>
 
-                  <h1 className="font-syne-display text-4xl sm:text-6xl xl:text-[66px] font-extrabold tracking-[-0.03em] leading-[1.03]">
+                  <h1 className="font-syne-display text-3xl sm:text-5xl xl:text-[54px] font-extrabold tracking-[-0.03em] leading-[1.05]">
                     <span className="block text-[#FAF8F5]">
                       {DESIGN_PROFILE.philosophyLine1}
                     </span>
@@ -549,13 +550,21 @@ export default function CreativeModeView({
                     }}
                     className="group rounded-2xl bg-[#141722] border border-white/[0.09] hover:border-[#FFD147]/55 hover:-translate-y-0.5 overflow-hidden flex flex-col transition-all duration-200 no-underline text-inherit"
                   >
-                    <div className="relative aspect-[16/9] w-full bg-[#0A0C12] overflow-hidden">
-                      <img
-                        src={project.coverSrc}
-                        alt={project.coverLabel}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                      />
-                      <div className="absolute top-3 left-3 flex items-center gap-2">
+                    <div className="design-shine-surface relative aspect-[16/9] w-full bg-[#0A0C12] overflow-hidden">
+                      <div className="w-full h-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover:scale-[1.03]">
+                        <DesignAssetImage
+                          src={project.coverSrc}
+                          alt={project.coverLabel}
+                          accent={project.accent}
+                          accentSecondary={project.accentSecondary}
+                          fit={project.coverFit || 'cover'}
+                          bg={project.coverBg || '#0A0C12'}
+                          imgClassName={project.coverImgClass || ''}
+                          eager={idx < 2}
+                          priority={idx < 2}
+                        />
+                      </div>
+                      <div className="absolute top-3 left-3 z-20 flex items-center gap-2">
                         <span className="px-2.5 py-1 rounded-full bg-[#0C0E14]/85 border border-white/15 font-tabular-mono text-[10.5px] font-semibold text-[#FFD147]">
                           {formatIndex(idx)}
                         </span>
@@ -685,7 +694,7 @@ export default function CreativeModeView({
                       }}
                       className="group block rounded-2xl bg-[var(--surface-elevated,#141722)] border border-white/[0.09] hover:border-emerald-400/50 overflow-hidden no-underline text-inherit transition-colors"
                     >
-                      <div className="relative bg-[#0A0C12] overflow-hidden">
+                      <div className="design-shine-surface relative bg-[#0A0C12] overflow-hidden">
                         {item.type === 'pdf' && !item.coverSrc ? (
                           <div className="w-full h-44 sm:h-48 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#141722] to-[#0A0C12] px-4 text-center">
                             <span className="px-2.5 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/35 font-tabular-mono text-[10px] uppercase tracking-[0.14em] text-emerald-300">
@@ -696,13 +705,19 @@ export default function CreativeModeView({
                             </span>
                           </div>
                         ) : (
-                          <img
-                            src={item.coverSrc || item.src}
-                            alt={item.title}
-                            className="w-full h-44 sm:h-48 object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                          />
+                          <div className="w-full transition-transform duration-300 lg:group-hover:scale-[1.02]">
+                            <DesignAssetImage
+                              src={item.coverSrc || item.src}
+                              alt={item.title}
+                              accent={item.accent}
+                              accentSecondary={item.accentSecondary}
+                              fit="natural"
+                              bg={item.bg || '#10131C'}
+                              eager
+                            />
+                          </div>
                         )}
-                        <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--surface-canvas,#0C0E14)]/85 border border-white/15 font-tabular-mono text-[10px]">
+                        <span className="pointer-events-none absolute top-3 right-3 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--surface-canvas,#0C0E14)]/85 border border-white/15 font-tabular-mono text-[10px]">
                           <Maximize2 className="w-3 h-3" />
                           <span>{item.type === 'pdf' ? 'Read PDF' : 'Inspect'}</span>
                         </span>

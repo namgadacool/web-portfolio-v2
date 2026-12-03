@@ -174,4 +174,48 @@ describe('Creative Mode public surface seam', () => {
     expect(otherDialog.className).not.toMatch(/animate-modal-in/);
     expect(otherDialog.querySelector('.animate-modal-in')).toBeNull();
   });
+
+  it('mounts animated NarrativeKVStage, ItemShowcaseStage, and hover-bleed grids inside KV project modals with zero em-dashes', async () => {
+    const { container } = render(<App />);
+    await screen.findByText('Featured Works');
+
+    fireEvent.click(container.querySelector('a[href="/portfolio?project=bullseye-in-s19ht"]'), {
+      button: 0,
+    });
+    const bullseyeDialog = await screen.findByRole('dialog', { name: 'Bullseye in S19HT' });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 60));
+    });
+    expect(bullseyeDialog.querySelector('.anim-mecha-throw')).toBeInTheDocument();
+    expect(bullseyeDialog.querySelector('.anim-dart-launch')).toBeInTheDocument();
+    expect(bullseyeDialog.querySelector('.anim-board-recoil')).toBeInTheDocument();
+    expect(bullseyeDialog.querySelector('.anim-collectible-a')).toBeInTheDocument();
+    expect(bullseyeDialog.querySelector('.lg\\:grid-cols-12')).toBeInTheDocument();
+    expect(bullseyeDialog.textContent).not.toMatch(/—/);
+
+    fireEvent.click(within(bullseyeDialog).getByRole('button', { name: /Close creative project/i }));
+
+    fireEvent.click(container.querySelector('a[href="/portfolio?project=nhts-ftu-2025"]'), {
+      button: 0,
+    });
+    const nhtsDialog = await screen.findByRole('dialog', { name: 'FTU Open Day 2025' });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 60));
+    });
+    expect(nhtsDialog.querySelector('.anim-ship-sail')).toBeInTheDocument();
+    expect(nhtsDialog.querySelector('.stage-paused')).toBeNull();
+    expect(nhtsDialog.textContent).not.toMatch(/—/);
+
+    fireEvent.click(within(nhtsDialog).getByRole('button', { name: /Close creative project/i }));
+
+    fireEvent.click(container.querySelector('a[href="/portfolio?project=ftu-admissions-social"]'), {
+      button: 0,
+    });
+    const ftuDialog = await screen.findByRole('dialog', { name: 'FTU Admissions Social Suite' });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 60));
+    });
+    expect(ftuDialog.querySelector('.anim-pop-burst')).toBeInTheDocument();
+    expect(ftuDialog.textContent).not.toMatch(/—/);
+  });
 });

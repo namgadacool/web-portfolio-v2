@@ -507,7 +507,7 @@ describe('Admin Console public surface seam', () => {
       await Promise.resolve();
     });
     expect(
-      await screen.findByText(/Supabase Database Paused — Reactivate Now/i)
+      await screen.findByText(/Supabase Database Paused: Reactivate Now/i)
     ).toBeInTheDocument();
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /Reactivate Supabase DB/i }));

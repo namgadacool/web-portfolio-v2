@@ -68,9 +68,9 @@ export const CREATIVE_PROJECTS = [
     coverBg: '#120306',
     coverLabel: 'Viettel AI Race 2026 - Campaign Visual Context',
     summary:
-      'Social media rollout and a 6-slide press briefing deck adapted from the official Viettel AI Race 2026 visual identity ("Together\u00A0we\u00A0can\u00A0change") - turning dense competition specs into clear, scannable visuals.',
+      'Social media rollout and a 6-slide press briefing deck adapted from the official Viettel AI Race 2026 visual identity ("Together\u00A0we\u00A0can\u00A0change"), turning dense competition specs into clear, scannable visuals.',
     conceptNote:
-      'Working from the official campaign key visual (developed by the KV team), I adapted that high-speed identity across every social post, registration ad, milestone recap, and the 6-slide media briefing deck - keeping GPU perks, problem tracks, deadlines, and prize tiers crisp at a glance.',
+      'Working from the official campaign key visual (developed by the KV team), I adapted that high-speed identity across every social post, registration ad, milestone recap, and the 6-slide media briefing deck, keeping GPU perks, problem tracks, deadlines, and prize tiers crisp at a glance.',
     deliverables: [
       'Social Ads & Posts',
       'Infographic Cards',
@@ -102,7 +102,7 @@ export const CREATIVE_PROJECTS = [
               'Square acquisition visual highlighting the NLP, CV, and LLM tracks alongside the QR code and 30/07/2026 deadline.',
             fbTime: 'Sponsored · Global',
             fbText:
-              'Viettel AI Race 2026 is open for registration - 780M\u00A0VND total prize pool across NLP, CV, and LLM tracks. Deadline: 30/07/2026.',
+              'Viettel AI Race 2026 is open for registration with a 780M\u00A0VND total prize pool across NLP, CV, and LLM tracks. Deadline: 30/07/2026.',
             fbStats: { likes: '1.8K', comments: '142', shares: '316' },
             fit: 'cover',
             bg: '#120306',
@@ -216,7 +216,7 @@ export const CREATIVE_PROJECTS = [
     summary:
       'Editorial handbook (30\u00A0pages), VFC closing ceremony stage slides, and two event films produced within the Viettel Talent 2026 ecosystem ("Innovate\u00A0at\u00A0the\u00A0core").',
     conceptNote:
-      'Building on the official Viettel Talent 2026 key visual (created by the campaign KV team), I designed the 30-page official handbook, crafted the 3-slide VFC closing deck, and led two event films - keeping dense syllabi, speaker rosters, and multi-year initiative tables effortless to read.',
+      'Building on the official Viettel Talent 2026 key visual (created by the campaign KV team), I designed the 30-page official handbook, crafted the 3-slide VFC closing deck, and led two event films, keeping dense syllabi, speaker rosters, and multi-year initiative tables effortless to read.',
     deliverables: [
       '30-Page Handbook',
       'Closing Stage Slides',
@@ -270,7 +270,7 @@ export const CREATIVE_PROJECTS = [
         index: '03',
         title: 'Event Films & Stage Screenings',
         description:
-          'Two films produced for Viettel Future Changemakers and Viettel Talent - one handled 100% solo, and one led on script and post-production direction.',
+          'Two films produced for Viettel Future Changemakers and Viettel Talent: one handled 100% solo, and one led on script and post-production direction.',
         layout: 'bento',
         assets: [
           {
@@ -372,7 +372,7 @@ export const CREATIVE_PROJECTS = [
             src: '/forum/bullseye-kv-dartboard.png',
             title: 'Shattered Dartboard',
             caption:
-              'Fractured target board absorbing the direct hit - anchoring the breakthrough spirit of Gen 19 recruitment.',
+              'Fractured target board absorbing the direct hit and anchoring the breakthrough spirit of Gen 19 recruitment.',
             creditBadge: 'Collab KV',
           },
           {
@@ -485,7 +485,7 @@ export const CREATIVE_PROJECTS = [
     coverBg: '#080B12',
     coverLabel: 'FTU Open Day 2025 - Solo Key Visual Cover',
     summary:
-      'My first solo large-scale key visual for FTU Open Day 2025 - centered on a container ship setting sail across backdrops, a printed handbook, stationery, and event merch.',
+      'My first solo large-scale key visual for FTU Open Day 2025, centered on a container ship setting sail across backdrops, a printed handbook, stationery, and event merch.',
     conceptNote:
       'A personal milestone (and a few late nights that were worth it). The container ship reflects FTU’s global outlook, with colorful containers standing for its diverse majors and core values. Bold Gotham Black lettering anchors the system across every campus touchpoint.',
     deliverables: [
@@ -562,6 +562,7 @@ export const CREATIVE_PROJECTS = [
               'Clean screen adaptation used across online registration portals and event previews.',
             creditBadge: 'Digital rollout',
             fit: 'stage',
+            floatMotion: true,
             stageBg:
               'radial-gradient(circle at 50% 42%, rgba(56,189,248,0.24) 0%, rgba(59,130,246,0.14) 50%, #070A12 100%)',
             span: 'sm:col-span-1 lg:col-span-6',
@@ -584,7 +585,7 @@ export const CREATIVE_PROJECTS = [
         index: '03',
         title: 'Offline Venue Signage, Handbook & Merch',
         description:
-          'All physical touchpoints auto-trimmed to true object bounds and arranged by real-world scale - from campus signage down to printed handbook and handheld gift bags.',
+          'All physical touchpoints auto-trimmed to true object bounds and arranged by real-world scale, from campus signage down to printed handbook and handheld gift bags.',
         layout: 'item-showcase',
         sceneType: 'nhts-ecosystem',
         assets: [
@@ -692,7 +693,7 @@ export const CREATIVE_PROJECTS = [
     coverBg: '#160707',
     coverLabel: 'FTU Crimson Billboard Expression & Social Suite',
     summary:
-      'Brand visuals and social posts for FTU’s 2024-2025 enrollment season - moving comfortably between formal announcements and upbeat freshman community content.',
+      'Brand visuals and social posts for FTU’s 2024-2025 enrollment season, moving comfortably between formal announcements and upbeat freshman community content.',
     conceptNote:
       'Admissions updates can easily feel dry, so the goal was keeping deadlines and methods crystal clear while holding onto FTU’s signature crimson energy across both official notices and playful K64 welcome cards.',
     deliverables: [
@@ -735,7 +736,7 @@ export const CREATIVE_PROJECTS = [
         index: '02',
         title: '2025 Enrollment Social Suite - Live Facebook Previews',
         description:
-          'Interactive mobile and MacBook Facebook feed simulation featuring all six 2025 enrollment posts. Auto-scrolls smoothly or scroll freely yourself - click any post to zoom.',
+          'Interactive mobile and MacBook Facebook feed simulation featuring all six 2025 enrollment posts. Auto-scrolls smoothly or scroll freely yourself, and click any post to zoom.',
         layout: 'facebook-mockups',
         fbPage: {
           name: 'Tuyển sinh Đại học Ngoại thương',
@@ -846,7 +847,7 @@ export const CREATIVE_PROJECTS = [
     coverBg: '#09090D',
     coverLabel: 'Top-Down Formula 1 Pit Stop Recruitment Key Visual',
     summary:
-      'A top-down Formula\u00A01 pit-stop concept ("Station\u00A063") built to recruit event collaborators for FTU\u00A0Open\u00A0Day\u00A02024 - illustrated in Illustrator and finished in Photoshop.',
+      'A top-down Formula\u00A01 pit-stop concept ("Station\u00A063") built to recruit event collaborators for FTU\u00A0Open\u00A0Day\u00A02024, illustrated in Illustrator and finished in Photoshop.',
     conceptNote:
       'Running a campus-wide open day feels a lot like a 2-second pit stop: everyone has a role and timing is everything. Framing the crew from above at "Station\u00A063" (a nod to cohort K63) made recruitment feel far more fun than a plain text poster.',
     deliverables: [
@@ -906,6 +907,7 @@ export const CREATIVE_PROJECTS = [
             creditBadge: 'Solo KV · Centerpiece',
             creditHighlight: true,
             fit: 'stage',
+            floatMotion: true,
             stageBg:
               'radial-gradient(circle at 50% 42%, rgba(250,204,21,0.22) 0%, rgba(225,29,72,0.2) 48%, #100C18 100%)',
             span: 'sm:col-span-1 lg:col-span-6',
@@ -917,7 +919,9 @@ export const CREATIVE_PROJECTS = [
             caption:
               'Bold italic racing typography flanked by fading checkered flags.',
             creditBadge: 'Solo KV · Type',
-            fit: 'stage',
+            fit: 'typo',
+            floatMotion: true,
+            floatMotion: true,
             stageBg:
               'radial-gradient(circle at 50% 50%, rgba(239,68,68,0.28) 0%, rgba(250,204,21,0.12) 52%, #100C18 100%)',
             span: 'sm:col-span-1 lg:col-span-6',
@@ -962,7 +966,7 @@ export const CREATIVE_VIDEOS = [
     title: 'Changemakers Competition Recap',
     subtitle: 'Viettel Future Changemakers 2024',
     caption:
-      'Event recap for Changemakers Competition (VFC 2024), handled 100% end-to-end - from structuring the storyline and pacing to editing and final delivery.',
+      'Event recap for Changemakers Competition (VFC 2024), handled 100% end-to-end from structuring the storyline and pacing to editing and final delivery.',
     deliverables: ['100% ownership', 'Event recap', 'Editing & pacing'],
     accent: '#EE0033',
     accentSecondary: '#FDA4AF',

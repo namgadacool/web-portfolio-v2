@@ -281,7 +281,7 @@ export default function App() {
     if (!modalExperience) return undefined;
     telemetryAdapter.openItem('experience', {
       targetId: modalExperience.id,
-      targetLabel: `${modalExperience.company} — ${modalExperience.role}`,
+      targetLabel: `${modalExperience.company} - ${modalExperience.role}`,
       openEvent: 'experience_open',
       closeEvent: 'experience_close',
     });

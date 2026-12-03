@@ -121,16 +121,16 @@ export default function BusinessModeView({
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 space-y-16">
+      <main className="max-w-6xl mx-auto px-5 sm:px-8 pt-8 sm:pt-11 space-y-12">
         {/* 1. CLEAN POSITIONING HERO */}
         <section id="biz-hero" className="scroll-mt-20">
-          <div className="max-w-3xl mx-auto text-center space-y-5">
+          <div className="max-w-3xl mx-auto text-center space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--surface-elevated,#FFFFFF)] border border-black/[0.08] font-tabular-mono text-[11px] font-medium text-[var(--ink-secondary,#42454F)]">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
               <span>{profile.title}</span>
             </div>
 
-            <h1 className="font-jakarta text-4xl sm:text-6xl font-extrabold tracking-[-0.035em] leading-[1.06] text-[var(--ink-primary,#111318)]">
+            <h1 className="font-jakarta text-3xl sm:text-5xl font-extrabold tracking-[-0.035em] leading-[1.08] text-[var(--ink-primary,#111318)]">
               {profile.name}.
               <span className="block text-[var(--ink-secondary,#42454F)] font-semibold text-xl sm:text-2xl mt-3 tracking-tight">
                 Integrated marketing, campaign execution &amp; cross-functional storytelling.
@@ -224,7 +224,7 @@ export default function BusinessModeView({
                     onIntercept={() => onOpenExperience(exp.id)}
                     className="group rounded-2xl bg-[var(--surface-elevated,#FFFFFF)] border border-black/[0.09] hover:border-[var(--accent-primary,#4F46E5)] hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(17,19,24,0.07)] overflow-hidden flex flex-col transition-all duration-200 no-underline text-left cursor-pointer"
                   >
-                    <div className="relative h-48 bg-[#111318] overflow-hidden shrink-0">
+                    <div className="relative h-44 bg-[#111318] overflow-hidden shrink-0">
                       <WorkplacePhoto
                         src={exp.workplaceImage}
                         alt={exp.workplaceCaption || exp.company}
@@ -355,7 +355,7 @@ export default function BusinessModeView({
                   </div>
                   <div>
                     <h3 className="font-jakarta text-base font-bold text-[var(--ink-primary,#111318)]">
-                      {leadCredential.label} — IELTS Academic
+                      {leadCredential.label} · IELTS Academic
                     </h3>
                     <p className="text-xs sm:text-sm text-[var(--ink-muted,#686C78)] mt-0.5">
                       Bilingual campaign copywriting, research &amp; stakeholder communications

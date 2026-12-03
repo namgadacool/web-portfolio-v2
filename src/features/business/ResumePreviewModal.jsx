@@ -105,7 +105,7 @@ export default function ResumePreviewModal({
         <div className="flex items-center justify-between gap-2.5 px-4 sm:px-6 py-3 border-b border-black/[0.06] bg-[#FAFAFC] shrink-0">
           <div className="min-w-0">
             <p className="text-xs sm:text-sm font-semibold text-[#1D1D1F] truncate">
-              Resume — {PROFILE.name}
+              Resume · {PROFILE.name}
             </p>
             <p className="text-[10.5px] sm:text-[11px] text-[#6E6E73] truncate">
               A4 Single-Page PDF Ready
@@ -197,7 +197,7 @@ export default function ResumePreviewModal({
                     <h3 className="text-sm font-semibold">
                       {exp.role}{' '}
                       <span className="font-normal text-[#6E6E73]">
-                        — {exp.company}
+                        · {exp.company}
                       </span>
                     </h3>
                     <span className="text-xs text-[#6E6E73]">{exp.period}</span>

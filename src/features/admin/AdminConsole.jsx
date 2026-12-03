@@ -650,7 +650,7 @@ export default function AdminConsole() {
       if (error) throw error;
       setLastDbPingAt(new Date().toISOString());
       setDbActionState('online');
-      setDbActionMsg('Database ping succeeded — 7-day inactivity timer reset.');
+      setDbActionMsg('Database ping succeeded; 7-day inactivity timer reset.');
       await Promise.all([runHealthChecks(), fetchAnalytics({ silent: true })]);
     } catch (err) {
       if (isPausedDatabaseError(err)) {
