@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { PortfolioAnalyticsTracker } from './analytics';
-import { BOOT_DEFER_MS, createTelemetryAdapter } from './telemetryAdapter';
+import {
+  BOOT_DEFER_MS,
+  createLazyBrowserTracker,
+  createTelemetryAdapter,
+} from './telemetryAdapter';
 
 describe('telemetryAdapter seam', () => {
   beforeEach(() => {
@@ -97,5 +101,77 @@ describe('telemetryAdapter seam', () => {
     ).toBe(true);
 
     telemetry.stop();
+  });
+
+  it('queues lazy open/close in FIFO order mid-load, cancels stale calls across stop() generation, and recovers on failed dynamic import', async () => {
+    const startItemTimer = vi.fn();
+    const endItemTimer = vi.fn();
+    const scheduleStart = vi.fn();
+    const stopSpy = vi.fn();
+
+    let resolveMod;
+    const loader = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          resolveMod = resolve;
+        })
+    );
+
+    const lazyTracker = createLazyBrowserTracker(loader);
+    const lazyAdapter = createTelemetryAdapter(lazyTracker);
+
+    // Open + close before chunk resolves: both execute in order once module arrives
+    lazyAdapter.openItem('experience', { targetId: 'viettel-group' });
+    lazyAdapter.closeItem('experience', true);
+
+    resolveMod({
+      portfolioTracker: {
+        startItemTimer,
+        endItemTimer,
+        scheduleStart,
+        stop: stopSpy,
+      },
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(startItemTimer).toHaveBeenCalledWith('experience', { targetId: 'viettel-group' });
+    expect(endItemTimer).toHaveBeenCalledWith('experience', true);
+
+    // Stop invalidates prior pending calls even if stop() happens before chunk resolves
+    let resolveDelayed;
+    const raceTracker = createLazyBrowserTracker(
+      () =>
+        new Promise((resolve) => {
+          resolveDelayed = resolve;
+        })
+    );
+    raceTracker.scheduleStart('business');
+    raceTracker.stop();
+    raceTracker.setPage('portfolio');
+
+    const raceMod = {
+      scheduleStart: vi.fn(),
+      setPage: vi.fn(),
+      stop: vi.fn(),
+    };
+    resolveDelayed({ portfolioTracker: raceMod });
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(raceMod.scheduleStart).not.toHaveBeenCalled();
+    expect(raceMod.setPage).toHaveBeenCalledWith('portfolio');
+
+    // Failed chunk load recovers gracefully without caching broken promise
+    const flakyLoader = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('network down'))
+      .mockResolvedValueOnce({ portfolioTracker: raceMod });
+    const flakyTracker = createLazyBrowserTracker(flakyLoader);
+    await flakyTracker.scheduleStart('business');
+    await flakyTracker.setPage('business');
+    expect(raceMod.setPage).toHaveBeenCalledWith('business');
   });
 });

@@ -17,61 +17,68 @@ const toAnalyticsPage = (mode) =>
 export const getSectionOrder = (mode = 'business') =>
   toAnalyticsPage(mode) === 'portfolio' ? PORTFOLIO_SECTION_ORDER : BUSINESS_SECTION_ORDER;
 
-const createLazyBrowserTracker = () => {
+export const createLazyBrowserTracker = (loadAnalytics = () => import('./analytics')) => {
   let resolvedTracker = null;
   let trackerPromise = null;
-  let stopped = false;
+  let generation = 0;
 
   const ensureTracker = () => {
     if (resolvedTracker) return Promise.resolve(resolvedTracker);
     if (!trackerPromise) {
-      trackerPromise = import('./analytics').then((mod) => {
-        resolvedTracker = mod.portfolioTracker;
-        return resolvedTracker;
-      });
+      let rawLoad;
+      try {
+        rawLoad = Promise.resolve(loadAnalytics());
+      } catch (err) {
+        rawLoad = Promise.reject(err);
+      }
+      trackerPromise = rawLoad
+        .then((mod) => {
+          resolvedTracker = mod.portfolioTracker;
+          return resolvedTracker;
+        })
+        .catch(() => {
+          trackerPromise = null;
+          return null;
+        });
     }
     return trackerPromise;
   };
 
+  const enqueue = (fn) => {
+    const gen = generation;
+    return ensureTracker().then((tracker) => {
+      if (!tracker || gen !== generation) return;
+      fn(tracker);
+    });
+  };
+
   return {
     observeSections(page) {
-      ensureTracker().then((t) => {
-        if (!stopped) t.observeSections(page);
-      });
+      return enqueue((t) => t.observeSections(page));
     },
     getDominantSection() {
       return resolvedTracker ? resolvedTracker.getDominantSection() : null;
     },
     scheduleStart(page) {
-      stopped = false;
-      ensureTracker().then((t) => {
-        if (!stopped) t.scheduleStart(page);
-      });
+      return enqueue((t) => t.scheduleStart(page));
     },
     setPage(page) {
-      stopped = false;
-      ensureTracker().then((t) => {
-        if (!stopped) t.setPage(page);
-      });
+      return enqueue((t) => t.setPage(page));
     },
     startItemTimer(kind, itemConfig) {
-      ensureTracker().then((t) => {
-        if (!stopped) t.startItemTimer(kind, itemConfig);
-      });
+      return enqueue((t) => t.startItemTimer(kind, itemConfig));
     },
     endItemTimer(kind, keepalive) {
-      resolvedTracker?.endItemTimer(kind, keepalive);
+      return enqueue((t) => t.endItemTimer(kind, keepalive));
     },
     flushAllActiveItems(keepalive) {
-      resolvedTracker?.flushAllActiveItems(keepalive);
+      return enqueue((t) => t.flushAllActiveItems(keepalive));
     },
     trackEvent(eventType, payload, options) {
-      ensureTracker().then((t) => {
-        if (!stopped) t.trackEvent(eventType, payload, options);
-      });
+      return enqueue((t) => t.trackEvent(eventType, payload, options));
     },
     stop() {
-      stopped = true;
+      generation += 1;
       resolvedTracker?.stop();
     },
   };

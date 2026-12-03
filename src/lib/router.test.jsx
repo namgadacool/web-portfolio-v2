@@ -47,6 +47,12 @@ describe('router seam', () => {
     });
     expect(getInstantPreviewFlags(biz).instantBizModal).toBe(true);
     expect(getDeepLinkQueryParams(biz)).toEqual({ exp: 'viettel-group', resume: '1' });
+    expect(getDeepLinkQueryParams(biz, '?exp=viettel-group&utm_source=cv_pdf&utm_campaign=2027')).toEqual({
+      exp: 'viettel-group',
+      resume: '1',
+      utm_source: 'cv_pdf',
+      utm_campaign: '2027',
+    });
 
     const creative = parseDeepLinkState(
       '/portfolio',

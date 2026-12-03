@@ -68,19 +68,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.creative-grid-bg {
-  background-color: #0e1017;
-  background-image: radial-gradient(rgba(250, 248, 245, 0.07) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
-
-.studio-pop-gradient {
-  background: linear-gradient(95deg, #ffd147 0%, #ff8e42 48%, #ff5e3a 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 .stage-paused *,
 .stage-paused {
   animation-play-state: paused !important;
@@ -95,20 +82,6 @@ body {
 .modal-scroll-area {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-}
-
-.modal-chapter-contain {
-  contain: layout style;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 560px;
-}
-
-.text-balance {
-  text-wrap: balance;
-}
-
-.text-pretty {
-  text-wrap: pretty;
 }
 
 .app-bg-frozen,
@@ -129,13 +102,22 @@ button,
   touch-action: manipulation;
 }
 
-/* Preserve Native Apple Safari Haptic Touch link previews and smooth scrolling */
-a {
+/* Preserve Native Apple Safari Haptic Touch link previews and smooth vertical scrolling */
+[data-surface="business"] a,
+[data-surface="creative"] a {
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: default;
   -webkit-user-select: none;
   user-select: none;
   touch-action: pan-y;
+}
+
+[data-surface="business"] a::selection,
+[data-surface="business"] a *::selection,
+[data-surface="creative"] a::selection,
+[data-surface="creative"] a *::selection,
+img::selection {
+  background: transparent !important;
 }
 
 img,
@@ -145,25 +127,13 @@ svg {
   user-select: none;
 }
 
-img::selection,
-a::selection,
-a *::selection {
-  background: transparent !important;
-}
-
 a:focus:not(:focus-visible),
 button:focus:not(:focus-visible) {
   outline: none !important;
-  box-shadow: none !important;
 }
 
 .card-focus-dark:focus-visible {
   outline: 2px solid #ffd147;
-  outline-offset: -2px;
-}
-
-.card-focus-light:focus-visible {
-  outline: 2px solid #4f46e5;
   outline-offset: -2px;
 }
 

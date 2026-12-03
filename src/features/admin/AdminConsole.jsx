@@ -20,7 +20,7 @@ import {
   isSupabaseConfigured,
   PRIMARY_ADMIN_EMAIL,
 } from '../../lib/supabase';
-import { isAnalyticsIgnored, setAnalyticsIgnored } from '../../lib/analytics';
+import { isAnalyticsIgnored, setAnalyticsIgnored } from '../../lib/analyticsPrefs';
 import {
   parseDeepLinkState,
   subscribeHistoryNavigation,

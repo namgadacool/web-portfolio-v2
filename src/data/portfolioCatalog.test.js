@@ -9,6 +9,9 @@ import {
   OTHER_CREATIVE_PROJECTS,
   CREATIVE_VIDEOS,
   CREATIVE_DISCIPLINES,
+  CREATIVE_PROJECT_IDS_LIST,
+  OTHER_CREATIVE_IDS_LIST,
+  CREATIVE_VIDEO_IDS_LIST,
   PORTFOLIO_PROJECT_CATALOG,
   BUSINESS_SECTION_ORDER,
   PORTFOLIO_SECTION_ORDER,
@@ -41,11 +44,12 @@ describe('portfolioCatalog seam', () => {
       { id: 'ctv-nhts-station-63', title: 'Station 63 - Crew Recruitment', org: 'FTU' },
     ]);
 
+    expect(CREATIVE_PROJECTS.map((p) => p.id)).toEqual(CREATIVE_PROJECT_IDS_LIST);
+    expect(OTHER_CREATIVE_PROJECTS.map((o) => o.id)).toEqual(OTHER_CREATIVE_IDS_LIST);
+    expect(CREATIVE_VIDEOS.map((v) => v.id)).toEqual(CREATIVE_VIDEO_IDS_LIST);
     expect(CREATIVE_PROJECTS.map((p) => p.id)).toEqual(
       PORTFOLIO_PROJECT_CATALOG.map((p) => p.id)
     );
-    expect(OTHER_CREATIVE_PROJECTS.map((o) => o.id)).toContain('ves-scholarship');
-    expect(CREATIVE_VIDEOS.map((v) => v.id)).toContain('vfc-2024-changemakers-recap');
     expect(DESIGN_PROFILE.tools.length).toBe(4);
     expect(DESIGN_FILTER_CATEGORIES[0].id).toBe('all');
     expect(CREATIVE_DISCIPLINES.length).toBe(8);

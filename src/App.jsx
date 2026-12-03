@@ -52,6 +52,14 @@ export default function App() {
   );
   const [switchTransition, setSwitchTransition] = useState(null);
   const transitionTimersRef = useRef([]);
+  const transitionSeqRef = useRef(0);
+
+  const cancelPortalTransition = useCallback(() => {
+    transitionSeqRef.current += 1;
+    transitionTimersRef.current.forEach((id) => clearTimeout(id));
+    transitionTimersRef.current = [];
+    setSwitchTransition(null);
+  }, []);
 
   const initialBizDeepLink = useMemo(
     () =>
@@ -126,7 +134,7 @@ export default function App() {
     };
   }, []);
 
-  // Normalize root URL (/) while preserving deep-link queries & handle Back/Forward smoothly
+  // Normalize root URL (/) while preserving deep-link & UTM queries, and handle Back/Forward smoothly
   useEffect(() => {
     const cleanPath = window.location.pathname.replace(/\/+$/, '');
     if (
@@ -138,10 +146,15 @@ export default function App() {
         window.location.search,
         window.location.hash
       );
-      syncBrowserUrl(dl.mode, 'replace', getDeepLinkQueryParams(dl));
+      syncBrowserUrl(
+        dl.mode,
+        'replace',
+        getDeepLinkQueryParams(dl, window.location.search)
+      );
     }
 
     const handleRouteChange = () => {
+      cancelPortalTransition();
       const nextIsAdmin = isAdminPath(window.location.pathname, window.location.hash);
       setIsAdminRoute(nextIsAdmin);
       if (nextIsAdmin) {
@@ -171,7 +184,7 @@ export default function App() {
     };
 
     return subscribeHistoryNavigation(handleRouteChange);
-  }, []);
+  }, [cancelPortalTransition]);
 
   const scrollToSection = useCallback((id) => {
     const el = document.getElementById(id);
@@ -342,11 +355,9 @@ export default function App() {
       const reducedMotion = prefersReducedMotion();
 
       // Begin loading destination lazy chunk immediately under the SwitchPortalOverlay mask
-      if (targetMode === 'creative') {
-        loadCreativeModeView().catch(() => {});
-      } else {
-        loadResumePreviewModal().catch(() => {});
-      }
+      const preloadPromise = (
+        targetMode === 'creative' ? loadCreativeModeView() : loadResumePreviewModal()
+      ).catch(() => {});
 
       telemetryAdapter.trackAction('mode_switch', {
         targetId:
@@ -357,6 +368,8 @@ export default function App() {
       setModalExpId(null);
       setCvOpen(false);
 
+      transitionSeqRef.current += 1;
+      const activeSeq = transitionSeqRef.current;
       transitionTimersRef.current.forEach((id) => clearTimeout(id));
       transitionTimersRef.current = [];
 
@@ -369,33 +382,43 @@ export default function App() {
       });
 
       const swapDelayMs = reducedMotion ? 160 : 500;
-      const revealDelayMs = reducedMotion ? 200 : 590;
-      const cleanupDelayMs = reducedMotion ? 320 : 1080;
+      const minRevealDelayMs = reducedMotion ? 200 : 590;
+      const revealDurationMs = reducedMotion ? 120 : 490;
 
-      const swapTimer = setTimeout(() => {
+      const scheduleTimer = (fn, delay) => {
+        const id = setTimeout(fn, delay);
+        transitionTimersRef.current.push(id);
+        return id;
+      };
+
+      scheduleTimer(() => {
+        if (transitionSeqRef.current !== activeSeq) return;
         setPortfolioMode(targetMode);
         syncBrowserUrl(targetMode, 'push');
         window.scrollTo({ top: 0, behavior: 'auto' });
       }, swapDelayMs);
 
-      const revealTimer = setTimeout(() => {
+      const minRevealPromise = new Promise((resolve) => {
+        scheduleTimer(resolve, minRevealDelayMs);
+      });
+
+      Promise.all([minRevealPromise, preloadPromise]).then(() => {
+        if (transitionSeqRef.current !== activeSeq) return;
         setSwitchTransition((prev) => (prev ? { ...prev, phase: 'out' } : null));
-      }, revealDelayMs);
-
-      const cleanupTimer = setTimeout(() => {
-        setSwitchTransition(null);
-      }, cleanupDelayMs);
-
-      transitionTimersRef.current = [swapTimer, revealTimer, cleanupTimer];
+        scheduleTimer(() => {
+          if (transitionSeqRef.current !== activeSeq) return;
+          setSwitchTransition(null);
+        }, revealDurationMs);
+      });
     },
     [portfolioMode, switchTransition]
   );
 
   useEffect(() => {
     return () => {
-      transitionTimersRef.current.forEach((id) => clearTimeout(id));
+      cancelPortalTransition();
     };
-  }, []);
+  }, [cancelPortalTransition]);
 
   if (isAdminRoute) {
     return (

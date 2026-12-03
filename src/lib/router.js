@@ -80,13 +80,22 @@ export const getInstantPreviewFlags = (deepLink) => ({
   instantVideo: Boolean(deepLink?.videoId),
 });
 
-export const getDeepLinkQueryParams = (deepLink) => {
+const UTM_QUERY_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+
+export const getDeepLinkQueryParams = (deepLink, search = '') => {
   const params = {};
   if (deepLink?.expId) params.exp = deepLink.expId;
   if (deepLink?.resumeOpen) params.resume = '1';
   if (deepLink?.projectId) params.project = deepLink.projectId;
   if (deepLink?.otherId) params.other = deepLink.otherId;
   if (deepLink?.videoId) params.video = deepLink.videoId;
+  if (search) {
+    const sp = new URLSearchParams(search);
+    UTM_QUERY_KEYS.forEach((key) => {
+      const val = sp.get(key);
+      if (val) params[key] = val;
+    });
+  }
   return Object.keys(params).length ? params : null;
 };
 
