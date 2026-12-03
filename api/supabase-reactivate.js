@@ -1,4 +1,3 @@
-const DEFAULT_PRIMARY_ADMIN = 'namlehoang.work@gmail.com';
 const SUPABASE_DASHBOARD_BASE = 'https://supabase.com/dashboard';
 
 const jsonResponse = (body, status = 200) =>
@@ -12,13 +11,12 @@ const jsonResponse = (body, status = 200) =>
 
 const resolveAllowedEmails = (env = process.env) => {
   const allowed = new Set();
-  const primary = String(env.PRIMARY_ADMIN_EMAIL || DEFAULT_PRIMARY_ADMIN)
+  const primary = String(env.PRIMARY_ADMIN_EMAIL || '')
     .toLowerCase()
     .trim();
   if (primary) allowed.add(primary);
 
-  const extra = String(env.ADMIN_EMAILS || '');
-  extra
+  String(env.ADMIN_EMAILS || '')
     .split(',')
     .map((entry) => entry.toLowerCase().trim())
     .filter(Boolean)
@@ -42,20 +40,10 @@ const resolveProjectRef = (env = process.env) => {
   }
 };
 
-const extractToken = async (request) => {
+const extractBearerToken = (request) => {
   const authHeader = request.headers.get('authorization') || '';
   const match = authHeader.match(/^Bearer\s+(.+)$/i);
-  if (match && match[1].trim()) return match[1].trim();
-
-  try {
-    const contentType = request.headers.get('content-type') || '';
-    if (!contentType.includes('application/json')) return '';
-    const body = await request.json();
-    const candidate = body?.idToken || body?.credential || body?.token || '';
-    return String(candidate).trim();
-  } catch {
-    return '';
-  }
+  return match && match[1].trim() ? match[1].trim() : '';
 };
 
 const verifyGoogleIdToken = async (token, { fetchFn, env }) => {
@@ -99,7 +87,7 @@ export const createReactivateHandler = ({
   env = process.env,
 } = {}) =>
   async (request) => {
-    const token = await extractToken(request);
+    const token = extractBearerToken(request);
     if (!token) {
       return jsonResponse({ error: 'Missing Google OAuth Bearer token' }, 401);
     }
@@ -137,6 +125,18 @@ export const createReactivateHandler = ({
       );
     }
 
+    const restoreFailure = (error, status) =>
+      jsonResponse(
+        {
+          ok: false,
+          configured: true,
+          projectRef,
+          dashboardUrl,
+          error,
+        },
+        status
+      );
+
     let restoreRes;
     try {
       restoreRes = await fetchFn(
@@ -150,16 +150,7 @@ export const createReactivateHandler = ({
         }
       );
     } catch {
-      return jsonResponse(
-        {
-          ok: false,
-          configured: true,
-          projectRef,
-          dashboardUrl,
-          error: 'Network error contacting Supabase Management API',
-        },
-        502
-      );
+      return restoreFailure('Network error contacting Supabase Management API', 502);
     }
 
     let payload = null;
@@ -170,17 +161,10 @@ export const createReactivateHandler = ({
     }
 
     if (!restoreRes.ok) {
-      return jsonResponse(
-        {
-          ok: false,
-          configured: true,
-          projectRef,
-          dashboardUrl,
-          error:
-            payload?.message ||
-            payload?.error ||
-            `Supabase Management API returned HTTP ${restoreRes.status}`,
-        },
+      return restoreFailure(
+        payload?.message ||
+          payload?.error ||
+          `Supabase Management API returned HTTP ${restoreRes.status}`,
         restoreRes.status >= 400 && restoreRes.status < 500 ? restoreRes.status : 502
       );
     }
