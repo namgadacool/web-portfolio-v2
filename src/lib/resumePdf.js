@@ -1,5 +1,12 @@
 import { EXPERIENCES, PROFILE } from '../data/portfolioCatalog';
 
+const getCompetencyAndCredentialItems = (tags) => [
+  ...(tags || []).map((t) => t.label),
+  ...(PROFILE.credentials || []).map((c) =>
+    String(c.value || '').replace(/^(IELTS)\s+/i, '$1: ')
+  ),
+];
+
 export function buildSinglePageA4Pdf(jpegBytes, imgWidth, imgHeight) {
   const encoder = new TextEncoder();
   const pageWidth = 595.28;
@@ -230,7 +237,7 @@ export function generateResumePdfBlob(tags) {
   ctx.fillRect(rightColX, y + 28, colW, 2);
 
   let rightY = y + 44;
-  const competencyItems = [...tags.map((t) => t.label), 'IELTS: 8.0'];
+  const competencyItems = getCompetencyAndCredentialItems(tags);
   competencyItems.forEach((item) => {
     ctx.fillStyle = '#4F46E5';
     ctx.font = `700 20px ${fontFamily}`;
@@ -344,8 +351,9 @@ export function printCleanResumeDocument(tags) {
     <div>
       <h2>Core Competencies &amp; Credentials</h2>
       <ul>
-        ${tags.map((t) => `<li>${esc(t.label)}</li>`).join('')}
-        <li>IELTS: 8.0</li>
+        ${getCompetencyAndCredentialItems(tags)
+          .map((item) => `<li>${esc(item)}</li>`)
+          .join('')}
       </ul>
     </div>
   </div>

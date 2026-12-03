@@ -9,7 +9,7 @@ import React, {
   lazy,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { portfolioTracker } from './lib/analytics';
+import { telemetryAdapter } from './lib/telemetryAdapter';
 import {
   PROFILE,
   COMPETENCY_TAGS,
@@ -40,8 +40,11 @@ import {
   isAdminPath,
   getModeFromPath,
   parseDeepLinkState,
+  getInstantPreviewFlags,
+  getDeepLinkQueryParams,
   shouldInterceptLinkClick,
   syncBrowserUrl,
+  subscribeHistoryNavigation,
 } from './lib/router';
 import {
   generateResumePdfBlob,
@@ -2467,7 +2470,7 @@ const ResumePreviewModal = ({ isOpen, instant = false, onClose, tags, onNotify }
       }
 
       setDownloadState('done');
-      portfolioTracker.trackEvent('resume_download', {
+      telemetryAdapter.trackAction('resume_download', {
         targetId: 'resume-pdf',
         targetLabel: fileName,
       });
@@ -2523,7 +2526,7 @@ const ResumePreviewModal = ({ isOpen, instant = false, onClose, tags, onNotify }
             <button
               type="button"
               onClick={() => {
-                portfolioTracker.trackEvent('resume_print', {
+                telemetryAdapter.trackAction('resume_print', {
                   targetId: 'resume-print',
                   targetLabel: 'Resume Print',
                 });
@@ -4773,7 +4776,7 @@ const DesignVideoCard = React.memo(({ video, indexLabel, compact = false, onPlay
   if (!video) return null;
 
   const trackVideoPlay = () => {
-    portfolioTracker.trackEvent('video_play', {
+    telemetryAdapter.trackAction('video_play', {
       targetId: video.id,
       targetLabel: video.title,
     });
@@ -7787,10 +7790,14 @@ const CreativePortfolioView = ({
   const [activeProjectId, setActiveProjectId] = useState(
     () => initialDeepLink.projectId
   );
-  const [isInstantProject, setIsInstantProject] = useState(() =>
-    Boolean(initialDeepLink.projectId)
+  const [isInstantProject, setIsInstantProject] = useState(
+    () => getInstantPreviewFlags(initialDeepLink).instantProject
   );
-  const [activeVideoIndex, setActiveVideoIndex] = useState(null);
+  const [activeVideoIndex, setActiveVideoIndex] = useState(() => {
+    if (!initialDeepLink.videoId) return null;
+    const idx = CREATIVE_VIDEOS.findIndex((v) => v.id === initialDeepLink.videoId);
+    return idx >= 0 ? idx : null;
+  });
   const [otherLightboxIndex, setOtherLightboxIndex] = useState(() => {
     if (!initialDeepLink.otherId) return null;
     const imgList = OTHER_CREATIVE_PROJECTS.filter((item) => item.type !== 'pdf');
@@ -7804,8 +7811,8 @@ const CreativePortfolioView = ({
     );
     return found ? { asset: found, initialPage: 1 } : null;
   });
-  const [isInstantOther, setIsInstantOther] = useState(() =>
-    Boolean(initialDeepLink.otherId)
+  const [isInstantOther, setIsInstantOther] = useState(
+    () => getInstantPreviewFlags(initialDeepLink).instantOther
   );
   const [marqueeInView, setMarqueeInView] = useState(true);
   const marqueeRef = useRef(null);
@@ -7899,6 +7906,12 @@ const CreativePortfolioView = ({
       setIsInstantProject(false);
       setIsInstantOther(false);
       setActiveProjectId(dl.projectId);
+      if (dl.videoId) {
+        const vIdx = CREATIVE_VIDEOS.findIndex((v) => v.id === dl.videoId);
+        setActiveVideoIndex(vIdx >= 0 ? vIdx : null);
+      } else {
+        setActiveVideoIndex(null);
+      }
       if (dl.otherId) {
         const found = OTHER_CREATIVE_PROJECTS.find((o) => o.id === dl.otherId);
         if (found?.type === 'pdf') {
@@ -7914,8 +7927,7 @@ const CreativePortfolioView = ({
         setOtherPdfState(null);
       }
     };
-    window.addEventListener('popstate', syncFromUrl);
-    return () => window.removeEventListener('popstate', syncFromUrl);
+    return subscribeHistoryNavigation(syncFromUrl);
   }, [otherImageAssets]);
 
   const openProjectModal = useCallback((projectId) => {
@@ -7979,14 +7991,14 @@ const CreativePortfolioView = ({
 
   useEffect(() => {
     if (!activeProject) return;
-    portfolioTracker.startItemTimer('project', {
+    telemetryAdapter.openItem('project', {
       targetId: activeProject.id,
       targetLabel: activeProject.title,
       openEvent: 'project_open',
       closeEvent: 'project_close',
     });
     return () => {
-      portfolioTracker.endItemTimer('project');
+      telemetryAdapter.closeItem('project');
     };
   }, [activeProject?.id]);
 
@@ -7995,14 +8007,14 @@ const CreativePortfolioView = ({
 
   useEffect(() => {
     if (!activeVideoItem) return;
-    portfolioTracker.startItemTimer('video', {
+    telemetryAdapter.openItem('video', {
       targetId: activeVideoItem.id,
       targetLabel: activeVideoItem.title,
       openEvent: 'video_play',
       closeEvent: 'video_close',
     });
     return () => {
-      portfolioTracker.endItemTimer('video');
+      telemetryAdapter.closeItem('video');
     };
   }, [activeVideoItem?.id]);
 
@@ -8013,14 +8025,14 @@ const CreativePortfolioView = ({
 
   useEffect(() => {
     if (!activeOtherAsset) return;
-    portfolioTracker.startItemTimer('other_project', {
+    telemetryAdapter.openItem('other_project', {
       targetId: activeOtherAsset.id,
       targetLabel: activeOtherAsset.title,
       openEvent: 'other_project_open',
       closeEvent: 'other_project_close',
     });
     return () => {
-      portfolioTracker.endItemTimer('other_project');
+      telemetryAdapter.closeItem('other_project');
     };
   }, [activeOtherAsset?.id]);
 
@@ -8180,7 +8192,7 @@ const CreativePortfolioView = ({
               <a
                 href="/business"
                 onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  if (!shouldInterceptLinkClick(e)) return;
                   e.preventDefault();
                   if (!isSwitching) onSwitchMode(e);
                 }}
@@ -8358,7 +8370,7 @@ const CreativePortfolioView = ({
                     onClick={() => {
                       setSelectedCategory(cat.id);
                       if (cat.id !== 'all') {
-                        portfolioTracker.trackEvent('category_filter', {
+                        telemetryAdapter.trackAction('category_filter', {
                           targetId: cat.id,
                           targetLabel: cat.label,
                         });
@@ -8637,7 +8649,7 @@ const CreativePortfolioView = ({
               const otherHref = `/portfolio?other=${encodeURIComponent(item.id)}`;
               const handleOpenOther = () => {
                 if (item.type === 'pdf') {
-                  portfolioTracker.trackEvent('other_project_open', {
+                  telemetryAdapter.trackAction('other_project_open', {
                     targetId: item.id,
                     targetLabel: item.title,
                   });
@@ -8808,7 +8820,7 @@ const CreativePortfolioView = ({
                 <a
                   href="/business"
                   onClick={(e) => {
-                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    if (!shouldInterceptLinkClick(e)) return;
                     e.preventDefault();
                     if (!isSwitching) onSwitchMode(e);
                   }}
@@ -8828,7 +8840,7 @@ const CreativePortfolioView = ({
                 <a
                   href="/business"
                   onClick={(e) => {
-                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    if (!shouldInterceptLinkClick(e)) return;
                     e.preventDefault();
                     if (!isSwitching) onSwitchMode(e);
                   }}
@@ -8940,8 +8952,8 @@ export default function App() {
 
   const [hoveredIndex, setHoveredIndex] = useState(null);
   const [modalExpId, setModalExpId] = useState(() => initialBizDeepLink.expId);
-  const [isInstantBizModal, setIsInstantBizModal] = useState(() =>
-    Boolean(initialBizDeepLink.expId || initialBizDeepLink.resumeOpen)
+  const [isInstantBizModal, setIsInstantBizModal] = useState(
+    () => getInstantPreviewFlags(initialBizDeepLink).instantBizModal
   );
   const [cvOpen, setCvOpen] = useState(() => initialBizDeepLink.resumeOpen);
   const [copiedKey, setCopiedKey] = useState('');
@@ -8995,16 +9007,15 @@ export default function App() {
   // Start privacy-friendly visitor analytics on public routes (never tracks /admin)
   useEffect(() => {
     if (isAdminRoute) {
-      portfolioTracker.stop();
+      telemetryAdapter.stop();
       return;
     }
-    const pageName = portfolioMode === 'creative' ? 'portfolio' : 'business';
-    portfolioTracker.setPage(pageName);
+    telemetryAdapter.switchMode(portfolioMode);
   }, [portfolioMode, isAdminRoute]);
 
   useEffect(() => {
     return () => {
-      portfolioTracker.stop();
+      telemetryAdapter.stop();
     };
   }, []);
 
@@ -9021,12 +9032,7 @@ export default function App() {
         window.location.search,
         window.location.hash
       );
-      const q = {};
-      if (dl.expId) q.exp = dl.expId;
-      if (dl.resumeOpen) q.resume = '1';
-      if (dl.projectId) q.project = dl.projectId;
-      if (dl.otherId) q.other = dl.otherId;
-      syncBrowserUrl(dl.mode, 'replace', Object.keys(q).length ? q : null);
+      syncBrowserUrl(dl.mode, 'replace', getDeepLinkQueryParams(dl));
     }
 
     const handleRouteChange = () => {
@@ -9063,12 +9069,7 @@ export default function App() {
       }
     };
 
-    window.addEventListener('popstate', handleRouteChange);
-    window.addEventListener('hashchange', handleRouteChange);
-    return () => {
-      window.removeEventListener('popstate', handleRouteChange);
-      window.removeEventListener('hashchange', handleRouteChange);
-    };
+    return subscribeHistoryNavigation(handleRouteChange);
   }, []);
 
   const scrollToSection = useCallback((id) => {
@@ -9091,7 +9092,7 @@ export default function App() {
     (value, label, key) => {
       const markCopied = () => {
         setCopiedKey(key);
-        portfolioTracker.trackEvent('contact_copy', {
+        telemetryAdapter.trackAction('contact_copy', {
           targetId: key,
           targetLabel: label,
         });
@@ -9145,7 +9146,7 @@ export default function App() {
       const isAdding = !prev.includes(tagId);
       if (isAdding) {
         const tag = COMPETENCY_TAGS.find((t) => t.id === tagId);
-        portfolioTracker.trackEvent('keyword_filter', {
+        telemetryAdapter.trackAction('keyword_filter', {
           targetId: tagId,
           targetLabel: tag?.label || tagId,
         });
@@ -9177,20 +9178,20 @@ export default function App() {
 
   useEffect(() => {
     if (!modalExperience) return;
-    portfolioTracker.startItemTimer('experience', {
+    telemetryAdapter.openItem('experience', {
       targetId: modalExperience.id,
       targetLabel: `${modalExperience.company} — ${modalExperience.role}`,
       openEvent: 'experience_open',
       closeEvent: 'experience_close',
     });
     return () => {
-      portfolioTracker.endItemTimer('experience');
+      telemetryAdapter.closeItem('experience');
     };
   }, [modalExperience?.id]);
 
   useEffect(() => {
     if (cvOpen) {
-      portfolioTracker.trackEvent('resume_preview', {
+      telemetryAdapter.trackAction('resume_preview', {
         targetId: 'resume-modal',
         targetLabel: 'Resume Preview Modal',
       });
@@ -9254,7 +9255,7 @@ export default function App() {
       }
 
       const targetMode = portfolioMode === 'business' ? 'creative' : 'business';
-      portfolioTracker.trackEvent('mode_switch', {
+      telemetryAdapter.trackAction('mode_switch', {
         targetId:
           targetMode === 'creative'
             ? 'business_to_portfolio'
@@ -9402,7 +9403,7 @@ export default function App() {
                   <a
                     href="/portfolio"
                     onClick={(e) => {
-                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                      if (!shouldInterceptLinkClick(e)) return;
                       e.preventDefault();
                       if (!switchTransition) handleSwitchMode(e);
                     }}
@@ -9785,8 +9786,7 @@ export default function App() {
                     <a
                       href="/portfolio"
                       onClick={(e) => {
-                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
-                          return;
+                        if (!shouldInterceptLinkClick(e)) return;
                         e.preventDefault();
                         if (!switchTransition) handleSwitchMode(e);
                       }}

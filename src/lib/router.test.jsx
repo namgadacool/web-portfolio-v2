@@ -1,8 +1,12 @@
+import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, fireEvent, screen } from '@testing-library/react';
 import {
   isAdminPath,
   getModeFromPath,
   parseDeepLinkState,
+  getInstantPreviewFlags,
+  getDeepLinkQueryParams,
   shouldInterceptLinkClick,
   buildTargetUrl,
   syncBrowserUrl,
@@ -31,7 +35,8 @@ describe('router seam', () => {
   });
 
   it('parses and validates deep-link params (?exp=, ?resume=1, ?project=, ?other=, ?video=, ?tab=)', () => {
-    expect(parseDeepLinkState('/business', '?exp=viettel-group&resume=1')).toEqual({
+    const biz = parseDeepLinkState('/business', '?exp=viettel-group&resume=1');
+    expect(biz).toEqual({
       mode: 'business',
       expId: 'viettel-group',
       projectId: null,
@@ -40,8 +45,14 @@ describe('router seam', () => {
       resumeOpen: true,
       adminTab: 'overview',
     });
+    expect(getInstantPreviewFlags(biz).instantBizModal).toBe(true);
+    expect(getDeepLinkQueryParams(biz)).toEqual({ exp: 'viettel-group', resume: '1' });
 
-    expect(parseDeepLinkState('/portfolio', '?project=viettel-ai-race-2026&video=vfc-2024-changemakers-recap')).toEqual({
+    const creative = parseDeepLinkState(
+      '/portfolio',
+      '?project=viettel-ai-race-2026&video=vfc-2024-changemakers-recap'
+    );
+    expect(creative).toEqual({
       mode: 'creative',
       expId: null,
       projectId: 'viettel-ai-race-2026',
@@ -50,9 +61,14 @@ describe('router seam', () => {
       resumeOpen: false,
       adminTab: 'overview',
     });
+    expect(getInstantPreviewFlags(creative).instantVideo).toBe(true);
+    expect(getDeepLinkQueryParams(creative)).toEqual({
+      project: 'viettel-ai-race-2026',
+      video: 'vfc-2024-changemakers-recap',
+    });
 
     expect(parseDeepLinkState('/admin', '?tab=funnel')).toEqual({
-      mode: 'business',
+      mode: 'admin',
       expId: null,
       projectId: null,
       otherId: null,
@@ -61,8 +77,14 @@ describe('router seam', () => {
       adminTab: 'funnel',
     });
 
+    // Legacy ?tab= aliases normalize cleanly without breaking old links
+    expect(parseDeepLinkState('/admin', '?tab=sessions').adminTab).toBe('overview');
+    expect(parseDeepLinkState('/admin', '?tab=content').adminTab).toBe('funnel');
+
     // Rejects unknown / tampered query IDs safely
-    expect(parseDeepLinkState('/portfolio', '?exp=fake&project=fake&other=fake&video=fake&tab=unknown')).toEqual({
+    expect(
+      parseDeepLinkState('/portfolio', '?exp=fake&project=fake&other=fake&video=fake&tab=unknown')
+    ).toEqual({
       mode: 'creative',
       expId: null,
       projectId: null,
@@ -74,10 +96,29 @@ describe('router seam', () => {
   });
 
   it('preserves modified clicks and non-primary mouse buttons for native Safari Haptic Touch & new-tab actions', () => {
-    expect(shouldInterceptLinkClick({ button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false })).toBe(true);
-    expect(shouldInterceptLinkClick({ button: 0, metaKey: true })).toBe(false);
-    expect(shouldInterceptLinkClick({ button: 0, ctrlKey: true })).toBe(false);
-    expect(shouldInterceptLinkClick({ button: 1 })).toBe(false);
+    const onOpenModal = vi.fn();
+    render(
+      <a
+        href="/business?exp=viettel-group"
+        onClick={(e) => {
+          if (!shouldInterceptLinkClick(e)) return;
+          e.preventDefault();
+          onOpenModal(parseDeepLinkState('/business', '?exp=viettel-group').expId);
+        }}
+      >
+        Viettel Group
+      </a>
+    );
+
+    const link = screen.getByRole('link', { name: 'Viettel Group' });
+
+    fireEvent.click(link, { button: 0, metaKey: true });
+    fireEvent.click(link, { button: 0, ctrlKey: true });
+    fireEvent.click(link, { button: 1 });
+    expect(onOpenModal).not.toHaveBeenCalled();
+
+    fireEvent.click(link, { button: 0 });
+    expect(onOpenModal).toHaveBeenCalledWith('viettel-group');
   });
 
   it('synchronizes browser URL cleanly with push/replace and /admin?tab= sync', () => {

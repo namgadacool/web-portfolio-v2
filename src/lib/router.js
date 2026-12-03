@@ -3,6 +3,7 @@ import {
   CREATIVE_PROJECTS,
   CREATIVE_VIDEOS,
   EXPERIENCES,
+  LEGACY_ADMIN_TAB_ALIASES,
   OTHER_CREATIVE_PROJECTS,
 } from '../data/portfolioCatalog';
 
@@ -45,8 +46,16 @@ export const getModeFromPath = (pathname = '', hash = '', search = '') => {
   return 'business';
 };
 
+export const normalizeAdminTab = (rawTab) => {
+  if (!rawTab) return 'overview';
+  if (ADMIN_TAB_IDS.has(rawTab)) return rawTab;
+  return LEGACY_ADMIN_TAB_ALIASES[rawTab] || 'overview';
+};
+
 export const parseDeepLinkState = (pathname = '', search = '', hash = '') => {
-  const mode = getModeFromPath(pathname, hash, search);
+  const mode = isAdminPath(pathname, hash)
+    ? 'admin'
+    : getModeFromPath(pathname, hash, search);
   const params = new URLSearchParams(search || '');
   const rawExp = params.get('exp');
   const rawProject = params.get('project');
@@ -59,9 +68,26 @@ export const parseDeepLinkState = (pathname = '', search = '', hash = '') => {
   const projectId = rawProject && CREATIVE_PROJECT_IDS.has(rawProject) ? rawProject : null;
   const otherId = rawOther && OTHER_CREATIVE_IDS.has(rawOther) ? rawOther : null;
   const videoId = rawVideo && CREATIVE_VIDEO_IDS.has(rawVideo) ? rawVideo : null;
-  const adminTab = rawTab && ADMIN_TAB_IDS.has(rawTab) ? rawTab : 'overview';
+  const adminTab = normalizeAdminTab(rawTab);
 
   return { mode, expId, projectId, otherId, videoId, resumeOpen, adminTab };
+};
+
+export const getInstantPreviewFlags = (deepLink) => ({
+  instantBizModal: Boolean(deepLink?.expId || deepLink?.resumeOpen),
+  instantProject: Boolean(deepLink?.projectId),
+  instantOther: Boolean(deepLink?.otherId),
+  instantVideo: Boolean(deepLink?.videoId),
+});
+
+export const getDeepLinkQueryParams = (deepLink) => {
+  const params = {};
+  if (deepLink?.expId) params.exp = deepLink.expId;
+  if (deepLink?.resumeOpen) params.resume = '1';
+  if (deepLink?.projectId) params.project = deepLink.projectId;
+  if (deepLink?.otherId) params.other = deepLink.otherId;
+  if (deepLink?.videoId) params.video = deepLink.videoId;
+  return Object.keys(params).length ? params : null;
 };
 
 export const shouldInterceptLinkClick = (e) => {
@@ -113,7 +139,7 @@ export const syncBrowserUrl = (mode, method = 'push', queryParams = null) => {
 };
 
 export const syncAdminTabUrl = (tab, method = 'push') => {
-  const normalizedTab = ADMIN_TAB_IDS.has(tab) ? tab : 'overview';
+  const normalizedTab = normalizeAdminTab(tab);
   const targetUrl = normalizedTab === 'overview' ? '/admin' : `/admin?tab=${normalizedTab}`;
   applyHistoryUrl(targetUrl, { adminTab: normalizedTab }, method);
 };

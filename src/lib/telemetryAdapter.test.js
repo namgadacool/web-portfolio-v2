@@ -38,7 +38,7 @@ describe('telemetryAdapter seam', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it('boots session telemetry once 1200ms elapses and translates creative mode + item timers', async () => {
+  it('boots session telemetry once 1200ms elapses, exposes section-dwell IDs, and translates creative mode + item timers', async () => {
     const fetchSpy = vi.fn().mockResolvedValue({
       ok: true,
       headers: new Headers({ 'content-type': 'application/json' }),
@@ -51,12 +51,24 @@ describe('telemetryAdapter seam', () => {
     });
     const telemetry = createTelemetryAdapter(tracker);
 
+    expect(telemetry.getSectionOrder('business')).toEqual(['biz-hero', 'work', 'education', 'contact']);
+    expect(telemetry.getSectionOrder('creative')).toEqual([
+      'creative-hero',
+      'creative-works',
+      'creative-videos',
+      'creative-other',
+      'creative-craft',
+      'creative-contact',
+    ]);
+
     telemetry.startDeferred('creative');
     await vi.advanceTimersByTimeAsync(1200);
 
     const calledUrls = fetchSpy.mock.calls.map(([url]) => url);
     expect(calledUrls.some((url) => String(url).includes('/api/visit-context'))).toBe(true);
     expect(calledUrls.some((url) => String(url).includes('/rpc/track_session_ping'))).toBe(true);
+
+    expect(telemetry.observeSections('creative')).toContain('creative-works');
 
     telemetry.openItem('project', {
       targetId: 'viettel-ai-race-2026',

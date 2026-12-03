@@ -1377,3 +1377,8 @@ export const SECTION_LABELS = {
 };
 
 export const ADMIN_TABS = ['overview', 'funnel', 'health', 'settings'];
+
+export const LEGACY_ADMIN_TAB_ALIASES = {
+  sessions: 'overview',
+  content: 'funnel',
+};
