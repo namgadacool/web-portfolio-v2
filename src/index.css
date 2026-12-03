@@ -1,1 +1,65 @@
 @import "tailwindcss";
+
+/* Surface-scoped Design Tokens (Ticket #6) */
+:root,
+[data-surface="business"] {
+  --surface-canvas: #f7f7f5;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #efefe9;
+  --surface-border: rgba(17, 19, 24, 0.09);
+  --surface-border-strong: rgba(17, 19, 24, 0.16);
+  --ink-primary: #111318;
+  --ink-secondary: #42454f;
+  --ink-muted: #686c78;
+  --accent-primary: #4f46e5;
+  --accent-soft: rgba(79, 70, 229, 0.09);
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-ui: 180ms;
+}
+
+[data-surface="creative"] {
+  --surface-canvas: #0c0e14;
+  --surface-elevated: #141722;
+  --surface-subtle: #1b1f2e;
+  --surface-border: rgba(250, 248, 245, 0.1);
+  --ink-primary: #faf8f5;
+  --ink-secondary: #cbd0e0;
+  --ink-muted: #8f96ad;
+  --accent-primary: #ffd147;
+  --accent-secondary: #ff5e3a;
+}
+
+[data-surface="admin"] {
+  --surface-canvas: #0b0d12;
+  --surface-elevated: #131722;
+  --surface-subtle: #191e2b;
+  --surface-border: rgba(255, 255, 255, 0.08);
+  --ink-primary: #f1f5f9;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #7c8599;
+  --accent-primary: #6366f1;
+}
+
+.font-jakarta {
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-syne-display {
+  font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
+
+.font-tabular-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

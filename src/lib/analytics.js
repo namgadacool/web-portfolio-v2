@@ -1,4 +1,11 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from './supabase';
+import {
+  BUSINESS_SECTION_ORDER,
+  PORTFOLIO_SECTION_ORDER,
+  SECTION_LABELS,
+} from '../data/portfolioCatalog';
+
+export { SECTION_LABELS };
 
 // Strictly session-scoped tab identifiers (cleared when browser tab closes).
 // Zero cookies & zero persistent localStorage visitor tracking IDs.
@@ -10,36 +17,14 @@ const IGNORE_STORAGE_KEY = '__lhn_ignore_analytics';
 const IDLE_TIMEOUT_MS = 45_000; // Pause engaged reading timer after 45s inactivity
 const HEARTBEAT_MS = 12_000; // Lightweight heartbeat every 12s while active
 const SESSION_ROLLOVER_MS = 30 * 60 * 1000; // Start a fresh visit after 30 min away
-const BOOT_DEFER_MS = 1200; // Defer telemetry past initial paint & short iOS Haptic Touch link previews
+export const BOOT_DEFER_MS = 1200; // Defer telemetry past initial paint & short iOS Haptic Touch link previews
 const MAX_ERRORS_PER_SESSION = 3;
 
 const CLIENT_BOT_PATTERN =
   /bot|crawler|spider|headless|puppeteer|playwright|lighthouse|pagespeed|slurp|facebookexternalhit|linkedinbot|slackbot|discordbot|telegrambot/i;
 
-export const SECTION_LABELS = {
-  // Business (/business)
-  'biz-hero': 'Hero & Summary',
-  work: 'Work Experience',
-  education: 'Education & IELTS',
-  contact: 'Contact Footer',
-  // Portfolio (/portfolio)
-  'creative-hero': 'Hero & Studio Bio',
-  'creative-works': 'Featured Works',
-  'creative-videos': 'Video Production',
-  'creative-other': 'Other Projects',
-  'creative-craft': 'Tools & Craft',
-  'creative-contact': 'Studio Contact',
-};
-
-const BUSINESS_SECTIONS = ['biz-hero', 'work', 'education', 'contact'];
-const PORTFOLIO_SECTIONS = [
-  'creative-hero',
-  'creative-works',
-  'creative-videos',
-  'creative-other',
-  'creative-craft',
-  'creative-contact',
-];
+const BUSINESS_SECTIONS = BUSINESS_SECTION_ORDER;
+const PORTFOLIO_SECTIONS = PORTFOLIO_SECTION_ORDER;
 
 const generateUuid = () => {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -153,12 +138,12 @@ const detectDeviceType = () => {
   return 'desktop';
 };
 
-const fetchServerVisitContext = async () => {
-  if (typeof fetch === 'undefined') return null;
+const fetchServerVisitContext = async (fetchFn = globalThis.fetch) => {
+  if (typeof fetchFn !== 'function') return null;
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), 2400) : null;
   try {
-    const res = await fetch('/api/visit-context', {
+    const res = await fetchFn('/api/visit-context', {
       method: 'GET',
       cache: 'no-store',
       signal: controller?.signal,
@@ -174,16 +159,22 @@ const fetchServerVisitContext = async () => {
   }
 };
 
-const postRpc = (fnName, payload, { keepalive = false } = {}) => {
-  if (!isSupabaseConfigured || typeof fetch === 'undefined') return Promise.resolve();
+const postRpc = (
+  fnName,
+  payload,
+  { keepalive = false, fetchFn = globalThis.fetch, configured = isSupabaseConfigured } = {}
+) => {
+  if (!configured || typeof fetchFn !== 'function') return Promise.resolve();
+  const baseUrl = SUPABASE_URL || 'https://placeholder.supabase.co';
+  const anonKey = SUPABASE_ANON_KEY || 'anon-key';
   const headers = {
     'Content-Type': 'application/json',
-    apikey: SUPABASE_ANON_KEY,
+    apikey: anonKey,
   };
-  if (!SUPABASE_ANON_KEY.startsWith('sb_publishable_')) {
-    headers.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
+  if (!anonKey.startsWith('sb_publishable_')) {
+    headers.Authorization = `Bearer ${anonKey}`;
   }
-  return fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+  return fetchFn(`${baseUrl}/rest/v1/rpc/${fnName}`, {
     method: 'POST',
     headers,
     body: JSON.stringify(payload),
@@ -193,8 +184,16 @@ const postRpc = (fnName, payload, { keepalive = false } = {}) => {
   });
 };
 
-class PortfolioAnalyticsTracker {
-  constructor() {
+export class PortfolioAnalyticsTracker {
+  constructor(options = {}) {
+    this.isConfigured =
+      typeof options.isConfigured === 'function'
+        ? options.isConfigured
+        : () => isSupabaseConfigured;
+    this.fetchFn =
+      typeof options.fetchFn === 'function'
+        ? options.fetchFn
+        : (...args) => globalThis.fetch(...args);
     this.started = false;
     this.starting = false;
     this.bootTimer = null;
@@ -229,7 +228,7 @@ class PortfolioAnalyticsTracker {
 
   shouldTrack() {
     if (typeof window === 'undefined') return false;
-    if (!isSupabaseConfigured) return false;
+    if (!this.isConfigured()) return false;
     if (isAnalyticsIgnored()) return false;
     if (isLikelyClientBot()) return false;
     const p = window.location.pathname.toLowerCase();
@@ -316,7 +315,7 @@ class PortfolioAnalyticsTracker {
     if (this.started || this.starting || !this.shouldTrack()) return;
     this.starting = true;
 
-    const serverCtx = await fetchServerVisitContext();
+    const serverCtx = await fetchServerVisitContext(this.fetchFn);
     this.starting = false;
 
     if (!this.shouldTrack() || document.visibilityState !== 'visible') return;
@@ -375,7 +374,10 @@ class PortfolioAnalyticsTracker {
       });
       while (this.pendingEvents.length > 0) {
         const queued = this.pendingEvents.shift();
-        postRpc('track_visit_event', queued);
+        postRpc('track_visit_event', queued, {
+          fetchFn: this.fetchFn,
+          configured: this.isConfigured(),
+        });
       }
     });
 
@@ -659,7 +661,11 @@ class PortfolioAnalyticsTracker {
       this.pendingEvents.push(payload);
       return;
     }
-    postRpc('track_visit_event', payload, { keepalive });
+    postRpc('track_visit_event', payload, {
+      keepalive,
+      fetchFn: this.fetchFn,
+      configured: this.isConfigured(),
+    });
   }
 
   flush({ keepalive = false, isLeaving = false, exitReason = null } = {}) {
@@ -700,7 +706,11 @@ class PortfolioAnalyticsTracker {
         p_is_leaving: isLeaving,
         p_exit_reason: exitReason,
       },
-      { keepalive }
+      {
+        keepalive,
+        fetchFn: this.fetchFn,
+        configured: this.isConfigured(),
+      }
     );
   }
 

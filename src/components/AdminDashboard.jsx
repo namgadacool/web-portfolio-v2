@@ -6,6 +6,11 @@ import {
 } from '../lib/supabase';
 import {
   SECTION_LABELS,
+  PORTFOLIO_PROJECT_CATALOG,
+  BUSINESS_SECTION_ORDER,
+  PORTFOLIO_SECTION_ORDER,
+} from '../data/portfolioCatalog';
+import {
   isAnalyticsIgnored,
   setAnalyticsIgnored,
 } from '../lib/analytics';
@@ -136,17 +141,8 @@ const GoogleLogo = () => (
 );
 
 // ============================================================================
-// CATALOG METADATA, GEO & TIME FORMATTING HELPERS
+// GEO & TIME FORMATTING HELPERS (Catalog imported from src/data/portfolioCatalog)
 // ============================================================================
-
-const PORTFOLIO_PROJECT_CATALOG = [
-  { id: 'viettel-ai-race-2026', title: 'Viettel AI Race 2026', org: 'Viettel Group' },
-  { id: 'viettel-talent-ecosystem', title: 'Viettel Talent 2026', org: 'Viettel Group' },
-  { id: 'bullseye-in-s19ht', title: 'Bullseye in S19HT', org: 'FTU Forum' },
-  { id: 'nhts-ftu-2025', title: 'FTU Open Day 2025', org: 'FTU' },
-  { id: 'ftu-admissions-social', title: 'FTU Admissions Social Suite', org: 'FTU' },
-  { id: 'ctv-nhts-station-63', title: 'Station 63 - Crew Recruitment', org: 'FTU' },
-];
 
 const countryCodeToFlag = (code) => {
   if (!code || code.length !== 2) return '🌐';
@@ -249,16 +245,6 @@ const EVENT_FRIENDLY_LABELS = {
   category_filter: 'Filtered design category',
   client_error: 'Client runtime error',
 };
-
-const BUSINESS_SECTION_ORDER = ['biz-hero', 'work', 'education', 'contact'];
-const PORTFOLIO_SECTION_ORDER = [
-  'creative-hero',
-  'creative-works',
-  'creative-videos',
-  'creative-other',
-  'creative-craft',
-  'creative-contact',
-];
 
 const RANGE_OPTIONS = [
   { id: '24h', label: '24h', ms: 24 * 3600 * 1000 },
