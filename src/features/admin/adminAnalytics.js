@@ -3,7 +3,7 @@ import {
   PORTFOLIO_PROJECT_CATALOG,
   PORTFOLIO_SECTION_ORDER,
   SECTION_LABELS,
-} from '../../data/portfolioCatalog';
+} from '../../data/coreCatalog';
 
 export const EVENT_FRIENDLY_LABELS = {
   page_view: 'Viewed page',

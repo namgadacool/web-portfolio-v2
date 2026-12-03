@@ -1,4 +1,4 @@
-import { EXPERIENCES, PROFILE } from '../data/portfolioCatalog';
+import { EXPERIENCES, PROFILE } from '../data/coreCatalog';
 
 const getCompetencyAndCredentialItems = (tags) => [
   ...(tags || []).map((t) => t.label),

@@ -45,7 +45,7 @@ describe('Business Mode public surface seam', () => {
     expect(screen.getAllByRole('link', { name: /Creative/i }).length).toBeGreaterThan(0);
   });
 
-  it('renders uniform clickable experience <a href> cards, opens CaseStudyModal on click, preserves native modifier clicks, and closes on popstate', () => {
+  it('renders uniform clickable experience <a href> cards, opens CaseStudyModal on click, preserves native modifier clicks, and closes on popstate', async () => {
     const { container } = render(<App />);
     const work = container.querySelector('#work');
 
@@ -64,7 +64,9 @@ describe('Business Mode public surface seam', () => {
 
     // Primary click opens 3-part CaseStudyModal as tall mobile sheet / desktop drawer
     fireEvent.click(viettelLink, { button: 0 });
-    const dialog = screen.getByRole('dialog', { name: /Employer Branding Intern at Viettel Group/i });
+    const dialog = await screen.findByRole('dialog', {
+      name: /Employer Branding Intern at Viettel Group/i,
+    });
     expect(dialog).toBeInTheDocument();
     expect(dialog.querySelector('.h-\\[94dvh\\]')).toBeInTheDocument();
     expect(within(dialog).getByText('01 / WHO I WORK FOR')).toBeInTheDocument();
@@ -91,7 +93,7 @@ describe('Business Mode public surface seam', () => {
 
     const { unmount } = render(<App />);
 
-    const dialog = screen.getByRole('dialog');
+    const dialog = await screen.findByRole('dialog');
     expect(dialog).toBeInTheDocument();
     expect(dialog.querySelector('.animate-modal-in')).toBeNull();
     expect(preloadSpy).not.toHaveBeenCalled();

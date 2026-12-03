@@ -1,15 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
+import {
+  PRIMARY_ADMIN_EMAIL,
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY,
+  isSupabaseConfigured,
+} from './supabaseConfig';
 
-export const PRIMARY_ADMIN_EMAIL = 'namlehoang.work@gmail.com';
-
-export const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').trim();
-export const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
-
-export const isSupabaseConfigured = Boolean(
-  SUPABASE_URL &&
-    SUPABASE_ANON_KEY &&
-    SUPABASE_URL.startsWith('https://')
-);
+export { PRIMARY_ADMIN_EMAIL, SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured };
 
 export const supabase = isSupabaseConfigured
   ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {

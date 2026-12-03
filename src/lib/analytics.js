@@ -1,23 +1,25 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from './supabase';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from './supabaseConfig';
 import {
   BUSINESS_SECTION_ORDER,
   PORTFOLIO_SECTION_ORDER,
   SECTION_LABELS,
-} from '../data/portfolioCatalog';
+} from '../data/coreCatalog';
+import {
+  BOOT_DEFER_MS,
+  isAnalyticsIgnored,
+  setAnalyticsIgnored,
+} from './analyticsPrefs';
 
-export { SECTION_LABELS };
+export { SECTION_LABELS, BOOT_DEFER_MS, isAnalyticsIgnored, setAnalyticsIgnored };
 
 // Strictly session-scoped tab identifiers (cleared when browser tab closes).
 // Zero cookies & zero persistent localStorage visitor tracking IDs.
 const SESSION_STORAGE_KEY = '__lhn_sid_v1';
 const SESSION_LAST_TS_KEY = '__lhn_sid_ts_v1';
-// Explicit owner opt-out preference flag only (set manually inside /admin)
-const IGNORE_STORAGE_KEY = '__lhn_ignore_analytics';
 
 const IDLE_TIMEOUT_MS = 45_000; // Pause engaged reading timer after 45s inactivity
 const HEARTBEAT_MS = 12_000; // Lightweight heartbeat every 12s while active
 const SESSION_ROLLOVER_MS = 30 * 60 * 1000; // Start a fresh visit after 30 min away
-export const BOOT_DEFER_MS = 1200; // Defer telemetry past initial paint & short iOS Haptic Touch link previews
 const MAX_ERRORS_PER_SESSION = 3;
 
 const CLIENT_BOT_PATTERN =
@@ -35,28 +37,6 @@ const generateUuid = () => {
     const v = c === 'x' ? r : (r & 0x3) | 0x8;
     return v.toString(16);
   });
-};
-
-export const isAnalyticsIgnored = () => {
-  if (typeof window === 'undefined') return true;
-  try {
-    return window.localStorage.getItem(IGNORE_STORAGE_KEY) === '1';
-  } catch {
-    return false;
-  }
-};
-
-export const setAnalyticsIgnored = (ignored) => {
-  if (typeof window === 'undefined') return;
-  try {
-    if (ignored) {
-      window.localStorage.setItem(IGNORE_STORAGE_KEY, '1');
-    } else {
-      window.localStorage.removeItem(IGNORE_STORAGE_KEY);
-    }
-  } catch {
-    // Ignore storage errors in private browsing
-  }
 };
 
 const isLikelyClientBot = () => {

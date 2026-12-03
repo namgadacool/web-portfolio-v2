@@ -9,6 +9,7 @@ import {
   Palette,
   Play,
 } from 'lucide-react';
+import { PROFILE } from '../../data/coreCatalog';
 import {
   CREATIVE_DISCIPLINES,
   CREATIVE_PROJECTS,
@@ -16,8 +17,7 @@ import {
   DESIGN_FILTER_CATEGORIES,
   DESIGN_PROFILE,
   OTHER_CREATIVE_PROJECTS,
-  PROFILE,
-} from '../../data/portfolioCatalog';
+} from '../../data/creativeCatalog';
 import {
   extractYouTubeId,
   formatIndex,

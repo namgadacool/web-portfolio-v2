@@ -1,16 +1,16 @@
 import {
   ADMIN_TABS,
-  CREATIVE_PROJECTS,
-  CREATIVE_VIDEOS,
+  CREATIVE_PROJECT_IDS_LIST,
+  CREATIVE_VIDEO_IDS_LIST,
   EXPERIENCES,
   LEGACY_ADMIN_TAB_ALIASES,
-  OTHER_CREATIVE_PROJECTS,
-} from '../data/portfolioCatalog';
+  OTHER_CREATIVE_IDS_LIST,
+} from '../data/coreCatalog';
 
 const EXPERIENCE_IDS = new Set(EXPERIENCES.map((item) => item.id));
-const CREATIVE_PROJECT_IDS = new Set(CREATIVE_PROJECTS.map((item) => item.id));
-const OTHER_CREATIVE_IDS = new Set(OTHER_CREATIVE_PROJECTS.map((item) => item.id));
-const CREATIVE_VIDEO_IDS = new Set(CREATIVE_VIDEOS.map((item) => item.id));
+const CREATIVE_PROJECT_IDS = new Set(CREATIVE_PROJECT_IDS_LIST);
+const OTHER_CREATIVE_IDS = new Set(OTHER_CREATIVE_IDS_LIST);
+const CREATIVE_VIDEO_IDS = new Set(CREATIVE_VIDEO_IDS_LIST);
 const ADMIN_TAB_IDS = new Set(ADMIN_TABS);
 
 export const isAdminPath = (pathname = '', hash = '') => {

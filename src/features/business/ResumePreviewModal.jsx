@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { Check, Download, Printer, X } from 'lucide-react';
-import { EXPERIENCES, PROFILE } from '../../data/portfolioCatalog';
+import { EXPERIENCES, PROFILE } from '../../data/coreCatalog';
 import { isSafeAssetPath } from '../../lib/mediaPipeline';
 import {
   generateResumePdfBlob,
