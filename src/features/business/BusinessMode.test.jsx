@@ -62,10 +62,11 @@ describe('Business Mode public surface seam', () => {
     fireEvent.click(viettelLink, { button: 1 });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-    // Primary click opens 3-part CaseStudyModal and updates browser URL
+    // Primary click opens 3-part CaseStudyModal as tall mobile sheet / desktop drawer
     fireEvent.click(viettelLink, { button: 0 });
     const dialog = screen.getByRole('dialog', { name: /Employer Branding Intern at Viettel Group/i });
     expect(dialog).toBeInTheDocument();
+    expect(dialog.querySelector('.h-\\[94dvh\\]')).toBeInTheDocument();
     expect(within(dialog).getByText('01 / WHO I WORK FOR')).toBeInTheDocument();
     expect(within(dialog).getByText('02 / WHAT I DID')).toBeInTheDocument();
     expect(within(dialog).getByText('03 / WHAT IS MY IMPACT')).toBeInTheDocument();
@@ -84,25 +85,33 @@ describe('Business Mode public surface seam', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('mounts initial ?exp= deep link in instant Haptic Touch preview mode without entrance animation or background preload', async () => {
+  it('mounts initial ?exp= and ?resume=1 deep links in instant Haptic Touch preview mode without entrance animation or preload', async () => {
     const preloadSpy = vi.spyOn(mediaPipeline, 'preloadImageUrl').mockImplementation(() => {});
     window.history.replaceState(null, '', '/business?exp=ftu-admissions');
 
-    render(<App />);
+    const { unmount } = render(<App />);
 
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
     expect(dialog.querySelector('.animate-modal-in')).toBeNull();
     expect(preloadSpy).not.toHaveBeenCalled();
+    unmount();
 
-    // Lazy ResumePreviewModal also opens via ?resume=1 deep link
-    act(() => {
-      window.history.replaceState(null, '', '/business?resume=1');
-      window.dispatchEvent(new PopStateEvent('popstate'));
-    });
+    // Initial ?resume=1 deep link also renders ResumePreviewModal in instant mode with 44x44px mobile controls
+    window.history.replaceState(null, '', '/business?resume=1');
+    render(<App />);
 
     const resumeDialog = await screen.findByRole('dialog', { name: 'Resume Preview' });
     expect(resumeDialog).toBeInTheDocument();
+    expect(resumeDialog.querySelector('.animate-modal-in')).toBeNull();
+    expect(resumeDialog.querySelector('.h-\\[96dvh\\]')).toBeInTheDocument();
+
+    const printBtn = within(resumeDialog).getByRole('button', { name: 'Print resume' });
+    const closeBtn = within(resumeDialog).getByRole('button', { name: 'Close resume preview' });
+    expect(printBtn.className).toMatch(/min-w-\[44px\]/);
+    expect(printBtn.className).toMatch(/min-h-\[44px\]/);
+    expect(closeBtn.className).toMatch(/min-w-\[44px\]/);
+    expect(closeBtn.className).toMatch(/min-h-\[44px\]/);
   });
 
   it('filters roles with Any/All/Clear and copies contact details with telemetry', async () => {
@@ -115,7 +124,6 @@ describe('Business Mode public surface seam', () => {
     const { container } = render(<App />);
     const work = container.querySelector('#work');
 
-    // Click two tags that don't overlap on all 3 experiences
     const employerTag = within(work).getByRole('button', { name: 'Employer branding & communications' });
     const socialTag = within(work).getByRole('button', { name: 'Social media content' });
 
@@ -123,20 +131,16 @@ describe('Business Mode public surface seam', () => {
     expect(within(work).getByText('Selected Roles (1)')).toBeInTheDocument();
 
     fireEvent.click(socialTag);
-    // In default 'any' mode, all 3 roles match
     expect(within(work).getByText('Selected Roles (3)')).toBeInTheDocument();
 
-    // Toggle ANY -> ALL: only Viettel has both tags
     const modeToggle = within(work).getByRole('button', { name: 'ANY' });
     fireEvent.click(modeToggle);
     expect(within(work).getByText('ALL')).toBeInTheDocument();
     expect(within(work).getByText('Selected Roles (1)')).toBeInTheDocument();
 
-    // Clear resets back to all 3 roles
     fireEvent.click(within(work).getByRole('button', { name: 'Clear' }));
     expect(within(work).getByText('Selected Roles (3)')).toBeInTheDocument();
 
-    // Copy email in #contact
     const contact = container.querySelector('#contact');
     const emailLink = within(contact).getByRole('link', { name: /namlehoang\.work@gmail\.com/i });
     await act(async () => {

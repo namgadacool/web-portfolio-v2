@@ -1,69 +1,12 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useRef, useCallback } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import {
-  formatIndex,
-  getImageCandidates,
-  loadedImageUrls,
-} from '../../lib/mediaPipeline';
-
-const WorkplacePhotoInner = ({ candidates, alt, className = '', fallbackGradient = '' }) => {
-  const [idx, setIdx] = useState(0);
-  const activeSrc = candidates[idx];
-  const [loaded, setLoaded] = useState(() =>
-    Boolean(activeSrc && loadedImageUrls.has(activeSrc))
-  );
-  const imgRef = useRef(null);
-
-  if (!activeSrc) {
-    return (
-      <div
-        className={`w-full h-full flex items-end p-5 ${className}`}
-        style={{ background: fallbackGradient || '#1D1D1F' }}
-      >
-        <p className="text-xs font-mono-tech uppercase tracking-widest text-white/75">
-          {alt}
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <img
-      ref={imgRef}
-      src={activeSrc}
-      alt={alt}
-      loading="eager"
-      decoding="async"
-      onLoad={() => {
-        loadedImageUrls.add(activeSrc);
-        setLoaded(true);
-      }}
-      onError={() => {
-        if (idx < candidates.length - 1) setIdx(idx + 1);
-      }}
-      className={`w-full h-full object-cover transition-opacity duration-300 ${
-        loaded ? 'opacity-100' : 'opacity-0'
-      } ${className}`}
-    />
-  );
-};
-
-const WorkplacePhoto = ({ src, alt, className = '', fallbackGradient = '' }) => {
-  const candidates = getImageCandidates(src);
-  return (
-    <WorkplacePhotoInner
-      key={src}
-      candidates={candidates}
-      alt={alt}
-      className={className}
-      fallbackGradient={fallbackGradient}
-    />
-  );
-};
+import { formatIndex } from '../../lib/mediaPipeline';
+import { useModalBodyLock } from '../../lib/useModalBodyLock';
+import { WorkplacePhoto } from './shared';
 
 /**
  * 3-part Case Study viewer (`01 / WHO I WORK FOR`, `02 / WHAT I DID`, `03 / WHAT IS MY IMPACT`).
- * Renders as a tall bottom sheet on mobile (`94dvh`) and centered modal on desktop.
+ * Renders as a tall bottom sheet on mobile (`94dvh`) and slide-over drawer on desktop.
  */
 export default function CaseStudyModal({
   experience,
@@ -113,22 +56,16 @@ export default function CaseStudyModal({
     return () => ro.disconnect();
   }, [experience, syncScrollMetrics]);
 
-  const isOpen = Boolean(experience);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e) => {
+  const handleKeyDown = useCallback(
+    (e) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowRight' && total > 1) onNavigate(1);
       if (e.key === 'ArrowLeft' && total > 1) onNavigate(-1);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = '';
-    };
-  }, [isOpen, total, onClose, onNavigate]);
+    },
+    [onClose, onNavigate, total]
+  );
+
+  useModalBodyLock(Boolean(experience), handleKeyDown);
 
   useEffect(() => {
     return () => {
@@ -156,7 +93,7 @@ export default function CaseStudyModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-3"
+      className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end p-0"
       role="dialog"
       aria-modal="true"
       aria-label={`${experience.role} at ${experience.company}`}
@@ -167,7 +104,7 @@ export default function CaseStudyModal({
       />
 
       <div
-        className={`relative z-10 w-full max-w-[1280px] h-[94dvh] sm:h-[96dvh] flex flex-col rounded-t-[24px] sm:rounded-[24px] bg-white border border-white shadow-[0_32px_90px_rgba(15,23,42,0.28)] overflow-hidden ${
+        className={`relative z-10 w-full sm:max-w-[920px] lg:max-w-[1040px] h-[94dvh] sm:h-[100dvh] flex flex-col rounded-t-[24px] sm:rounded-l-[24px] sm:rounded-tr-none bg-white border border-black/[0.08] shadow-[0_32px_90px_rgba(15,23,42,0.28)] overflow-hidden ${
           instant ? '' : 'animate-modal-in'
         }`}
       >

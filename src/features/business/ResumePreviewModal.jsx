@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Check, Download, Printer, X } from 'lucide-react';
 import { EXPERIENCES, PROFILE } from '../../data/portfolioCatalog';
 import { isSafeAssetPath } from '../../lib/mediaPipeline';
@@ -7,9 +7,11 @@ import {
   printCleanResumeDocument,
 } from '../../lib/resumePdf';
 import { telemetryAdapter } from '../../lib/telemetryAdapter';
+import { useModalBodyLock } from '../../lib/useModalBodyLock';
 
 /**
  * Lazy-loaded printable/downloadable Resume Preview Modal (`?resume=1`).
+ * Renders as a tall mobile sheet (`96dvh`) and responsive right-side drawer on desktop.
  */
 export default function ResumePreviewModal({
   isOpen,
@@ -20,18 +22,14 @@ export default function ResumePreviewModal({
 }) {
   const [downloadState, setDownloadState] = useState('idle');
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onEsc = (e) => {
+  const handleKeyDown = useCallback(
+    (e) => {
       if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onEsc);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', onEsc);
-      document.body.style.overflow = '';
-    };
-  }, [isOpen, onClose]);
+    },
+    [onClose]
+  );
+
+  useModalBodyLock(isOpen, handleKeyDown);
 
   if (!isOpen) return null;
 
@@ -92,7 +90,7 @@ export default function ResumePreviewModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-3"
+      className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end p-0"
       role="dialog"
       aria-modal="true"
       aria-label="Resume Preview"
@@ -100,7 +98,7 @@ export default function ResumePreviewModal({
       <div onClick={onClose} className="fixed inset-0 bg-black/60" />
 
       <div
-        className={`relative z-10 w-full max-w-[1060px] h-[96dvh] sm:h-[96dvh] flex flex-col rounded-t-[24px] sm:rounded-[24px] bg-white border border-black/10 shadow-2xl overflow-hidden ${
+        className={`relative z-10 w-full sm:max-w-[920px] lg:max-w-[980px] h-[96dvh] sm:h-[100dvh] flex flex-col rounded-t-[24px] sm:rounded-l-[24px] sm:rounded-tr-none bg-white border border-black/10 shadow-2xl overflow-hidden ${
           instant ? '' : 'animate-modal-in'
         }`}
       >
@@ -119,7 +117,7 @@ export default function ResumePreviewModal({
               type="button"
               onClick={handleDownloadPdf}
               disabled={downloadState === 'generating'}
-              className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 min-h-[44px] py-2 rounded-full bg-[#1D1D1F] hover:bg-[#333336] active:scale-[0.97] disabled:opacity-60 text-white text-xs font-medium transition-all duration-150 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 min-w-[44px] min-h-[44px] py-2 rounded-full bg-[#1D1D1F] hover:bg-[#333336] active:scale-[0.97] disabled:opacity-60 text-white text-xs font-medium transition-all duration-150 cursor-pointer whitespace-nowrap"
             >
               {downloadState === 'done' ? (
                 <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -137,6 +135,7 @@ export default function ResumePreviewModal({
 
             <button
               type="button"
+              aria-label="Print resume"
               onClick={() => {
                 telemetryAdapter.trackAction('resume_print', {
                   targetId: 'resume-print',
@@ -144,7 +143,7 @@ export default function ResumePreviewModal({
                 });
                 printCleanResumeDocument(tags);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] py-2 rounded-full bg-white hover:bg-black/[0.04] active:scale-[0.97] border border-black/[0.1] text-[#1D1D1F] text-xs font-medium transition-all duration-150 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-3 min-w-[44px] min-h-[44px] py-2 rounded-full bg-white hover:bg-black/[0.04] active:scale-[0.97] border border-black/[0.1] text-[#1D1D1F] text-xs font-medium transition-all duration-150 cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Print</span>

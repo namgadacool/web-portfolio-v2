@@ -24,7 +24,6 @@ import {
 import {
   formatIndex,
   isSafeHttpUrl,
-  isSafeAssetPath,
   extractYouTubeId,
   loadedImageUrls,
   trimmedImageUrlCache,
@@ -46,10 +45,6 @@ import {
   syncBrowserUrl,
   subscribeHistoryNavigation,
 } from './lib/router';
-import {
-  generateResumePdfBlob,
-  printCleanResumeDocument,
-} from './lib/resumePdf';
 
 // Code-split admin console and heavy resume preview so initial public visitors stay fast
 const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
@@ -78,28 +73,10 @@ const SvgIcon = ({ className = 'w-4 h-4', children, ...props }) => (
   </svg>
 );
 
-const Download = (p) => (
-  <SvgIcon {...p}>
-    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-    <polyline points="7 10 12 15 17 10" />
-    <line x1="12" x2="12" y1="15" y2="3" />
-  </SvgIcon>
-);
 const Mail = (p) => (
   <SvgIcon {...p}>
     <rect width="20" height="16" x="2" y="4" rx="2" />
     <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-  </SvgIcon>
-);
-const Phone = (p) => (
-  <SvgIcon {...p}>
-    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-  </SvgIcon>
-);
-const MapPin = (p) => (
-  <SvgIcon {...p}>
-    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-    <circle cx="12" cy="10" r="3" />
   </SvgIcon>
 );
 const ArrowUpRight = (p) => (
@@ -145,38 +122,6 @@ const Copy = (p) => (
   <SvgIcon {...p}>
     <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
     <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-  </SvgIcon>
-);
-const GraduationCap = (p) => (
-  <SvgIcon {...p}>
-    <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
-    <path d="M22 10v6" />
-    <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
-  </SvgIcon>
-);
-const Award = (p) => (
-  <SvgIcon {...p}>
-    <circle cx="12" cy="8" r="6" />
-    <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
-  </SvgIcon>
-);
-const Printer = (p) => (
-  <SvgIcon {...p}>
-    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-    <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" />
-    <rect x="6" y="14" width="12" height="8" rx="1" />
-  </SvgIcon>
-);
-const Tag = (p) => (
-  <SvgIcon {...p}>
-    <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
-    <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
-  </SvgIcon>
-);
-const RotateCcw = (p) => (
-  <SvgIcon {...p}>
-    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-    <path d="M3 3v5h5" />
   </SvgIcon>
 );
 const Search = (p) => (
@@ -8051,7 +7996,7 @@ export default function App() {
   // Keep <html> and <body> background matched to active mode to eliminate bottom white strip
   useEffect(() => {
     if (isAdminRoute) return;
-    const bg = portfolioMode === 'creative' ? '#0E1017' : '#F5F5F7';
+    const bg = portfolioMode === 'creative' ? '#0C0E14' : '#F7F7F5';
     document.documentElement.style.backgroundColor = bg;
     document.body.style.backgroundColor = bg;
   }, [portfolioMode, isAdminRoute]);
@@ -8453,7 +8398,15 @@ export default function App() {
 
       {/* Lazy-loaded Printable Resume Modal (Shared across both modes) */}
       {cvOpen && (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <div
+              className="fixed inset-0 z-50 bg-black/40 sm:bg-black/60"
+              aria-busy="true"
+              aria-label="Loading resume preview"
+            />
+          }
+        >
           <ResumePreviewModal
             isOpen={cvOpen}
             instant={isInstantBizModal}
