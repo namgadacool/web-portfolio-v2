@@ -43,7 +43,7 @@ describe('router seam', () => {
       otherId: null,
       videoId: null,
       resumeOpen: true,
-      adminTab: 'overview',
+      adminTab: 'command',
     });
     expect(getInstantPreviewFlags(biz).instantBizModal).toBe(true);
     expect(getDeepLinkQueryParams(biz)).toEqual({ exp: 'viettel-group', resume: '1' });
@@ -59,7 +59,7 @@ describe('router seam', () => {
       otherId: null,
       videoId: 'vfc-2024-changemakers-recap',
       resumeOpen: false,
-      adminTab: 'overview',
+      adminTab: 'command',
     });
     expect(getInstantPreviewFlags(creative).instantVideo).toBe(true);
     expect(getDeepLinkQueryParams(creative)).toEqual({
@@ -67,19 +67,21 @@ describe('router seam', () => {
       video: 'vfc-2024-changemakers-recap',
     });
 
-    expect(parseDeepLinkState('/admin', '?tab=funnel')).toEqual({
+    expect(parseDeepLinkState('/admin', '?tab=traffic')).toEqual({
       mode: 'admin',
       expId: null,
       projectId: null,
       otherId: null,
       videoId: null,
       resumeOpen: false,
-      adminTab: 'funnel',
+      adminTab: 'traffic',
     });
 
     // Legacy ?tab= aliases normalize cleanly without breaking old links
-    expect(parseDeepLinkState('/admin', '?tab=sessions').adminTab).toBe('overview');
-    expect(parseDeepLinkState('/admin', '?tab=content').adminTab).toBe('funnel');
+    expect(parseDeepLinkState('/admin', '?tab=overview').adminTab).toBe('command');
+    expect(parseDeepLinkState('/admin', '?tab=sessions').adminTab).toBe('command');
+    expect(parseDeepLinkState('/admin', '?tab=funnel').adminTab).toBe('traffic');
+    expect(parseDeepLinkState('/admin', '?tab=content').adminTab).toBe('traffic');
 
     // Rejects unknown / tampered query IDs safely
     expect(
@@ -91,7 +93,7 @@ describe('router seam', () => {
       otherId: null,
       videoId: null,
       resumeOpen: false,
-      adminTab: 'overview',
+      adminTab: 'command',
     });
   });
 

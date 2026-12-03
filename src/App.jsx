@@ -29,7 +29,7 @@ import BusinessModeView from './features/business/BusinessModeView';
 import CaseStudyModal from './features/business/CaseStudyModal';
 const ResumePreviewModal = lazy(() => import('./features/business/ResumePreviewModal'));
 const CreativeModeView = lazy(() => import('./features/creative/CreativeModeView'));
-const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
+const AdminConsole = lazy(() => import('./features/admin/AdminConsole'));
 
 const SvgIcon = ({ className = 'w-4 h-4', children, ...props }) => (
   <svg
@@ -1679,12 +1679,12 @@ export default function App() {
         <AppleStyleSystem />
         <Suspense
           fallback={
-            <div className="min-h-screen bg-[#F5F5F7] text-[#515154] flex items-center justify-center text-xs font-medium">
+            <div className="min-h-screen bg-[#0B0D12] text-[#94A3B8] flex items-center justify-center text-xs font-medium">
               Loading admin console...
             </div>
           }
         >
-          <AdminDashboard />
+          <AdminConsole />
         </Suspense>
       </>
     );

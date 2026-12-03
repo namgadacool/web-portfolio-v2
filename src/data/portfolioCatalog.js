@@ -1376,9 +1376,11 @@ export const SECTION_LABELS = {
   'creative-contact': 'Studio Contact',
 };
 
-export const ADMIN_TABS = ['overview', 'funnel', 'health', 'settings'];
+export const ADMIN_TABS = ['command', 'traffic', 'health', 'settings'];
 
 export const LEGACY_ADMIN_TAB_ALIASES = {
-  sessions: 'overview',
-  content: 'funnel',
+  overview: 'command',
+  funnel: 'traffic',
+  sessions: 'command',
+  content: 'traffic',
 };

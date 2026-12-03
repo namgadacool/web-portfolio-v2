@@ -47,9 +47,9 @@ export const getModeFromPath = (pathname = '', hash = '', search = '') => {
 };
 
 export const normalizeAdminTab = (rawTab) => {
-  if (!rawTab) return 'overview';
+  if (!rawTab) return 'command';
   if (ADMIN_TAB_IDS.has(rawTab)) return rawTab;
-  return LEGACY_ADMIN_TAB_ALIASES[rawTab] || 'overview';
+  return LEGACY_ADMIN_TAB_ALIASES[rawTab] || 'command';
 };
 
 export const parseDeepLinkState = (pathname = '', search = '', hash = '') => {
@@ -140,7 +140,7 @@ export const syncBrowserUrl = (mode, method = 'push', queryParams = null) => {
 
 export const syncAdminTabUrl = (tab, method = 'push') => {
   const normalizedTab = normalizeAdminTab(tab);
-  const targetUrl = normalizedTab === 'overview' ? '/admin' : `/admin?tab=${normalizedTab}`;
+  const targetUrl = normalizedTab === 'command' ? '/admin' : `/admin?tab=${normalizedTab}`;
   applyHistoryUrl(targetUrl, { adminTab: normalizedTab }, method);
 };
 
