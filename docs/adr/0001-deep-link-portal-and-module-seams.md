@@ -1,0 +1,8 @@
+# Modular Feature Seams, Native Safari Haptic Touch & Portal Transition Mask
+
+We split the monolithic `src/App.jsx` (12,123 lines) and `src/components/AdminDashboard.jsx` (3,310 lines) into focused feature and library seams (`src/data/portfolioCatalog.js`, `src/lib/router.js`, `src/lib/telemetryAdapter.js`, `src/lib/mediaPipeline.js`, `src/lib/resumePdf.js`, `src/features/business/`, `src/features/creative/`, `src/features/admin/`, and surface-scoped tokens in `src/index.css`), while lazy-loading `CreativeModeView`, heavy modals/showcases, and `AdminConsole`. Every public modal (`?exp=`, `?resume=1`, `?project=`, `?other=`, `?video=`) must keep real `<a href>` triggers with `shouldInterceptLinkClick`, `instant` preview unmounting, and `BOOT_DEFER_MS = 1200` so native Apple Safari Haptic Touch link previews stay fast and never record phantom analytics sessions, and `SwitchPortalOverlay` intentionally stays ~`1000–1100ms` so lazy-loaded mode chunks settle behind the readable transition curtain.
+
+## Considered Options
+
+- **Keep monolithic files with minor component extraction**: Rejected because duplicated catalog/section constants (`PORTFOLIO_PROJECT_CATALOG`, `SECTION_ORDER`) and 15.4k lines across two files impede safe UI changes and bundle splitting.
+- **Multi-page routes without modal deep-links or short (`600ms`) portal switch**: Rejected because breaking single-scroll DOM section IDs (`biz-hero`, `work`, `education`, `contact`; `creative-*`) breaks `portfolioTracker` dwell tracking, removing `<a href>` triggers breaks native Apple Haptic Touch previews, and cutting portal duration causes visible chunk flash + unreadable transition text.

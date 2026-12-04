@@ -1,0 +1,262 @@
+/* ==========================================================================
+   BUSINESS MODE (v2) — 4-LAYER OPTICAL LIQUID GLASS & TACTILE DESIGN TOKENS
+   Merge into your existing stylesheet inside `src/`.
+   All Business tokens are safely scoped under `.mode-business` so Design Mode
+   never inherits unintended light/cobalt overrides.
+   ========================================================================== */
+
+/* [LOCKED] Prevents horizontal scrollbars WITHOUT breaking position: sticky */
+html,
+body {
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.mode-business {
+  /* === BASE NEUTRALS (~85% Visual Weight) === */
+  --bg-canvas: #FFFFFF;
+  --bg-canvas-subtle: #F7F8FA;
+  --bg-recessed: #EEF0F4;
+  --bg-surface-solid: #FFFFFF;
+
+  /* === TEXT HIERARCHY === */
+  --text-primary: #0B0D12;
+  --text-secondary: #4B5262;
+  --text-muted: #7C8496;
+  --text-on-dark: #FFFFFF;
+  --text-on-dark-muted: rgba(255, 255, 255, 0.80);
+
+  /* === BORDERS & HAIRLINES === */
+  --border-hairline: rgba(11, 13, 18, 0.07);
+  --border-strong: rgba(11, 13, 18, 0.13);
+  --border-on-dark: rgba(255, 255, 255, 0.16);
+
+  /* === PRIMARY ACCENT — ELECTRIC COBALT & ICE CYAN (~10%) === */
+  --cobalt-400: #3B82F6;
+  --cobalt-500: #1D63FF;
+  --cobalt-600: #155EEF;
+  --cobalt-700: #0B35B8;
+  --cobalt-900: #071F75;
+  --cyan-400: #38BDF8;
+  --indigo-400: #818CF8;
+  --cobalt-tint: rgba(21, 94, 239, 0.08);
+  --cobalt-border: rgba(21, 94, 239, 0.22);
+
+  /* === HIGH-CONTRAST GROUNDING — OBSIDIAN (~5%) === */
+  --obsidian-900: #111318;
+  --obsidian-800: #1C2029;
+
+  /* === MULTI-LAYERED SLATE SHADOWS (NEVER PURE BLACK) === */
+  --shadow-tactile-sm:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 4px 12px -2px rgba(15, 23, 42, 0.05);
+  --shadow-tactile-md:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 32px -8px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-tactile-hover:
+    0 2px 4px rgba(15, 23, 42, 0.05),
+    0 20px 44px -12px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  --shadow-liquid-lens:
+    0 10px 32px -8px rgba(15, 23, 42, 0.14),
+    0 2px 6px rgba(15, 23, 42, 0.05),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
+    inset 0 -1.5px 2px rgba(21, 94, 239, 0.16),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.07);
+  --shadow-cobalt-glow:
+    0 6px 20px -4px rgba(21, 94, 239, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+
+  /* Inline ultra-light micro-frost grain (SVG data URI, zero network cost) */
+  --glass-noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   3-TIER OPTICAL GLASS MATERIAL CLASSES
+   ========================================================================== */
+
+/* TIER 1 — CLEAR LIQUID LENS (Floating Dock, Quick-Action Orb, Liquid Pills) */
+.mode-business .glass-liquid-lens {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.22) 52%,
+    rgba(241, 245, 249, 0.34) 100%
+  );
+  backdrop-filter: blur(10px) saturate(195%) contrast(1.06) brightness(1.03);
+  -webkit-backdrop-filter: blur(10px) saturate(195%) contrast(1.06) brightness(1.03);
+  box-shadow: var(--shadow-liquid-lens);
+  border-radius: 9999px;
+}
+
+/* Diagonal 135-degree Fresnel Specular Rim (Razor-sharp top-left & bottom-right catchlights) */
+.mode-business .glass-liquid-lens::before,
+.mode-business .glass-frosted-tactile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.28) 28%,
+    rgba(15, 23, 42, 0.06) 52%,
+    rgba(21, 94, 239, 0.16) 78%,
+    rgba(255, 255, 255, 0.65) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: 2;
+}
+
+/* Pointer-Tracking Surface Caustic (Driven by useGlassPointer --gx / --gy / --g-active) */
+.mode-business .glass-interactive::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--g-active, 0);
+  transition: opacity 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: radial-gradient(
+    240px circle at var(--gx, 50%) var(--gy, 0%),
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(56, 189, 248, 0.12) 35%,
+    transparent 70%
+  );
+  z-index: 1;
+}
+
+/* TIER 2 — FROSTED TACTILE GLASS (Hero Widget, Pocket Lips, Metric Tiles) */
+.mode-business .glass-frosted-tactile {
+  position: relative;
+  background-image:
+    var(--glass-noise),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(248, 250, 252, 0.64) 100%);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow: var(--shadow-tactile-md);
+  border-radius: 24px;
+}
+
+/* TIER 3 — SOFT DIFFUSE BLUR (Modal Backdrops Only) */
+.mode-business .glass-diffuse-backdrop {
+  background: rgba(15, 23, 42, 0.24);
+  backdrop-filter: blur(32px) saturate(130%);
+  -webkit-backdrop-filter: blur(32px) saturate(130%);
+}
+
+/* ==========================================================================
+   SIGNATURE COMPONENT SURFACES
+   ========================================================================== */
+
+/* Illuminated Obsidian Switch Track (Business <-> Design) */
+.mode-business .surface-switch-obsidian {
+  background: linear-gradient(180deg, #0D1017 0%, #151923 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.55),
+    0 6px 20px -6px rgba(15, 23, 42, 0.22);
+  border-radius: 9999px;
+}
+
+/* Frosted Sliding Thumb Lens Inside Obsidian Switch */
+.mode-business .surface-switch-lens {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.12) 100%
+  );
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.65),
+    0 4px 14px rgba(11, 53, 184, 0.35);
+  border-radius: 9999px;
+}
+
+/* Folder-Pocket Outer Shell (NO backdrop-filter here to keep GPU at 1 blur/card) */
+.mode-business .surface-pocket-shell {
+  position: relative;
+  background: linear-gradient(180deg, rgba(241, 245, 249, 0.88) 0%, rgba(226, 232, 240, 0.58) 100%);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-tactile-sm);
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+/* Recessed Well (Inner Metric Strips / Filter Bars) */
+.mode-business .surface-recessed {
+  background: rgba(238, 240, 244, 0.88);
+  border: 1px solid rgba(11, 13, 18, 0.06);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+  border-radius: 9999px;
+}
+
+/* Signature Electric Cobalt Fluid Banner (Impact & Footer Bookends) */
+.mode-business .surface-cobalt-fluid {
+  background:
+    radial-gradient(65% 85% at 15% 15%, rgba(96, 165, 250, 0.55) 0%, transparent 60%),
+    radial-gradient(55% 75% at 85% 85%, rgba(56, 189, 248, 0.35) 0%, transparent 55%),
+    linear-gradient(135deg, #071F75 0%, #155EEF 52%, #1D63FF 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 24px 48px -16px rgba(11, 53, 184, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  border-radius: 28px;
+}
+
+/* Dark Translucent Glass Anchor (Inside Cobalt Banner) */
+.mode-business .surface-banner-anchor {
+  background: rgba(7, 15, 43, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 20px;
+}
+
+/* Mini Tactile Icon Badge (Experience / Capability Rows) */
+.mode-business .icon-badge-tactile {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: var(--shadow-tactile-sm), inset 0 1px 0 #FFFFFF;
+  color: var(--cobalt-600);
+}
+
+/* Tabular Metric Utility */
+.mode-business .metric-tabular {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   LOW-POWER AMBIENT LUMINESCENCE (Pause via .ambient-paused when offscreen/modal)
+   ========================================================================== */
+@keyframes cobaltAmbientDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(16px, -10px, 0) scale(1.07);
+  }
+}
+
+.mode-business .ambient-cobalt-orb {
+  animation: cobaltAmbientDrift 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.mode-business .ambient-paused {
+  animation-play-state: paused !important;
+}
