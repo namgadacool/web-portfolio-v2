@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Award,
@@ -30,14 +30,19 @@ import {
   SILK_SCROLL_SPRING,
   TACTILE_SPRING,
 } from '../../lib/motion';
+import { DynamicHomeBar } from './DynamicHomeBar';
 import {
   AnimatedKpiValue,
   BusinessHeader,
-  MetricWell,
+  FrostedPocketCard,
+  MetricPill,
+  MetricTileStrip,
   PillButton,
   TactileCard,
 } from './primitives';
 import { InterceptedLink, WorkplacePhoto } from './shared';
+import { LiquidGlassSurface } from './webgl/LiquidGlassSurface';
+import { BusinessBackdropCanvas } from './webgl/sceneShapes';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -53,36 +58,51 @@ const PARTNER_STRIP = [
   { name: 'FTU Community Forum', role: 'Media Department' },
 ];
 
-const FLAGSHIP_BENTO_HIGHLIGHTS = [
+const HERO_METRIC_TILES = [
+  { value: '24.9M+', label: 'Viettel Views' },
+  { value: '134', label: 'Assets Shipped' },
+  { value: '4.55x', label: 'Forum Scaling' },
+];
+
+const FLAGSHIP_POCKET_HIGHLIGHTS = [
   {
     id: 'viettel-talent-2026',
     expId: 'viettel-group',
-    eyebrow: 'Viettel Group · National Fellow Pipeline',
+    metadata: 'Viettel Group · 2026 Pipeline',
     title: 'Viettel Talent 2026',
-    action:
-      'Executed multi-wave social calendars, campus touchpoints, and applicant comms across Facebook and LinkedIn.',
     metricValue: '12,000+',
-    metricLabel: 'Applications · 800+ selected fellows',
+    metricLabel: 'Applications',
+    sheets: [
+      { tag: 'Calendar', stat: 'FB & LinkedIn' },
+      { tag: 'Pipeline', stat: '12,000+ Apps' },
+      { tag: 'Cohort', stat: '800+ Fellows' },
+    ],
   },
   {
     id: 'viettel-ai-race-2026',
     expId: 'viettel-group',
-    eyebrow: 'Viettel Group · AI Innovation Challenge',
+    metadata: 'Viettel Group · Innovation Challenge',
     title: 'Viettel AI Race 2026',
-    action:
-      'Delivered campaign visual adaptation, stage screening films, and live event production alongside PR outreach.',
     metricValue: '2,863',
-    metricLabel: 'Contestants · 2.23x YoY growth',
+    metricLabel: 'Contestants · 2.23x YoY',
+    sheets: [
+      { tag: 'Visuals', stat: 'KV & Stage Film' },
+      { tag: 'Scale', stat: '2,863 Builders' },
+      { tag: 'Growth', stat: '2.23x YoY' },
+    ],
   },
   {
     id: 'ftu-open-day-2025',
     expId: 'ftu-admissions',
-    eyebrow: 'Foreign Trade University · Enrollment',
+    metadata: 'Foreign Trade University · 2025',
     title: 'Admissions & Open Day 2025',
-    action:
-      'Managed official admissions fanpage updates and co-organized campus outreach for 1,000+ in-person visitors.',
     metricValue: '45.3K+',
-    metricLabel: 'Portal clicks · 90.9% May–Aug peak',
+    metricLabel: 'Portal Clicks',
+    sheets: [
+      { tag: 'Campus', stat: '1,000+ Visitors' },
+      { tag: 'Traffic', stat: '45.3K+ Clicks' },
+      { tag: 'Peak', stat: '90.9% May–Aug' },
+    ],
   },
 ];
 
@@ -94,7 +114,9 @@ const useMediaMatch = (query) => {
   );
 
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return undefined;
+    }
     const mq = window.matchMedia(query);
     const onChange = (e) => setMatches(Boolean(e.matches));
     if (mq.addEventListener) mq.addEventListener('change', onChange);
@@ -112,12 +134,34 @@ const preloadCaseStudy = () => {
   import('./CaseStudyModal').catch(() => {});
 };
 
+const useSectionInView = (targetRef, initialWithoutObserver = true) => {
+  const [inView, setInView] = useState(() =>
+    typeof IntersectionObserver === 'undefined' ? initialWithoutObserver : false
+  );
+
+  useEffect(() => {
+    const el = targetRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setInView(Boolean(entry?.isIntersecting));
+      },
+      { rootMargin: '80px 0px', threshold: 0 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [targetRef]);
+
+  return inView;
+};
+
 /**
- * Business Mode surface (`/business`).
- * Implements DESIGN_SYSTEM_BUSINESS.md + MOTION_SYSTEM_BUSINESS.md:
- * Header-to-Island morph, 3-layer Hero micro-parallax (desktop >= 1024px, <= +/-32px),
- * Cobalt Impact expansion + tabular KPI count-up, Sticky Split-Screen role sync,
- * and shared layoutId Card-to-Detail morphing with reduced-motion and Haptic Touch safety.
+ * Business Mode surface (`/business`) powered by the shared WebGL2 Liquid Glass engine:
+ * All buttons, text boxes/cards, and the Dynamic Retractable Home Bar run real GLSL ES 3.00
+ * Snell refraction, 7-band spectral dispersion, C^2 hover meniscus, and capillary ripples
+ * through 1 shared WebGL2 context with 0% idle GPU/CPU.
  */
 export default function BusinessModeView({
   profile,
@@ -140,32 +184,77 @@ export default function BusinessModeView({
   const prefersReduced = useReducedMotion();
   const isDesktopParallax = useMediaMatch('(min-width: 1024px)') && !prefersReduced;
   const isTabletUp = useMediaMatch('(min-width: 768px)');
+  const canAnimateImpactScroll = isTabletUp && !prefersReduced;
+  const canUseViewportReveal =
+    !prefersReduced && typeof IntersectionObserver !== 'undefined';
 
+  const rootRef = useRef(null);
   const heroRef = useRef(null);
   const impactRef = useRef(null);
+  const impactBannerRef = useRef(null);
+  const workRef = useRef(null);
+  const highlightsRef = useRef(null);
+  const educationRef = useRef(null);
+  const contactRef = useRef(null);
+  const contactBannerRef = useRef(null);
+  const bandRefs = useMemo(() => [impactBannerRef, contactBannerRef], []);
   const roleRefs = useRef([]);
   const [activeRoleIdx, setActiveRoleIdx] = useState(0);
+  const [activeSection, setActiveSection] = useState('top');
 
-  // Signature Motion 3: Restrained 3-layer Hero micro-parallax (desktop >= 1024px only, <= +/-32px)
+  const heroInView = useSectionInView(heroRef, true);
+  const impactInView = useSectionInView(impactRef, true);
+
+  // Restrained 3-layer Hero micro-parallax (desktop >= 1024px only, <= +/-36px)
   const { scrollYProgress: heroRaw } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
   const heroSmooth = useSpring(heroRaw, SILK_SCROLL_SPRING);
-  const heroBgY = useTransform(heroSmooth, [0, 1], [0, 32]);
-  const heroBadgeY = useTransform(heroSmooth, [0, 1], [0, -28]);
+  const heroBgY = useTransform(heroSmooth, [0, 1], [0, 36]);
+  const heroBadgeY = useTransform(heroSmooth, [0, 1], [0, -32]);
 
-  // Signature Motion 2A: Apple-Style Impact Banner scroll expansion (tablet/desktop >= 768px)
+  // Impact Banner scroll-linked expansion (tablet/desktop >= 768px)
   const { scrollYProgress: impactRaw } = useScroll({
     target: impactRef,
     offset: ['start end', 'center center'],
   });
   const impactSmooth = useSpring(impactRaw, SILK_SCROLL_SPRING);
-  const impactScale = useTransform(impactSmooth, [0, 1], [0.94, 1]);
-  const impactOpacity = useTransform(impactSmooth, [0, 1], [0.86, 1]);
-  const impactY = useTransform(impactSmooth, [0, 1], [24, 0]);
+  const impactScale = useTransform(impactSmooth, [0, 1], [0.93, 1]);
+  const impactOpacity = useTransform(impactSmooth, [0, 1], [0.84, 1]);
+  const impactY = useTransform(impactSmooth, [0, 1], [28, 0]);
 
-  // Signature Motion 2B: Sticky Split-Screen active role tracking
+  // Active section tracking for DynamicHomeBar
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+    const sectionPairs = [
+      ['top', heroRef.current],
+      ['impact', impactRef.current],
+      ['work', workRef.current],
+      ['highlights', highlightsRef.current],
+      ['education', educationRef.current],
+      ['contact', contactRef.current],
+    ].filter(([, el]) => Boolean(el));
+
+    if (sectionPairs.length === 0) return undefined;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('data-nav-section');
+            if (id) setActiveSection(id);
+          }
+        });
+      },
+      { rootMargin: '-28% 0px -52% 0px', threshold: 0.01 }
+    );
+
+    sectionPairs.forEach(([, el]) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  // Sticky Split-Screen active role tracking
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined' || filteredExperiences.length <= 1) {
       return undefined;
@@ -182,7 +271,7 @@ export default function BusinessModeView({
           }
         });
       },
-      { rootMargin: '-32% 0px -48% 0px', threshold: 0.01 }
+      { rootMargin: '-96px 0px -55% 0px', threshold: 0.01 }
     );
 
     nodes.forEach((n) => io.observe(n));
@@ -203,23 +292,30 @@ export default function BusinessModeView({
     setActiveRoleIdx(idx);
     const node = roleRefs.current[idx];
     if (node && typeof node.scrollIntoView === 'function') {
-      node.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'center' });
+      node.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+        block: 'start',
+      });
     }
   };
 
   const leadCredential = profile.credentials?.[0];
   const ftuEducation = profile.education?.[0];
-  const revealY = isTabletUp ? 20 : 10;
+  const revealY = isTabletUp ? 20 : 12;
 
   return (
     <div
+      ref={rootRef}
       id="top"
       data-surface="business"
-      className={`min-h-screen bg-[#FFFFFF] text-[#0B0D12] selection:bg-[#155EEF] selection:text-white ${
+      className={`mode-business relative overflow-x-clip min-h-screen bg-[#F9FAFC] text-[#0B0D12] selection:bg-[#155EEF] selection:text-white ${
         isModalOpen ? 'ambient-paused' : ''
       }`}
     >
-      {/* 1. TOP FLOATING HEADER & SEGMENTED MODE SWITCH */}
+      {/* 0. SYNCHRONIZED GRADIENT SHAPES & ARCHITECTURAL DOTS (`u_scene` 1-to-1 match) */}
+      <BusinessBackdropCanvas containerRef={rootRef} bandRefs={bandRefs} />
+
+      {/* 1. TOP PILL BAR & ILLUMINATED MODE SWITCH */}
       <BusinessHeader
         profile={profile}
         onScrollToSection={scrollToSection}
@@ -229,21 +325,21 @@ export default function BusinessModeView({
       />
 
       <main className="relative z-10">
-        {/* 2. ASYMMETRIC 2-COLUMN HERO WITH RESTRAINED 3-LAYER MICRO-PARALLAX */}
+        {/* 2. ASYMMETRIC 2-COLUMN HERO WITH WEBGL2 LIQUID GLASS BUTTONS & SNAPSHOT CARD */}
         <section
           ref={heroRef}
           id="biz-hero"
-          className="scroll-mt-24 overflow-x-clip max-w-[1160px] mx-auto px-[clamp(1.25rem,4vw,2.5rem)] pt-10 sm:pt-14 pb-14 sm:pb-20"
+          data-nav-section="top"
+          className="scroll-mt-24 max-w-[1160px] mx-auto px-[clamp(1.25rem,4vw,2.5rem)] pt-8 sm:pt-12 pb-14 sm:pb-20"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Layer 2 Left (~58%): Stationary for crisp effortless reading */}
             <div className="lg:col-span-7 space-y-5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[rgba(21,94,239,0.08)] border border-[rgba(21,94,239,0.2)] text-xs font-medium text-[#155EEF]">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[rgba(21,94,239,0.08)] border border-[rgba(21,94,239,0.20)] text-xs font-medium text-[#155EEF]">
                 <span className="size-2 rounded-full bg-emerald-500" aria-hidden="true" />
                 <span>{profile.title}</span>
               </div>
 
-              <h1 className="font-jakarta text-[clamp(2.25rem,4.4vw,3.625rem)] font-semibold tracking-[-0.035em] leading-[1.06] text-[#0B0D12] text-balance">
+              <h1 className="font-jakarta text-[clamp(2.25rem,4.6vw,3.75rem)] font-semibold tracking-[-0.035em] leading-[1.06] text-[#0B0D12] text-balance">
                 {profile.name}.
                 <span className="block mt-2.5 text-[clamp(1.375rem,2.4vw,2rem)] font-semibold tracking-[-0.025em] leading-[1.18] text-[#0B0D12]">
                   Integrated marketing, campaign execution &amp;{' '}
@@ -264,7 +360,7 @@ export default function BusinessModeView({
                 </PillButton>
 
                 <PillButton
-                  variant="outline"
+                  variant="liquid"
                   href="/business?resume=1"
                   onIntercept={onOpenResume}
                 >
@@ -281,26 +377,38 @@ export default function BusinessModeView({
               </div>
             </div>
 
-            {/* Right (~42%): Tactile Frosted Executive Snapshot Widget */}
+            {/* Right (~42%): WebGL2 Executive Snapshot Text Box over Dual Luminous Orbs */}
             <div className="lg:col-span-5 relative">
-              {/* Layer 1: Ambient Cobalt Backdrop (+32px drift on desktop >= 1024px) */}
               <motion.div
                 aria-hidden="true"
                 style={isDesktopParallax ? { y: heroBgY } : undefined}
-                className="ambient-cobalt-orb pointer-events-none absolute inset-0 sm:-inset-4 z-0 rounded-full opacity-65 will-change-transform"
+                className={`pointer-events-none absolute -inset-2 sm:-inset-6 z-0 ${
+                  isDesktopParallax ? 'will-change-transform' : ''
+                }`}
               >
                 <div
-                  className="w-full h-full rounded-full"
+                  className={`ambient-cobalt-orb absolute -top-4 -left-2 size-56 rounded-full ${
+                    !heroInView || isModalOpen ? 'ambient-paused' : ''
+                  }`}
                   style={{
-                    background:
-                      'radial-gradient(60% 60% at 55% 45%, rgba(21, 94, 239, 0.16) 0%, rgba(59, 130, 246, 0.08) 55%, transparent 80%)',
+                    background: 'rgba(29, 99, 255, 0.25)',
+                    filter: 'blur(54px)',
+                  }}
+                />
+                <div
+                  className={`ambient-cobalt-orb absolute -bottom-4 -right-2 size-56 rounded-full ${
+                    !heroInView || isModalOpen ? 'ambient-paused' : ''
+                  }`}
+                  style={{
+                    background: 'rgba(56, 189, 248, 0.26)',
+                    filter: 'blur(54px)',
+                    animationDelay: '-6s',
                   }}
                 />
               </motion.div>
 
-              {/* Layer 2: Primary Snapshot Widget (zero vertical drift) */}
               <TactileCard
-                variant="glass"
+                variant="frame"
                 className="relative z-10 p-5 sm:p-6 space-y-4"
               >
                 <div className="flex flex-wrap sm:flex-nowrap items-start sm:items-center justify-between gap-2.5 sm:gap-3">
@@ -326,11 +434,7 @@ export default function BusinessModeView({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2.5">
-                  <MetricWell value="24.9M+" label="Viettel Views" tone="cobalt" />
-                  <MetricWell value="134" label="Assets Shipped" />
-                  <MetricWell value="4.55x" label="Forum Scaling" />
-                </div>
+                <MetricTileStrip items={HERO_METRIC_TILES} />
 
                 <div className="pt-3 border-t border-[rgba(11,13,18,0.07)] flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs">
                   <span className="text-[#7C8496]">
@@ -347,32 +451,42 @@ export default function BusinessModeView({
                 </div>
               </TactileCard>
 
-              {/* Layer 3: Floating Corner Micro-Badge (-28px counter-drift on desktop >= 1024px) */}
               <motion.div
                 style={isDesktopParallax ? { y: heroBadgeY } : undefined}
-                className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#111318] text-white text-[11px] font-medium shadow-[var(--shadow-tactile-md)] absolute -bottom-3.5 right-6 z-20 metric-tabular will-change-transform"
+                className={`hidden xl:inline-flex absolute -bottom-4 right-6 z-20 ${
+                  isDesktopParallax ? 'will-change-transform' : ''
+                }`}
               >
-                <Sparkles className="size-3 text-[#3B82F6]" aria-hidden="true" />
-                <span>34.2M+ tracked cross-channel views</span>
+                <LiquidGlassSurface
+                  preset="crystalPill"
+                  radius="full"
+                  pad={28}
+                  fallbackClassName="glass-frosted-tactile !rounded-full"
+                  className="rounded-full"
+                  contentClassName="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[#0B0D12] text-[11px] font-semibold metric-tabular"
+                >
+                  <Sparkles className="size-3.5 text-[#155EEF]" aria-hidden="true" />
+                  <span>34.2M+ tracked cross-channel views</span>
+                </LiquidGlassSurface>
               </motion.div>
             </div>
           </div>
         </section>
 
-        {/* 3. ORGANIZATION CREDIBILITY STRIP */}
+        {/* 3. ORGANIZATION & CREDIBILITY STRIP ("WHO I WORK FOR") */}
         <section
           aria-label="Organizations and teams"
-          className="border-y border-[rgba(11,13,18,0.07)] bg-[#F7F8FA]/80"
+          className="border-y border-[rgba(11,13,18,0.07)] bg-white/40"
         >
           <div className="max-w-[1160px] mx-auto px-[clamp(1.25rem,4vw,2.5rem)] py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <p className="text-xs font-medium uppercase tracking-[0.06em] text-[#7C8496] shrink-0">
-              Contributed across
+              Who I Work For
             </p>
             <div className="flex flex-wrap items-center gap-x-8 gap-y-2.5">
               {PARTNER_STRIP.map((org) => (
                 <div
                   key={org.name}
-                  className="flex items-baseline gap-2 opacity-70 hover:opacity-100 transition-opacity"
+                  className="flex items-baseline gap-2 opacity-65 hover:opacity-100 transition-opacity"
                 >
                   <span className="font-jakarta text-sm font-semibold tracking-tight text-[#0B0D12]">
                     {org.name}
@@ -384,24 +498,29 @@ export default function BusinessModeView({
           </div>
         </section>
 
-        {/* 4. SIGNATURE ELECTRIC COBALT IMPACT BANNER */}
+        {/* 4. SIGNATURE ELECTRIC COBALT IMPACT BANNER ("WHAT IS MY IMPACT") */}
         <section
           ref={impactRef}
           id="impact"
+          data-nav-section="impact"
           className="scroll-mt-24 max-w-[1160px] mx-auto px-[clamp(1.25rem,4vw,2.5rem)] py-14 sm:py-24"
         >
           <motion.div
+            ref={impactBannerRef}
             style={
-              isTabletUp && !prefersReduced
+              canAnimateImpactScroll
                 ? { scale: impactScale, opacity: impactOpacity, y: impactY }
                 : undefined
             }
-            className="surface-cobalt-fluid relative overflow-hidden p-6 sm:p-9 lg:p-11 text-white will-change-transform"
+            className={`surface-cobalt-fluid relative overflow-hidden p-6 sm:p-9 lg:p-11 text-white ${
+              canAnimateImpactScroll ? 'will-change-transform' : ''
+            }`}
           >
-            {/* Ambient Cobalt Orb (GPU transform loop, paused offscreen or when modal open) */}
             <div
               aria-hidden="true"
-              className="ambient-cobalt-orb pointer-events-none absolute -top-20 -right-12 size-80 rounded-full opacity-45"
+              className={`ambient-cobalt-orb pointer-events-none absolute -top-20 -right-12 size-80 rounded-full opacity-45 ${
+                !impactInView || isModalOpen ? 'ambient-paused' : ''
+              }`}
               style={{
                 background:
                   'radial-gradient(circle, rgba(147, 197, 253, 0.5) 0%, transparent 70%)',
@@ -409,17 +528,22 @@ export default function BusinessModeView({
             />
 
             <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-center">
-              <div className="lg:col-span-5 surface-banner-anchor p-5 sm:p-6 space-y-2.5">
-                <p className="text-xs font-medium uppercase tracking-[0.06em] text-blue-200">
-                  Measured Track Record
-                </p>
-                <h2 className="font-jakarta text-2xl sm:text-3xl font-semibold tracking-[-0.03em] leading-[1.15] text-white text-balance">
-                  Consistent audience scale from campus to enterprise.
-                </h2>
-                <p className="text-xs sm:text-sm text-white/78 leading-relaxed text-pretty">
-                  Verified channel outcomes across Viettel Careers, FTU Office of
-                  Training Management, and FTU Community Forum.
-                </p>
+              <div className="lg:col-span-5">
+                <TactileCard
+                  variant="banner"
+                  className="p-5 sm:p-6 space-y-2.5 text-white"
+                >
+                  <p className="text-xs font-medium uppercase tracking-[0.06em] text-blue-200">
+                    What Is My Impact
+                  </p>
+                  <h2 className="font-jakarta text-2xl sm:text-3xl font-semibold tracking-[-0.03em] leading-[1.15] text-white text-balance">
+                    Consistent audience scale from campus to enterprise.
+                  </h2>
+                  <p className="text-xs sm:text-sm text-white/80 leading-relaxed text-pretty">
+                    Verified channel outcomes across Viettel Careers, FTU Office of
+                    Training Management, and FTU Community Forum.
+                  </p>
+                </TactileCard>
               </div>
 
               <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-5 sm:gap-6">
@@ -462,7 +586,7 @@ export default function BusinessModeView({
                   },
                 ].map((stat) => (
                   <div key={stat.label} className="space-y-1">
-                    <p className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold tracking-[-0.04em] leading-none text-white">
+                    <p className="text-[clamp(1.85rem,3.4vw,2.625rem)] font-semibold tracking-[-0.04em] leading-none text-white">
                       <AnimatedKpiValue
                         value={stat.value}
                         decimals={stat.decimals}
@@ -474,7 +598,7 @@ export default function BusinessModeView({
                     <p className="text-xs sm:text-sm font-medium text-white/95 leading-snug pt-1">
                       {stat.label}
                     </p>
-                    <p className="metric-tabular text-[11px] text-blue-100/75 leading-snug">
+                    <p className="metric-tabular text-[11px] text-blue-100/80 leading-snug">
                       {stat.note}
                     </p>
                   </div>
@@ -484,130 +608,195 @@ export default function BusinessModeView({
           </motion.div>
         </section>
 
-        {/* 5. EXPERIENCE & CAPABILITIES (STICKY SPLIT-SCREEN) */}
+        {/* 5. TOP-ALIGNED STICKY SPLIT-SCREEN EXPERIENCE & CAPABILITIES ("WHAT I DID") */}
         <section
+          ref={workRef}
           id="work"
-          className="scroll-mt-24 max-w-[1160px] mx-auto px-[clamp(1.25rem,4vw,2.5rem)] pb-16 sm:pb-24"
+          data-nav-section="work"
+          className="scroll-mt-24 max-w-[1160px] mx-auto px-[clamp(1.25rem,4vw,2.5rem)] pb-16 sm:pb-24 space-y-6 sm:space-y-8"
         >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            {/* Left Sticky Overview, Scroll-Synced Role Counter & Competency Filters */}
-            <div className="lg:col-span-5 lg:sticky lg:top-28 z-30 self-start space-y-5">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-[0.06em] text-[#155EEF]">
-                  Work &amp; Team Contributions
-                </p>
-                <h2 className="font-jakarta text-[clamp(1.75rem,3vw,2.375rem)] font-semibold tracking-[-0.03em] leading-[1.14] text-[#0B0D12] mt-1.5 text-balance">
-                  Selected Roles ({filteredExperiences.length})
-                </h2>
-                <p className="mt-2.5 text-sm text-[#4B5262] leading-relaxed text-pretty max-w-[44ch]">
-                  Click any experience card to inspect organization context,
-                  responsibilities, and verified channel impact.
-                </p>
-              </div>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-[0.06em] text-[#155EEF]">
+                What I Did · Work &amp; Team Contributions
+              </p>
+              <h2 className="font-jakarta text-[clamp(1.75rem,3vw,2.375rem)] font-semibold tracking-[-0.03em] leading-[1.14] text-[#0B0D12] mt-1">
+                Selected Roles ({filteredExperiences.length})
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-[#4B5262] max-w-[44ch]">
+              Click any experience card to inspect organization context,
+              responsibilities, and verified channel impact.
+            </p>
+          </div>
 
-              {/* Scroll-Synced Masked Counter + scaleX Progress Rail (hidden when 0 matches) */}
-              {filteredExperiences.length > 0 && activeRole && (
-                <div className="hidden lg:block rounded-[20px] bg-[#F7F8FA] border border-[rgba(11,13,18,0.07)] p-4 space-y-3">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            {/* Left Sticky WebGL2 Control Box (aligned at y=0 with right role cards) */}
+            <div className="lg:col-span-5 lg:sticky lg:top-24 z-30 self-start">
+              <TactileCard isFloating className="p-5 sm:p-6 space-y-4">
+                {filteredExperiences.length > 0 && activeRole && (
+                  <div className="hidden lg:block rounded-[16px] bg-white/55 border border-[rgba(11,13,18,0.07)] p-3.5 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="overflow-hidden h-5 flex items-center">
+                        <AnimatePresence mode="wait" initial={false}>
+                          <motion.span
+                            key={`role-counter-${safeActiveIdx}-${activeRole.id}`}
+                            variants={MASKED_TEXT_SLIDE}
+                            initial="initial"
+                            animate="animate"
+                            exit="exit"
+                            className="metric-tabular text-xs font-semibold text-[#155EEF]"
+                          >
+                            {formatIndex(safeActiveIdx)} /{' '}
+                            {formatIndex(Math.max(filteredExperiences.length - 1, 0))} ·{' '}
+                            {activeRole.company}
+                          </motion.span>
+                        </AnimatePresence>
+                      </div>
+                    </div>
+
+                    <div className="h-[3px] w-full rounded-full bg-[#EEF0F4] overflow-hidden">
+                      <motion.div
+                        animate={{ scaleX: stickyProgress }}
+                        transition={TACTILE_SPRING}
+                        className="h-full w-full origin-left bg-[#155EEF] rounded-full"
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 pt-0.5">
+                      {filteredExperiences.map((exp, idx) => {
+                        const isCurrent = safeActiveIdx === idx;
+                        return (
+                          <button
+                            key={exp.id}
+                            type="button"
+                            onClick={() => jumpToRoleCard(idx)}
+                            className="inline-flex rounded-full bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF]"
+                          >
+                            <LiquidGlassSurface
+                              preset={isCurrent ? 'crystalPrimary' : 'crystalPill'}
+                              radius="full"
+                              pad={24}
+                              isFloating
+                              fallbackClassName={
+                                isCurrent
+                                  ? 'bg-[rgba(21,94,239,0.14)] border border-[rgba(21,94,239,0.28)] rounded-full'
+                                  : 'bg-white border border-[rgba(11,13,18,0.08)] rounded-full'
+                              }
+                              className="rounded-full"
+                              contentClassName={`inline-flex items-center gap-1.5 px-3 py-1 text-[11px] metric-tabular ${
+                                isCurrent
+                                  ? 'font-semibold text-[#0B0D12]'
+                                  : 'font-medium text-[#4B5262]'
+                              }`}
+                            >
+                              {isCurrent && (
+                                <span
+                                  aria-hidden="true"
+                                  className="size-1.5 rounded-full bg-[#155EEF] shrink-0"
+                                />
+                              )}
+                              <span>{formatIndex(idx)}</span>
+                            </LiquidGlassSurface>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                <div className="rounded-[16px] bg-white/50 border border-[rgba(11,13,18,0.06)] p-3.5 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="overflow-hidden h-5 flex items-center">
-                      <AnimatePresence mode="wait" initial={false}>
-                        <motion.span
-                          key={`role-counter-${safeActiveIdx}-${activeRole.id}`}
-                          variants={MASKED_TEXT_SLIDE}
-                          initial="initial"
-                          animate="animate"
-                          exit="exit"
-                          className="metric-tabular text-xs font-semibold text-[#155EEF]"
+                    <span className="text-xs font-medium text-[#4B5262]">
+                      Filter by capability
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {selectedTagIds.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => onSetMatchMode(matchMode === 'any' ? 'all' : 'any')}
+                          className="inline-flex rounded-full bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF]"
                         >
-                          {formatIndex(safeActiveIdx)} /{' '}
-                          {formatIndex(Math.max(filteredExperiences.length - 1, 0))} ·{' '}
-                          {activeRole.company}
-                        </motion.span>
-                      </AnimatePresence>
+                          <LiquidGlassSurface
+                            preset="crystalPill"
+                            radius="full"
+                            pad={24}
+                            isFloating
+                            fallbackClassName="bg-white border border-[rgba(11,13,18,0.08)] rounded-full"
+                            className="rounded-full"
+                            contentClassName="px-2.5 min-h-[28px] py-1 text-[11px] font-semibold text-[#0B0D12] metric-tabular flex items-center"
+                          >
+                            {matchMode.toUpperCase()}
+                          </LiquidGlassSurface>
+                        </button>
+                      )}
+                      {selectedTagIds.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={onClearTags}
+                          className="inline-flex rounded-full bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF]"
+                        >
+                          <LiquidGlassSurface
+                            preset="crystalPill"
+                            radius="full"
+                            pad={24}
+                            isFloating
+                            fallbackClassName="bg-white border border-[rgba(11,13,18,0.08)] rounded-full"
+                            className="rounded-full"
+                            contentClassName="px-2.5 min-h-[28px] py-1 text-xs font-medium text-[#4B5262] hover:text-[#155EEF] flex items-center"
+                          >
+                            Clear
+                          </LiquidGlassSurface>
+                        </button>
+                      )}
                     </div>
                   </div>
 
-                  {/* GPU scaleX progress bar */}
-                  <div className="h-[3px] w-full rounded-full bg-[#EEF0F4] overflow-hidden">
-                    <motion.div
-                      animate={{ scaleX: stickyProgress }}
-                      transition={TACTILE_SPRING}
-                      className="h-full w-full origin-left bg-[#155EEF] rounded-full"
-                    />
-                  </div>
-
-                  {/* Quick jump pill selectors */}
-                  <div className="flex flex-wrap gap-1.5 pt-0.5">
-                    {filteredExperiences.map((exp, idx) => (
-                      <button
-                        key={exp.id}
-                        type="button"
-                        onClick={() => jumpToRoleCard(idx)}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium metric-tabular transition-colors cursor-pointer ${
-                          safeActiveIdx === idx
-                            ? 'bg-[#111318] text-white'
-                            : 'bg-white text-[#4B5262] border border-[rgba(11,13,18,0.08)] hover:text-[#155EEF]'
-                        }`}
-                      >
-                        {formatIndex(idx)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Filter Controls Preserving Exact Interactive Accessibility */}
-              <div className="surface-recessed rounded-[20px] p-4 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-[#4B5262]">
-                    Filter by capability
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    {selectedTagIds.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => onSetMatchMode(matchMode === 'any' ? 'all' : 'any')}
-                        className="px-2.5 min-h-[28px] py-1 rounded-full bg-white border border-[rgba(11,13,18,0.08)] text-[11px] font-semibold text-[#0B0D12] metric-tabular cursor-pointer hover:border-[rgba(21,94,239,0.28)]"
-                      >
-                        {matchMode.toUpperCase()}
-                      </button>
-                    )}
-                    {selectedTagIds.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={onClearTags}
-                        className="px-2.5 min-h-[28px] py-1 text-xs font-medium text-[#4B5262] hover:text-[#155EEF] cursor-pointer"
-                      >
-                        Clear
-                      </button>
-                    )}
+                  <div className="flex flex-wrap gap-2">
+                    {competencyTags.map((tag) => {
+                      const active = selectedTagIds.includes(tag.id);
+                      return (
+                        <button
+                          key={tag.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => onToggleTag(tag.id)}
+                          className="inline-flex rounded-full bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF]"
+                        >
+                          <LiquidGlassSurface
+                            preset={active ? 'crystalPrimary' : 'crystalPill'}
+                            radius="full"
+                            pad={26}
+                            isFloating
+                            fallbackClassName={
+                              active
+                                ? 'bg-[rgba(21,94,239,0.14)] border border-[rgba(21,94,239,0.28)] text-[#0B0D12] rounded-full'
+                                : 'bg-white/80 border border-[rgba(11,13,18,0.08)] text-[#4B5262] rounded-full'
+                            }
+                            className="rounded-full"
+                            contentClassName={`px-3.5 min-h-[36px] py-1.5 text-xs flex items-center gap-1.5 ${
+                              active
+                                ? 'font-semibold text-[#0B0D12]'
+                                : 'font-medium text-[#0B0D12]/80 hover:text-[#0B0D12]'
+                            }`}
+                          >
+                            {active && (
+                              <span
+                                aria-hidden="true"
+                                className="size-1.5 rounded-full bg-[#155EEF] shadow-[0_0_7px_rgba(29,99,255,0.75)] shrink-0"
+                              />
+                            )}
+                            <span>{tag.label}</span>
+                          </LiquidGlassSurface>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {competencyTags.map((tag) => {
-                    const active = selectedTagIds.includes(tag.id);
-                    return (
-                      <button
-                        key={tag.id}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => onToggleTag(tag.id)}
-                        className={`px-3 min-h-[36px] py-1.5 rounded-full text-xs font-medium cursor-pointer transition-all active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF] ${
-                          active
-                            ? 'bg-[#111318] text-white shadow-[var(--shadow-tactile-sm)]'
-                            : 'bg-white border border-[rgba(11,13,18,0.08)] text-[#4B5262] hover:text-[#0B0D12] hover:border-[rgba(21,94,239,0.25)]'
-                        }`}
-                      >
-                        {tag.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              </TactileCard>
             </div>
 
-            {/* Right Scrolling Role Entries with Shared layoutId Morph */}
+            {/* Right Scrolling WebGL2 Role Cards */}
             <div className="lg:col-span-7 space-y-5">
               {filteredExperiences.length > 0 ? (
                 filteredExperiences.map((exp, idx) => {
@@ -624,18 +813,19 @@ export default function BusinessModeView({
                       href={`/business?exp=${exp.id}`}
                       onPointerEnter={preloadCaseStudy}
                       onIntercept={() => onOpenExperience(exp.id)}
-                      className="group block cursor-pointer no-underline text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF] rounded-[24px]"
+                      className="group scroll-mt-24 block cursor-pointer no-underline text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF] rounded-[24px]"
                     >
-                      <motion.div
-                        layoutId={prefersReduced ? undefined : `exp-card-${exp.id}`}
-                        transition={TACTILE_SPRING}
-                        className="surface-card-solid surface-tactile-interactive p-5 sm:p-6 transition-[transform,box-shadow,border-color] duration-200 ease-out lg:hover:-translate-y-0.5"
+                      <LiquidGlassSurface
+                        preset="cardCrystal"
+                        radius={24}
+                        pad={32}
+                        isCard
+                        fallbackClassName="surface-card-solid surface-tactile-interactive"
+                        className="rounded-[24px] transition-transform duration-200 ease-out lg:group-hover:-translate-y-0.5"
+                        contentClassName="p-5 sm:p-6"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                          <motion.div
-                            layout="position"
-                            className="flex items-start gap-3.5 min-w-0"
-                          >
+                          <div className="flex items-start gap-3.5 min-w-0">
                             <span className="icon-badge-tactile flex items-center justify-center shrink-0">
                               <RoleIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
                             </span>
@@ -653,20 +843,14 @@ export default function BusinessModeView({
                                 {exp.role}
                               </h3>
                             </div>
-                          </motion.div>
+                          </div>
 
-                          <motion.span
-                            layout="position"
-                            className="shrink-0 self-start px-2.5 py-1 rounded-full bg-[#EEF0F4] text-[#4B5262] metric-tabular text-[11px] font-medium"
-                          >
+                          <span className="shrink-0 self-start px-2.5 py-1 rounded-full bg-[#EEF0F4] text-[#4B5262] metric-tabular text-[11px] font-medium">
                             {formatIndex(idx)} · {exp.period}
-                          </motion.span>
+                          </span>
                         </div>
 
-                        <motion.div
-                          layout="position"
-                          className="mt-4 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center"
-                        >
+                        <div className="mt-4 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
                           <div className="sm:col-span-8 space-y-3">
                             <p className="text-xs sm:text-sm text-[#4B5262] leading-relaxed text-pretty">
                               {exp.previewSummary}
@@ -691,25 +875,17 @@ export default function BusinessModeView({
                               imageClassName="opacity-95 group-hover:scale-[1.03] transition-transform duration-300"
                             />
                           </div>
-                        </motion.div>
+                        </div>
 
-                        <motion.div
-                          layout="position"
-                          className="mt-4 pt-4 border-t border-[rgba(11,13,18,0.07)] flex flex-wrap items-center justify-between gap-3"
-                        >
+                        <div className="mt-4 pt-4 border-t border-[rgba(11,13,18,0.07)] flex flex-wrap items-center justify-between gap-3">
                           <div className="flex flex-wrap items-center gap-2">
                             {topMetrics.map((metric) => (
-                              <span
+                              <MetricPill
                                 key={metric.label}
-                                className="inline-flex items-baseline gap-1.5 px-3 py-1 rounded-full bg-[#EEF0F4]/85 text-xs text-[#4B5262]"
-                              >
-                                <strong className="metric-tabular font-semibold text-[#0B0D12]">
-                                  {metric.value}
-                                </strong>
-                                <span className="truncate max-w-[140px]">
-                                  {metric.label}
-                                </span>
-                              </span>
+                                value={metric.value}
+                                label={metric.label}
+                                tone="cobalt"
+                              />
                             ))}
                           </div>
 
@@ -720,8 +896,8 @@ export default function BusinessModeView({
                               aria-hidden="true"
                             />
                           </span>
-                        </motion.div>
-                      </motion.div>
+                        </div>
+                      </LiquidGlassSurface>
                     </InterceptedLink>
                   );
                 })
@@ -738,85 +914,64 @@ export default function BusinessModeView({
           </div>
         </section>
 
-        {/* 6. FLAGSHIP CAMPAIGN BENTO HIGHLIGHTS & ACADEMIC LEDGER */}
-        <div className="bg-[#F7F8FA] border-t border-[rgba(11,13,18,0.07)] py-16 sm:py-24 space-y-16 sm:space-y-20">
-          {/* Campaign Highlights Bento Grid (Editorial Reveal on view) */}
+        {/* 6. LAYERED FROSTED FOLDER-POCKET BENTO GRID & ACADEMIC LEDGER */}
+        <div className="bg-white/25 border-t border-[rgba(11,13,18,0.06)] py-16 sm:py-24 space-y-16 sm:space-y-20">
           <section
+            ref={highlightsRef}
             id="highlights"
+            data-nav-section="highlights"
             className="scroll-mt-24 max-w-[1160px] mx-auto px-[clamp(1.25rem,4vw,2.5rem)] space-y-6"
           >
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
                 <p className="text-xs font-medium uppercase tracking-[0.06em] text-[#155EEF]">
-                  Campaign Initiatives
+                  Selected Work · Case Highlights
                 </p>
                 <h2 className="font-jakarta text-[clamp(1.75rem,3vw,2.375rem)] font-semibold tracking-[-0.03em] leading-[1.14] text-[#0B0D12] mt-1">
                   Key Program Highlights
                 </h2>
               </div>
               <p className="text-xs sm:text-sm text-[#7C8496]">
-                Selected flagship programs from Viettel Group &amp; FTU
+                Hover any folder pocket to preview campaign layers; click for full breakdown
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
-              {FLAGSHIP_BENTO_HIGHLIGHTS.map((item, idx) => {
-                const canUseViewportReveal =
-                  !prefersReduced && typeof IntersectionObserver !== 'undefined';
-                return (
-                  <motion.div
-                    key={item.id}
-                    initial={canUseViewportReveal ? { opacity: 0, y: revealY } : false}
-                    whileInView={canUseViewportReveal ? { opacity: 1, y: 0 } : undefined}
-                    viewport={canUseViewportReveal ? { once: true, amount: 0.05 } : undefined}
-                    transition={
-                      canUseViewportReveal
-                        ? {
-                            duration: 0.55,
-                            delay: idx * 0.06,
-                            ease: EDITORIAL_EASE,
-                          }
-                        : undefined
-                    }
-                  >
-                  <InterceptedLink
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+              {FLAGSHIP_POCKET_HIGHLIGHTS.map((item, idx) => (
+                <motion.div
+                  key={item.id}
+                  initial={canUseViewportReveal ? { opacity: 0, y: revealY } : false}
+                  whileInView={canUseViewportReveal ? { opacity: 1, y: 0 } : undefined}
+                  viewport={canUseViewportReveal ? { once: true, amount: 0.05 } : undefined}
+                  transition={
+                    canUseViewportReveal
+                      ? {
+                          duration: 0.55,
+                          delay: idx * 0.06,
+                          ease: EDITORIAL_EASE,
+                        }
+                      : undefined
+                  }
+                >
+                  <FrostedPocketCard
                     href={`/business?exp=${item.expId}`}
                     onPointerEnter={preloadCaseStudy}
                     onIntercept={() => onOpenExperience(item.expId)}
-                    className="group surface-card-solid surface-tactile-interactive h-full p-5 sm:p-6 flex flex-col justify-between gap-5 transition-[transform,box-shadow,border-color] duration-200 ease-out lg:hover:-translate-y-0.5 cursor-pointer no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF]"
-                  >
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-medium text-[#155EEF]">
-                          {item.eyebrow}
-                        </span>
-                        <ArrowUpRight
-                          className="size-4 text-[#7C8496] group-hover:text-[#155EEF] transition-colors shrink-0"
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <h3 className="font-jakarta text-lg font-semibold tracking-[-0.02em] text-[#0B0D12] group-hover:text-[#155EEF] transition-colors">
-                        {item.title}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-[#4B5262] leading-relaxed text-pretty">
-                        {item.action}
-                      </p>
-                    </div>
-
-                    <MetricWell
-                      value={item.metricValue}
-                      label={item.metricLabel}
-                    />
-                  </InterceptedLink>
+                    title={item.title}
+                    metadata={item.metadata}
+                    metricValue={item.metricValue}
+                    metricLabel={item.metricLabel}
+                    sheets={item.sheets}
+                  />
                 </motion.div>
-                );
-              })}
+              ))}
             </div>
           </section>
 
-          {/* Academic Foundation & IELTS 8.0 Ledger */}
           <section
+            ref={educationRef}
             id="education"
+            data-nav-section="education"
             className="scroll-mt-24 max-w-[1160px] mx-auto px-[clamp(1.25rem,4vw,2.5rem)] space-y-6"
           >
             <div>
@@ -832,7 +987,7 @@ export default function BusinessModeView({
               {profile.education.map((edu) => (
                 <TactileCard
                   key={edu.school}
-                  className="p-5 sm:p-6 flex flex-col justify-between gap-5"
+                  className="p-5 sm:p-6 flex flex-col justify-between gap-5 h-full"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
@@ -854,7 +1009,7 @@ export default function BusinessModeView({
                     </div>
                   </div>
 
-                  <div className="rounded-[14px] bg-[#EEF0F4]/80 border border-[rgba(11,13,18,0.06)] px-3.5 py-2.5 flex items-center justify-between">
+                  <div className="rounded-[16px] bg-[#EEF0F4]/80 border border-[rgba(11,13,18,0.06)] px-3.5 py-2.5 flex items-center justify-between">
                     <span className="text-xs font-medium text-[#4B5262]">
                       {edu.scoreLabel}
                     </span>
@@ -868,7 +1023,7 @@ export default function BusinessModeView({
               {leadCredential && (
                 <TactileCard
                   variant="obsidian"
-                  className="p-5 sm:p-6 flex flex-col justify-between gap-5"
+                  className="p-5 sm:p-6 flex flex-col justify-between gap-5 h-full text-white"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
@@ -889,7 +1044,7 @@ export default function BusinessModeView({
                     </div>
                   </div>
 
-                  <div className="rounded-[14px] bg-white/[0.08] border border-white/12 px-3.5 py-2.5 flex items-center justify-between">
+                  <div className="rounded-[16px] bg-white/[0.08] border border-white/12 px-3.5 py-2.5 flex items-center justify-between">
                     <span className="text-xs font-medium text-white/75">
                       Overall Band
                     </span>
@@ -905,10 +1060,15 @@ export default function BusinessModeView({
 
         {/* 7. EXECUTIVE CONTACT BANNER & SINGLE-LINE FOOTER */}
         <footer
+          ref={contactRef}
           id="contact"
-          className="scroll-mt-24 max-w-[1160px] mx-auto px-[clamp(1.25rem,4vw,2.5rem)] pt-14 sm:pt-20 pb-10 space-y-6"
+          data-nav-section="contact"
+          className="scroll-mt-24 max-w-[1160px] mx-auto px-[clamp(1.25rem,4vw,2.5rem)] pt-14 sm:pt-20 pb-24 space-y-6"
         >
-          <div className="surface-cobalt-fluid relative overflow-hidden p-7 sm:p-10 text-white">
+          <div
+            ref={contactBannerRef}
+            className="surface-cobalt-fluid relative overflow-hidden p-7 sm:p-10 text-white"
+          >
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2 max-w-xl">
                 <p className="text-xs font-medium uppercase tracking-[0.06em] text-blue-200">
@@ -929,12 +1089,12 @@ export default function BusinessModeView({
                   href={`mailto:${profile.contact.email}`}
                   onIntercept={() => onCopy(profile.contact.email, 'Email', 'email')}
                 >
-                  <Mail className="size-4 text-[#155EEF]" aria-hidden="true" />
+                  <Mail className="size-4 text-cyan-200" aria-hidden="true" />
                   <span>{profile.contact.email}</span>
                   {copiedKey === 'email' ? (
-                    <Check className="size-3.5 text-emerald-600" aria-hidden="true" />
+                    <Check className="size-3.5 text-emerald-300" aria-hidden="true" />
                   ) : (
-                    <Copy className="size-3.5 text-[#7C8496]" aria-hidden="true" />
+                    <Copy className="size-3.5 text-blue-100/85" aria-hidden="true" />
                   )}
                 </PillButton>
 
@@ -949,15 +1109,15 @@ export default function BusinessModeView({
                   )}
                 </PillButton>
 
-                <a
+                <PillButton
+                  variant="glass-dark"
                   href={profile.contact.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] py-2.5 rounded-full bg-white/[0.12] hover:bg-white/[0.2] text-white border border-white/20 backdrop-blur-sm text-xs sm:text-sm font-semibold transition-all hover:-translate-y-[1px] active:scale-[0.97] no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   <Link2 className="size-4 text-blue-200" aria-hidden="true" />
                   <span>LinkedIn</span>
-                </a>
+                </PillButton>
               </div>
             </div>
           </div>
@@ -968,6 +1128,18 @@ export default function BusinessModeView({
           </div>
         </footer>
       </main>
+
+      {/* 8. DYNAMIC RETRACTABLE WEBGL2 LIQUID GLASS HOME BAR */}
+      <DynamicHomeBar
+        activeSection={activeSection}
+        copiedKey={copiedKey}
+        isSwitching={isSwitching}
+        onScrollToSection={scrollToSection}
+        onCopyEmail={() => onCopy(profile.contact.email, 'Email', 'email')}
+        onOpenResume={onOpenResume}
+        onSwitchMode={onSwitchMode}
+        hidden={isModalOpen}
+      />
     </div>
   );
 }

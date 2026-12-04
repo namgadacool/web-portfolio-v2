@@ -25,6 +25,7 @@ import {
 
 import SwitchPortalOverlay from './features/portal/SwitchPortalOverlay';
 import BusinessModeView from './features/business/BusinessModeView';
+import { LiquidGlassProvider } from './features/business/webgl/LiquidGlassEngine';
 
 const loadCreativeModeView = () => import('./features/creative/CreativeModeView');
 const loadCaseStudyModal = () => import('./features/business/CaseStudyModal');
@@ -456,53 +457,55 @@ export default function App() {
           />
         </Suspense>
       ) : (
-        !(isInstantBizModal && (modalExperience || cvOpen)) && (
-          <div
-            className={`animate-mode-in ${
-              modalExperience || cvOpen ? 'ambient-paused pointer-events-none' : ''
-            }`}
-          >
-            <BusinessModeView
-              profile={PROFILE}
-              competencyTags={COMPETENCY_TAGS}
-              filteredExperiences={filteredExperiences}
-              selectedTagIds={selectedTagIds}
-              matchMode={matchMode}
-              onToggleTag={toggleSelectTag}
-              onSetMatchMode={setMatchMode}
-              onClearTags={() => setSelectedTagIds([])}
-              onOpenExperience={openExperienceModal}
-              onOpenResume={openResumeModal}
-              onSwitchMode={handleSwitchMode}
-              onCopy={handleCopy}
-              copiedKey={copiedKey}
-              scrollToSection={scrollToSection}
-              isSwitching={Boolean(switchTransition)}
-              isModalOpen={Boolean(modalExperience || cvOpen)}
-            />
-          </div>
-        )
-      )}
-
-      {modalExperience && (
-        <Suspense
-          fallback={
+        <LiquidGlassProvider>
+          {!(isInstantBizModal && (modalExperience || cvOpen)) && (
             <div
-              className="fixed inset-0 z-50 bg-black/40"
-              aria-busy="true"
-              aria-label="Loading case study"
-            />
-          }
-        >
-          <CaseStudyModal
-            experience={modalExperience}
-            currentIndex={modalIndex >= 0 ? modalIndex : 0}
-            total={activeModalList.length}
-            instant={isInstantBizModal}
-            onClose={closeExperienceModal}
-            onNavigate={handleModalNavigate}
-          />
-        </Suspense>
+              className={`animate-mode-in ${
+                modalExperience || cvOpen ? 'ambient-paused pointer-events-none' : ''
+              }`}
+            >
+              <BusinessModeView
+                profile={PROFILE}
+                competencyTags={COMPETENCY_TAGS}
+                filteredExperiences={filteredExperiences}
+                selectedTagIds={selectedTagIds}
+                matchMode={matchMode}
+                onToggleTag={toggleSelectTag}
+                onSetMatchMode={setMatchMode}
+                onClearTags={() => setSelectedTagIds([])}
+                onOpenExperience={openExperienceModal}
+                onOpenResume={openResumeModal}
+                onSwitchMode={handleSwitchMode}
+                onCopy={handleCopy}
+                copiedKey={copiedKey}
+                scrollToSection={scrollToSection}
+                isSwitching={Boolean(switchTransition)}
+                isModalOpen={Boolean(modalExperience || cvOpen)}
+              />
+            </div>
+          )}
+
+          {modalExperience && (
+            <Suspense
+              fallback={
+                <div
+                  className="fixed inset-0 z-50 bg-black/40"
+                  aria-busy="true"
+                  aria-label="Loading case study"
+                />
+              }
+            >
+              <CaseStudyModal
+                experience={modalExperience}
+                currentIndex={modalIndex >= 0 ? modalIndex : 0}
+                total={activeModalList.length}
+                instant={isInstantBizModal}
+                onClose={closeExperienceModal}
+                onNavigate={handleModalNavigate}
+              />
+            </Suspense>
+          )}
+        </LiquidGlassProvider>
       )}
 
       {cvOpen && (

@@ -1,14 +1,15 @@
-import React, { useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useRef, useCallback, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { formatIndex } from '../../lib/mediaPipeline';
-import { MODAL_BACKDROP_TRANSITION, TACTILE_SPRING } from '../../lib/motion';
+import { EDITORIAL_EASE, MODAL_BACKDROP_TRANSITION } from '../../lib/motion';
 import { useModalBodyLock } from '../../lib/useModalBodyLock';
 import { WorkplacePhoto } from './shared';
+import { LiquidGlassSurface } from './webgl/LiquidGlassSurface';
 
 /**
  * 3-part Case Study viewer (`01 / WHO I WORK FOR`, `02 / WHAT I DID`, `03 / WHAT IS MY IMPACT`).
- * Renders as a tall bottom sheet on mobile (`94dvh`) and slide-over drawer on desktop.
+ * Renders as a tall bottom sheet on mobile (`94dvh`) and a centered `24px` modal on `sm+` viewports.
  */
 export default function CaseStudyModal({
   experience,
@@ -18,11 +19,28 @@ export default function CaseStudyModal({
   onClose,
   onNavigate,
 }) {
+  const prefersReduced = useReducedMotion();
+  const [closingExpId, setClosingExpId] = useState(null);
+  const isClosing = Boolean(experience && closingExpId === experience.id);
   const scrollRef = useRef(null);
   const contentRef = useRef(null);
   const progressBarRef = useRef(null);
   const maxScrollRef = useRef(0);
   const rafIdRef = useRef(null);
+  const closeTimerRef = useRef(null);
+
+  const requestClose = useCallback(() => {
+    if (instant || prefersReduced) {
+      onClose();
+      return;
+    }
+    if (closeTimerRef.current !== null) return;
+    setClosingExpId(experience?.id ?? null);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      onClose();
+    }, 180);
+  }, [experience?.id, instant, prefersReduced, onClose]);
 
   const syncScrollMetrics = useCallback(() => {
     const el = scrollRef.current;
@@ -60,11 +78,11 @@ export default function CaseStudyModal({
 
   const handleKeyDown = useCallback(
     (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') requestClose();
       if (e.key === 'ArrowRight' && total > 1) onNavigate(1);
       if (e.key === 'ArrowLeft' && total > 1) onNavigate(-1);
     },
-    [onClose, onNavigate, total]
+    [requestClose, onNavigate, total]
   );
 
   useModalBodyLock(Boolean(experience), handleKeyDown);
@@ -73,6 +91,9 @@ export default function CaseStudyModal({
     return () => {
       if (rafIdRef.current !== null) {
         window.cancelAnimationFrame(rafIdRef.current);
+      }
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
       }
     };
   }, []);
@@ -93,25 +114,44 @@ export default function CaseStudyModal({
 
   if (!experience) return null;
 
+  const skipMotion = Boolean(instant || prefersReduced);
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end p-0"
+      className="mode-business fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={`${experience.role} at ${experience.company}`}
     >
       <motion.div
-        initial={instant ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={instant ? { duration: 0 } : MODAL_BACKDROP_TRANSITION}
-        onClick={onClose}
-        className="fixed inset-0 bg-slate-950/50 backdrop-blur-[4px]"
+        initial={skipMotion ? false : { opacity: 0 }}
+        animate={{ opacity: isClosing ? 0 : 1 }}
+        transition={
+          skipMotion
+            ? { duration: 0 }
+            : isClosing
+              ? { duration: 0.18, ease: 'easeOut' }
+              : MODAL_BACKDROP_TRANSITION
+        }
+        onClick={requestClose}
+        className="glass-diffuse-backdrop fixed inset-0"
       />
 
       <motion.div
-        layoutId={instant ? undefined : `exp-card-${experience.id}`}
-        transition={TACTILE_SPRING}
-        className="relative z-10 w-full sm:max-w-[920px] lg:max-w-[1040px] h-[94dvh] sm:h-[100dvh] flex flex-col rounded-t-[24px] sm:rounded-l-[24px] sm:rounded-tr-none bg-white border border-[rgba(11,13,18,0.08)] shadow-[0_24px_64px_-12px_rgba(15,23,42,0.22)] overflow-hidden"
+        initial={skipMotion ? false : { opacity: 0, scale: 0.96, y: 14 }}
+        animate={
+          isClosing
+            ? { opacity: 0, scale: 0.975, y: 10 }
+            : { opacity: 1, scale: 1, y: 0 }
+        }
+        transition={
+          skipMotion
+            ? { duration: 0 }
+            : isClosing
+              ? { duration: 0.18, ease: EDITORIAL_EASE }
+              : { duration: 0.26, ease: EDITORIAL_EASE }
+        }
+        className="relative z-10 w-full sm:max-w-[920px] lg:max-w-[960px] h-[94dvh] sm:h-[88dvh] sm:max-h-[860px] flex flex-col rounded-t-[24px] sm:rounded-[24px] bg-white border border-[rgba(11,13,18,0.08)] shadow-[0_24px_64px_-12px_rgba(15,23,42,0.22)] overflow-hidden will-change-[transform,opacity]"
       >
         <div className="h-[3px] w-full bg-[#EEF0F4] shrink-0 overflow-hidden">
           <div
@@ -121,10 +161,7 @@ export default function CaseStudyModal({
           />
         </div>
 
-        <motion.div
-          layout="position"
-          className="flex items-center justify-between gap-4 px-5 sm:px-8 py-3 border-b border-[rgba(11,13,18,0.07)] bg-white shrink-0"
-        >
+        <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-3 border-b border-[rgba(11,13,18,0.07)] bg-white shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <span className="shrink-0 px-2.5 py-1 rounded-full bg-[#111318] text-white font-tabular-mono text-[11px] font-semibold">
               {formatIndex(currentIndex)} / {formatIndex(Math.max(total - 1, 0))}
@@ -141,13 +178,23 @@ export default function CaseStudyModal({
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             aria-label="Close case study"
-            className="min-w-[44px] min-h-[44px] size-11 rounded-full bg-[#EEF0F4] hover:bg-[#E2E6ED] active:scale-[0.95] text-[#0B0D12] flex items-center justify-center transition-all cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF]"
+            className="min-w-[44px] min-h-[44px] size-11 rounded-full bg-transparent border-0 p-0 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF]"
           >
-            <X className="w-5 h-5" />
+            <LiquidGlassSurface
+              preset="crystalPill"
+              radius="full"
+              pad={16}
+              isFloating
+              fallbackClassName="bg-[#EEF0F4] hover:bg-[#E2E6ED] rounded-full"
+              className="size-11 rounded-full"
+              contentClassName="size-11 flex items-center justify-center text-[#0B0D12]"
+            >
+              <X className="w-5 h-5" />
+            </LiquidGlassSurface>
           </button>
-        </motion.div>
+        </div>
 
         <div
           ref={scrollRef}
@@ -156,8 +203,7 @@ export default function CaseStudyModal({
         >
           <div ref={contentRef} className="max-w-[1160px] mx-auto space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              <motion.div
-                layout="position"
+              <div
                 className={experience.workplaceImage ? 'lg:col-span-5' : 'lg:col-span-12'}
               >
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#155EEF] mb-2">
@@ -179,7 +225,7 @@ export default function CaseStudyModal({
                     </span>
                   ))}
                 </div>
-              </motion.div>
+              </div>
 
               {experience.workplaceImage && (
                 <figure className="lg:col-span-7 rounded-[20px] overflow-hidden border border-[rgba(11,13,18,0.08)] bg-[#F7F8FA]">
@@ -331,19 +377,39 @@ export default function CaseStudyModal({
             <button
               type="button"
               onClick={() => onNavigate(-1)}
-              className="inline-flex items-center gap-1.5 px-4 min-h-[44px] py-2 rounded-full bg-white hover:bg-[#EEF0F4] border border-[rgba(11,13,18,0.09)] text-xs font-medium text-[#0B0D12] transition-colors cursor-pointer"
+              className="inline-flex rounded-full bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF]"
             >
-              <ChevronLeft className="w-4 h-4" />
-              <span>Previous Role</span>
+              <LiquidGlassSurface
+                preset="crystalPill"
+                radius="full"
+                pad={16}
+                isFloating
+                fallbackClassName="bg-white border border-[rgba(11,13,18,0.09)] rounded-full"
+                className="rounded-full"
+                contentClassName="inline-flex items-center gap-1.5 px-4 min-h-[44px] py-2 text-xs font-medium text-[#0B0D12]"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span>Previous Role</span>
+              </LiquidGlassSurface>
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate(1)}
-              className="inline-flex items-center gap-1.5 px-4 min-h-[44px] py-2 rounded-full bg-[#111318] hover:bg-[#1C2029] text-xs font-medium text-white transition-colors cursor-pointer"
+              className="inline-flex rounded-full bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF]"
             >
-              <span>Next Role</span>
-              <ChevronRight className="w-4 h-4" />
+              <LiquidGlassSurface
+                preset="crystalPrimary"
+                radius="full"
+                pad={16}
+                isFloating
+                fallbackClassName="bg-[rgba(21,94,239,0.12)] border border-[rgba(21,94,239,0.28)] text-[#0B0D12] rounded-full"
+                className="rounded-full"
+                contentClassName="inline-flex items-center gap-1.5 px-4 min-h-[44px] py-2 text-xs font-semibold text-[#0B0D12]"
+              >
+                <span>Next Role</span>
+                <ChevronRight className="w-4 h-4 text-[#155EEF]" />
+              </LiquidGlassSurface>
             </button>
           </div>
         )}

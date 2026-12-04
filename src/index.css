@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
-/* Surface-scoped Design Tokens (Business Mode Executive Cobalt Palette) */
+/* Surface-scoped Design Tokens (Business Mode v2 — Executive Cobalt & Liquid Glass) */
 :root,
+.mode-business,
 [data-surface="business"] {
   --bg-canvas: #ffffff;
   --bg-canvas-subtle: #f7f8fa;
@@ -13,7 +14,7 @@
   --text-secondary: #4b5262;
   --text-muted: #7c8496;
   --text-on-dark: #ffffff;
-  --text-on-dark-muted: rgba(255, 255, 255, 0.78);
+  --text-on-dark-muted: rgba(255, 255, 255, 0.8);
 
   --border-hairline: rgba(11, 13, 18, 0.07);
   --border-strong: rgba(11, 13, 18, 0.13);
@@ -25,6 +26,8 @@
   --cobalt-600: #155eef;
   --cobalt-700: #0b35b8;
   --cobalt-900: #071f75;
+  --cyan-400: #38bdf8;
+  --indigo-400: #818cf8;
   --cobalt-tint: rgba(21, 94, 239, 0.08);
   --cobalt-border: rgba(21, 94, 239, 0.22);
 
@@ -42,6 +45,12 @@
     0 2px 4px rgba(15, 23, 42, 0.05),
     0 20px 44px -12px rgba(15, 23, 42, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 1);
+  --shadow-liquid-lens:
+    0 10px 32px -8px rgba(15, 23, 42, 0.14),
+    0 2px 6px rgba(15, 23, 42, 0.05),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
+    inset 0 -1.5px 2px rgba(21, 94, 239, 0.16),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.07);
   --shadow-dock:
     0 8px 30px -6px rgba(15, 23, 42, 0.12),
     0 2px 6px rgba(15, 23, 42, 0.04),
@@ -49,6 +58,8 @@
   --shadow-cobalt-glow:
     0 6px 20px -4px rgba(21, 94, 239, 0.42),
     inset 0 1px 0 rgba(255, 255, 255, 0.25);
+
+  --glass-noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
 
   --surface-canvas: #ffffff;
   --surface-elevated: #ffffff;
@@ -89,6 +100,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -901,7 +913,206 @@ button:focus:not(:focus-visible) {
   transform: rotateY(180deg);
 }
 
-/* Business Mode Tactile Surface Recipes (scoped to [data-surface="business"]) */
+/* ==========================================================================
+   BUSINESS MODE (v2) — 4-LAYER OPTICAL LIQUID GLASS & TACTILE SURFACES
+   Scoped strictly to .mode-business / [data-surface="business"]
+   ========================================================================== */
+
+/* TIER 1 — CLEAR LIQUID LENS (Floating Dock, Quick-Action Orb, Liquid Pills) */
+.mode-business .glass-liquid-lens,
+[data-surface="business"] .glass-liquid-lens {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.64) 0%,
+    rgba(255, 255, 255, 0.32) 52%,
+    rgba(241, 245, 249, 0.44) 100%
+  );
+  backdrop-filter: blur(10px) saturate(195%) contrast(1.06) brightness(1.03);
+  -webkit-backdrop-filter: blur(10px) saturate(195%) contrast(1.06) brightness(1.03);
+  box-shadow: var(--shadow-liquid-lens);
+  border-radius: 9999px;
+}
+
+/* Diagonal 135-degree Fresnel Specular Rim (Razor-sharp top-left & bottom-right catchlights) */
+.mode-business .glass-liquid-lens::before,
+.mode-business .glass-frosted-tactile::before,
+.mode-business .glass-circle-nested::before,
+[data-surface="business"] .glass-liquid-lens::before,
+[data-surface="business"] .glass-frosted-tactile::before,
+[data-surface="business"] .glass-circle-nested::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.3) 28%,
+    rgba(15, 23, 42, 0.06) 52%,
+    rgba(21, 94, 239, 0.18) 78%,
+    rgba(255, 255, 255, 0.68) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: 2;
+}
+
+/* Pointer-Tracking Surface Caustic (Driven by useGlassPointer --gx / --gy / --g-active) */
+.mode-business .glass-interactive::after,
+[data-surface="business"] .glass-interactive::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--g-active, 0);
+  transition: opacity 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: radial-gradient(
+    220px circle at var(--gx, 50%) var(--gy, 0%),
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(56, 189, 248, 0.14) 36%,
+    transparent 70%
+  );
+  z-index: 1;
+}
+
+/* Bottom-Anchored Reactive Luminescence ("Glows on Interaction", top 55% stays crystal clear) */
+.mode-business .liquid-bottom-glow,
+[data-surface="business"] .liquid-bottom-glow {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -24%;
+  height: 70%;
+  pointer-events: none;
+  opacity: 0.24;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: radial-gradient(
+    55% 85% at var(--gx-pct, 50%) 100%,
+    rgba(29, 99, 255, 0.52) 0%,
+    rgba(56, 189, 248, 0.36) 44%,
+    rgba(129, 140, 248, 0.14) 72%,
+    transparent 100%
+  );
+  z-index: 0;
+}
+
+.mode-business .glass-liquid-host:hover .liquid-bottom-glow,
+.mode-business .glass-liquid-host:focus-within .liquid-bottom-glow,
+.mode-business .liquid-bottom-glow-active,
+[data-surface="business"] .glass-liquid-host:hover .liquid-bottom-glow,
+[data-surface="business"] .glass-liquid-host:focus-within .liquid-bottom-glow,
+[data-surface="business"] .liquid-bottom-glow-active {
+  opacity: 0.62;
+  transform: translate3d(0, 0, 0) scale(1.1);
+}
+
+/* Nested Circular Button Inside Tier 1 Capsules ("Polished to the pixel" double bevel) */
+.mode-business .glass-circle-nested,
+[data-surface="business"] .glass-circle-nested {
+  position: relative;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(241, 245, 249, 0.42) 100%
+  );
+  box-shadow:
+    0 4px 12px -3px rgba(15, 23, 42, 0.14),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1.5px rgba(21, 94, 239, 0.18),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+
+/* TIER 2 — FROSTED TACTILE GLASS (Hero Metric Tiles, Pocket Lips, Micro-Badges) */
+.mode-business .glass-frosted-tactile,
+[data-surface="business"] .glass-frosted-tactile {
+  position: relative;
+  background-image:
+    var(--glass-noise),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(248, 250, 252, 0.66) 100%);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow: var(--shadow-tactile-md);
+  border-radius: 24px;
+}
+
+/* Unblurred Specular Frame (Used around frosted inner tiles so stacked blurs stay <= 2) */
+.mode-business .surface-frosted-frame,
+[data-surface="business"] .surface-frosted-frame {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 250, 252, 0.78) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    var(--shadow-tactile-md),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.05);
+  border-radius: 24px;
+}
+
+/* TIER 3 — SOFT DIFFUSE BLUR (Modal Backdrops Only) */
+.mode-business .glass-diffuse-backdrop,
+[data-surface="business"] .glass-diffuse-backdrop {
+  background: rgba(15, 23, 42, 0.28);
+  backdrop-filter: blur(32px) saturate(130%);
+  -webkit-backdrop-filter: blur(32px) saturate(130%);
+}
+
+/* Illuminated Obsidian Switch Track (Business <-> Creative) */
+.mode-business .surface-switch-obsidian,
+[data-surface="business"] .surface-switch-obsidian {
+  background: linear-gradient(180deg, #0d1017 0%, #151923 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.55),
+    0 6px 20px -6px rgba(15, 23, 42, 0.22);
+  border-radius: 9999px;
+}
+
+/* Frosted Sliding Thumb Lens Inside Obsidian Switch (Zero nested backdrop-filter so Dock stays at 1 blur) */
+.mode-business .surface-switch-lens,
+[data-surface="business"] .surface-switch-lens {
+  background-image:
+    var(--glass-noise),
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(255, 255, 255, 0.16) 55%,
+      rgba(56, 189, 248, 0.22) 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+    inset 0 -1px 2px rgba(29, 99, 255, 0.35),
+    0 4px 14px rgba(11, 53, 184, 0.38);
+  border-radius: 9999px;
+}
+
+/* Folder-Pocket Outer Shell (NO backdrop-filter or overflow:hidden here so WebGL2 canvas pad stays unclipped) */
+.mode-business .surface-pocket-shell,
+[data-surface="business"] .surface-pocket-shell {
+  position: relative;
+  background: linear-gradient(180deg, rgba(241, 245, 249, 0.78) 0%, rgba(226, 232, 240, 0.5) 100%);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-tactile-sm), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  border-radius: 24px;
+  overflow: visible;
+}
+
+.mode-business .surface-pocket-shell:hover,
+[data-surface="business"] .surface-pocket-shell:hover {
+  border-color: var(--cobalt-border);
+  box-shadow: var(--shadow-tactile-hover);
+}
+
+/* Solid & Obsidian Tactile Surfaces */
+.mode-business .surface-tactile,
 [data-surface="business"] .surface-tactile {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.88) 100%);
   border: 1px solid var(--border-hairline);
@@ -911,6 +1122,7 @@ button:focus:not(:focus-visible) {
   -webkit-backdrop-filter: blur(20px);
 }
 
+.mode-business .surface-card-solid,
 [data-surface="business"] .surface-card-solid {
   background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
   border: 1px solid var(--border-hairline);
@@ -918,6 +1130,7 @@ button:focus:not(:focus-visible) {
   box-shadow: var(--shadow-tactile-md);
 }
 
+.mode-business .surface-card-obsidian,
 [data-surface="business"] .surface-card-obsidian {
   background: linear-gradient(180deg, #161922 0%, #111318 100%);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -926,18 +1139,22 @@ button:focus:not(:focus-visible) {
   color: #ffffff;
 }
 
+.mode-business .surface-card-solid:hover,
+.mode-business .surface-tactile-interactive:hover,
 [data-surface="business"] .surface-card-solid:hover,
 [data-surface="business"] .surface-tactile-interactive:hover {
   border-color: var(--cobalt-border);
   box-shadow: var(--shadow-tactile-hover);
 }
 
+.mode-business .surface-recessed,
 [data-surface="business"] .surface-recessed {
   background: rgba(238, 240, 244, 0.88);
   border: 1px solid rgba(11, 13, 18, 0.06);
   box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
+.mode-business .surface-dock,
 [data-surface="business"] .surface-dock {
   background: rgba(255, 255, 255, 0.82);
   border: 1px solid rgba(11, 13, 18, 0.08);
@@ -947,6 +1164,7 @@ button:focus:not(:focus-visible) {
   border-radius: 9999px;
 }
 
+.mode-business .surface-cobalt-fluid,
 [data-surface="business"] .surface-cobalt-fluid {
   background:
     radial-gradient(65% 85% at 15% 15%, rgba(96, 165, 250, 0.55) 0%, transparent 60%),
@@ -959,8 +1177,9 @@ button:focus:not(:focus-visible) {
   border-radius: 28px;
 }
 
+.mode-business .surface-banner-anchor,
 [data-surface="business"] .surface-banner-anchor {
-  background: rgba(7, 15, 43, 0.42);
+  background: rgba(7, 15, 43, 0.48);
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
   backdrop-filter: blur(16px);
@@ -968,6 +1187,7 @@ button:focus:not(:focus-visible) {
   border-radius: 20px;
 }
 
+.mode-business .icon-badge-tactile,
 [data-surface="business"] .icon-badge-tactile {
   width: 44px;
   height: 44px;
@@ -978,6 +1198,7 @@ button:focus:not(:focus-visible) {
   color: var(--cobalt-600);
 }
 
+.mode-business .metric-tabular,
 [data-surface="business"] .metric-tabular {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -989,19 +1210,23 @@ button:focus:not(:focus-visible) {
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(16px, -12px, 0) scale(1.06);
+    transform: translate3d(16px, -10px, 0) scale(1.07);
   }
 }
 
+.mode-business .ambient-cobalt-orb,
 [data-surface="business"] .ambient-cobalt-orb {
   animation: cobaltAmbientDrift 16s ease-in-out infinite;
   will-change: transform;
 }
 
+.mode-business .ambient-paused,
+.mode-business.ambient-paused .ambient-cobalt-orb,
 [data-surface="business"] .ambient-paused,
 [data-surface="business"].ambient-paused .ambient-cobalt-orb,
 .ambient-paused .ambient-cobalt-orb {
   animation-play-state: paused !important;
+  will-change: auto;
 }
 
 .handbook-scrubber {

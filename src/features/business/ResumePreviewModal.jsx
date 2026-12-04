@@ -90,15 +90,15 @@ export default function ResumePreviewModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end p-0"
+      className="mode-business fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label="Resume Preview"
     >
-      <div onClick={onClose} className="fixed inset-0 bg-black/60" />
+      <div onClick={onClose} className="glass-diffuse-backdrop fixed inset-0" />
 
       <div
-        className={`relative z-10 w-full sm:max-w-[920px] lg:max-w-[980px] h-[96dvh] sm:h-[100dvh] flex flex-col rounded-t-[24px] sm:rounded-l-[24px] sm:rounded-tr-none bg-white border border-[rgba(11,13,18,0.08)] shadow-[0_24px_64px_-12px_rgba(15,23,42,0.22)] overflow-hidden ${
+        className={`relative z-10 w-full sm:max-w-[920px] lg:max-w-[980px] h-[96dvh] sm:h-[90dvh] sm:max-h-[880px] flex flex-col rounded-t-[24px] sm:rounded-[24px] bg-white border border-[rgba(11,13,18,0.08)] shadow-[0_24px_64px_-12px_rgba(15,23,42,0.22)] overflow-hidden ${
           instant ? '' : 'animate-modal-in'
         }`}
       >
