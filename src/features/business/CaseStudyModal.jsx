@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { motion } from 'motion/react';
 import { formatIndex } from '../../lib/mediaPipeline';
+import { MODAL_BACKDROP_TRANSITION, TACTILE_SPRING } from '../../lib/motion';
 import { useModalBodyLock } from '../../lib/useModalBodyLock';
 import { WorkplacePhoto } from './shared';
 
@@ -98,34 +100,40 @@ export default function CaseStudyModal({
       aria-modal="true"
       aria-label={`${experience.role} at ${experience.company}`}
     >
-      <div
+      <motion.div
+        initial={instant ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={instant ? { duration: 0 } : MODAL_BACKDROP_TRANSITION}
         onClick={onClose}
-        className="fixed inset-0 bg-black/60 transition-opacity"
+        className="fixed inset-0 bg-slate-950/50 backdrop-blur-[4px]"
       />
 
-      <div
-        className={`relative z-10 w-full sm:max-w-[920px] lg:max-w-[1040px] h-[94dvh] sm:h-[100dvh] flex flex-col rounded-t-[24px] sm:rounded-l-[24px] sm:rounded-tr-none bg-white border border-black/[0.08] shadow-[0_32px_90px_rgba(15,23,42,0.28)] overflow-hidden ${
-          instant ? '' : 'animate-modal-in'
-        }`}
+      <motion.div
+        layoutId={instant ? undefined : `exp-card-${experience.id}`}
+        transition={TACTILE_SPRING}
+        className="relative z-10 w-full sm:max-w-[920px] lg:max-w-[1040px] h-[94dvh] sm:h-[100dvh] flex flex-col rounded-t-[24px] sm:rounded-l-[24px] sm:rounded-tr-none bg-white border border-[rgba(11,13,18,0.08)] shadow-[0_24px_64px_-12px_rgba(15,23,42,0.22)] overflow-hidden"
       >
-        <div className="h-[3px] w-full bg-black/[0.06] shrink-0 overflow-hidden">
+        <div className="h-[3px] w-full bg-[#EEF0F4] shrink-0 overflow-hidden">
           <div
             ref={progressBarRef}
-            className="h-full w-full origin-left will-change-transform bg-gradient-to-r from-[#4F46E5] to-[#0EA5E9]"
+            className="h-full w-full origin-left will-change-transform bg-gradient-to-r from-[#155EEF] to-[#3B82F6]"
             style={{ transform: 'translate3d(0,0,0) scaleX(0)' }}
           />
         </div>
 
-        <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-3 border-b border-black/[0.06] bg-white shrink-0">
+        <motion.div
+          layout="position"
+          className="flex items-center justify-between gap-4 px-5 sm:px-8 py-3 border-b border-[rgba(11,13,18,0.07)] bg-white shrink-0"
+        >
           <div className="flex items-center gap-3 min-w-0">
-            <span className="shrink-0 px-2.5 py-1 rounded-full bg-[#1D1D1F] text-white font-tabular-mono text-[11px] font-semibold">
+            <span className="shrink-0 px-2.5 py-1 rounded-full bg-[#111318] text-white font-tabular-mono text-[11px] font-semibold">
               {formatIndex(currentIndex)} / {formatIndex(Math.max(total - 1, 0))}
             </span>
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-[#1D1D1F] truncate">
+              <p className="text-xs font-semibold text-[#0B0D12] truncate">
                 {experience.company}
               </p>
-              <p className="text-[11px] text-[#6E6E73] truncate">
+              <p className="text-[11px] text-[#7C8496] truncate metric-tabular">
                 {experience.period}
               </p>
             </div>
@@ -135,11 +143,11 @@ export default function CaseStudyModal({
             type="button"
             onClick={onClose}
             aria-label="Close case study"
-            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-black/[0.06] hover:bg-black/[0.12] active:scale-[0.95] text-[#1D1D1F] flex items-center justify-center transition-all cursor-pointer shrink-0"
+            className="min-w-[44px] min-h-[44px] size-11 rounded-full bg-[#EEF0F4] hover:bg-[#E2E6ED] active:scale-[0.95] text-[#0B0D12] flex items-center justify-center transition-all cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF]"
           >
             <X className="w-5 h-5" />
           </button>
-        </div>
+        </motion.div>
 
         <div
           ref={scrollRef}
@@ -148,30 +156,33 @@ export default function CaseStudyModal({
         >
           <div ref={contentRef} className="max-w-[1160px] mx-auto space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              <div className={experience.workplaceImage ? 'lg:col-span-5' : 'lg:col-span-12'}>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#4F46E5] mb-2">
+              <motion.div
+                layout="position"
+                className={experience.workplaceImage ? 'lg:col-span-5' : 'lg:col-span-12'}
+              >
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#155EEF] mb-2">
                   {experience.subUnit}
                 </p>
-                <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#1D1D1F] leading-tight">
+                <h2 className="text-2xl sm:text-4xl font-semibold tracking-[-0.03em] text-[#0B0D12] leading-tight text-balance">
                   {experience.role}
                 </h2>
-                <p className="mt-3 text-sm text-[#515154] leading-relaxed">
+                <p className="mt-3 text-sm text-[#4B5262] leading-relaxed text-pretty">
                   {experience.previewSummary}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {experience.channels.map((ch) => (
                     <span
                       key={ch}
-                      className="px-3 py-1 rounded-full bg-[#F5F5F7] border border-black/[0.06] text-xs font-medium text-[#424245]"
+                      className="px-3 py-1 rounded-full bg-[#F7F8FA] border border-[rgba(11,13,18,0.07)] text-xs font-medium text-[#4B5262]"
                     >
                       {ch}
                     </span>
                   ))}
                 </div>
-              </div>
+              </motion.div>
 
               {experience.workplaceImage && (
-                <figure className="lg:col-span-7 rounded-2xl overflow-hidden border border-black/[0.07] bg-[#F5F5F7]">
+                <figure className="lg:col-span-7 rounded-[20px] overflow-hidden border border-[rgba(11,13,18,0.08)] bg-[#F7F8FA]">
                   <div className="w-full aspect-[16/9] overflow-hidden">
                     <WorkplacePhoto
                       src={experience.workplaceImage}
@@ -183,7 +194,7 @@ export default function CaseStudyModal({
                     />
                   </div>
                   {experience.workplaceCaption && (
-                    <figcaption className="px-4 py-2 text-[11px] font-medium text-[#6E6E73] bg-[#FAFAFC] border-t border-black/[0.05]">
+                    <figcaption className="px-4 py-2 text-[11px] font-medium text-[#7C8496] bg-white border-t border-[rgba(11,13,18,0.06)]">
                       {experience.workplaceCaption}
                     </figcaption>
                   )}
@@ -191,27 +202,27 @@ export default function CaseStudyModal({
               )}
             </div>
 
-            <section className="rounded-2xl bg-[#F5F5F7] border border-black/[0.05] p-5 sm:p-6">
-              <p className="font-tabular-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4F46E5] mb-2">
+            <section className="rounded-[20px] bg-[#F7F8FA] border border-[rgba(11,13,18,0.07)] p-5 sm:p-6">
+              <p className="font-tabular-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#155EEF] mb-2">
                 01 / WHO I WORK FOR
               </p>
-              <h3 className="text-lg font-semibold text-[#1D1D1F]">
+              <h3 className="text-lg font-semibold text-[#0B0D12]">
                 {experience.whoIWorkFor.organization}
               </h3>
-              <p className="text-xs font-medium text-[#6E6E73] mt-0.5 mb-3">
+              <p className="text-xs font-medium text-[#7C8496] mt-0.5 mb-3">
                 {experience.whoIWorkFor.sector}
               </p>
-              <p className="text-sm text-[#424245] leading-relaxed">
+              <p className="text-sm text-[#4B5262] leading-relaxed text-pretty">
                 {experience.whoIWorkFor.context}
               </p>
             </section>
 
             <section className="space-y-4">
               <div>
-                <p className="font-tabular-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4F46E5] mb-1.5">
+                <p className="font-tabular-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#155EEF] mb-1.5">
                   02 / WHAT I DID
                 </p>
-                <p className="text-sm text-[#424245] leading-relaxed">
+                <p className="text-sm text-[#4B5262] leading-relaxed text-pretty">
                   {experience.whatIDid.overview}
                 </p>
               </div>
@@ -220,17 +231,17 @@ export default function CaseStudyModal({
                 {experience.whatIDid.responsibilities.map((item, idx) => (
                   <div
                     key={item.title}
-                    className="rounded-2xl bg-white border border-black/[0.07] p-4 sm:p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)]"
+                    className="rounded-[20px] bg-white border border-[rgba(11,13,18,0.07)] p-4 sm:p-5 shadow-[var(--shadow-tactile-sm)]"
                   >
                     <div className="flex items-start gap-3">
-                      <span className="mt-0.5 w-6 h-6 rounded-full bg-indigo-50 text-[#4F46E5] font-tabular-mono text-[11px] font-semibold flex items-center justify-center shrink-0">
+                      <span className="mt-0.5 size-6 rounded-full bg-[rgba(21,94,239,0.08)] text-[#155EEF] font-tabular-mono text-[11px] font-semibold flex items-center justify-center shrink-0">
                         {idx + 1}
                       </span>
                       <div>
-                        <h4 className="text-sm font-semibold text-[#1D1D1F]">
+                        <h4 className="text-sm font-semibold text-[#0B0D12]">
                           {item.title}
                         </h4>
-                        <p className="mt-1 text-xs sm:text-sm text-[#515154] leading-relaxed">
+                        <p className="mt-1 text-xs sm:text-sm text-[#4B5262] leading-relaxed text-pretty">
                           {item.detail}
                         </p>
                       </div>
@@ -243,7 +254,7 @@ export default function CaseStudyModal({
                 {experience.whatIDid.deliverables.map((d) => (
                   <span
                     key={d}
-                    className="px-3 py-1 rounded-full bg-indigo-50/80 text-indigo-700 text-xs font-medium"
+                    className="px-3 py-1 rounded-full bg-[rgba(21,94,239,0.08)] text-[#155EEF] text-xs font-medium"
                   >
                     {d}
                   </span>
@@ -251,8 +262,8 @@ export default function CaseStudyModal({
               </div>
             </section>
 
-            <section className="rounded-2xl bg-[#161619] text-white p-5 sm:p-6 space-y-5">
-              <p className="font-tabular-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-300">
+            <section className="rounded-[24px] bg-[#0B1120] text-white p-5 sm:p-6 space-y-5 border border-white/10">
+              <p className="font-tabular-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-300">
                 03 / WHAT IS MY IMPACT
               </p>
 
@@ -266,9 +277,9 @@ export default function CaseStudyModal({
                 {experience.whatIsMyImpact.metrics.map((metric) => (
                   <div
                     key={metric.label}
-                    className="rounded-xl bg-white/[0.06] border border-white/10 p-4 flex flex-col justify-between"
+                    className="rounded-[16px] bg-white/[0.06] border border-white/10 p-4 flex flex-col justify-between"
                   >
-                    <p className="font-tabular-mono text-xl sm:text-2xl font-bold text-white tracking-tight">
+                    <p className="font-tabular-mono text-xl sm:text-2xl font-bold text-white tracking-tight metric-tabular">
                       {metric.value}
                     </p>
                     <div className="mt-1.5">
@@ -276,7 +287,7 @@ export default function CaseStudyModal({
                         {metric.label}
                       </p>
                       {metric.subtext && (
-                        <p className="mt-0.5 font-tabular-mono text-[10px] text-indigo-200/75 leading-snug">
+                        <p className="mt-0.5 font-tabular-mono text-[10px] text-blue-200/80 leading-snug">
                           {metric.subtext}
                         </p>
                       )}
@@ -295,7 +306,7 @@ export default function CaseStudyModal({
                       >
                         <span
                           aria-hidden="true"
-                          className="mt-1.5 w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0"
+                          className="mt-1.5 w-1.5 h-1.5 rounded-full bg-blue-400 shrink-0"
                         />
                         <span>
                           <strong className="font-semibold text-white">
@@ -316,11 +327,11 @@ export default function CaseStudyModal({
         </div>
 
         {total > 1 && (
-          <div className="safe-bottom flex items-center justify-between px-4 sm:px-8 py-3 border-t border-black/[0.06] bg-[#FAFAFC] shrink-0">
+          <div className="safe-bottom flex items-center justify-between px-4 sm:px-8 py-3 border-t border-[rgba(11,13,18,0.07)] bg-[#F7F8FA] shrink-0">
             <button
               type="button"
               onClick={() => onNavigate(-1)}
-              className="inline-flex items-center gap-1.5 px-4 min-h-[44px] py-2 rounded-full bg-white hover:bg-black/[0.04] border border-black/[0.08] text-xs font-medium text-[#1D1D1F] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 min-h-[44px] py-2 rounded-full bg-white hover:bg-[#EEF0F4] border border-[rgba(11,13,18,0.09)] text-xs font-medium text-[#0B0D12] transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
               <span>Previous Role</span>
@@ -329,14 +340,14 @@ export default function CaseStudyModal({
             <button
               type="button"
               onClick={() => onNavigate(1)}
-              className="inline-flex items-center gap-1.5 px-4 min-h-[44px] py-2 rounded-full bg-[#1D1D1F] hover:bg-[#333336] text-xs font-medium text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 min-h-[44px] py-2 rounded-full bg-[#111318] hover:bg-[#1C2029] text-xs font-medium text-white transition-colors cursor-pointer"
             >
               <span>Next Role</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
         )}
-      </div>
+      </motion.div>
     </div>
   );
 }

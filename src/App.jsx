@@ -8,6 +8,7 @@ import React, {
   lazy,
 } from 'react';
 import { Check } from 'lucide-react';
+import { MotionConfig } from 'motion/react';
 import { telemetryAdapter } from './lib/telemetryAdapter';
 import { PROFILE, COMPETENCY_TAGS, EXPERIENCES } from './data/coreCatalog';
 import { preloadImageUrl } from './lib/mediaPipeline';
@@ -435,7 +436,7 @@ export default function App() {
   }
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       {portfolioMode === 'creative' ? (
         <Suspense
           fallback={
@@ -456,7 +457,11 @@ export default function App() {
         </Suspense>
       ) : (
         !(isInstantBizModal && (modalExperience || cvOpen)) && (
-          <div className={`animate-mode-in ${modalExperience || cvOpen ? 'app-bg-frozen' : ''}`}>
+          <div
+            className={`animate-mode-in ${
+              modalExperience || cvOpen ? 'ambient-paused pointer-events-none' : ''
+            }`}
+          >
             <BusinessModeView
               profile={PROFILE}
               competencyTags={COMPETENCY_TAGS}
@@ -473,6 +478,7 @@ export default function App() {
               copiedKey={copiedKey}
               scrollToSection={scrollToSection}
               isSwitching={Boolean(switchTransition)}
+              isModalOpen={Boolean(modalExperience || cvOpen)}
             />
           </div>
         )
@@ -520,13 +526,13 @@ export default function App() {
       )}
 
       {toast && (
-        <div className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[96] max-w-[calc(100vw-2rem)] px-4 py-2.5 rounded-full bg-[#1D1D1F] border border-white/15 text-white text-xs font-medium shadow-lg flex items-center gap-2 animate-toast">
+        <div className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[96] max-w-[calc(100vw-2rem)] px-4 py-2.5 rounded-full bg-[#111318] border border-white/15 text-white text-xs font-medium shadow-[0_12px_32px_-8px_rgba(15,23,42,0.32)] flex items-center gap-2 animate-toast">
           <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
           <span className="truncate">{toast}</span>
         </div>
       )}
 
       <SwitchPortalOverlay transition={switchTransition} />
-    </>
+    </MotionConfig>
   );
 }

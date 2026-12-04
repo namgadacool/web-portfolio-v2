@@ -39,10 +39,10 @@ const SwitchPortalOverlay = React.memo(({ transition }) => {
           style={{
             left: `${transition.originX}px`,
             top: `${transition.originY}px`,
-            borderColor: isToCreative ? '#FF5E3A' : '#4F46E5',
+            borderColor: isToCreative ? '#FF5E3A' : '#155EEF',
             boxShadow: isToCreative
               ? '0 0 42px rgba(255, 94, 58, 0.78), inset 0 0 22px rgba(255, 209, 71, 0.5)'
-              : '0 0 42px rgba(79, 70, 229, 0.7), inset 0 0 24px rgba(99, 102, 241, 0.45)',
+              : '0 0 42px rgba(21, 94, 239, 0.65), inset 0 0 24px rgba(59, 130, 246, 0.45)',
           }}
         />
       )}
@@ -118,7 +118,7 @@ const SwitchPortalOverlay = React.memo(({ transition }) => {
               className={`h-full w-full ${reducedMotion ? '' : 'portal-bar-fill'} ${
                 isToCreative
                   ? 'bg-gradient-to-r from-[#FF5E3A] via-[#FF9E44] to-[#FFD147]'
-                  : 'bg-[#4F46E5]'
+                  : 'bg-[#155EEF]'
               }`}
             />
           </div>

@@ -98,16 +98,16 @@ export default function ResumePreviewModal({
       <div onClick={onClose} className="fixed inset-0 bg-black/60" />
 
       <div
-        className={`relative z-10 w-full sm:max-w-[920px] lg:max-w-[980px] h-[96dvh] sm:h-[100dvh] flex flex-col rounded-t-[24px] sm:rounded-l-[24px] sm:rounded-tr-none bg-white border border-black/10 shadow-2xl overflow-hidden ${
+        className={`relative z-10 w-full sm:max-w-[920px] lg:max-w-[980px] h-[96dvh] sm:h-[100dvh] flex flex-col rounded-t-[24px] sm:rounded-l-[24px] sm:rounded-tr-none bg-white border border-[rgba(11,13,18,0.08)] shadow-[0_24px_64px_-12px_rgba(15,23,42,0.22)] overflow-hidden ${
           instant ? '' : 'animate-modal-in'
         }`}
       >
-        <div className="flex items-center justify-between gap-2.5 px-4 sm:px-6 py-3 border-b border-black/[0.06] bg-[#FAFAFC] shrink-0">
+        <div className="flex items-center justify-between gap-2.5 px-4 sm:px-6 py-3 border-b border-[rgba(11,13,18,0.07)] bg-[#F7F8FA] shrink-0">
           <div className="min-w-0">
-            <p className="text-xs sm:text-sm font-semibold text-[#1D1D1F] truncate">
+            <p className="text-xs sm:text-sm font-semibold text-[#0B0D12] truncate">
               Resume · {PROFILE.name}
             </p>
-            <p className="text-[10.5px] sm:text-[11px] text-[#6E6E73] truncate">
+            <p className="text-[10.5px] sm:text-[11px] text-[#7C8496] truncate">
               A4 Single-Page PDF Ready
             </p>
           </div>
@@ -117,7 +117,7 @@ export default function ResumePreviewModal({
               type="button"
               onClick={handleDownloadPdf}
               disabled={downloadState === 'generating'}
-              className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 min-w-[44px] min-h-[44px] py-2 rounded-full bg-[#1D1D1F] hover:bg-[#333336] active:scale-[0.97] disabled:opacity-60 text-white text-xs font-medium transition-all duration-150 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 min-w-[44px] min-h-[44px] py-2 rounded-full bg-[#111318] hover:bg-[#1C2029] active:scale-[0.97] disabled:opacity-60 text-white text-xs font-medium transition-all duration-150 cursor-pointer whitespace-nowrap"
             >
               {downloadState === 'done' ? (
                 <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -164,14 +164,14 @@ export default function ResumePreviewModal({
           id="printable-resume"
           className="modal-scroll-area safe-bottom flex-1 overflow-y-auto p-5 sm:p-10 text-[#1D1D1F] space-y-6 bg-white"
         >
-          <div className="border-b border-black/15 pb-4">
-            <h1 className="text-2xl font-bold tracking-tight">
+          <div className="border-b border-[rgba(11,13,18,0.12)] pb-4">
+            <h1 className="text-2xl font-bold tracking-tight text-[#0B0D12]">
               {PROFILE.upperName}
             </h1>
-            <p className="text-sm font-medium text-[#4F46E5] mt-0.5">
+            <p className="text-sm font-medium text-[#155EEF] mt-0.5">
               {PROFILE.title}
             </p>
-            <p className="text-xs text-[#6E6E73] mt-2">
+            <p className="text-xs text-[#7C8496] mt-2">
               {PROFILE.contact.email} | {PROFILE.contact.phone} |{' '}
               {PROFILE.contact.address}
             </p>

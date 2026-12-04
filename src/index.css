@@ -1,18 +1,65 @@
 @import "tailwindcss";
 
-/* Surface-scoped Design Tokens (Ticket #6) */
+/* Surface-scoped Design Tokens (Business Mode Executive Cobalt Palette) */
 :root,
 [data-surface="business"] {
-  --surface-canvas: #f7f7f5;
+  --bg-canvas: #ffffff;
+  --bg-canvas-subtle: #f7f8fa;
+  --bg-recessed: #eef0f4;
+  --bg-surface-glass: rgba(255, 255, 255, 0.84);
+  --bg-surface-solid: #ffffff;
+
+  --text-primary: #0b0d12;
+  --text-secondary: #4b5262;
+  --text-muted: #7c8496;
+  --text-on-dark: #ffffff;
+  --text-on-dark-muted: rgba(255, 255, 255, 0.78);
+
+  --border-hairline: rgba(11, 13, 18, 0.07);
+  --border-strong: rgba(11, 13, 18, 0.13);
+  --border-specular: rgba(255, 255, 255, 0.92);
+  --border-on-dark: rgba(255, 255, 255, 0.16);
+
+  --cobalt-400: #3b82f6;
+  --cobalt-500: #1d63ff;
+  --cobalt-600: #155eef;
+  --cobalt-700: #0b35b8;
+  --cobalt-900: #071f75;
+  --cobalt-tint: rgba(21, 94, 239, 0.08);
+  --cobalt-border: rgba(21, 94, 239, 0.22);
+
+  --obsidian-900: #111318;
+  --obsidian-800: #1c2029;
+
+  --shadow-tactile-sm:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 4px 12px -2px rgba(15, 23, 42, 0.05);
+  --shadow-tactile-md:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 32px -8px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-tactile-hover:
+    0 2px 4px rgba(15, 23, 42, 0.05),
+    0 20px 44px -12px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  --shadow-dock:
+    0 8px 30px -6px rgba(15, 23, 42, 0.12),
+    0 2px 6px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-cobalt-glow:
+    0 6px 20px -4px rgba(21, 94, 239, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+
+  --surface-canvas: #ffffff;
   --surface-elevated: #ffffff;
-  --surface-subtle: #efefe9;
-  --surface-border: rgba(17, 19, 24, 0.09);
-  --surface-border-strong: rgba(17, 19, 24, 0.16);
-  --ink-primary: #111318;
-  --ink-secondary: #42454f;
-  --ink-muted: #686c78;
-  --accent-primary: #4f46e5;
-  --accent-soft: rgba(79, 70, 229, 0.09);
+  --surface-subtle: #f7f8fa;
+  --surface-border: rgba(11, 13, 18, 0.07);
+  --surface-border-strong: rgba(11, 13, 18, 0.13);
+  --ink-primary: #0b0d12;
+  --ink-secondary: #4b5262;
+  --ink-muted: #7c8496;
+  --accent-primary: #155eef;
+  --accent-soft: rgba(21, 94, 239, 0.08);
   --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-ui: 180ms;
 }
@@ -852,6 +899,109 @@ button:focus:not(:focus-visible) {
 
 .book-face-back {
   transform: rotateY(180deg);
+}
+
+/* Business Mode Tactile Surface Recipes (scoped to [data-surface="business"]) */
+[data-surface="business"] .surface-tactile {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.88) 100%);
+  border: 1px solid var(--border-hairline);
+  border-radius: 24px;
+  box-shadow: var(--shadow-tactile-md);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+[data-surface="business"] .surface-card-solid {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid var(--border-hairline);
+  border-radius: 24px;
+  box-shadow: var(--shadow-tactile-md);
+}
+
+[data-surface="business"] .surface-card-obsidian {
+  background: linear-gradient(180deg, #161922 0%, #111318 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 24px;
+  box-shadow: var(--shadow-tactile-md);
+  color: #ffffff;
+}
+
+[data-surface="business"] .surface-card-solid:hover,
+[data-surface="business"] .surface-tactile-interactive:hover {
+  border-color: var(--cobalt-border);
+  box-shadow: var(--shadow-tactile-hover);
+}
+
+[data-surface="business"] .surface-recessed {
+  background: rgba(238, 240, 244, 0.88);
+  border: 1px solid rgba(11, 13, 18, 0.06);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+[data-surface="business"] .surface-dock {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(11, 13, 18, 0.08);
+  box-shadow: var(--shadow-dock);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-radius: 9999px;
+}
+
+[data-surface="business"] .surface-cobalt-fluid {
+  background:
+    radial-gradient(65% 85% at 15% 15%, rgba(96, 165, 250, 0.55) 0%, transparent 60%),
+    radial-gradient(55% 75% at 85% 85%, rgba(56, 189, 248, 0.35) 0%, transparent 55%),
+    linear-gradient(135deg, #071f75 0%, #155eef 52%, #1d63ff 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 24px 48px -16px rgba(11, 53, 184, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  border-radius: 28px;
+}
+
+[data-surface="business"] .surface-banner-anchor {
+  background: rgba(7, 15, 43, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 20px;
+}
+
+[data-surface="business"] .icon-badge-tactile {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: var(--shadow-tactile-sm), inset 0 1px 0 #ffffff;
+  color: var(--cobalt-600);
+}
+
+[data-surface="business"] .metric-tabular {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@keyframes cobaltAmbientDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(16px, -12px, 0) scale(1.06);
+  }
+}
+
+[data-surface="business"] .ambient-cobalt-orb {
+  animation: cobaltAmbientDrift 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+[data-surface="business"] .ambient-paused,
+[data-surface="business"].ambient-paused .ambient-cobalt-orb,
+.ambient-paused .ambient-cobalt-orb {
+  animation-play-state: paused !important;
 }
 
 .handbook-scrubber {

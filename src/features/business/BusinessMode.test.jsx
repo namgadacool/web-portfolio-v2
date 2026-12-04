@@ -27,12 +27,16 @@ describe('Business Mode public surface seam', () => {
     expect(container.querySelector('[data-surface="business"]')).toBeInTheDocument();
 
     const hero = container.querySelector('#biz-hero');
+    const impact = container.querySelector('#impact');
     const work = container.querySelector('#work');
+    const highlights = container.querySelector('#highlights');
     const education = container.querySelector('#education');
     const contact = container.querySelector('#contact');
 
     expect(hero).toBeInTheDocument();
+    expect(impact).toBeInTheDocument();
     expect(work).toBeInTheDocument();
+    expect(highlights).toBeInTheDocument();
     expect(education).toBeInTheDocument();
     expect(contact).toBeInTheDocument();
 
@@ -68,6 +72,7 @@ describe('Business Mode public surface seam', () => {
       name: /Employer Branding Intern at Viettel Group/i,
     });
     expect(dialog).toBeInTheDocument();
+    expect(container.querySelector('[data-surface="business"]').className).toMatch(/ambient-paused/);
     expect(dialog.querySelector('.h-\\[94dvh\\]')).toBeInTheDocument();
     expect(within(dialog).getByText('01 / WHO I WORK FOR')).toBeInTheDocument();
     expect(within(dialog).getByText('02 / WHAT I DID')).toBeInTheDocument();
